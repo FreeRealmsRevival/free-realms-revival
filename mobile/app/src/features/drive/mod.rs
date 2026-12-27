@@ -864,7 +864,7 @@ impl Feature for Drive {
                 frame = frame.shrink(12.0);
                 ui.line(frame.top(28.0), Face::Title, 20.0, GOLD, "Ready to race?", 0.5);
                 frame.top(GAP);
-                let start = ui.button(frame.top(ROW), "Start");
+                let start = ui.main(frame.top(ROW), "Start");
                 if start {
                     let mut out = Vec::new();
                     if let Some(Match::Race(race)) = &mut self.game {
@@ -881,7 +881,7 @@ impl Feature for Drive {
                 let cost = if over { "" } else { ", without a reward" };
                 ui.paragraph(body, WHITE, &format!("You go back to where you were{cost}."));
                 let half = (row.size().x - GAP) * 0.5;
-                if ui.button(row.left(half), "Keep racing") {
+                if ui.main(row.left(half), "Keep racing") {
                     game.close("quit");
                 }
                 row.left(GAP);
@@ -896,7 +896,7 @@ impl Feature for Drive {
                 let mut row = body.bottom(ROW);
                 ui.paragraph(body, WHITE, "Try again, or go back to where you were.");
                 let half = (row.size().x - GAP) * 0.5;
-                if ui.button(row.left(half), "Try again")
+                if ui.main(row.left(half), "Try again")
                     && let Some(zone) = game.desk.zone.as_ref().map(|zone| zone.name.clone())
                 {
                     self.load(game, &zone);
@@ -928,7 +928,7 @@ impl Feature for Drive {
                     let color = if row[1] == "You" { GOLD } else { WHITE };
                     line(ui, rect, [&row[0], &row[1], &row[2], &row[3], &row[4]], color);
                 });
-                if ui.button(done, "Done") {
+                if ui.main(done, "Done") {
                     game.close("results");
                 }
             }

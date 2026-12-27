@@ -178,7 +178,7 @@ impl Market {
         let lacks = bundle.price.saturating_sub(self.balance.unwrap_or(0));
         let on = !mine && self.balance.is_some() && lacks == 0 && self.waiting.is_none() && self.rest <= 0.0;
         let label = format!("Buy for {} Station Cash", thousands(bundle.price));
-        if ui.button_if(on, body.bottom(ROW), &label) {
+        if ui.main_if(on, body.bottom(ROW), &label) {
             // Rises with the clock, so it is new for ever without being kept.
             let now = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |time| time.as_secs() as u32);
             self.number = now.max(self.number.wrapping_add(1));

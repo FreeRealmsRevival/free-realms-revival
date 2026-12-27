@@ -130,7 +130,7 @@ impl Hall {
             let create = foot.right(150.0);
             foot.right(GAP);
             ui.entry("social.guild", foot, &mut self.name, "Name of the guild", 32, (Entry::Word, TEXT));
-            if ui.button_if(self.name.trim().chars().count() >= 3, create, "Start a guild") {
+            if ui.main_if(self.name.trim().chars().count() >= 3, create, "Start a guild") {
                 game.send(&social::create_guild(self.name.trim()));
             }
             return;
@@ -144,7 +144,7 @@ impl Hall {
             let save = line.right(100.0);
             line.right(GAP);
             let done = ui.field("social.motto", line, motto, "Motto of the guild", 200);
-            if ui.button(save, "Save") || done {
+            if ui.main(save, "Save") || done {
                 game.send(&social::set_motto(guild.guid, motto.trim()));
                 self.motto = None;
             }
@@ -194,7 +194,7 @@ impl Hall {
         let hint = if alone { "Invite: first and last name" } else { "First and last name" };
         let done = ui.entry("social.guildname", foot, &mut self.name, hint, 70, (Entry::Word, TEXT));
         let ready = !self.name.trim().is_empty();
-        if ui.button_if(ready, ask, "Invite") || done && ready {
+        if ui.main_if(ready, ask, "Invite") || done && ready {
             game.send(&social::invite_to_guild(guild.guid, &Name::split(&std::mem::take(&mut self.name)).whole()));
         }
     }

@@ -144,7 +144,7 @@ impl Join {
                     let high = ui.paragraph(body, WHITE, text);
                     body.top(high + GAP);
                 }
-                let close = ui.button(crate::hud::Rect::around(ok.center(), Vec2::new(160.0, ROW)), "OK");
+                let close = ui.main(crate::hud::Rect::around(ok.center(), Vec2::new(160.0, ROW)), "OK");
                 (Step::Closed, close)
             }
             Step::List => (self.list(ui), false),
@@ -205,7 +205,7 @@ impl Join {
         body.top(4.0);
         ui.paragraph(body, FAINT, "The month and year are not saved and not sent to anyone.");
         let year = age::birth_year(self.month, &self.year, age::today());
-        let next = ui.button_if(year.is_some(), buttons.right(160.0), "Next");
+        let next = ui.main_if(year.is_some(), buttons.right(160.0), "Next");
         buttons.right(GAP);
         if ui.button(buttons.right(160.0), "Not now") {
             self.forget_birthday();
@@ -226,7 +226,7 @@ impl Join {
             body.top(ROW);
             ui.paragraph(body, GOLD, &self.error);
         }
-        let yes = ui.button(buttons.right(160.0), "Yes");
+        let yes = ui.main(buttons.right(160.0), "Yes");
         buttons.right(GAP);
         if ui.button(buttons.right(160.0), "Change it") {
             return (Step::Ask, false);
@@ -265,7 +265,7 @@ impl Join {
                 next = Step::World(world.clone());
             }
         });
-        if ui.button(buttons.right(180.0), "Add a world") {
+        if ui.main(buttons.right(180.0), "Add a world") {
             next = Step::Add;
         }
         self.known = Some(worlds);
@@ -279,7 +279,7 @@ impl Join {
         let wide = (buttons.size().x - 3.0 * GAP) / 4.0;
         ui.text(body.top(26.0), WHITE, &format!("You play {} there.", world.name));
         ui.text(body.top(26.0), FAINT, &format!("Server: {}", worlds::fingerprint(&world.identity)));
-        if ui.button(buttons.right(wide), "Play") {
+        if ui.main(buttons.right(wide), "Play") {
             return self.realm(world.login, world.broker, world.identity, None).map_or_else(
                 |error| Step::Failed(error, None),
                 |realm| {
@@ -317,7 +317,7 @@ impl Join {
         if ui.button(buttons.left(140.0), "Go back") {
             return Step::List;
         }
-        if !(ui.button_if(!self.pasted.trim().is_empty(), buttons.right(160.0), "Next") || done) {
+        if !(ui.main_if(!self.pasted.trim().is_empty(), buttons.right(160.0), "Next") || done) {
             return Step::Add;
         }
         let details = match worlds::details(&self.pasted) {
@@ -393,7 +393,7 @@ impl Join {
             return Step::List;
         }
         let valid = worlds::valid_handle(&self.handle);
-        if !(ui.button_if(valid, buttons.right(160.0), "Next") || done && valid) {
+        if !(ui.main_if(valid, buttons.right(160.0), "Next") || done && valid) {
             return Step::Server(details, identity);
         }
         match self.realm(details.login, details.broker, identity, Some(&self.handle)) {
@@ -430,7 +430,7 @@ impl Join {
         if ui.button(buttons.left(140.0), "Go back") {
             return Step::List;
         }
-        if ui.button(buttons.right(200.0), "New character") { new_one(realm) } else { Step::Characters(realm, rows) }
+        if ui.main(buttons.right(200.0), "New character") { new_one(realm) } else { Step::Characters(realm, rows) }
     }
 
     fn failed(error: String, changed: Option<Known>, ui: &mut Ui) -> Step {

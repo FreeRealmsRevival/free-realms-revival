@@ -98,7 +98,7 @@ impl Feature for Recipes {
             head.left(GAP);
             ui.line(head, Face::Bold, 16.0, WHITE, &name(recipe.name), 0.0);
             let here = self.at == Some(recipe.station);
-            if ui.button_if(here && enough(&self.items, recipe), side.bottom(ROW), "Make it") {
+            if ui.main_if(here && enough(&self.items, recipe), side.bottom(ROW), "Make it") {
                 game.send(&minigame::craft(recipe.id));
                 game.close(MAIN);
             }

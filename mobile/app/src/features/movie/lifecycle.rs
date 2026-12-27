@@ -329,7 +329,7 @@ impl Lifecycle {
             let mut used = usize::from(short);
             let shown = rows.iter().take_while(|&&rows| used + rows <= most && { used += rows; true }).count();
             let place = ui.slot(Edge::Right, Vec2::new(WIDE, used as f32 * GOAL + 12.0));
-            ui.hud.rounded(place, 8.0, [0.04, 0.08, 0.15, 0.55]);
+            ui.hud.glass(place, 0.55);
             let mut rest = place.shrink(6.0);
             for (goal, rows) in goals.iter().zip(&rows).take(shown) {
                 goal.draw(ui, rest.top(*rows as f32 * GOAL), 12.0, GOAL);
@@ -376,7 +376,7 @@ impl Lifecycle {
                 };
                 ui.paragraph(body, WHITE, words);
                 let half = (row.size().x - GAP) * 0.5;
-                if ui.button(row.left(half), "Keep playing") {
+                if ui.main(row.left(half), "Keep playing") {
                     game.close(LEAVE);
                 }
                 row.left(GAP);
@@ -485,7 +485,7 @@ impl Run {
         body.bottom(GAP);
         let asked = matches!(self.stage, Stage::Asked(_));
         let go = foot.right(180.0);
-        if ui.button_if(!asked, go, if asked { "Starting..." } else { "Go!" }) {
+        if ui.main_if(!asked, go, if asked { "Starting..." } else { "Go!" }) {
             game.send(&minigame::start(offer, game.me()));
             self.stage = Stage::Asked(0.0);
         }
@@ -577,7 +577,7 @@ impl Run {
         });
         let done = "Close";
         let Some(place) = wheel else {
-            if ui.button(foot, done) {
+            if ui.main(foot, done) {
                 game.close(RESULT);
             }
             return;
@@ -603,11 +603,11 @@ impl Run {
         let high = prizes.high(body.size().x - 8.0);
         ui.scroll("movie.wheel", body, high, |ui, content| prizes.draw(ui, content, light));
         match self.wheel {
-            Wheel::Still if ui.button(foot, "Spin!") => self.wheel = Wheel::Turning(0.0),
+            Wheel::Still if ui.main(foot, "Spin!") => self.wheel = Wheel::Turning(0.0),
             Wheel::Turning(_) => {
                 ui.button_if(false, foot, "...");
             }
-            Wheel::Stopped if ui.button(foot, done) => game.close(RESULT),
+            Wheel::Stopped if ui.main(foot, done) => game.close(RESULT),
             _ => {}
         }
     }

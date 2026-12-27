@@ -26,6 +26,7 @@ pub mod input;
 mod ios;
 mod library;
 mod limits;
+mod look;
 mod pace;
 mod rescue;
 mod scene;

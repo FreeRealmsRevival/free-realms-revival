@@ -78,7 +78,7 @@ impl Journal {
 
         let mut foot = body.bottom(ROW);
         body.bottom(GAP);
-        ui.line(body.top(26.0), Face::Bold, 17.0, GOLD, &title(quest.name), 0.0);
+        ui.line(body.top(26.0), Face::Title, 18.0, GOLD, &title(quest.name), 0.0);
         let about = words(quest.about);
         let room = body.size().x - 8.0;
         let goals: Vec<_> = quest.goals.iter().map(|goal| (goal_line(goal), goal.done())).collect();

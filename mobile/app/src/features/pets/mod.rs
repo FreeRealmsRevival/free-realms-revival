@@ -633,7 +633,7 @@ impl Pets {
         let bars = head.left(wide);
         ui.panel(bars);
         Self::needs(ui, bars.shrink(8.0), &needs);
-        if ui.button(Rect::new(Vec2::new(safe.max.x - 96.0, safe.min.y), Vec2::new(96.0, ROW)), "Done") {
+        if ui.main(Rect::new(Vec2::new(safe.max.x - 96.0, safe.min.y), Vec2::new(96.0, ROW)), "Done") {
             game.close(HANDS);
             return;
         }
@@ -713,7 +713,7 @@ impl Pets {
         let whole = names.whole();
         let give = end.right(140.0);
         ui.line(end, Face::Title, 20.0, GOLD, &whole, 0.0);
-        if ui.button_if(!whole.is_empty(), give, "Give name") {
+        if ui.main_if(!whole.is_empty(), give, "Give name") {
             game.send(&pets::rename(&whole));
             game.close(NAME);
         }

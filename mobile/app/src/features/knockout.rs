@@ -166,7 +166,7 @@ impl Feature for Knockout {
             if ui.button_if(rich, buttons, &format!("Here: {cost} coins")) {
                 self.ask(game, true);
             }
-        } else if ui.button_if(self.down.is_some_and(|down| down > ALONE_S), buttons, "Get up") {
+        } else if ui.main_if(self.down.is_some_and(|down| down > ALONE_S), buttons, "Get up") {
             self.ask(game, false);
         }
     }

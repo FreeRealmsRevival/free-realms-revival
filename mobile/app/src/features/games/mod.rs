@@ -194,7 +194,7 @@ impl Games {
         let Some(one) = one else { return };
         let foot = body.bottom(ROW);
         body.bottom(GAP);
-        ui.line(body.top(26.0), Face::Bold, 17.0, GOLD, &name(one.name), 0.0);
+        ui.line(body.top(26.0), Face::Title, 18.0, GOLD, &name(one.name), 0.0);
         let (drawn, spins) = (self.drawn(one), one.id != WHEEL || self.wheel.spins > 0);
         let why = if !drawn {
             "This game is not on the phone yet."
@@ -220,7 +220,7 @@ impl Games {
         ui.scroll("games.about", body, high, |ui, content| {
             ui.paragraph(content, WHITE, &about);
         });
-        if ui.button_if(why.is_empty(), foot, "Play") {
+        if ui.main_if(why.is_empty(), foot, "Play") {
             self.note.ask();
             game.send(&if one.id == WHEEL { portal::start_wheel() } else { portal::play(one.id) });
             if one.id != WHEEL {

@@ -329,7 +329,7 @@ impl Hub {
             ui.line(line, Face::Title, 30.0, GOLD, ended.title(), 0.5);
             let on = inside.bottom(ROW);
             ui.paragraph(inside, WHITE, &ended.words());
-            if ui.button(on, "Continue") {
+            if ui.main(on, "Continue") {
                 self.ended = None;
             }
             return;
@@ -392,7 +392,7 @@ impl Hub {
         room.top(used + GAP);
         let mut row = room.top(ROW);
         let button = row.left(160.0);
-        if again && ui.button(button, "Try again") {
+        if again && ui.main(button, "Try again") {
             (self.fault, self.renew) = (None, true);
         }
     }
@@ -418,7 +418,7 @@ impl Hub {
         if service.opponent.is_none() {
             let row = left.bottom(ROW);
             left.bottom(GAP);
-            if ui.button(row, "Choose an opponent") {
+            if ui.main(row, "Choose an opponent") {
                 self.page = Page::Rivals;
             }
         }
@@ -429,7 +429,7 @@ impl Hub {
         let mut buttons = rest;
         let row = buttons.top(ROW + 10.0);
         buttons.top(GAP);
-        if ui.button_if(rival.is_some(), row, "Duel")
+        if ui.main_if(rival.is_some(), row, "Duel")
             && let Some(rival) = rival
         {
             let kind = match service.opponent {
@@ -574,7 +574,7 @@ impl Hub {
         let row = side.top(ROW);
         side.top(6.0);
         let keeps = self.keeping.is_some();
-        if ui.button_if(editing.changed && !keeps, row, if keeps { "Saving..." } else { "Save" }) {
+        if ui.main_if(editing.changed && !keeps, row, if keeps { "Saving..." } else { "Save" }) {
             let deck = Deck {
                 name: editing.name.clone(),
                 cards: editing.cards.iter().flat_map(|(card, count)| std::iter::repeat_n(*card, (*count).max(0) as usize)).collect(),
@@ -639,7 +639,7 @@ impl Hub {
             row.right(GAP);
             ui.line(row, Face::Bold, 15.0, WHITE, &text_of(pack.name), 0.0);
             let enough = i64::from(coins) >= i64::from(pack.coins) && !self.buying;
-            if ui.button_if(enough, price, &format!("{} coins", pack.coins)) {
+            if ui.main_if(enough, price, &format!("{} coins", pack.coins)) {
                 buy = Some(pack.item);
             }
         });
@@ -660,7 +660,7 @@ impl Hub {
                 self.looks = Some(known[at].card.id);
             }
         });
-        if ui.button(on, "Put them in the collection") {
+        if ui.main(on, "Put them in the collection") {
             self.won.clear();
         }
     }

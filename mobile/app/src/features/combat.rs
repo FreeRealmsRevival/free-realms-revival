@@ -362,8 +362,8 @@ impl Combat {
         let new = self.strikes < KNOWS || self.idle > IDLE_S;
         if self.fighting && alive && new && game.input.buttons() && self.ability(0).is_some() && !self.near(game, LOOK).is_empty() {
             let place = ui.slot(Edge::Top, Vec2::new(ui.safe().size().x.min(290.0), 26.0));
-            ui.hud.rounded(place, 8.0, [0.04, 0.08, 0.15, 0.75]);
-            ui.line(place.shrink(4.0), Face::Bold, 15.0, GOLD, "Keep tapping or hold the weapon!", 0.5);
+            ui.hud.glass(place, 0.75);
+            ui.line(place.shrink(4.0), Face::Bold, 14.0, GOLD, "Keep tapping or hold the weapon!", 0.5);
         }
     }
 
@@ -735,7 +735,7 @@ impl Feature for Combat {
         let mut buttons = body.bottom(ROW);
         ui.line(body, Face::Body, 16.0, WHITE, SAID, 0.5);
         let half = (buttons.size().x - GAP) * 0.5;
-        if ui.button(buttons.left(half), "Become a Brawler") {
+        if ui.main(buttons.left(half), "Become a Brawler") {
             game.send(&combat::job(FIRST_JOB));
         }
         buttons.left(GAP);

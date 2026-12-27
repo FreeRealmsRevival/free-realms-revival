@@ -58,7 +58,7 @@ impl Feature for Hints {
         }
         body.top(GAP);
         // The button says what a tap does; anywhere on the panel does it.
-        let pressed = ui.button(body, "Got it");
+        let pressed = ui.main(body, "Got it");
         if ui.tapped(frame) || pressed {
             self.due = Some(false);
             if let Some(Err(error)) = file().map(|file| std::fs::write(file, "")) {

@@ -99,7 +99,7 @@ impl Feature for Jobs {
             ui.bar(side.top(20.0), job.percent as f32 / 100.0, [0.9, 0.7, 0.2, 1.0], &format!("{}% to the next rank", job.percent));
             side.top(GAP);
             let label = if chosen == present { "Your job now" } else { "Change to this job" };
-            if ui.button_if(chosen != present, side.bottom(ROW), label) {
+            if ui.main_if(chosen != present, side.bottom(ROW), label) {
                 game.send(&items::change_job(chosen));
             }
             side.bottom(GAP);

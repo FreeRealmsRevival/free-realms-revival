@@ -492,7 +492,7 @@ impl Social {
                 words.push(format!(
                     "The owner of this server gets your name, the name {name}, your reason, and the last things they wrote to you. They also see your account number. The report is deleted after 90 days. {name} is not told."
                 ));
-                send = ui.button_if(draft.reason.is_some(), foot.right(170.0), "Send the report");
+                send = ui.main_if(draft.reason.is_some(), foot.right(170.0), "Send the report");
                 foot.right(GAP);
             }
             (None, None) => {

@@ -20,7 +20,6 @@ use freerealms_net::{
 };
 use glam::{Mat4, Quat, Vec2, Vec3};
 
-const BACK: [f32; 4] = [0.04, 0.08, 0.15, 0.6];
 const HOLD: [f32; 4] = [0.85, 0.6, 0.15, 0.95];
 const HULL: [f32; 4] = [0.25, 0.7, 0.3, 0.95];
 const LOW: [f32; 4] = [0.8, 0.25, 0.2, 0.95];
@@ -137,7 +136,7 @@ impl Battle {
         let me = game.me();
         let standings = self.standings();
         let mut list = ui.slot(Edge::Right, Vec2::new(190.0, standings.len().min(6) as f32 * 17.0 + 8.0));
-        ui.hud.rounded(list, 8.0, BACK);
+        ui.hud.glass(list, 0.6);
         list = list.shrink(4.0);
         for (guid, captain) in standings.into_iter().take(6) {
             let mut row = list.top(17.0);
@@ -162,7 +161,7 @@ impl Battle {
     fn clock(&self, game: &Game, ui: &mut Ui) {
         let me = game.me();
         let mut top = ui.slot(Edge::Top, Vec2::new(230.0, 46.0));
-        ui.hud.rounded(top, 8.0, BACK);
+        ui.hud.glass(top, 0.6);
         let mut line = top.top(28.0).shrink(2.0);
         if self.state == state::PLAYING {
             let left = (self.arena.lasts - self.since).max(0.0).ceil() as u32;
@@ -229,7 +228,7 @@ impl Battle {
             let name = format!("{}. {}", i + 1, captain.name);
             cells(ui, row.shrink(3.0), if guid == me { GOLD } else { WHITE }, [&name, &gold, &kills, &score]);
         }
-        if ui.button(foot, "Go on") {
+        if ui.main(foot, "Go on") {
             game.close(BOARD);
         }
     }

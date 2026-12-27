@@ -545,7 +545,7 @@ impl Fishing {
             Phase::Over(_) => "Winding up the line...",
         };
         let place = ui.slot(Edge::Top, Vec2::new(WIDE, 30.0));
-        ui.hud.rounded(place, 8.0, [0.04, 0.08, 0.15, 0.85]);
+        ui.hud.glass(place, 0.85);
         ui.line(place.shrink(5.0), Face::Bold, 14.0, WHITE, words, 0.5);
     }
 

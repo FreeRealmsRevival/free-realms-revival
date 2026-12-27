@@ -487,7 +487,7 @@ impl Soccer {
         let Some(on) = &self.game else { return };
         let name = |i: usize, instead: &str| text(on.names[i]).unwrap_or_else(|| instead.into());
         let mut place = ui.slot(Edge::Top, Vec2::new(if ui.compact() { 330.0 } else { 420.0 }, 34.0));
-        ui.hud.rounded(place, 10.0, [0.04, 0.08, 0.15, 0.8]);
+        ui.hud.glass(place, 0.8);
         place = place.shrink(5.0);
         let left = on.left.max(0.0).ceil() as u32;
         let half = if on.state.half == 0 { "1st" } else { "2nd" };

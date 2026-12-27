@@ -311,7 +311,7 @@ impl Trade {
             let done = ui.entry("social.amount", row.left(140.0), text, "Number", 9, (Entry::Number, TEXT));
             row.left(GAP);
             let count = text.trim().parse().ok().filter(|count| (1..=most).contains(count));
-            let put = ui.button_if(count.is_some(), row.left(150.0), "Put on the table") || done;
+            let put = ui.main_if(count.is_some(), row.left(150.0), "Put on the table") || done;
             row.left(GAP);
             let back = ui.button(row.left(110.0), "Go back");
             if let (Some(count), true) = (count, put) {
@@ -375,7 +375,7 @@ impl Trade {
         let done = ui.entry("social.coins", row, &mut self.coins, &format!("Coins (you have {})", items.coins), 10, (Entry::Number, TEXT));
         let coins = if self.coins.trim().is_empty() { Some(0) } else { self.coins.trim().parse().ok() };
         let coins = coins.filter(|coins| *coins <= items.coins.min(COINS) && *coins != deal.mine.coins);
-        if let (Some(coins), true) = (coins, ui.button_if(coins.is_some(), set, "Put") || done) {
+        if let (Some(coins), true) = (coins, ui.main_if(coins.is_some(), set, "Put") || done) {
             game.send(&social::offer_coins(deal.session, coins));
         }
         mine.top(4.0);
@@ -391,7 +391,7 @@ impl Trade {
             self.adding = true;
         }
         let label = if ready { "Not ready" } else { "Ready" };
-        if ui.button_if(ready || clear && deal.may_agree(), foot.right(130.0), label) {
+        if ui.main_if(ready || clear && deal.may_agree(), foot.right(130.0), label) {
             game.send(&deal.lock(!ready));
         }
     }

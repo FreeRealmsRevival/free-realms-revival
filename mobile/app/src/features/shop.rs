@@ -263,7 +263,7 @@ impl Shop {
         };
         let on = most > 0 && why.is_none() && !poor && self.free();
         let trade = body.bottom(ROW);
-        if ui.button_if(on, trade, &label) {
+        if ui.main_if(on, trade, &label) {
             let count = self.count;
             game.send(&if selling { shop::sell(self.at(), id, count) } else { shop::buy(self.at(), id, self.tint, count) });
             (self.waiting, self.news) = (PATIENCE_S, None);

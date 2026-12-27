@@ -80,7 +80,7 @@ impl Feature for Encounter {
         ui.line(body.top(28.0), Face::Title, 20.0, GOLD, &title, 0.5);
         ui.line(body, Face::Body, 15.0, WHITE, &said, 0.5);
         let half = (buttons.size().x - GAP) * 0.5;
-        if ui.button(buttons.left(half), "Join") {
+        if ui.main(buttons.left(half), "Join") {
             self.answer(game, true);
         }
         buttons.left(GAP);

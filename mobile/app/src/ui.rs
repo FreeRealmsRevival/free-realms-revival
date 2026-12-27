@@ -13,9 +13,10 @@
 //! of drawing without its feature noticing.
 use crate::{
     fonts::Face,
-    hud::{Color, GOLD, Hud, Layer, Rect, WHITE},
+    hud::{Color, GOLD, Hud, Layer, RIM, ROUND, Rect, WHITE},
     icons::{Icon, Icons, Picture},
     input::{Disc, Phase, Screen, Touch},
+    look::{self, Plate},
 };
 use glam::Vec2;
 use std::{collections::HashMap, sync::Arc};
@@ -25,12 +26,7 @@ pub const ROW: f32 = 44.0;
 pub const GAP: f32 = 8.0;
 pub const TEXT: f32 = 14.0;
 const TITLE: f32 = 22.0;
-const PANEL: Color = [0.04, 0.08, 0.15, 0.94];
-const SUNK: Color = [0.0, 0.0, 0.0, 0.35];
-const BUTTON: Color = [0.16, 0.36, 0.62, 0.95];
-const PRESSED: Color = [0.10, 0.24, 0.44, 1.0];
-const OFF: Color = [0.25, 0.28, 0.33, 0.8];
-pub const FAINT: Color = [1.0, 1.0, 1.0, 0.6];
+pub const FAINT: Color = [1.0, 1.0, 1.0, 0.78];
 /// (R) The most letters of a paragraph; the client's longest texts have about 2,000.
 const PARAGRAPH: usize = 4000;
 /// (R) A finger that moves less than this taps.
@@ -570,11 +566,13 @@ impl<'a> Ui<'a> {
     /// A bar filled from the left, with words on it.
     pub fn bar(&mut self, rect: Rect, share: f32, color: Color, text: &str) {
         let share = if share.is_finite() { share.clamp(0.0, 1.0) } else { 0.0 };
-        self.hud.rounded(rect, 5.0, [0.0, 0.0, 0.0, 0.55]);
+        self.hud.rounded(rect, 6.0, [0.82, 0.91, 1.0, 0.55]);
         let mut full = rect.shrink(1.5);
+        self.hud.rounded(full, 4.5, [0.02, 0.06, 0.14, 0.9]);
         full.max.x = full.min.x + full.size().x * share;
         if share > 0.0 {
-            self.hud.rounded(full, 4.0, color);
+            self.hud.rounded(full, 4.5, color);
+            self.hud.rounded(full.top(rect.size().y * 0.4), 4.5, [1.0, 1.0, 1.0, 0.2]);
         }
         let em = (rect.size().y * 0.8).min(TEXT);
         self.line(rect, Face::Bold, em, WHITE, text, 0.5);
@@ -591,9 +589,7 @@ impl<'a> Ui<'a> {
 
     /// A box that keeps its fingers from what lies under it.
     pub fn panel(&mut self, rect: Rect) {
-        self.block(rect);
-        self.hud.rounded(rect, 14.0, [1.0, 1.0, 1.0, 0.18]);
-        self.hud.rounded(rect.shrink(1.5), 13.0, PANEL);
+        look::panel(self, rect);
     }
 
     /// The frame of a screen in the middle, as large as asked for or as fits, with a title and a way
@@ -602,29 +598,25 @@ impl<'a> Ui<'a> {
         let screen = Rect { min: Vec2::ZERO, max: self.screen.size };
         self.hud.rect(screen, [0.0, 0.0, 0.0, 0.45]);
         let safe = self.safe();
+        /// (R) What asks for less than this is a question, which needs no more room than it asks for.
+        const LIST: f32 = 300.0;
         // On a phone a little more is better than a rim of nothing.
-        let size = if self.compact() { size.max(safe.size() * 0.9) } else { size };
+        let size = if self.compact() && size.y >= LIST { size.max(safe.size() * 0.9) } else { size };
         let frame = Rect::around(safe.center(), size.min(safe.size()));
         self.panel(frame);
         let mut body = frame.shrink(12.0);
+        // The rim is thicker there.
+        body.bottom(6.0);
         let mut head = body.top(ROW);
         body.top(GAP);
         let back = head.left(ROW);
-        self.back |= self.press(back, "Back", BUTTON, |ui, rect, color| {
-            let disc = Disc { center: rect.center(), radius: 17.0 };
-            ui.hud.disc(disc, color, 0.0);
-            ui.hud.label(rect.center(), Face::Bold, 18.0, WHITE, "<");
-        });
+        self.back |= look::back(self, back);
         head.right(ROW);
         self.line(head, Face::Title, TITLE, GOLD, title, 0.5);
         body
     }
 
     // --- things to press ---
-
-    fn press(&mut self, rect: Rect, label: &str, color: Color, draw: impl FnOnce(&mut Self, Rect, Color)) -> bool {
-        self.touch(rect, label, |ui, down| draw(ui, rect, if down { PRESSED } else { color }))
-    }
 
     /// Something to press that draws itself, told whether a finger is on it.
     pub fn touch(&mut self, rect: Rect, label: &str, draw: impl FnOnce(&mut Self, bool)) -> bool {
@@ -636,55 +628,54 @@ impl<'a> Ui<'a> {
         pressed
     }
 
+    /// A button in the look of its place: over the world the quiet blue one.
     pub fn button(&mut self, rect: Rect, label: &str) -> bool {
-        self.press(rect, label, BUTTON, |ui, rect, color| {
-            ui.hud.rounded(rect, 8.0, color);
-            ui.line(rect.shrink(6.0), Face::Bold, TEXT, WHITE, label, 0.5);
-        })
+        self.button_if(true, rect, label)
     }
 
     /// A button that may not be pressed now.
     pub fn button_if(&mut self, on: bool, rect: Rect, label: &str) -> bool {
-        if on {
-            return self.button(rect, label);
-        }
-        self.hud.rounded(rect, 8.0, OFF);
-        self.line(rect.shrink(6.0), Face::Bold, TEXT, FAINT, label, 0.5);
-        self.cover(rect);
-        false
+        let look = if self.layer == 0 { Plate::Blue } else { Plate::Quiet };
+        look::button_with(self, rect, look, on, label, None)
+    }
+
+    /// The one button of a screen that goes on with what the player came for.
+    pub fn main(&mut self, rect: Rect, label: &str) -> bool {
+        self.main_if(true, rect, label)
+    }
+
+    pub fn main_if(&mut self, on: bool, rect: Rect, label: &str) -> bool {
+        look::button_with(self, rect, Plate::Main, on, label, None)
     }
 
     /// A picture in a frame to press, for grids of things. `label` is for scripts; it is not drawn.
     pub fn tile(&mut self, rect: Rect, icon: Option<&Icon>, count: u32, chosen: bool, label: &str) -> bool {
-        self.press(rect, label, SUNK, |ui, rect, color| {
-            if chosen {
-                ui.hud.rounded(rect, 8.0, GOLD);
-            }
-            ui.hud.rounded(rect.shrink(2.0), 7.0, if chosen { PANEL } else { color });
+        self.touch(rect, label, |ui, down| {
+            look::cell(ui, rect.shrink(2.0), chosen, down);
             if let Some(icon) = icon {
                 ui.icon(rect.shrink(5.0), icon);
             }
             if count > 1 {
-                ui.count(rect, count);
+                ui.count(rect.shrink(1.0), count);
             }
         })
     }
 
     /// A picture with its name below, pressed as one; the name has `low` points in `size`.
-    pub fn named_tile(&mut self, rect: Rect, icon: &Icon, label: &str, low: f32, size: f32) -> bool {
-        self.press(rect, label, SUNK, |ui, mut rect, color| {
+    pub fn named_tile(&mut self, mut rect: Rect, icon: &Icon, label: &str, low: f32, size: f32) -> bool {
+        self.touch(rect, label, |ui, down| {
             let name = rect.bottom(low);
-            ui.hud.rounded(rect.shrink(2.0), 7.0, color);
+            look::cell(ui, rect.shrink(2.0), false, down);
             ui.icon(rect.shrink(5.0), icon);
-            ui.line(name, Face::Bold, size, WHITE, label, 0.5);
+            ui.line(name, Face::Title, size, WHITE, label, 0.5);
         })
     }
 
     /// A row of a list: a picture, words, and something at the right, which has its room first: a name
     /// that is too long beside it is cut.
     pub fn item(&mut self, rect: Rect, icon: Option<&Icon>, label: &str, right: &str) -> bool {
-        self.press(rect, label, SUNK, |ui, rect, color| {
-            ui.hud.rounded(Rect { max: rect.max - Vec2::new(0.0, 3.0), ..rect }, 6.0, color);
+        self.touch(rect, label, |ui, down| {
+            look::row(ui, Rect { max: rect.max - Vec2::new(0.0, 3.0), ..rect }, down);
             let mut rest = rect.shrink(4.0);
             if let Some(icon) = icon {
                 let side = rest.size().y;
@@ -708,16 +699,16 @@ impl<'a> Ui<'a> {
     /// A round button for the world, such as an ability; `wait` is the share of its cooldown left.
     pub fn round(&mut self, disc: Disc, icon: Option<&Icon>, label: &str, wait: f32) -> bool {
         let rect = Rect::around(disc.center, Vec2::splat(disc.radius * 2.0));
-        self.press(rect, label, [0.05, 0.10, 0.18, 0.5], |ui, rect, color| {
-            ui.hud.disc(disc, color, 0.0);
+        self.touch(rect, label, |ui, down| {
+            ui.hud.disc(disc, if down { [0.04, 0.13, 0.28, 0.85] } else { ROUND }, 0.0);
             match icon {
                 Some(icon) => ui.icon(rect.shrink(disc.radius * 0.25), icon),
-                None => ui.line(rect.shrink(6.0), Face::Bold, 13.0, WHITE, label, 0.5),
+                None => ui.line(rect.shrink(6.0), Face::Title, 15.0, WHITE, label, 0.5),
             }
             if wait > 0.0 {
                 ui.hud.disc(Disc { radius: disc.radius * wait.min(1.0), ..disc }, [0.0, 0.0, 0.0, 0.65], 0.0);
             }
-            ui.hud.disc(disc, [1.0, 1.0, 1.0, 0.75], 2.0);
+            ui.hud.disc(disc, RIM, 2.5);
         })
     }
 
@@ -727,12 +718,7 @@ impl<'a> Ui<'a> {
         for (i, name) in names.iter().enumerate() {
             let tab = rest.left(wide);
             let tab = Rect { max: tab.max - Vec2::new(4.0, 0.0), ..tab };
-            let color = if i == *chosen { BUTTON } else { SUNK };
-            let pressed = self.press(tab, name, color, |ui, rect, color| {
-                ui.hud.rounded(rect, 8.0, color);
-                ui.line(rect.shrink(2.0), Face::Bold, TEXT, if i == *chosen { GOLD } else { WHITE }, name, 0.5);
-            });
-            if pressed {
+            if look::button(self, tab, if i == *chosen { Plate::Blue } else { Plate::Quiet }, name) {
                 *chosen = i;
             }
         }
@@ -768,7 +754,8 @@ impl<'a> Ui<'a> {
         if most > 0.0 {
             let bar = (rect.size().y * rect.size().y / high).max(20.0);
             let y = rect.min.y + (rect.size().y - bar) * offset / most;
-            self.hud.rounded(Rect::new(Vec2::new(rect.max.x - 4.0, y), Vec2::new(4.0, bar)), 2.0, [1.0, 1.0, 1.0, 0.4]);
+            self.hud.rounded(Rect { min: Vec2::new(rect.max.x - 4.0, rect.min.y), ..rect }, 2.0, [0.02, 0.08, 0.20, 0.45]);
+            self.hud.rounded(Rect::new(Vec2::new(rect.max.x - 4.0, y), Vec2::new(4.0, bar)), 2.0, [0.82, 0.91, 1.0, 0.85]);
         }
         self.hud.clip = before;
     }

@@ -189,10 +189,10 @@ impl Quests {
             let wide = ui.hud.width(Face::Bold, 16.0, head).max(ui.hud.width(Face::Body, TEXT, line)) + 32.0;
             let high = if head.is_empty() { 28.0 } else { 46.0 };
             let mut rect = ui.slot(Edge::Top, Vec2::new(wide.min(ui.safe().size().x * 0.5), high));
-            ui.hud.rounded(rect, 10.0, [0.04, 0.08, 0.15, 0.8]);
+            ui.hud.glass(rect, 0.8);
             rect = rect.shrink(4.0);
             if !head.is_empty() {
-                ui.line(rect.top(19.0), Face::Bold, 16.0, GOLD, head, 0.5);
+                ui.line(rect.top(19.0), Face::Title, 18.0, GOLD, head, 0.5);
             }
             ui.line(rect, Face::Body, TEXT, WHITE, line, 0.5);
         }
@@ -222,7 +222,7 @@ impl Quests {
         let words = ui.measure(wide - 2.0 * PAD, &line).min(5.0 * TEXT * 1.35);
         let high = 20.0 + words + if way.is_some() { 18.0 } else { 0.0 } + 2.0 * PAD;
         let rect = ui.slot(Edge::Right, Vec2::new(wide, high));
-        ui.hud.rounded(rect, 10.0, [0.04, 0.08, 0.15, 0.62]);
+        ui.hud.glass(rect, 0.62);
         let tapped = ui.tapped(rect);
         let mut body = rect.shrink(PAD);
         ui.line(body.top(20.0), Face::Bold, TEXT, GOLD, &name, 0.0);
@@ -279,7 +279,7 @@ impl Quests {
             ui.paragraph(content.top(room), WHITE, &about);
             if !goals.is_empty() {
                 content.top(line * 0.5);
-                ui.line(content.top(line * 1.5), Face::Bold, 16.0, GOLD, "What to do", 0.0);
+                ui.line(content.top(line * 1.5), Face::Title, 18.0, GOLD, "What to do", 0.0);
                 for goal in &goals {
                     let mut row = content.top(ui.measure(wide - 16.0, goal));
                     let dot = row.left(16.0);
@@ -291,7 +291,7 @@ impl Quests {
                 content.top(line * 0.5);
                 let paid = Reward { prizes: Vec::new(), ..reward.clone() };
                 let mut row = content.top(line * 2.0);
-                ui.line(row.left(90.0), Face::Bold, 16.0, GOLD, "Reward", 0.0);
+                ui.line(row.left(90.0), Face::Title, 18.0, GOLD, "Reward", 0.0);
                 ui.text(row, WHITE, &paid.words());
                 for prize in prizes {
                     let count = if prize.count > 1 { format!("x {}", prize.count) } else { String::new() };
@@ -301,7 +301,7 @@ impl Quests {
             }
         });
         let button = 170.0f32.min((foot.size().x - GAP) * 0.5);
-        if ui.button(foot.right(button), yes) {
+        if ui.main(foot.right(button), yes) {
             return Some(true);
         }
         foot.right(GAP);

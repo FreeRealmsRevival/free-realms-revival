@@ -12,6 +12,9 @@ use std::{cell::RefCell, ops::Range, rc::Rc, sync::Arc};
 pub type Color = [f32; 4];
 pub const WHITE: Color = [1.0; 4];
 pub const GOLD: Color = [1.0, 0.86, 0.35, 1.0];
+/// The round buttons over the world, and their rims.
+pub const ROUND: Color = [0.04, 0.13, 0.28, 0.42];
+pub const RIM: Color = [0.82, 0.91, 1.0, 0.75];
 
 /// A box on the screen, in points.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -171,6 +174,10 @@ impl Hud {
         if self.clip.is_some_and(|clip| !clip.meets(&Rect { min, max })) {
             return;
         }
+        // The middle of a frame that is all edge.
+        if min.x >= max.x || min.y >= max.y {
+            return;
+        }
         let [from, to] = uv;
         let corner = |x: bool, y: bool| {
             let at = Vec2::new(if x { max.x } else { min.x }, if y { max.y } else { min.y });
@@ -210,10 +217,10 @@ impl Hud {
 
     /// A round button.
     pub fn button(&mut self, disc: Disc, label: &str) {
-        self.disc(disc, [0.05, 0.10, 0.18, 0.40], 0.0);
-        self.disc(disc, [1.0, 1.0, 1.0, 0.75], 2.0);
-        let wide = self.width(Face::Bold, 1.0, label).max(0.1);
-        self.label(disc.center, Face::Bold, 14.0f32.min(disc.radius * 1.6 / wide), [1.0, 1.0, 1.0, 0.9], label);
+        self.disc(disc, ROUND, 0.0);
+        self.disc(disc, RIM, 2.5);
+        let wide = self.width(Face::Title, 1.0, label).max(0.1);
+        self.label(disc.center, Face::Title, 16.0f32.min(disc.radius * 1.6 / wide), [1.0, 1.0, 1.0, 0.9], label);
     }
 
     pub fn width(&self, face: Face, em: f32, text: &str) -> f32 {
@@ -315,29 +322,46 @@ impl Hud {
         let (sx, sy) = (fit(left, right, rect.size().x), fit(top, bottom, rect.size().y));
         let xs = [rect.min.x, rect.min.x + left * sx, rect.max.x - right * sx, rect.max.x];
         let ys = [rect.min.y, rect.min.y + top * sy, rect.max.y - bottom * sy, rect.max.y];
-        let us = [cut.part.min.x, cut.part.min.x + left, cut.part.max.x - right, cut.part.max.x];
+        // A part given from right to left stands mirrored.
+        let way = (cut.part.max.x - cut.part.min.x).signum();
+        let us = [cut.part.min.x, cut.part.min.x + left * way, cut.part.max.x - right * way, cut.part.max.x];
         let vs = [cut.part.min.y, cut.part.min.y + top, cut.part.max.y - bottom, cut.part.max.y];
+        // Of a middle that is wider than its place only the beginning shows: squeezed, it would come from a
+        // coarser size of the picture than the edges beside it, and stand out from them.
+        let end = |from: f32, to: f32, room: f32, scale: f32| from + (to - from).clamp(-room / scale, room / scale);
+        let (u, v) = (end(us[1], us[2], xs[2] - xs[1], sx), end(vs[1], vs[2], ys[2] - ys[1], sy));
         for y in 0..3 {
             for x in 0..3 {
                 let corners = [Vec2::new(xs[x], ys[y]), Vec2::new(xs[x + 1], ys[y + 1])];
-                let uv = [Vec2::new(us[x], vs[y]) / cut.size, Vec2::new(us[x + 1], vs[y + 1]) / cut.size];
+                let to = Vec2::new(if x == 1 { u } else { us[x + 1] }, if y == 1 { v } else { vs[y + 1] });
+                let uv = [Vec2::new(us[x], vs[y]) / cut.size, to / cut.size];
                 self.quad(corners, uv, color, [3.0, 0.0, 0.0], Some(picture.clone()));
             }
         }
     }
 
+    /// The ground of what stands over the world while the game goes on: dark enough for its words, and no more.
+    pub fn glass(&mut self, rect: Rect, dark: f32) {
+        self.rounded(rect, 10.0, [0.70, 0.84, 1.0, 0.30]);
+        self.rounded(rect.shrink(1.5), 8.5, [0.03, 0.10, 0.22, dark]);
+    }
+
+    /// A button where the client's pictures may be missing.
     pub fn push_button(&mut self, rect: Rect, label: &str) {
-        self.rounded(rect, 8.0, [0.16, 0.36, 0.62, 0.95]);
-        let wide = self.width(Face::Bold, 1.0, label).max(0.1);
-        self.label(rect.center(), Face::Bold, 14.0f32.min((rect.size().x - 12.0) / wide), WHITE, label);
+        self.rounded(rect, 10.0, [0.20, 0.34, 0.03, 1.0]);
+        let mut shine = rect.shrink(2.0);
+        self.rounded(shine, 8.0, [0.42, 0.66, 0.08, 1.0]);
+        self.rounded(shine.top(rect.size().y * 0.4), 8.0, [1.0, 1.0, 1.0, 0.18]);
+        let wide = self.width(Face::Title, 1.0, label).max(0.1);
+        self.label(rect.center(), Face::Title, 17.0f32.min((rect.size().x - 12.0) / wide), WHITE, label);
     }
 
     /// The stick, and jump and the action when they can be used.
     pub fn controls(&mut self, screen: &Screen, input: &Input, act: &str) {
         let rest = screen.stick_rest();
         let (center, offset) = input.stick().unwrap_or((rest.center, Vec2::ZERO));
-        self.disc(Disc { center, radius: STICK_RADIUS }, [0.05, 0.10, 0.18, 0.35], 0.0);
-        self.disc(Disc { center, radius: STICK_RADIUS }, [1.0, 1.0, 1.0, 0.6], 2.0);
+        self.disc(Disc { center, radius: STICK_RADIUS }, ROUND, 0.0);
+        self.disc(Disc { center, radius: STICK_RADIUS }, RIM, 2.5);
         self.disc(Disc { center: center + offset, radius: 24.0 }, [1.0, 1.0, 1.0, 0.7], 0.0);
         if input.buttons() {
             self.button(screen.jump(), "JUMP");

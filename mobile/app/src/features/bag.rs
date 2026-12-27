@@ -6,6 +6,7 @@ use crate::{
     hud::{Color, GOLD, Rect, WHITE},
     icons::Icon,
     input::{Disc, Mode},
+    look,
     ui::{Edge, FAINT, GAP, ROW, TEXT, Ui},
 };
 use freerealms_net::{
@@ -215,7 +216,7 @@ impl Bag {
             let wide = row.size().x;
             if !self.items.is_worn(stack.id) {
                 let why = self.items.cannot_wear(stack.item);
-                if ui.button_if(why.is_none(), row.left(wide), "Wear") {
+                if ui.main_if(why.is_none(), row.left(wide), "Wear") {
                     game.send(&items::wear(stack.id, job, what.slot));
                 }
                 if let Some(why) = why {
@@ -231,7 +232,7 @@ impl Bag {
             }
         } else if what.kind == STYLE_CARD || what.usable() {
             let wide = row.size().x;
-            if ui.button(row.left(wide), "Use") {
+            if ui.main(row.left(wide), "Use") {
                 let card = what.kind == STYLE_CARD;
                 game.send(&if card { items::use_card(stack.id) } else { items::ask_use(stack.id) });
             }
@@ -250,7 +251,7 @@ impl Bag {
             game.close("use");
         }
         row.left(GAP);
-        if ask.allowed && ui.button(row, "Use it") {
+        if ask.allowed && ui.main(row, "Use it") {
             game.send(&items::use_now(ask.stack));
             game.close("use");
         }
@@ -282,7 +283,7 @@ pub(super) fn side_window_for(ui: &mut Ui, title: &str, money: &str) -> (Rect, R
     let mut head = body.top(ROW);
     body.top(GAP);
     let back = head.left(ROW);
-    let back = ui.round(Disc { center: back.center(), radius: 20.0 }, None, "Back", 0.0);
+    let back = look::back(ui, back);
     let wide = ui.hud.width(Face::Bold, TEXT, money) + GAP;
     ui.line(head.right(wide.max(130.0)), Face::Bold, TEXT, GOLD, money, 1.0);
     head.left(GAP);

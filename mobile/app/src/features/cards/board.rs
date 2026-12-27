@@ -395,7 +395,7 @@ impl Table {
         rest.top(GAP);
         let quiet = !over && self.duel.battle.is_none() && self.duel.next() == Some(0);
         let end = rest.bottom(ROW);
-        if ui.button_if(quiet && self.can(Act::End), end, "End turn") {
+        if ui.main_if(quiet && self.can(Act::End), end, "End turn") {
             self.act(Act::End);
         }
         rest.bottom(GAP);
@@ -471,7 +471,7 @@ impl Table {
         ui.line(line, Face::Title, 20.0, WHITE, &words, 0.5);
         let go = room.bottom(ROW);
         if battle.shown {
-            if ui.button_if(!over, go, "Go on") {
+            if ui.main_if(!over, go, "Go on") {
                 self.act(Act::Settle);
                 return;
             }
@@ -487,7 +487,7 @@ impl Table {
         }
         let line = room.top(18.0);
         ui.line(line, Face::Body, 13.0, WHITE, &format!("Stars: {} against {}", battle.stars[0], battle.stars[1]), 0.5);
-        if ui.button_if(!over && battle.next == 0, go, "Fight") {
+        if ui.main_if(!over && battle.next == 0, go, "Fight") {
             self.act(Act::Pass);
             return;
         }
@@ -598,7 +598,7 @@ impl Table {
         let half = (buttons.size().x - GAP) * 0.5;
         let keep = buttons.left(half);
         buttons.left(GAP);
-        if ui.button_if(self.can(Act::Keep), keep, "Keep them") {
+        if ui.main_if(self.can(Act::Keep), keep, "Keep them") {
             self.act(Act::Keep);
         } else if ui.button_if(self.can(Act::Redraw), buttons, "Take six others") {
             self.act(Act::Redraw);
@@ -768,7 +768,7 @@ impl Table {
         ui.paragraph(room, WHITE, text);
         let stop = buttons.left((buttons.size().x - GAP) * 0.5);
         buttons.left(GAP);
-        if ui.button(buttons, "Play on") {
+        if ui.main(buttons, "Play on") {
             self.unpaid = Some(true);
         }
         ui.button(stop, "Stop here")
@@ -784,7 +784,7 @@ impl Table {
         let half = (buttons.size().x - GAP) * 0.5;
         let yes = buttons.left(half);
         buttons.left(GAP);
-        if ui.button(buttons, "Play on") {
+        if ui.main(buttons, "Play on") {
             self.leaving = false;
         }
         ui.button(yes, "Yes, give up")

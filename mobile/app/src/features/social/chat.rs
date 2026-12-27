@@ -130,7 +130,7 @@ impl Chat {
             self.send(game, channel, guild);
             // The next line follows at once. Return on an empty one ends it, as "Done" does.
             ui.ask_with("social.line", &self.text);
-        } else if !writing && ui.button_if(ready, send, "Send") {
+        } else if !writing && ui.main_if(ready, send, "Send") {
             self.send(game, channel, guild);
         }
         if let Some(missing) = missing {

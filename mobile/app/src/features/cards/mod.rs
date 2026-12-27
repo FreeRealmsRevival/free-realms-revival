@@ -218,7 +218,7 @@ impl Feature for Cards {
             let mut room = ui.window("Card Duelist", Vec2::new(520.0, 260.0));
             let ok = room.bottom(ROW);
             ui.paragraph(room, WHITE, self.gone.as_deref().unwrap_or_default());
-            if ui.button(Rect::around(ok.center(), Vec2::new(160.0, ROW)), "OK") {
+            if ui.main(Rect::around(ok.center(), Vec2::new(160.0, ROW)), "OK") {
                 self.gone = None;
                 game.close(GONE);
             }

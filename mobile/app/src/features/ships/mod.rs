@@ -116,7 +116,7 @@ impl Feature for Ships {
         }
         let Some((_, waited)) = self.waiting else { return };
         let mut place = ui.slot(Edge::Top, Vec2::new(300.0, ROW));
-        ui.hud.rounded(place, 8.0, [0.04, 0.08, 0.15, 0.6]);
+        ui.hud.glass(place, 0.6);
         if ui.button(place.right(80.0), "Stop") {
             self.stop_waiting(game);
         }

@@ -198,7 +198,7 @@ impl Feature for Challenge {
     fn hud(&mut self, game: &mut Game, ui: &mut Ui) {
         let Some(left) = self.left.filter(|_| self.on()) else { return };
         let mut place = ui.slot(Edge::Top, Vec2::new(150.0, if self.next.is_some() { 46.0 } else { 30.0 }));
-        ui.hud.rounded(place, 8.0, [0.04, 0.08, 0.15, 0.6]);
+        ui.hud.glass(place, 0.6);
         let seconds = left.ceil() as u32;
         let color = if left < HURRY_S { RED } else { WHITE };
         ui.line(place.top(30.0), Face::Bold, 22.0, color, &format!("{}:{:02}", seconds / 60, seconds % 60), 0.5);

@@ -7,7 +7,7 @@ use crate::{
     feature::{Entry, Feature, Game},
     features::games::ways,
     fonts::Face,
-    hud::{Color, GOLD, Rect, WHITE},
+    hud::{Color, GOLD, RIM, Rect, WHITE},
     icons::Icon,
     input::{Disc, Mode},
     stage::On,
@@ -162,7 +162,7 @@ impl Map {
         let side = if ui.compact() { 104.0 } else { 150.0 };
         let rect = ui.slot(Edge::TopRight, Vec2::splat(side));
         let look = Look { middle: Vec2::new(game.player.feet.x, game.player.feet.z), metres: SMALL };
-        ui.hud.rounded(Rect { min: rect.min - 2.0, max: rect.max + 2.0 }, 6.0, [0.0, 0.0, 0.0, 0.55]);
+        ui.hud.rounded(rect.shrink(-2.0), 5.0, RIM);
         self.tiles.draw(ui, rect, look);
         let outside = ui.hud.clip.replace(rect);
         for place in &self.places {
@@ -265,7 +265,7 @@ impl Map {
             return;
         }
         foot.left(GAP);
-        ui.line(side.top(26.0), Face::Bold, 16.0, GOLD, &name(place), 0.0);
+        ui.line(side.top(26.0), Face::Title, 18.0, GOLD, &name(place), 0.0);
         let away = Vec3::from(place.at).distance(game.player.feet);
         let mut about = text(place.about).unwrap_or_default();
         if place.kind == Kind::Warpstone {
@@ -276,7 +276,7 @@ impl Map {
         }
         ui.text(side.top(20.0), FAINT, &format!("{away:.0} m away"));
         ui.paragraph(side, WHITE, &about);
-        if ui.button_if(place.travel, foot, "Travel") {
+        if ui.main_if(place.travel, foot, "Travel") {
             game.send(&map::travel(place.id));
             game.close(ATLAS);
         }
@@ -290,7 +290,7 @@ impl Map {
             return;
         }
         stones.sort_by_key(|place| (place.kind == Kind::Unfound, name(place)));
-        ui.line(side.top(24.0), Face::Bold, 16.0, GOLD, "Warpstones", 0.0);
+        ui.line(side.top(24.0), Face::Title, 18.0, GOLD, "Warpstones", 0.0);
         let mut chosen = None;
         ui.list("map.stones", side, stones.len(), ROW, |ui, i, row| {
             let right = if stones[i].kind == Kind::Unfound { "?" } else { "" };

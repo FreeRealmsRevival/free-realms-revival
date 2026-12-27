@@ -156,7 +156,7 @@ impl Rewards {
         if ui.button(row.right(ROW), ">") {
             self.kind[which] = (at + 1) % shown.len();
         }
-        ui.line(row, Face::Bold, 16.0, GOLD, &shown[at].1, 0.5);
+        ui.line(row, Face::Title, 18.0, GOLD, &shown[at].1, 0.5);
         shown[at].0
     }
 
@@ -180,7 +180,7 @@ impl Rewards {
         });
         let one = self.chosen.and_then(|id| shown.iter().find(|one| one.id == id)).or(shown.first());
         if let Some(one) = one {
-            ui.line(body.top(26.0), Face::Bold, 17.0, GOLD, &name(one.name, "Collection"), 0.0);
+            ui.line(body.top(26.0), Face::Title, 18.0, GOLD, &name(one.name, "Collection"), 0.0);
             let about = name(one.about, "");
             ui.paragraph(body.top(ui.measure(body.size().x, &about)), FAINT, &about);
             body.top(GAP);
@@ -258,7 +258,7 @@ impl Rewards {
                 more => format!("{more} things"),
             };
             ui.item(row, (gift.icon > 0).then_some(Icon::Set(gift.icon)).as_ref(), &name(gift.name, "A gift"), &what);
-            if ui.button_if(self.claiming <= 0.0, button, "Take") {
+            if ui.main_if(self.claiming <= 0.0, button, "Take") {
                 taken = Some(i);
             }
         });
@@ -296,7 +296,7 @@ impl Rewards {
                 wish = Some(request);
             }
             row.left(GAP);
-            if ui.button_if(free && letter.claim.is_some(), row.left(third), "Take what is in it") {
+            if ui.main_if(free && letter.claim.is_some(), row.left(third), "Take what is in it") {
                 wish = letter.claim.map(talk::answer);
             }
             row.left(GAP);

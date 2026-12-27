@@ -1329,7 +1329,10 @@ impl App {
         // All of it where there is room; a phone scrolls.
         let rows = entries.len().div_ceil(5) as f32;
         let body = ui.window("Menu", Vec2::new(560.0, 80.0 + rows * 104.0));
-        ui.grid("menu", body, entries.len(), Vec2::new(104.0, 104.0), |ui, i, cell| {
+        // As many across as fit, over the whole width.
+        let room = body.size().x - 8.0;
+        let wide = room / (room / 104.0).floor().max(1.0);
+        ui.grid("menu", body, entries.len(), Vec2::new(wide, 104.0), |ui, i, cell| {
             let (owner, entry) = &entries[i];
             if ui.named_tile(cell.shrink(GAP * 0.5), &entry.icon, entry.label, 20.0, 12.0) {
                 self.desk.screens.close(MENU.owner, MENU.name);
@@ -1614,7 +1617,8 @@ impl App {
         }
         let Some(play) = &self.play else { return };
         if let Some((place, lines)) = self.warning(hud) {
-            hud.rounded(place, 8.0, [0.45, 0.08, 0.05, 0.9]);
+            hud.rounded(place, 10.0, [1.0, 0.75, 0.65, 0.8]);
+            hud.rounded(place.shrink(1.5), 8.5, [0.55, 0.10, 0.06, 1.0]);
             for (line, i) in lines.iter().zip(0u8..) {
                 let at = Vec2::new(place.center().x, place.min.y + 6.0 + WARNING_ROW * (f32::from(i) + 0.5));
                 hud.label(at, Face::Bold, crate::ui::TEXT, WHITE, line);
