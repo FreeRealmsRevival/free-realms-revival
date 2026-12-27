@@ -827,3 +827,39 @@ fn who_gave_up_still_speaks_to_the_whole_group() {
         let _ = std::fs::remove_dir_all(dir);
     }
 }
+
+/// Lukov kept his red name, an empty bar and an X prompt after he was freed: the client holds on to them
+/// through a change of disposition. Who gives up is drawn anew, and nothing after that brings the bar back.
+#[test]
+fn who_gave_up_is_no_enemy_any_more() {
+    let mut fight = dungeon(json!({}));
+    fight["kinds"]["chief"]["behaviour"] = json!({"rules": [
+        {"id": "freed", "when": {"died": {}}, "once": true, "do": [{"yield": {}}]}]});
+    let (dir, engine) = engine_with(&[fight]);
+    let mut rig = TeamRig::enter(&engine, ID, &home(), &[(BRAWLER, 10); 2]).unwrap();
+    rig.wait(300).unwrap();
+    first_room(&mut rig);
+    hold_levers(&mut rig);
+    rig.wait(300).unwrap();
+    let chief = guid(&rig, "chief");
+    let from = [59., 0., 0.];
+    rig.seats[0].at = from;
+    let mut seen = Vec::new();
+    for _ in 0..600 {
+        rig.act(0, |engine, now| engine.attack(chief, from, BRAWLER, 0, now)).unwrap();
+        seen.append(&mut rig.seats[0].replies);
+        rig.step(100).unwrap();
+        seen.append(&mut rig.seats[0].replies);
+    }
+    assert_eq!(health(&rig, "chief"), 0);
+    let about = |p: &Vec<u8>, head: [u8; 4], at: usize| p.starts_with(&head) && p.get(at..at + 8) == Some(&chief.to_le_bytes()[..]);
+    let gone = seen.iter().position(|p| about(p, [35, 0, 3, 0], 6)).expect("the enemy is taken away");
+    let again: Vec<_> = seen.iter().enumerate().filter(|(_, p)| about(p, [35, 0, 2, 0], 4)).collect();
+    let (at, friend) = *again.last().unwrap();
+    assert!(at > gone, "and drawn again after that");
+    assert_eq!(friend[77..81], 1_i32.to_le_bytes(), "as a friend");
+    assert!(!seen[at..].iter().any(|p| about(p, [35, 0, 3, 0], 6)), "who stays");
+    let bar = |p: &Vec<u8>| about(p, [35, 0, 35, 0], 12);
+    assert!(!seen[at..].iter().any(bar), "without a bar");
+    let _ = std::fs::remove_dir_all(dir);
+}

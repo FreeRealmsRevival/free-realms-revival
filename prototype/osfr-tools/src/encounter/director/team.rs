@@ -530,7 +530,12 @@ impl EncounterEngine {
         }
         if state.wipe.is_some() && !self.fight_state.seen.wiping {
             self.fight_state.seen.wiping = true;
-            let line = "Your whole team was knocked out. This room will start over in a moment.";
+            // A kettle lost while everybody stands is no knockout, and the line must not say so.
+            let line = if state.failed && state.down.len() < size {
+                "This room is lost. It will start over in a moment."
+            } else {
+                "Your whole team was knocked out. This room will start over in a moment."
+            };
             out.replies.push(crate::chat::broadcast(line));
         }
         let late = joining && state.room.is_some();
