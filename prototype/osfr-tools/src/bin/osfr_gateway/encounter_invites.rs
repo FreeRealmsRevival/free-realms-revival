@@ -151,10 +151,14 @@ fn answer(
     let Some(row) = membership.invites_mut().live(guid, now_ms).cloned() else {
         return Ok(());
     };
+    let again = membership.arena(row.run).is_some_and(|arena| arena.missed.contains_key(&guid));
+    let no = no_means(row.deadline_ms.saturating_sub(now_ms), again);
+    if !reply.accept && no == No::ToTheOneBefore {
+        return Ok(());
+    }
     if !reply.accept || world.social.ignores_either(guid, row.inviter) {
         membership.invites_mut().answer(guid, now_ms); // The party is not touched.
-        // (R) The client may say no by itself when its countdown ends: that is no answer.
-        if row.deadline_ms.saturating_sub(now_ms) > LAST_MOMENT_MS {
+        if no == No::Meant {
             not_back(membership, row.run, guid);
         }
         return Ok(());
@@ -204,9 +208,32 @@ fn answer(
     Ok(())
 }
 
+/// What a no means. The client may say it by itself when its countdown ends, and the reply does
+/// not say which question it answers: only the time tells.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum No {
+    Meant,
+    /// Nobody answered: a lost member is asked again.
+    TimeUp,
+    /// The question was asked again only now, and stays open.
+    ToTheOneBefore,
+}
+
+fn no_means(left_ms: u64, again: bool) -> No {
+    if again && left_ms > invite::TTL_MS - FIRST_MOMENT_MS {
+        No::ToTheOneBefore
+    } else if left_ms > LAST_MOMENT_MS {
+        No::Meant
+    } else {
+        No::TimeUp
+    }
+}
+
 /// (R) A no this close to the end may be the client's own: from two seconds before its countdown
 /// is over until the server forgets the question.
 const LAST_MOMENT_MS: u64 = 2_000 + invite::LATE_MS;
+/// (R) Nobody reads and answers a question faster than this.
+const FIRST_MOMENT_MS: u64 = 1_500;
 
 /// The question whether they come back into this team dungeon is answered.
 fn not_back(membership: &mut World, run: i32, guid: u64) {
@@ -214,6 +241,17 @@ fn not_back(membership: &mut World, run: i32, guid: u64) {
         arena.back.remove(&guid);
         membership.install_arena(run, arena);
     }
+}
+
+#[cfg(test)]
+#[test]
+fn only_the_time_tells_what_a_no_means() {
+    let all = invite::TTL_MS;
+    assert_eq!(no_means(all - 200, false), No::Meant, "the first question has none before it");
+    assert_eq!(no_means(all - 200, true), No::ToTheOneBefore);
+    assert_eq!(no_means(all - 2_000, true), No::Meant);
+    assert_eq!(no_means(invite::LATE_MS + 1_000, true), No::TimeUp, "just before the countdown's end");
+    assert_eq!(no_means(1_000, false), No::TimeUp, "the answer was on its way");
 }
 
 #[cfg(test)]
