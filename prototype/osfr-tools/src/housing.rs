@@ -317,8 +317,9 @@ pub struct LotSnapshot {
     pub fixtures: Vec<SavedFixture>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub surfaces: BTreeMap<Surface, SurfaceFinish>,
-    /// What grows in the lot's topsoil; `None` until the first seed.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    /// What grows in the lot's topsoil; `None` until the first seed. The save holds it as a note
+    /// (`farm::stow`), because a release up to 0.7.4 refuses a character with a field it lacks.
+    #[serde(skip)]
     pub farm: Option<Farm>,
     #[serde(default)]
     pub permissions: Vec<LotPermission>,

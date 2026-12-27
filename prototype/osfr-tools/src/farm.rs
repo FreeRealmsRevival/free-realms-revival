@@ -4,6 +4,7 @@
 //! `FactoryRanks.txt`); `farm.json` holds what the server needs of them. A growth point is one
 //! second. No clock here: the caller passes the time. The packets (client family 188, dispatcher
 //! 009e9d40) are at the end.
+use crate::gameplay::GameplayState;
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, io, path::Path};
 
@@ -171,6 +172,40 @@ impl Farm {
         *bed = Bed { fallow: true, ..Bed::default() };
         self.farm_points = self.farm_points.saturating_add(crop.harvest.farm_points);
         Some(crop.harvest)
+    }
+}
+
+/// The key of a lot's farm among the notes of a save; the farm itself follows as JSON.
+fn note(lot: u64) -> String {
+    format!("farm:{lot}:")
+}
+
+/// Before a save: write each lot's farm as a note that older releases pass through.
+pub fn stow(game: &mut GameplayState) {
+    let lots = game.housing.iter().flat_map(|housing| &housing.lots);
+    let farms = lots.filter_map(|lot| {
+        let farm = serde_json::to_string(lot.farm.as_ref()?).ok()?;
+        Some((note(lot.lot_guid) + &farm, 1))
+    });
+    let farms: Vec<(String, u32)> = farms.collect();
+    if !farms.is_empty() {
+        game.progression_extras.get_or_insert_default().notes().extend(farms);
+    }
+}
+
+/// After a load: give each lot its farm back. A note that can't be read stays where it is.
+pub fn unstow(game: &mut GameplayState) {
+    let (Some(housing), Some(extras)) = (&mut game.housing, &mut game.progression_extras) else {
+        return;
+    };
+    for lot in &mut housing.lots {
+        let key = note(lot.lot_guid);
+        extras.notes().retain(|saved, _| {
+            let farm = saved.strip_prefix(&key).and_then(|farm| serde_json::from_str(farm).ok());
+            let read = farm.is_some();
+            lot.farm = farm.or(lot.farm.take());
+            !read
+        });
     }
 }
 
