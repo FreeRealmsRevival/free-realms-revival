@@ -35,6 +35,8 @@ const STOP_LIMIT_STARTING: Duration = Duration::from_secs(5);
 /// More crashes than this within the window end the run: something is really wrong.
 const CRASHES: usize = 5;
 const CRASH_WINDOW: Duration = Duration::from_secs(600);
+/// (R) For a start that failed: six that take all their time, and the waits between them, have to fit.
+const START_WINDOW: Duration = Duration::from_secs(7 * START_LIMIT.as_secs());
 /// A log moves to `<name>.log.1` once it is this large.
 const LOG_LIMIT: u64 = 32 * 1024 * 1024;
 /// (R) See `end_silent`.
@@ -280,10 +282,8 @@ impl Supervisor<'_> {
             }
         }
         let server = &mut self.servers[which];
-        server.starting = None;
-        server.crashes.retain(|at| at.elapsed() < CRASH_WINDOW);
-        server.crashes.push(Instant::now());
-        let count = server.crashes.len();
+        let window = if server.starting.take().is_some() { START_WINDOW } else { CRASH_WINDOW };
+        let count = count_crash(&mut server.crashes, Instant::now(), window);
         if count > CRASHES && which > LOGIN {
             say(&format!("It keeps stopping and stays off now. The other worlds go on. What it said last is in {}.", server.log.display()));
             return Ok(());
@@ -506,6 +506,13 @@ impl Drop for Supervisor<'_> {
     fn drop(&mut self) {
         let _ = self.stop();
     }
+}
+
+/// This one included.
+fn count_crash(crashes: &mut Vec<Instant>, now: Instant, window: Duration) -> usize {
+    crashes.retain(|at| now.duration_since(*at) < window);
+    crashes.push(now);
+    crashes.len()
 }
 
 fn plain(which: usize) -> String {
@@ -776,6 +783,16 @@ pub fn stamp(unix: u64) -> String {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn a_server_that_hangs_at_every_start_is_given_up() {
+        let (mut now, mut hangs, mut runs) = (Instant::now(), Vec::new(), Vec::new());
+        for count in 1..=CRASHES + 1 {
+            assert_eq!(count_crash(&mut hangs, now, START_WINDOW), count);
+            assert_eq!(count_crash(&mut runs, now, CRASH_WINDOW), 1, "one that ran so long between its crashes goes on");
+            now += START_LIMIT + Duration::from_secs(1 << (count - 1));
+        }
+    }
 
     #[test]
     fn dates() {
