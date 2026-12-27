@@ -3263,10 +3263,10 @@ pub(super) mod update_popup_tests {
         }];
         let view = frame(&ctx, &mut app, vec![]);
         // Nothing was said about its rules, so nothing is shown.
-        assert!(caption(&view, "The host says: No cheats \u{b7} Fresh start").is_none());
+        assert!(caption(&view, "The host says: No cheats \u{b7} Everyone starts fresh").is_none());
         app.browser[0].rules = Some(osfr_launcher::rules::Rules::usual(false));
         let view = frame(&ctx, &mut app, vec![]);
-        assert!(caption(&view, "The host says: No cheats \u{b7} Fresh start").is_some());
+        assert!(caption(&view, "The host says: No cheats \u{b7} Everyone starts fresh").is_some());
         let name = caption(&view, "Kart Night").unwrap();
         click(&ctx, &mut app, egui::pos2(name.left() - 26.0, name.center().y + 8.0));
         app.browser.clear();

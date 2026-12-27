@@ -850,14 +850,14 @@ fn spoken_lines_go_into_the_lists_of_sounds_and_effects() {
     // Two voices for one text: the second mod is left out, and both are named.
     let both = [pip.clone(), pop];
     let said = dress(&client, &both, Default::default()).unwrap().notes.join(" ");
-    assert!(said.contains("Mod pop was left out: Mod pip has another voice for the text number 7300102"), "{said}");
+    assert!(said.contains("Mod pop wasn't loaded: Mod pip has another voice for the text number 7300102"), "{said}");
     // The server has the same row as the pack.
     let mut server = tables::things(&pip, "pip_").unwrap();
-    assert!(!dress(&client, first, server.clone()).unwrap().notes.join(" ").contains("left out: "));
+    assert!(!dress(&client, first, server.clone()).unwrap().notes.join(" ").contains("wasn't loaded: "));
     // Or that of a newer version: its row counts, and the pack's files go in all the same.
     server.voices[0].ms += 100;
     let done = dress(&client, first, server).unwrap();
-    assert!(done.files == 1 && !done.notes.join(" ").contains("left out: "), "{:?}", done.notes);
+    assert!(done.files == 1 && !done.notes.join(" ").contains("wasn't loaded: "), "{:?}", done.notes);
     // What a mod may not say.
     let problem = || list_of(&scratch).problem.unwrap_or_default();
     fs::remove_dir_all(&both[1]).unwrap();
