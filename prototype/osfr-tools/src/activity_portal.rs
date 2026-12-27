@@ -107,6 +107,28 @@ const SUB_JOIN_ERROR: u8 = 2;
 /// Client `CodeStringMappings.txt` JoinFailedYouAreMissingProfile: "You can't play this minigame
 /// because you don't have the required job."
 pub const MISSING_JOB_TEXT: u32 = 116_214;
+
+/// Where a crafting or gathering job is learned; each of them teaches it (`job_trainers.json`).
+/// Miner is client text 71312. The others follow it (R), with the trainers client texts 140471
+/// (Chef), 119057 (Blacksmith) and 384165 (Postman) name.
+pub fn where_to_learn(job: i32) -> Option<&'static str> {
+    Some(match job {
+        4 => "Visit Felipe in Sanctuary to become a Postman!",
+        14 => "Visit Sorin in Snowhill to become a Miner!",
+        16 => "Visit Smitty in Snowhill to become a Blacksmith!",
+        45 => "Visit Simone in Cobblestone Village to become a Chef!",
+        _ => return None,
+    })
+}
+
+/// A game refused for its job: the client's own alert, which names no job, and a chat line that
+/// says which one it is and where to learn it.
+pub fn missing_job(job: i32) -> Vec<Vec<u8>> {
+    let mut replies = vec![join_error(MISSING_JOB_TEXT)];
+    replies.extend(where_to_learn(job).map(crate::chat::system));
+    replies
+}
+
 const SERVICE_ACTIVITY: u8 = 1;
 const SUB_LIST: u8 = 1;
 const SUB_PLAY: u8 = 2;

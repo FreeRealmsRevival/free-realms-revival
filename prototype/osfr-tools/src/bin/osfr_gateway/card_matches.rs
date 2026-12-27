@@ -8,6 +8,7 @@ use super::{
 };
 use osfr_tools::{
     card_events::{self, Events, wire as events},
+    chat,
     card_game::{Lobby, StarterCard, collection_with},
     card_match::{Duelist, Matches, Rules},
     card_rules::{play::Duels, script::{self, Scripts}},
@@ -17,7 +18,7 @@ use osfr_tools::{
 };
 use serde_json::json;
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet},
     ops::Bound,
     path::{Path, PathBuf},
     sync::Arc,
@@ -54,6 +55,10 @@ pub(super) struct CardMatches {
     next_prizes: i64,
     /// The last account a prize was tried for; the next look goes on after it.
     last_prize: i32,
+    /// Whose collection had no room for a pack. It is tried again when they open their cards anew.
+    no_room: BTreeSet<i32>,
+    /// Whose event coins were refused; they wait like those packs.
+    refused: BTreeSet<i32>,
 }
 
 impl CardMatches {
@@ -110,16 +115,17 @@ impl CardMatches {
             return;
         };
         events.tick(now);
+        // Before the pairing, or the two who brought no deck meet again at once.
+        for account in self.matches.absent() {
+            events.rest(account);
+        }
         let matches = &self.matches;
         let pairs = events.pairs(now, |one| matches.is_free(one), |one, two| matches.may_meet(one, two));
         for pair in pairs {
             if let Some(id) = self.matches.pair(now_ms, pair, events.deck_seconds()) {
-                events.started(id, pair);
+                events.started(now, id, pair);
                 println!("{}", json!({"event":"card_event_match","match":id,"players":pair}));
             }
-        }
-        for account in self.matches.absent() {
-            events.rest(account);
         }
     }
 }
@@ -194,7 +200,8 @@ fn rules(folder: Option<&Path>) -> Option<Arc<dyn Rules>> {
 impl Server {
     /// Once a minute, whether or not this server has a card game now.
     pub(super) fn poll_card_people(&mut self, now_ms: u64) {
-        if self.card_people.at_ms.is_some_and(|at| now_ms.saturating_sub(at) < PEOPLE_EVERY_MS) {
+        // Another copy of the world has the book in its memory.
+        if !osfr_tools::playing::is_first() || self.card_people.at_ms.is_some_and(|at| now_ms.saturating_sub(at) < PEOPLE_EVERY_MS) {
             return;
         }
         self.card_people.at_ms = Some(now_ms);
@@ -230,6 +237,8 @@ impl Server {
                 card.matches.here.insert(account, window);
             } else {
                 card.matches.matches.leave(now_ms, account);
+                card.matches.no_room.remove(&account);
+                card.matches.refused.remove(&account);
                 if let Some((events, _)) = &mut card.matches.events {
                     events.leave(account);
                 }
@@ -298,7 +307,9 @@ impl Server {
             if let (Some(spheres), Some((events, _))) = (over.event, &mut card.matches.events) {
                 let (match_id, players, winner, broken) =
                     (over.match_id, over.players, over.winner, over.broken);
-                events.finished(now, &card_events::Outcome { match_id, players, spheres, winner, broken });
+                let played = over.loss.is_none();
+                let over = card_events::Outcome { match_id, players, spheres, winner, played, broken };
+                events.finished(now, &over);
             }
             println!(
                 "{}",
@@ -338,33 +349,46 @@ impl Server {
             println!("{}", json!({"event":"card_events_save_failed","reason":error.to_string()}));
             return;
         }
-        let turn = next_owed(&matches.here, matches.last_prize, |account| events.owed(account).is_some());
+        let turn = next_owed(&matches.here, matches.last_prize, |account| {
+            !matches.refused.contains(&account)
+                && events.owed(account, matches.no_room.contains(&account)).is_some()
+        });
         if turn.len() == PRIZES_AT_ONCE {
             matches.next_prizes = now + 1;
         }
         for (account, window) in turn {
             matches.last_prize = account;
-            if let Some(prize) = events.owed(account).cloned()
-                && self.pay_card_event(window, &prize)
-            {
-                events.paid(account);
+            let Some(prize) = events.owed(account, matches.no_room.contains(&account)).cloned() else {
+                continue;
+            };
+            match self.pay_card_event(window, &prize) {
+                Some(true) => events.paid(account, &prize),
+                Some(false) => {
+                    let waiting = if prize.coins > 0 { &mut matches.refused } else { &mut matches.no_room };
+                    waiting.insert(account);
+                }
+                None => {}
             }
         }
     }
 
-    /// Pays one prize, staged like a duel's. False when it could not be saved; it is tried again.
-    fn pay_card_event(&mut self, window: CardWindow, prize: &card_events::Prize) -> bool {
+    /// Pays one prize, staged like a duel's: whether the player could take it. `None` when it could not be
+    /// saved; it is tried again.
+    fn pay_card_event(&mut self, window: CardWindow, prize: &card_events::Prize) -> Option<bool> {
         let character = window.character;
-        let Some(session) = self.card_session(window) else {
-            return false;
-        };
+        let session = self.card_session(window)?;
         let mut staged = session.gateway.clone();
-        let Some(Ok(out)) = staged.gameplay_mut().map(|game| game.pay_card_event(character, prize)) else {
-            return false;
+        let out = match staged.gameplay_mut()?.pay_card_event(character, prize).ok()? {
+            Ok(out) => out,
+            Err(why) => {
+                // The prize stays owed, whether or not this line arrives.
+                let _ = session.queue_shared_message(&wrap_application(&chat::system(why)));
+                return Some(false);
+            }
         };
         if out.changed && save(&session.state_path, &staged.snapshot()).is_err() {
             println!("{}", json!({"event":"card_event_prize_save_failed","character":character}));
-            return false;
+            return None;
         }
         session.gateway = staged;
         for reply in out.replies {
@@ -376,10 +400,10 @@ impl Server {
             "{}",
             json!({
                 "event":"card_event_prize","character":character,"session":prize.session,
-                "place":prize.place,"coins":prize.coins
+                "place":prize.place,"coins":prize.coins,"pack":prize.pack
             })
         );
-        true
+        Some(true)
     }
 
     /// The player behind a window, or `None` while the server does not know their character.
@@ -407,6 +431,42 @@ impl Server {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use osfr_tools::{card_match::{Game, Seed}, card_service::member_join};
+
+    /// No game is dealt here.
+    struct NoGame;
+    impl Rules for NoGame {
+        fn unplayable(&self, _: &[i32]) -> Vec<String> {
+            Vec::new()
+        }
+        fn deal(&self, _: [Vec<i32>; 2], _: [i32; 2], _: i32, _: Seed) -> Box<dyn Game> {
+            unreachable!()
+        }
+    }
+
+    #[test]
+    fn two_who_brought_no_deck_are_not_paired_again() {
+        let timetable = serde_json::from_value(json!({
+            "utc_offset_minutes": 0, "first_start_minutes": 0, "length_minutes": 1440, "pause_minutes": 0,
+            "per_day": 1, "pairing_seconds": 1, "deck_seconds": 60, "place_coins": [], "taking_part_coins": 0,
+            "winner_pack": 0
+        }));
+        let mut card = CardMatches {
+            matches: Matches::new(Some(Arc::new(NoGame)), Default::default(), CASUAL_GROUP),
+            events: Some((Events::new(timetable.unwrap()), PathBuf::new())),
+            ..CardMatches::default()
+        };
+        const START: i64 = 1_798_329_600;
+        for account in [1, 2] {
+            card.matches.enter(0, Duelist { account, ..Duelist::default() });
+            assert!(card.for_events(START, account, "", &member_join(0, events::GROUP, 1, "")));
+        }
+        for second in 0..=70 {
+            card.matches.tick(second * 1_000);
+            card.run_events(START + i64::try_from(second).unwrap(), second * 1_000);
+            assert_eq!(card.matches.is_free(1), second >= 60, "{second}");
+        }
+    }
 
     #[test]
     fn prizes_go_round_so_that_failing_saves_hold_up_nobody() {

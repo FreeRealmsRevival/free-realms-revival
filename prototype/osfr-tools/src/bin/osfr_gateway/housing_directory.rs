@@ -376,6 +376,20 @@ pub(super) fn route(
         starred = [*name, *description, *keywords].map(osfr_tools::name_filter::star);
         [*name, *description, *keywords] = starred.each_ref().map(String::as_str);
     }
+    // Copies of this world change the same file. Who only looks needs no lock: the file is always replaced whole.
+    let _copies = if matches!(request, Request::Publish { .. } | Request::Remove { .. } | Request::Vote { .. }) {
+        match osfr_tools::playing::alone("houses") {
+            Ok(lock) => lock,
+            Err(error) => {
+                event(json!({"event": "housing_directory_busy", "reason": error.to_string()}));
+                let line = "The list of houses is busy right now, so nothing was changed. Please try again.";
+                me.queue_shared_message(&wrap_application(&osfr_tools::chat::system(line)))?;
+                return Ok(true);
+            }
+        }
+    } else {
+        None
+    };
     let mut directory = match load(&options.state) {
         Ok(directory) => directory,
         Err(error) => {

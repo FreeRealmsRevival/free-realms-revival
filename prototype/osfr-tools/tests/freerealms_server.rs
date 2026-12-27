@@ -737,6 +737,33 @@ fn a_killed_server_comes_back_and_a_killed_supervisor_leaves_nothing() {
 }
 
 #[test]
+fn two_worlds_run_beside_one_login_and_go_back_to_one() {
+    let host = Host::new("worlds");
+    host.setup();
+    let settings = || fs::read_to_string(host.data.join("server.conf")).unwrap();
+    let before = settings();
+    assert!(!before.contains("worlds"), "an older version refuses a setting it does not know");
+    let port = host.ports[0] + 5_000;
+    let two = format!("{before}\nworlds = 2\nworlds_port = {port}\n");
+    fs::write(host.data.join("server.conf"), &two).unwrap();
+    if std::thread::available_parallelism().unwrap().get() <= 16 {
+        assert!(host.refused(&["setup", "--yes", "--worlds", "16"]).contains("processor cores"));
+        assert_eq!(settings(), two);
+    }
+    let mut run = host.start();
+    assert!(UdpSocket::bind(("127.0.0.1", port)).is_err(), "world 2 listens");
+    host.until("the report of world 2", || host.ok(&["status"]).contains("World 2       0 of "));
+    host.ok(&["stop"]);
+    assert!(run.0.wait().unwrap().success(), "{}", host.said());
+    assert!(host.ports_are_free() && UdpSocket::bind(("127.0.0.1", port)).is_ok());
+    host.ok(&["setup", "--yes", "--worlds", "1"]);
+    assert_eq!(settings(), before);
+    let mut alone = host.start();
+    host.ok(&["stop"]);
+    assert!(alone.0.wait().unwrap().success());
+}
+
+#[test]
 fn invited_names_take_effect_while_the_server_runs() {
     let host = Host::new("invite");
     host.setup();

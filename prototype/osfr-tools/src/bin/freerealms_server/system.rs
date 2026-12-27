@@ -367,6 +367,15 @@ mod imp {
     }
 }
 
+/// The memory of this computer, or of the container this runs in. Only Linux says so without help.
+pub fn memory_mb() -> Option<u64> {
+    let read = |path: &str| std::fs::read_to_string(path).ok();
+    let meminfo = read("/proc/meminfo")?;
+    let total: u64 = meminfo.lines().find_map(|line| line.strip_prefix("MemTotal:"))?.split_whitespace().next()?.parse().ok()?;
+    let limit = read("/sys/fs/cgroup/memory.max").and_then(|text| text.trim().parse::<u64>().ok());
+    Some((total / 1024).min(limit.map_or(u64::MAX, |bytes| bytes / (1024 * 1024))))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

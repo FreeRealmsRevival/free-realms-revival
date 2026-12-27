@@ -47,9 +47,14 @@ const FILES: [&str; 16] = [
     "redeem-codes.json",
     "shop-stock.json",
 ];
-/// Folders with a file for each account or character, by number.
-const NUMBERED: [(&str, &[&str]); 3] =
-    [("characters", &["json", "social.json", "chat.json"]), ("gifts", &["json"]), ("mail", &["json"])];
+/// Folders with a file for each account or character, by number. No server writes `house-a` to `house-c`
+/// yet: they are for the pieces of a house that don't fit in the save, and a device that meets them first
+/// must not stop.
+const NUMBERED: [(&str, &[&str]); 3] = [
+    ("characters", &["json", "social.json", "chat.json", "house-a.json", "house-b.json", "house-c.json"]),
+    ("gifts", &["json"]),
+    ("mail", &["json"]),
+];
 /// Of the accounts file. `login_name_hash` and `public_keys` are those of the other players of a world that a
 /// PC hosted: without them nobody but the owner could log in there again. Neither is a secret.
 const DOCUMENT: [&str; 2] = ["schema_version", "store"];
@@ -306,7 +311,7 @@ mod tests {
         // What a mod brings to the players, and a note in the content made from mods.
         "clothing.json", "de_de.json", "en_us.json", "es_es.json", "fr_fr.json", "images.json", "models.json", "voices.json", "mods-room.json",
         // Stay behind, or stop a world from being read (`snapshot::kind`).
-        "packs.json", "places.json", "world-format.json", "claim-undo.json", "{target}-{stamp}.json", "{game}.json",
+        "packs.json", "places.json", "places-{copy}.json", "world-format.json", "claim-undo.json", "{target}-{stamp}.json", "{game}.json",
         // Made by tests.
         "a-character.json", "b-character.json", "blocked.json", "character-{guid}.json", "character-{id}.json",
         "legacy-identity-v1.json", "movie_harvesting.json", "pets-save-with-pets.json", "quest_giver_258.json",
@@ -318,6 +323,19 @@ mod tests {
         for entry in fs::read_dir(folder).unwrap() {
             let path = entry.unwrap().path();
             if path.is_dir() { each(&path, see) } else { see(&path) }
+        }
+    }
+
+    /// The save names the one of the three that counts, so all of them go along or none.
+    #[test]
+    fn the_rest_of_a_large_house_goes_with_its_save() {
+        for name in ["house-a", "house-b", "house-c"] {
+            let path = format!("characters/12.{name}.json");
+            assert!(listed(&path), "{path}");
+            assert_eq!(crate::snapshot::kind(&path), crate::snapshot::Kind::Progress, "{path}");
+        }
+        for path in ["characters/12.house-d.json", "characters/house-a.json", "gifts/12.house-a.json"] {
+            assert!(!listed(path), "{path}");
         }
     }
 
@@ -339,7 +357,7 @@ mod tests {
             }
         });
         let sealed = |name: &str| {
-            let numbered = name.replace("{guid}", "1").replace("{account}", "1");
+            let numbered = name.replace("{guid}", "1").replace("{account}", "1").replace("{character}", "1");
             let places = ["", "character.", "characters/", "characters/1.", "gifts/", "mail/"];
             places.iter().any(|place| listed(&format!("{place}{numbered}")))
         };

@@ -99,6 +99,7 @@ pub fn record(dir: &Path, row: &Row) -> io::Result<()> {
     }
     line.push(b'\n');
     let _writer = WRITER.lock().unwrap_or_else(PoisonError::into_inner);
+    let _copies = crate::playing::alone("audit")?;
     fs::create_dir_all(dir)?;
     let (number, mut bytes) = match segments(dir)?.last() {
         Some(&number) => {

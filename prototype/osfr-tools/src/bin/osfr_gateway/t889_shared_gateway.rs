@@ -681,14 +681,26 @@ fn two_clients_start_one_derby_from_the_lobby() {
     assert!(!table.server.world.tables.contains_key(&id), "the last driver out closes the match");
 }
 
-/// A room whose only driver never registers: the start times out on them in the real room tick,
-/// the settled match leaves the World, and the driver's own next tick takes them out of the game
-/// and the seat.
-#[test]
-fn a_start_that_times_out_on_its_only_driver_leaves_no_table_and_frees_them() {
-    let Some(mut table) = table("t889-derby-timeout", MAD_JACK_AT, [BRAWLER, BRAWLER]) else {
-        return;
-    };
+/// One driver alone in a derby room, in the arena with the match offered and started, its race not
+/// yet begun: the table, the room and the client's own quit.
+fn start_a_derby_alone(tag: &str) -> Option<(Table, u32, Vec<u8>)> {
+    let (mut table, room) = zone_to_a_derby_alone(tag)?;
+    let loaded = load_scene(&mut table, 0, 8_400);
+    let offer = loaded.iter().find(|r| r.starts_with(&[39, 0, 16])).expect("the offer on load");
+    let quit = [&[39, 0, 6], &offer[3..7], &[255; 8]].concat();
+    assert!(derby_active(&table));
+    Some((table, room, quit))
+}
+
+fn load_scene(table: &mut Table, index: usize, now: u64) -> Vec<Vec<u8>> {
+    let mut loaded = table.exchange_complete(index, &[13, 0], now);
+    loaded.extend(table.exchange_complete(index, &[10, 0], now + 1));
+    loaded
+}
+
+/// A room of one, its match begun and its driver on the way into the arena.
+fn zone_to_a_derby_alone(tag: &str) -> Option<(Table, u32)> {
+    let mut table = table(tag, MAD_JACK_AT, [BRAWLER, BRAWLER])?;
     let id = table.server.sessions[&table.keys[0]].id;
     let name = SocialName::new("Alpha", "Tester").unwrap();
     let identity = SocialIdentity { account_id: 10_001, character_guid: 1, name };
@@ -703,11 +715,27 @@ fn a_start_that_times_out_on_its_only_driver_leaves_no_table_and_frees_them() {
     room_routing::tick(&mut table.server, 8_300);
     tick_client(&mut table, 0, 8_350);
     table.drain(0, 8_350);
-    table.send(0, &[13, 0], 8_400);
-    table.send(0, &[10, 0], 8_401);
-    let gateway = |table: &Table| table.server.sessions[&table.keys[0]].gateway.clone();
-    assert!(gateway(&table).gameplay().unwrap().derby_active());
+    Some((table, room))
+}
 
+fn derby_active(table: &Table) -> bool {
+    table.server.sessions[&table.keys[0]].gateway.gameplay().unwrap().derby_active()
+}
+
+/// A started game without results: 39/19 alone left the world without bars, so the client's own
+/// way out follows it.
+fn closed_with_the_bars(out: &[Vec<u8>]) -> bool {
+    let bars = osfr_tools::base_ui::execute_script("MiniGameHandler.EncounterCancelled", &[]).unwrap();
+    let removed = out.iter().position(|reply| reply.starts_with(&[39, 0, 19]));
+    removed.is_some() && removed < out.iter().position(|reply| *reply == bars)
+}
+
+/// A room whose only driver never registers: the start times out on them in the real room tick,
+/// the settled match leaves the World, and the driver's own next tick takes them out of the game
+/// and the seat.
+#[test]
+fn a_start_that_times_out_on_its_only_driver_leaves_no_table_and_frees_them() {
+    let Some((mut table, room, _)) = start_a_derby_alone("t889-derby-timeout") else { return };
     room_routing::tick(&mut table.server, 8_500);
     assert!(table.server.world.tables.contains_key(&room), "inside the deadline");
     room_routing::tick(&mut table.server, 8_500 + 120_000);
@@ -715,10 +743,70 @@ fn a_start_that_times_out_on_its_only_driver_leaves_no_table_and_frees_them() {
     assert!(table.server.world.rooms.room(room).is_none(), "and its room");
 
     tick_client(&mut table, 0, 129_000);
-    let out = table.drain(0, 129_000);
-    assert!(out.iter().any(|reply| reply.starts_with(&[39, 0, 19])), "the client's game goes");
-    assert!(!gateway(&table).gameplay().unwrap().derby_active(), "the driver is out");
-    assert_eq!(gateway(&table).hosted_table(), None);
+    assert!(closed_with_the_bars(&table.drain(0, 129_000)), "the client's game goes");
+    assert!(!derby_active(&table), "the driver is out");
+    assert_eq!(table.server.sessions[&table.keys[0]].gateway.hosted_table(), None);
+}
+
+/// The exit bar is up during the countdown too, before there is a race to forfeit.
+#[test]
+fn a_derby_left_before_its_race_gives_the_bars_back() {
+    let Some((mut table, _, quit)) = start_a_derby_alone("t889-derby-countdown") else { return };
+    assert!(closed_with_the_bars(&table.send(0, &quit, 8_450)));
+    assert!(!derby_active(&table), "the driver is out");
+}
+
+/// The seat went while the arena loaded: an offer and its removal in one breath left the client
+/// half in the game, so neither is sent.
+#[test]
+fn a_seat_lost_in_the_load_sends_no_game() {
+    let family39 = |replies: &[Vec<u8>]| replies.iter().any(|p| p.starts_with(&[39, 0]));
+    // Past the start's time, and in its last moments.
+    let over = 8_500 + 120_000;
+    for (tag, arrived) in [("t889-derby-slow", over + 500), ("t889-derby-brink", over - 3_000)] {
+        let Some((mut derby, _)) = zone_to_a_derby_alone(tag) else { return };
+        room_routing::tick(&mut derby.server, 8_500);
+        room_routing::tick(&mut derby.server, arrived.min(over));
+        assert!(!family39(&load_scene(&mut derby, 0, arrived)), "{tag}");
+        room_routing::tick(&mut derby.server, over);
+        tick_client(&mut derby, 0, over + 600);
+        assert!(!family39(&derby.drain(0, over + 600)), "{tag}");
+        assert!(!derby_active(&derby), "{tag}");
+    }
+
+    // Pirate's Plunder, with the other player in the arena or both slow: whoever keeps the seat has
+    // a whole start screen.
+    for (tag, other, waited, offered) in [
+        ("t889-pirates-slow", 100, 30_000, false),
+        ("t889-pirates-brink", 100, 19_000, true),
+        ("t889-pirates-both", 29_000, 30_000, true),
+    ] {
+        let Some(mut table) = table(tag, MAD_JACK_AT, [BRAWLER; 2]) else { return };
+        let formed = form_a_pirates_match(&mut table);
+        for index in 0..2 {
+            tick_client(&mut table, index, formed + 50);
+            table.drain(index, formed + 50);
+        }
+        load_scene(&mut table, 0, formed + other);
+        let arrived = formed + waited;
+        let mut heard = load_scene(&mut table, 1, arrived);
+        if offered {
+            assert!(heard.iter().any(|p| p.starts_with(&[39, 0, 16])), "{tag}");
+            for now in (arrived + 500..arrived + 14_500).step_by(500) {
+                tick_client(&mut table, 1, now);
+                assert!(!family39(&table.drain(1, now)), "{tag}: taken away early");
+            }
+            continue;
+        }
+        let line = b"The match started without you.";
+        assert!(heard.iter().any(|p| p.windows(line.len()).any(|w| w == line.as_slice())), "told why");
+        for now in (arrived + 50..arrived + 5_000).step_by(50) {
+            tick_client(&mut table, 1, now);
+            heard.extend(table.drain(1, now));
+        }
+        assert!(!family39(&heard), "{tag}");
+        assert!(table.server.sessions[&table.keys[1]].gateway.hosted_table().is_none(), "home");
+    }
 }
 
 /// A client's UpdateShipPhysics (94/16, 113 bytes after the header): its ship at `at`, bow north,
@@ -966,6 +1054,79 @@ fn sail_one_pirates_match<const N: usize>(tag: &str) {
         let Some(osfr_tools::hosted_table::HostedTable::Pirates(game)) = table.server.world.tables.get(&id) else { panic!("still on end screen") };
         assert!(!game.fleet.sailor(index as u64 + 1).unwrap().settled, "forfeit cannot settle");
     }
+}
+
+/// Two players line up and the World seats them; when.
+fn form_a_pirates_match(table: &mut Table) -> u64 {
+    for index in 0..2 {
+        let (guid, id) = (index as u64 + 1, table.server.sessions[&table.keys[index]].id);
+        table.server.world.active_sessions.insert(guid, id);
+        table.server.world.joined.insert(id);
+        let joined = table.send(index, &test_support::portal_play(1059), 2_000);
+        assert!(joined.iter().any(|p| p.starts_with(&[141, 0, 4, 0])), "in line");
+    }
+    let formed = 60_000;
+    room_routing::tick(&mut table.server, formed);
+    formed
+}
+
+/// Two players the World seated in one match; the first pressed Go, the second never did. Up to
+/// the tick that gives the second's seat away: what they were told, and the Go they did not send.
+fn lose_a_pirates_seat(table: &mut Table) -> (Vec<Vec<u8>>, Vec<u8>, u64) {
+    let formed = form_a_pirates_match(table);
+    let mut go = Vec::new();
+    for index in 0..2 {
+        tick_client(table, index, formed + 50);
+        table.drain(index, formed + 50);
+        let loaded = load_scene(table, index, formed + 100);
+        let offer = loaded.iter().find(|r| r.starts_with(&[39, 0, 16])).expect("the offer on load");
+        go = [&[39, 0, 5], &offer[3..7], &[255; 8]].concat();
+        if index == 0 {
+            table.exchange_complete(0, &go, formed + 200);
+        }
+    }
+    for now in (formed + 500..formed + 120_000).step_by(500) {
+        tick_client(table, 0, now);
+        tick_client(table, 1, now);
+        let heard = table.drain(1, now);
+        if heard.iter().any(|p| p.starts_with(&[39, 0, 19])) {
+            return (heard, go, now);
+        }
+    }
+    panic!("the seat was never lost");
+}
+
+/// The match goes on without a player who never pressed Go. 39/19 alone left their start card open
+/// over a world without bars, so the client's own close and its bars come first.
+#[test]
+fn a_lost_pirates_seat_closes_the_start_card() {
+    let Some(mut table) = table("t889-pirates-lost", MAD_JACK_AT, [BRAWLER; 2]) else { return };
+    let (heard, _, lost) = lose_a_pirates_seat(&mut table);
+    let script = |name| osfr_tools::base_ui::execute_script(name, &[]).unwrap();
+    let at = |packet: &[u8]| heard.iter().position(|p| p.starts_with(packet)).expect("sent");
+    let hide = at(&script("MinigameStartScreen.Hide"));
+    let bars = at(&script("MiniGameHandler.EncounterCancelled"));
+    assert!(hide < bars && bars < at(&[39, 0, 19]));
+    tick_client(&mut table, 1, lost + 5_000);
+    assert!(table.server.sessions[&table.keys[1]].gateway.hosted_table().is_none(), "home");
+}
+
+/// A Go that crossed the lost seat on the wire starts nothing, in the arena or back in the world,
+/// and the player can line up again.
+#[test]
+fn a_go_after_the_lost_pirates_seat_starts_nothing() {
+    let Some(mut table) = table("t889-pirates-late", MAD_JACK_AT, [BRAWLER; 2]) else { return };
+    let (_, go, lost) = lose_a_pirates_seat(&mut table);
+    let starts = |replies: &[Vec<u8>]| {
+        replies.iter().any(|p| p.starts_with(&[39, 0, 17]) || p.starts_with(&[94, 0, 9, 0]))
+    };
+    assert!(!starts(&table.send(1, &go, lost + 50)));
+    tick_client(&mut table, 1, lost + 5_000);
+    table.exchange_complete(1, &[13, 0], lost + 5_100);
+    table.exchange_complete(1, &[10, 0], lost + 5_101);
+    assert!(!starts(&table.send(1, &go, lost + 5_200)));
+    let again = table.send(1, &test_support::portal_play(1059), lost + 6_000);
+    assert!(again.iter().any(|p| p.starts_with(&[141, 0, 4, 0])), "in line again");
 }
 
 /// Escape on a battle's start screen sends 41/124 (`00938fe0`) at once; X sends 26/42 first and

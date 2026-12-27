@@ -182,6 +182,11 @@ clocks = [[-162, 20.24, -205], [-138, 22.57, -204], [-163, 24.3, -230], [-143, 1
 minutes = [[-38, 7.35, -238], [-52, 8.87, -240], [-27, 8.46, -212], [-48, 8.44, -204], [-38, 8.4, -190], [-28, 7.81, -232]]
 points = {
     "levers": levers, "clocks": clocks,
+    # Guard Reli's way: on the floor, and at least 2.5 m from every wall.
+    "way_down": [[14, 17.15, -122], [10.5, 22.3, -132.5], [10.5, 23.01, -136], [5, 22.34, -141.5], [-7, 23.08, -157],
+                 [-7, 22.74, -167], [-7, 20.54, -173], [-6.5, 15.73, -182.5], [-6.5, 11.85, -189.5], [-6.5, 9.84, -200.5],
+                 [-6.5, 11.26, -207.5], [-1, 13.25, -222.5], [1.5, 13.89, -228.5], [1.5, 14.09, -239.5], [-3, 14.33, -244],
+                 [-13, 11.25, -244]],
     # 1. the entrance bay
     "hall": [[-20, 20.84, -125]],
     "north": [[-31, 19.74, -135], [-15, 21.06, -133], [-20, 20.84, -125]],
@@ -220,9 +225,9 @@ waves = [
     wave("hall_3", after("hall_2", 1), [("wheel", 3, "sides"), ("copy", 2, "north")], or_after_ms=40000),
     wave("winding", manual, [("wheel", 3, "sides")], repeat={"times": 5, "every_ms": 600000}),
     wave("walk_1", manual, [("wheel", 3, "walk_1"), ("imp", 1, "walk_1")]),
-    wave("walk_2", after("walk_1", 1), [("wheel", 2, "walk_2"), ("copy", 2, "walk_2")]),
-    wave("walk_3", after("walk_2", 1), [("wheel", 4, "walk_3"), ("imp", 2, "walk_3")]),
-    wave("walk_4", after("walk_3", 1), [("copy", 3, "walk_4"), ("imp", 1, "walk_4")]),
+    wave("walk_2", manual, [("wheel", 2, "walk_2"), ("copy", 2, "walk_2")]),
+    wave("walk_3", manual, [("wheel", 4, "walk_3"), ("imp", 2, "walk_3")]),
+    wave("walk_4", manual, [("copy", 3, "walk_4"), ("imp", 1, "walk_4")]),
     wave("copies", manual, [("copy", 4, "copies")], repeat={"times": 2, "every_ms": 600000}),
     wave("heights", manual, [("wheel", 3, "heights_in"), ("imp", 1, "heights_out")], repeat={"times": 4, "every_ms": 600000}),
     wave("seed_south", manual, [("nibbler", 3, "from_south"), ("imp", 1, "from_south")], repeat={"times": 6, "every_ms": 600000}),
@@ -244,9 +249,16 @@ objectives = [
     {"id": "posts", "kind": "hold", "text_id": t("Stand at the Seal Stones together"), "target": {"point": "posts"}, "primary": True},
     {"id": "clerk", "kind": "defeat", "text_id": t("Defeat the Elite Gloam Construct"), "target": {"actor": "clerk"}, "primary": True,
      "checkpoint": {"at": [2, 14.18, -100], "heading": [0.7, 0, -0.7]}},
-    {"id": "pim", "kind": "escort", "text_id": t("Lead Guard Reli down to the basin"), "target": {"actor": "pim"}, "to": "corner",
-     "speed": 6.0, "radius": 6.0, "primary": True, "follow_text_id": t("I'll show you the way under the palace. You go first, please."),
-     "delivered_text_id": t("This is as far as I go. Someone has to guard the way back."),
+]
+# Her two lines keep their numbers: the recorded voices go by them.
+lead_reli = [t(line) for line in ("Lead Guard Reli down to the basin", "I'll show you the way under the palace. Stay close to me, please.",
+                                  "This is as far as I go. Someone has to guard the way back.")]
+objectives += [
+    {"id": "pim", "kind": "escort", "text_id": lead_reli[0], "target": {"actor": "pim"},
+     # A fixed way: behind a leader she got stuck at the first corner. She stands until somebody asks her ("ask"),
+     # and waits whenever nobody is near.
+     "route": "way_down", "speed": 6.0, "follow_m": 30, "primary": True,
+     "stops": {"1": {"signal": "asked", "blocked_by": "actor:not_asked"}},
      "checkpoint": {"at": [-14, 10.6, -243], "heading": [-1, 0, 0]}},
     {"id": "minutes", "kind": "destroy", "text_id": t("Collect the splinters of the seal in the basin"), "target": {"definition": "minute"},
      "count": len(minutes), "primary": True},
@@ -277,11 +289,20 @@ script = [
     {"id": "clerk_out", "when": {"objective_done": {"id": "clerk"}}, "once": True, "do": [
         rest("rest_hall"), {"phase": {"n": 1}},
         tell("Take a breath, and pick up the hearts down here.", wait=1500),
-        tell("Talk to me when you're ready. I'll follow whoever asks.", wait=6500)]},
+        tell("Talk to me when you're ready to go down.", wait=6500)]},
+    # "not_asked" is never seen: it only holds her back, and goes the moment it comes.
+    {"id": "ask", "when": {"talked": {"tag": "actor:pim"}}, "if": [{"phase": 1}], "once": True, "do": [
+        {"wake": {"tag": "actor:not_asked"}}, {"leave": {}, "on": "actor:not_asked"}]},
+    {"id": "asked", "when": {"signal": {"name": "asked"}}, "once": True, "do": [
+        tell("I'll show you the way under the palace. Stay close to me, please."), {"spawn_wave": {"id": "walk_1"}, "wait_ms": 1500}]},
     {"id": "walk", "when": {"player_within": {"point": "walk_1", "m": 22}}, "if": [{"phase": 1}], "once": True, "do": [
         {"spawn_wave": {"id": "walk_1"}}]},
+    # Only while she is on her way: a group that ran past the fights gets no more of them once she is there.
+    *({"id": f"walk_{n}", "when": after(f"walk_{n - 1}", 1), "if": [{"phase": 1}], "once": True, "do": [
+        {"spawn_wave": {"id": f"walk_{n}"}}]} for n in (2, 3, 4)),
     {"id": "down", "when": {"objective_done": {"id": "pim"}}, "once": True, "do": [
-        rest("rest_corner"),
+        {"phase": {"n": 0}}, rest("rest_corner"),
+        tell("This is as far as I go. Someone has to guard the way back."),
         tell("Pick up the hearts here. Six splinters of the seal are down in the basin.", wait=1500),
         tell("You can't hurt the big one yet! One of you lead it away. The rest, splinters!", wait=6500),
         {"phase": {"n": 6}}]},
@@ -333,7 +354,8 @@ for when, least, more in [
     (after("hall_1", 1), 4, "hall_4"), (after("hall_2", 3), 7, "hall_7"),
     (after("walk_1", 1), 4, "walk_2_4"), (after("walk_2", 1), 7, "walk_3_7"),
 ]:
-    script.append({"id": f"more_{more}", "when": when, "if": [{"players": {"min": least, "max": 10}}], "once": True,
+    walking = [{"phase": 1}] if more.startswith("walk") else []
+    script.append({"id": f"more_{more}", "when": when, "if": [*walking, {"players": {"min": least, "max": 10}}], "once": True,
                    "do": [{"spawn_wave": {"id": more}}]})
 for goal, gone in [("hand", ("heights", "heights_4")), ("seed", ("seed_south", "seed_west", "seed_4", "seed_7")),
                    ("council", ("copies", "copies_4", "copies_7", "backwards")), ("posts", ("winding", "hall_4", "hall_7")), ("pim", [f"walk_{n}" for n in ("1", "2", "3", "4", "2_4", "3_7")])]:
@@ -375,6 +397,7 @@ fight = {
     "actors": {
         "pim": {"definition": "pim", "at": [14, 17.15, -122], "heading": 0},
         "corner": {"definition": "corner", "at": [-16, 9.93, -244]},
+        "not_asked": {"definition": "corner", "at": [-16, 9.93, -244], "dormant": True},
         "clerk": {"definition": "clerk", "at": [-20, 20.84, -125], "heading": 0.4, "boss": True, "dormant": True},
         "boss": {"definition": "boss", "at": [-150, 19.59, -213], "heading": 1.6, "boss": True, "dormant": True},
         "hand": {"definition": "hand", "at": [-38, 7.38, -212], "heading": 1.6, "boss": True, "dormant": True},

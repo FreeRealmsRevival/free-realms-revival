@@ -252,6 +252,12 @@ impl Shipped {
         chain
     }
 
+    /// The calendar visit `quest` comes with, if it is tagged with one.
+    fn visit(&self, calendar: &osfr_tools::event_calendar::EventCalendar, quest: u32) -> Option<&str> {
+        let (_, key) = self.engine.event_quests().find(|(id, _)| *id == quest)?;
+        calendar.keys().all(|event| event != key).then_some(key)
+    }
+
     /// `base` after completing every chain of `quests` (one job), with that job
     /// active at their highest level. Also returns the disabled (historical)
     /// prerequisites it seeded, by quest.
@@ -355,10 +361,17 @@ impl Shipped {
             let on = Some(osfr_tools::event_calendar::Mode::On);
             osfr_tools::event_calendar::write_override(&live, key, on).unwrap();
         }
+        let mut areas = osfr_tools::client_areas::ClientAreas::load(&content_dir()).unwrap();
+        let on = osfr_tools::event_calendar::Mode::On;
+        areas.set_hand_modes(calendar.keys().map(|key| (key.to_owned(), on)).collect());
         let mut layers = BTreeMap::<_, Vec<u32>>::new();
         for &quest in quests {
             let record = &self.records[&quest];
-            let exclusive = (!record.excludes_quest_ids.is_empty()).then_some(quest);
+            // So does a quest that takes turns: each is the next one after another count.
+            // Or one that comes with a visit of the calendar: the clock can show only one of them.
+            let alone = !record.excludes_quest_ids.is_empty() || self.visit(&calendar, quest).is_some()
+                || self.engine.completions_needed(quest).next().is_some();
+            let exclusive = alone.then_some(quest);
             // A referral can pay XP without gating its offer on that job. Keep
             // trained recipients apart from players still awaiting introductions.
             let mut learned = BTreeSet::<i32>::new();
@@ -418,7 +431,12 @@ impl Shipped {
             // and it ran once per giver, which made this the gate's slowest test (890 s at 759 live
             // quests). Each giver gets a clone, the same fresh client a reload gave.
             let mut layer_game = fixture.game(Some(state));
-            layer_game.set_event_clock(Some(gates::OPEN_MS));
+            let day = |n: u64| gates::OPEN_MS + n * 86_400_000;
+            let clock = match self.visit(&calendar, layer[0]) {
+                Some(key) => (0..400).map(day).find(|ms| calendar.is_running(key, &areas, *ms)).unwrap(),
+                None => gates::OPEN_MS,
+            };
+            layer_game.set_event_clock(Some(clock));
             layer_game.set_world_dir(Some(live.clone())).unwrap();
             visit(&layer_game, layer);
         }
@@ -456,12 +474,14 @@ impl Shipped {
     /// The first enabled quest a fresh character may take (no chain, job or
     /// level), offered through its giver's menu with the fixture's own save.
     fn root_offer(&self, fixture: &Fixture) -> (Client, u32, u64) {
+        let of_events: BTreeSet<_> = self.engine.event_quests().map(|(id, _)| id).collect();
         let quest = self
             .enabled()
             .into_iter()
             .find(|quest| {
                 let record = &self.records[quest];
-                record.prerequisite_quest_ids.is_empty()
+                !of_events.contains(quest)
+                    && record.prerequisite_quest_ids.is_empty()
                     && record.job.is_none()
                     && record.min_level.is_none()
             })
@@ -1109,7 +1129,8 @@ fn check_records(fixture: Fixture, family: &str, includes: impl Fn(&RawQuest) ->
             let mut client = Client::new(base.clone(), at.clone());
             let interval = shipped.engine.repeat_hours(id).map(|hours| u64::from(hours) * 3_600_000);
             steps += quest.objectives.len();
-            for run in 1..=if interval.is_some() { 2 } else { 1 } {
+            let again = interval.is_some() && !shipped.engine.takes_turns(id);
+            for run in 1..=if again { 2 } else { 1 } {
                 play_route(&mut client, quest, giver, &nodes, run);
                 let snapshot = game_store::Snapshot {
                     character: client.at.clone(),
@@ -1128,7 +1149,7 @@ fn check_records(fixture: Fixture, family: &str, includes: impl Fn(&RawQuest) ->
                 if let Some(ms) = interval {
                     let last = journal.repeats.get(id).expect("missing cooldown").last;
                     assert_eq!(last * 1_000, gates::OPEN_MS + u64::from(run - 1) * ms, "quest {id}");
-                    if run == 1 {
+                    if again && run == 1 {
                         repeats += 1;
                         client = gates::replay(&fixture, loaded, quest, gates::OPEN_MS + ms, at.clone());
                     }
@@ -1243,7 +1264,10 @@ fn play_route(
         }
         if battles::fight_step(objective) || (fights.is_some() && objective["kind"] == "collect_item") {
             if let Some(route) = &mut fights {
-                client.fight_waves(quest, i, *route.next().unwrap());
+                match *route.next().unwrap() {
+                    battles::FIELD_PACK => client.fight_pack(quest, i),
+                    battle => client.fight_waves(quest, i, battle),
+                }
             } else {
                 client.fight_pack(quest, i);
             }
@@ -1308,6 +1332,10 @@ fn play_route(
         }
         if objective["kind"] == "finish_minigame" && gathering::dig(quest) {
             client.dig(quest, i);
+            continue;
+        }
+        if id == story_lines::BRANS_FOOD && objective["kind"] == "gather_resource" {
+            client.pick_gummyfruit(quest, i);
             continue;
         }
         if let Some(board) = gathering::board(quest, objective) {
@@ -1436,7 +1464,7 @@ fn play_route(
             }
             continue;
         }
-        if objective["kind"] == "interact_actor" && story_lines::LINE.contains(&id) {
+        if objective["kind"] == "interact_actor" && (story_lines::LINE.contains(&id) || id == story_lines::VITAMINS) {
             let actor = objective["actor_guid"].as_u64().unwrap();
             client.at.position = client.game.npc_table().unwrap().actor_position(actor).unwrap();
             client.now += 10;
@@ -1470,6 +1498,9 @@ fn play_route(
             assert_eq!(npc_quest_chain::dialogue_body(&talked), 90280);
             assert_eq!(bundles(client), before.map(|count| count - 3));
             assert_eq!(pending_turnin(&client.game), None, "Bilter still needs the report");
+        }
+        if id == 3958848 && delivery.is_some() {
+            assert_eq!(npc_quest_chain::dialogue_body(&talked), [413422, 413426][i - 2], "Marzipan's taste test");
         }
         if id == 3010027 && i < 2 {
             assert_eq!(npc_quest_chain::dialogue_body(&talked), [100892, 100894][i]);
@@ -1608,6 +1639,13 @@ fn play_route(
     };
     let (pay, _) = quest.reward_totals(active_job(&client.game));
     assert_eq!(end_screen_reward(&end), (pay, quest.reward_stars()), "quest {id}");
+    // The window names the items this player is paid; the Mystery Reward names none.
+    let promised: Vec<_> = (quest.rewards.iter()).flat_map(|reward| reward["items"].as_array().into_iter().flatten())
+        .map(|item| (item["definition_id"].as_i64().unwrap() as i32, item["count"].as_i64().unwrap() as i32)).collect();
+    let shown = npc_quest_chain::bundle_items(&end[26..], 4);
+    assert!(shown.iter().all(|item| promised.contains(item)), "quest {id}: its window shows {shown:?} of {promised:?}");
+    let held = |c: &Client| promised.iter().map(|item| gateway_vendor::count_definition(c.game.inventory_state(), item.0)).collect::<Vec<_>>();
+    let held_before = held(client);
     let scythes = |c: &Client| gateway_vendor::count_definition(c.game.inventory_state(), 75102);
     let before_scythes = (id == 3110022).then(|| scythes(client));
     let snack = matches!(id, 3953323 | 3953324);
@@ -1626,6 +1664,10 @@ fn play_route(
     if id == 3010034 { assert_eq!(pay, 98, "Bilter's bounty, separate from the wheel"); }
     let archer_xp = (id == 3010031).then(|| npc_quest_chain::profile_xp(&client.game, 35));
     let paid = client.send(quest_end_reply(id)).unwrap();
+    for ((item, _), (before, after)) in promised.iter().zip(held_before.into_iter().zip(held(client))) {
+        let named: i32 = shown.iter().filter(|row| row.0 == *item).map(|row| row.1).sum();
+        assert_eq!(after - before, named as u32, "quest {id}: the window names what is paid of {item}");
+    }
     if let Some(xp) = archer_xp {
         assert_eq!(pay, 60);
         assert_eq!(npc_quest_chain::profile_xp(&client.game, 35), xp + 263);

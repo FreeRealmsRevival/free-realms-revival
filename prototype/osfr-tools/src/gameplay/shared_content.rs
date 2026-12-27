@@ -89,6 +89,7 @@ pub(super) fn population(
                 twins = crate::opening_world::world_twins(&campaign.opening, view);
                 let engine = &campaign.encounter.engine;
                 view.exclude_actor_guids(engine.field_guids());
+                view.set_event_doubles(engine);
                 if npc_content.join("field_battles.json").is_file() {
                     view.add_battle_spawners(engine);
                 }

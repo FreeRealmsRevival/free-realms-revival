@@ -116,7 +116,8 @@ fn a_finished_stage_settles_its_regional_twin_once_without_paying() {
     game.apply_opening(settle.clone(), &mut out).unwrap();
     assert!(out.changed);
     assert_eq!(status(&game, twin), Some(QuestStatus::Completed));
-    assert!(out.replies.is_empty(), "the twin pays and says nothing; the stage paid");
+    let page = game.finished_quests_packet().expect("a finished quest");
+    assert_eq!(out.replies, [page], "only the sticker page; the twin pays nothing, the stage paid");
     // The settled record is a valid completion: a reload of the saved state accepts it.
     let fresh = OpeningEngine::load(&release(), None).unwrap();
     let reloaded = game_with(fresh, game.npc_quest_state());
@@ -266,4 +267,125 @@ fn the_openings_guide_carries_the_mark_of_its_stage() {
     let packets = reading.quest_marker_packets(&BTreeSet::new());
     assert_eq!(packets.len(), 1);
     assert_eq!(packets[0][25..29], images.turnin_image_id.to_le_bytes());
+}
+
+/// The journal's tables, and the pages and finished chapters the client makes of them.
+struct Journal {
+    pages: Vec<u32>,
+    /// `(chapter, page)` in the order of the pages.
+    chapters: Vec<(u32, u32)>,
+    /// `(chapter, quest)` in the order of the chapters.
+    quests: Vec<(u32, u32)>,
+}
+
+impl Journal {
+    fn shipped() -> Self {
+        let text = std::fs::read_to_string(shipped().join("startup/snapshot.json")).unwrap();
+        let file: serde_json::Value = serde_json::from_str(&text).unwrap();
+        let rows = |table: &str, order: fn(&Vec<u32>) -> (u32, u32)| -> Vec<Vec<u32>> {
+            let rows = file["world"]["journal_definitions"][table].as_array().unwrap().iter();
+            let mut rows: Vec<Vec<u32>> =
+                rows.map(|row| serde_json::from_value(row["fields"].clone()).unwrap()).collect();
+            rows.sort_by_key(order);
+            rows
+        };
+        Self {
+            pages: rows("regions", |row| (row[0], 0)).iter().map(|row| row[0]).collect(),
+            chapters: rows("hubs", |row| (row[1], row[2])).iter().map(|row| (row[0], row[1])).collect(),
+            quests: rows("hub_quests", |row| (row[0], row[2])).iter().map(|row| (row[0], row[1])).collect(),
+        }
+    }
+
+    fn of(&self, chapter: u32) -> impl Iterator<Item = u32> + '_ {
+        self.quests.iter().filter(move |row| row.0 == chapter).map(|row| row.1)
+    }
+
+    /// `00a43f00`: every quest of the chapter is in the list.
+    fn is_finished(&self, chapter: u32, finished: &[u32]) -> bool {
+        self.of(chapter).all(|id| finished.contains(&id))
+    }
+
+    /// `00a43f80`: the first unfinished chapter of a page, else its last.
+    fn current(&self, page: u32, finished: &[u32]) -> u32 {
+        let mut chapters = self.chapters.iter().filter(|row| row.1 == page).map(|row| row.0);
+        let last = chapters.clone().last().unwrap();
+        chapters.find(|chapter| !self.is_finished(*chapter, finished)).unwrap_or(last)
+    }
+
+    /// `00a44100`: the pages with a tab. A quest of their current chapter is held or finished.
+    fn tabs(&self, finished: &[u32], held: &[u32]) -> Vec<u32> {
+        let known = |id: u32| finished.contains(&id) || held.contains(&id);
+        let open = |page: &u32| self.of(self.current(*page, finished)).any(known);
+        self.pages.iter().copied().filter(open).collect()
+    }
+}
+
+fn finished_list(game: &Gameplay) -> Vec<u32> {
+    let packet = game.finished_quests_packet().unwrap();
+    packet[10..].chunks(8).map(|row| u32::from_le_bytes(row[..4].try_into().unwrap())).collect()
+}
+
+#[test]
+fn a_new_players_journal_opens_with_the_first_quest() {
+    let journal = Journal::shipped();
+    let game = game_with(OpeningEngine::load(&release(), None).unwrap(), None);
+    let finished = finished_list(&game);
+    assert!(finished.is_empty(), "a new player has finished nothing");
+    assert!(journal.tabs(&finished, &[]).is_empty());
+    let first = game.opening.as_ref().unwrap().stages()[0].id;
+    assert_eq!(journal.tabs(&finished, &[first]), [1]);
+}
+
+/// Everything here was finished before the list existed.
+#[test]
+fn an_old_save_shows_its_pages_at_the_first_login() {
+    const QUEENSFIELDS: u32 = 4;
+    const ARCHERS: u32 = 5;
+    let journal = Journal::shipped();
+    let mut save = taken(journal.of(ARCHERS).next().unwrap(), 1, None);
+    for id in journal.of(QUEENSFIELDS) {
+        let done = QuestProgress { status: QuestStatus::Completed, counts: goals_of(id) };
+        save.quests.insert(id, done);
+    }
+    let game = game_with(opening_through(u32::MAX), Some(save));
+    let finished = finished_list(&game);
+    let done = |chapter: &u32| journal.is_finished(*chapter, &finished);
+    let chapters = journal.chapters.iter().map(|row| row.0);
+    assert_eq!(chapters.filter(done).collect::<Vec<_>>(), [1, 2, 3, QUEENSFIELDS]);
+    let held = journal.of(ARCHERS).next().unwrap();
+    assert_eq!(status(&game, held), Some(QuestStatus::Active));
+    assert_eq!(journal.tabs(&finished, &[held]), [1, 2]);
+    assert_eq!(journal.current(2, &finished), ARCHERS);
+}
+
+/// The goals' full counts of a shipped quest.
+fn goals_of(quest_id: u32) -> Vec<u32> {
+    let game = game_with(OpeningEngine::load(&release(), None).unwrap(), None);
+    let engine = game.npc_quests.as_ref().unwrap();
+    engine.definition(quest_id).unwrap().objectives.iter().map(|goal| goal.required).collect()
+}
+
+/// A page names the first quest of its chapter that is not finished, held or not. So nobody may
+/// be able to take a later quest of the chapter first.
+#[test]
+fn the_quests_of_a_chapter_can_only_be_done_in_its_order() {
+    let journal = Journal::shipped();
+    let game = game_with(OpeningEngine::load(&release(), None).unwrap(), None);
+    let engine = game.npc_quests.as_ref().unwrap();
+    let stages: Vec<_> = game.opening.as_ref().unwrap().stages().iter().map(|stage| stage.id).collect();
+    for pair in journal.quests.windows(2) {
+        let [(chapter, before), (same, quest)] = [pair[0], pair[1]];
+        if let Some(at) = stages.iter().position(|id| *id == quest) {
+            // The opening goes in the order of its stages.
+            assert!(chapter != same || stages[..at].contains(&before), "{quest}");
+            continue;
+        }
+        assert!(engine.is_enabled(quest), "{quest}");
+        let (mut open, mut needed) = (vec![quest], BTreeSet::new());
+        while let Some(id) = open.pop() {
+            let ids = &engine.definition(id).unwrap().prerequisite_quest_ids;
+            open.extend(ids.iter().filter(|id| needed.insert(**id)));
+        }
+        assert!(chapter != same || needed.contains(&before), "{quest} can come before {before}");
+    }
 }

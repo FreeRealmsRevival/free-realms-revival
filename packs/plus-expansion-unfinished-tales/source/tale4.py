@@ -115,7 +115,6 @@ quest(4, "Everything Backwards", ILIYA,
       "Mucklewhump has found his other boat. He's still scared, but he says he owes somebody a supper. <b>Talk to me when you're ready to fight.</b>",
       coins=20, stars=150)
 
-GRIP = [{"phase": 1}, {"tag_alive": {"tag": "actor:boss", "min": 1}}]
 BOSS, HELP = {"on": "actor:boss"}, {"on": "actor:iliya"}
 hum = [  # it lets go of him: he stands still for six seconds and can be hurt again
     {"phase": {"n": 0}}, {**HELP, **say("Hum! Louder! All of you!")}, {**HELP, "effect": {"id": 15972}, "wait_ms": 700},
@@ -142,6 +141,19 @@ attacks["tales_grave"] = {
             "the animation and the effect are the client's."}
 DOOR = [-1880, -19.1, 1325]
 GRIPS = ("grip", "grip_again")
+
+
+def hold(name, phase, words):
+    """Each hold has a phase and a signal of its own: the wait that began in the first one can't end the second."""
+    held = [{"phase": phase}, {"tag_alive": {"tag": "actor:boss", "min": 1}}]
+    return [
+        {"id": f"held_{name}", "when": {"signal": {"name": name}}, "do": [
+            {**BOSS, "set": {"invulnerable": True}}, {"phase": {"n": phase}},
+            words, {"signal": {"name": f"late_{name}"}, "wait_ms": 14000}]},
+        {"id": f"asked_{name}", "when": {"talked": {"tag": "actor:iliya"}}, "cooldown_ms": 1000, "if": held, "do": hum},
+        {"id": f"by_herself_{name}", "when": {"signal": {"name": f"late_{name}"}}, "if": held, "do": hum}]
+
+
 isle = fight(
     1, "Bring Iliya", "Lukov can't let go of the relic, and it won't let go of him. When it holds him tight, nothing can hurt him. "
     "Click Iliya: her crystals make it let go!", 11413,
@@ -155,12 +167,7 @@ isle = fight(
     [{"id": "boss", "kind": "defeat", "text_id": battle("Free Lukov from the relic"), "target": {"actor": "boss"}, "primary": True}],
     [{"id": "she_came", "when": {"fight_started": {"after_ms": 4500}}, "once": True, "do": [
         {**HELP, **say("Lukov! It's me. I'm taking you home, and you're not going to argue.")}]},
-     {"id": "held", "when": {"signal": {"name": "grip"}}, "do": (held := [
-         {**BOSS, "set": {"invulnerable": True}}, {"phase": {"n": 1}},
-         say("Nothing can hurt him now! Click Iliya!", "notice_yellow"), {"signal": {"name": "late"}, "wait_ms": 14000}])},
-     {"id": "held_again", "when": {"signal": {"name": "grip_again"}}, "do": held},
-     {"id": "asked", "when": {"talked": {"tag": "actor:iliya"}}, "cooldown_ms": 1000, "if": GRIP, "do": hum},
-     {"id": "by_herself", "when": {"signal": {"name": "late"}}, "if": GRIP, "do": hum}],
+     *hold("grip", 1, tight := say("Nothing can hurt him now! Click Iliya!", "notice_yellow")), *hold("grip_again", 2, tight)],
     {"definition": "lukov", "at": DOOR, "roam": 0}, 5, level=13, difficulty=5, alone=45, prizes=14105)
 door(20, "Bring Iliya", "Lukov", 404, DOOR, 1.571, isle, "bs_random_encounter_01", (5, [1]))
 

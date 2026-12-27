@@ -11,6 +11,9 @@ use super::*;
 
 const SHUT: &str = "Card games are closed right now, because another program on the server's computer uses their port. They open by themselves once it's free.";
 
+const NO_ROOM: &str = "You won a card pack at a card event, but your collection doesn't have room for it. The pack waits for you.";
+const COINS_REFUSED: &str = "You won coins at a card event, but they can't be added to yours right now. They wait for you.";
+
 impl Gameplay {
     /// Play on an admitted Trading Card Game row: offer its run. `admit` already refused busy
     /// players and rows without a launch block.
@@ -151,10 +154,7 @@ impl Gameplay {
 
     fn open_card_pack(&mut self, item_id: i32, coins: u32) -> io::Result<Outcome> {
         let mut out = Outcome::default();
-        let clock = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH);
-        let seed = clock.map_or(1, |now| now.as_nanos() as u64) | 1;
-        let cards = self.activities.cards().and_then(|cards| cards.launch()?.packs.as_ref()?.open(item_id, seed));
-        let Some(cards) = cards else {
+        let Some(cards) = self.draw_card_pack(item_id) else {
             return Ok(out);
         };
         if !self.earned_cards.has_room_for(&cards) {
@@ -169,6 +169,13 @@ impl Gameplay {
         out.replies.extend(paid.replies);
         out.changed = true;
         Ok(out)
+    }
+
+    /// The cards such a pack holds this time; none for an item that is no pack.
+    fn draw_card_pack(&self, item_id: i32) -> Option<Vec<i32>> {
+        let clock = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH);
+        let seed = clock.map_or(1, |now| now.as_nanos() as u64) | 1;
+        self.activities.cards()?.launch()?.packs.as_ref()?.open(item_id, seed)
     }
 
     /// (R) A deck's cards, the first time this character beats it. The open card window keeps
@@ -205,35 +212,51 @@ impl Gameplay {
             .and_then(|profiles| profiles.activity_xp(profile))
             .filter(|xp| *xp > 0);
         let job_xp = xp.map(|xp| (profile, xp)).into_iter().collect();
-        self.pay_card_grant(character, win.coins, job_xp, &format!("card-duel-{}", win.started), out)
+        if !self.pay_card_grant(character, win.coins, job_xp, &format!("card-duel-{}", win.started), out)? {
+            out.replies.push(chat::system("Couldn't give you the card game prize right now."));
+        }
+        Ok(())
     }
 
-    /// The prize of a tournament, once (`EarnedCards::claim_event`).
+    /// The coins of a tournament's prize, or its card pack once no coins are owed (`Events::paid`); each
+    /// once (`EarnedCards::claim_event`). A prize the player can't take now stays owed: `Err` is what
+    /// to tell them.
     pub fn pay_card_event(
         &mut self,
         character: u64,
         prize: &crate::card_events::Prize,
-    ) -> io::Result<Outcome> {
+    ) -> io::Result<Result<Outcome, &'static str>> {
         let mut out = Outcome::default();
-        if !self.earned_cards.claim_event(prize.session) {
-            return Ok(out);
-        }
-        out.changed = true;
-        let text = format!("The card event is over. You came in at place {}.", prize.place);
-        out.replies.push(chat::system(&text));
-        self.pay_card_grant(character, prize.coins, BTreeMap::new(), &format!("card-event-{}", prize.session), &mut out)?;
-        if prize.pack != 0 {
-            let won = self.open_card_pack(prize.pack, 0)?;
-            if won.changed {
+        if prize.coins == 0 {
+            let cards = self.draw_card_pack(prize.pack).unwrap_or_default();
+            if !self.earned_cards.has_room_for(&cards) {
+                return Ok(Err(NO_ROOM));
+            }
+            out.changed = self.earned_cards.claim_event(prize.session, true);
+            if out.changed && !cards.is_empty() {
+                self.earned_cards.add(&cards);
                 out.replies.push(chat::system(
-                    "You also won a card pack. Its cards join your collection the next time you open the card game.",
+                    "You won a card pack at a card event. Its cards join your collection the next time you open the card game.",
                 ));
             }
-            out.replies.extend(won.replies);
+            return Ok(Ok(out));
         }
-        Ok(out)
+        let mut claimed = self.earned_cards.clone();
+        if !claimed.claim_event(prize.session, false) {
+            return Ok(Ok(out));
+        }
+        let text = format!("The card event is over. You came in at place {}.", prize.place);
+        out.replies.push(chat::system(&text));
+        let key = format!("card-event-{}", prize.session);
+        if !self.pay_card_grant(character, prize.coins, BTreeMap::new(), &key, &mut out)? {
+            return Ok(Err(COINS_REFUSED));
+        }
+        self.earned_cards = claimed;
+        out.changed = true;
+        Ok(Ok(out))
     }
 
+    /// Whether the grant was paid; a refused one changes nothing.
     fn pay_card_grant(
         &mut self,
         character: u64,
@@ -241,9 +264,9 @@ impl Gameplay {
         job_xp: BTreeMap<i32, u32>,
         key: &str,
         out: &mut Outcome,
-    ) -> io::Result<()> {
+    ) -> io::Result<bool> {
         if coins == 0 && job_xp.is_empty() {
-            return Ok(());
+            return Ok(true);
         }
         let grant = crate::rewards::RewardGrant {
             coins,
@@ -262,13 +285,12 @@ impl Gameplay {
         match crate::rewards::apply_grant(&self.reward_snapshot(), &grant, key) {
             Ok((next, replies)) => {
                 out.replies.extend(replies);
-                self.adopt_reward_state(next, out)
+                self.adopt_reward_state(next, out)?;
+                Ok(true)
             }
             Err(error) => {
                 eprintln!("card payout {key} refused: {error}");
-                out.replies
-                    .push(chat::system("Couldn't give you the card game prize right now."));
-                Ok(())
+                Ok(false)
             }
         }
     }

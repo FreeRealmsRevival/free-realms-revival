@@ -20004,50 +20004,6 @@
       ],
       "quests_given": [
         {
-          "quest_id": 3040053,
-          "title": null,
-          "title_string_id": 439671,
-          "relation": "gives",
-          "source": [
-            {
-              "kind": "wiki",
-              "evidence": "notes/Build Guides/Content/Jobs/Card Duelist.md: Quest line > Part 4 - Realmkeepers and Madam Zelda (TCG Series 4), row 52; name \"Card Duelist: Zelda's Warning\"; title id cell 4166094737 ucdt; 363394714 ugdt"
-            },
-            {
-              "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Card Duelist.md: Quest line > Part 4 - Realmkeepers and Madam Zelda (TCG Series 4), row 52; name \"Card Duelist: Zelda's Warning\"; title id cell 4166094737 ucdt; 363394714 ugdt"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) quest id 3040053 is a stable batch key; the guide does not provide a numeric server quest id"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-            },
-            {
-              "kind": "client",
-              "evidence": "title_string_id corrected from raw locale hash 4166094737 to Global.Text id 439671 (content_check text_raw_hash, 2026-10-15)"
-            }
-          ]
-        },
-        {
           "quest_id": 3040054,
           "title": "Card Duelist: Heart of Darkness",
           "title_string_id": 7947,
@@ -20301,7 +20257,6 @@
         }
       ],
       "quest_ids_given": [
-        3040053,
         3040054,
         3040055,
         3040056,
@@ -33327,7 +33282,16 @@
             "kind": "reconstructed",
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
+        ],
+        "quest_gate": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390703, 390721: he is the King of Squirrels once the player has chosen that name."
+          }
         ]
+      },
+      "quest_gate": {
+        "after_completed": 3958880
       }
     },
     {

@@ -324,13 +324,16 @@ impl Launcher {
                         about += &format!(" by {}", manifest.author);
                     }
                     if found.looks > 0 {
-                        about += &format!(" - {} pictures and sounds", found.looks);
+                        about += &format!(" - pictures and sounds: {}", found.looks);
                     }
                     if found.text > 0 {
-                        about += &format!(" - {} new texts", found.text);
+                        about += &format!(" - new texts: {}", found.text);
                     }
-                    if found.things > 0 {
-                        about += &format!(" - {} new models, icons and clothes", found.things);
+                    if found.things > found.voices {
+                        about += &format!(" - new models, icons and clothes: {}", found.things - found.voices);
+                    }
+                    if found.voices > 0 {
+                        about += &format!(" - spoken lines: {}", found.voices);
                     }
                     if found.world {
                         about += " - changes your own world, including when you host it";

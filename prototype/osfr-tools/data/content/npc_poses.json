@@ -3433,6 +3433,12 @@
       "name": "Wounded Bixie",
       "animation_id": 1152,
       "source": "Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33145: Animation 1152, com_death_static_01 of AnimationTypes.xml"
+    },
+    {
+      "guid": 9500006046,
+      "name": "Royal Guard Recruit",
+      "keep_height": "stands on the deck of the 2014 placement sh_bridge_02.adr at (-1419.03, -38.31, 515.69), 2.06 m above the ground beside the water: Global.Text 391620 has this recruit around a bridge to the southeast of Sanctuary; (R) which bridge",
+      "source": "measured in the client's chunk FabledRealms_8_-24.gcnk and the lab terrain bake, 2026-12-27; not seen in the game"
     }
   ],
   "props": [

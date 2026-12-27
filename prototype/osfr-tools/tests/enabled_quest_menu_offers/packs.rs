@@ -5,7 +5,7 @@ use super::*;
 use std::{path::{Path, PathBuf}, process::Command};
 
 /// The packs whose every goal has a driver here, and the level each of the three players has.
-const PACKS: &[(&str, [&str; 3])] = &[("plus-expansion-unfinished-tales", ["13", "16", "20"])];
+const PACKS: &[(&str, [&str; 3])] = &[(TALES, ["13", "16", "20"])];
 const PLAY: &str = "packs::play_the_pack_of_this_world";
 const PACK: &str = "OSFR_TEST_PACK";
 /// Quests of mods (docs/Modding.md, Numbers).
@@ -26,10 +26,15 @@ fn folder(pack: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packs").join(pack)
 }
 
+thread_local! {
+    /// The answer a story walk of this thread gives where there are several, counted from 0.
+    pub(super) static ANSWER: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
 /// Which answer the player gives where there are several: the first, the second, or the last there is.
 pub(super) fn answer(quest: u32, answers: usize) -> usize {
     let wish = std::env::var("OSFR_TEST_ANSWER").ok().filter(|_| OURS.contains(&quest));
-    wish.map_or(0, |wish| wish.parse::<usize>().unwrap().min(answers - 1))
+    wish.map_or(ANSWER.get(), |wish| wish.parse().unwrap()).min(answers - 1)
 }
 
 /// How far the original's first chapter is when the pack's story is played.
@@ -68,6 +73,10 @@ fn story_packs_play_from_the_first_offer_to_the_last_payment() {
         start(FIGHTS, true, &[]);
         start(HELPERS, true, &[]);
         start(LEVEL, true, &[]);
+        start(SAVED, true, &[]);
+        if *pack == TALES {
+            start(HOLDS, true, &[]);
+        }
         for (level, (chapter, answer)) in levels.iter().zip([(BEFORE, "0"), (DURING, "1"), (AFTER, "2")]) {
             start(PLAY, true, &[("OSFR_TEST_LEVEL", level), ("OSFR_TEST_CHAPTER", chapter), ("OSFR_TEST_ANSWER", answer)]);
         }
@@ -168,6 +177,113 @@ fn the_helpers_come_every_time_a_boss_calls() {
         }
     }
     assert!(missing.is_empty(), "called, but not there: {missing:?}");
+}
+
+const HOLDS: &str = "packs::the_second_hold_on_lukov_lasts_its_full_time";
+const TALES: &str = "plus-expansion-unfinished-tales";
+
+/// Bring Iliya: the relic holds Lukov at 66 % and at 33 %, and nothing hurts him until Iliya hums, asked or by
+/// herself after a while. Players who ask at once and hit like a group begin the second hold while the wait of
+/// the first is still running, and that old wait must not end it.
+#[test]
+#[ignore = "started by the test above, on a world with a pack"]
+fn the_second_hold_on_lukov_lasts_its_full_time() {
+    const FIGHT: u32 = 3_530_401;
+    const STEP: u64 = 100;
+    let fight = fights_of_the_pack().into_iter().find(|fight| fight["id"] == FIGHT).unwrap();
+    let full = fight["kinds"]["lukov"]["max_health"].as_u64().unwrap();
+    let hum = |name: &str| {
+        let rule = fight["script"].as_array().unwrap().iter().find(|rule| rule["id"] == name).unwrap();
+        rule["do"].as_array().unwrap().iter().find_map(|step| step["wait_ms"].as_u64()).unwrap()
+    };
+    let mut engine = battle_engine();
+    engine.set_player_guid(CHARACTER);
+    engine.set_player_job(43, 20);
+    engine.toggle_god();
+    engine.begin(FIGHT, character_at_for(CHARACTER, 0, [-1300.0, -14.9, 337.0]), 43).unwrap();
+    engine.on_zone_ready(43, 1_000).unwrap();
+    engine.set_consumable_buff(1_000, 0, u64::MAX);
+    let run = engine.fight_run().unwrap().definition().clone();
+    let actor = |key: &str| {
+        let index = run.roster.iter().position(|slot| slot.key == key).unwrap();
+        (run.guid(Some(index)), run.roster[index].spot)
+    };
+    let ((boss, _), (iliya, beside_her)) = (actor("boss"), actor("iliya"));
+    let mut now = 1_000;
+    // One step: the time and what is left of him after a strike at him.
+    let mut strike = |engine: &mut osfr_tools::encounter::EncounterEngine, ask: bool| {
+        now += STEP;
+        let at = engine.standing_enemies().into_iter().find(|foe| foe.0 == boss).unwrap().1;
+        engine.tick(at, 43, now).unwrap();
+        if ask {
+            engine.handle(&npc_interact(iliya), CHARACTER, beside_her, 43, now).unwrap();
+        }
+        engine.attack(boss, at, 43, 0, now).unwrap();
+        let foes = &engine.state().active.as_ref().unwrap().enemies;
+        (now, u64::from(foes.iter().find(|foe| foe.guid == boss).unwrap().health))
+    };
+    // Down to this share of his health: when the blow fell that brought him there, and what it left.
+    let mut down_to = |engine: &mut osfr_tools::encounter::EncounterEngine, pct: u64, ask: bool| {
+        (0..3_000).map(|_| strike(engine, ask)).find(|(_, left)| *left <= full * pct / 100).expect("he falls that far")
+    };
+    let (first, _) = down_to(&mut engine, 66, false);
+    let (second, left) = down_to(&mut engine, 33, true);
+    assert!(left > 0 && second < first + hum("held_grip"), "the first wait still runs: {first} to {second}");
+    let (freed, _) = (0..3_000).map(|_| strike(&mut engine, false)).find(|now| now.1 < left).expect("she hums by herself");
+    println!("battle {FIGHT}: held at {first} and {second}, hurt again at {freed}");
+    let lasted = freed - second;
+    assert!((hum("held_grip_again")..hum("held_grip_again") + 3_000).contains(&lasted), "the second hold lasted {lasted} ms");
+}
+
+const SAVED: &str = "packs::a_battle_left_in_a_save_begins_again_whole";
+
+/// Who logs out in a battle and comes back after an update stands where it began, and enters it anew: nobody who
+/// was beaten or hurt in the save is missing, dead or wounded in the new battle.
+#[test]
+#[ignore = "started by the test above, on a world with a pack"]
+fn a_battle_left_in_a_save_begins_again_whole() {
+    use osfr_tools::encounter::EncounterEngine;
+    for fight in fights_of_the_pack() {
+        let id = fight["id"].as_u64().unwrap() as u32;
+        let home = character_at_for(CHARACTER, 0, [-1300.0, -14.9, 337.0]);
+        let mut engine = battle_engine();
+        engine.set_player_guid(CHARACTER);
+        engine.set_player_job(43, 20);
+        engine.toggle_god();
+        engine.begin(id, home.clone(), 43).unwrap();
+        engine.on_zone_ready(43, 1_000).unwrap();
+        engine.set_consumable_buff(1_000, 0, u64::MAX);
+        let whole = |engine: &EncounterEngine| engine.state().active.as_ref().unwrap().enemies.iter().map(|foe| foe.health).collect::<Vec<_>>();
+        let at_first = whole(&engine);
+        let boss = engine.fight_run().unwrap().definition().roster.iter().position(|slot| slot.key == "boss").unwrap();
+        let boss = engine.fight_run().unwrap().definition().guid(Some(boss));
+        let mut now = 1_000;
+        // Until a helper has fallen or the boss is badly hurt.
+        for _ in 0..600 {
+            now += 250;
+            let foe = engine.standing_enemies().into_iter().filter(|foe| !foe.2).min_by_key(|foe| foe.0 == boss);
+            let at = foe.map_or(engine.fight_run().unwrap().definition().place.arrive, |foe| foe.1);
+            engine.tick(at, 43, now).unwrap();
+            if let Some((guid, at, _)) = foe {
+                engine.attack(guid, at, 43, 0, now).unwrap();
+            }
+            if whole(&engine).iter().zip(&at_first).any(|(left, full)| *left < full / 2) {
+                break;
+            }
+        }
+        println!("battle {id}: saved with {:?} of {at_first:?}", whole(&engine));
+        assert_ne!(whole(&engine), at_first, "battle {id}: nobody was hurt");
+        let mut saved = serde_json::to_value(engine.state()).unwrap();
+        // The battle of an older pack had a rule less.
+        saved["active"]["run_save"]["rules"].as_array_mut().expect("the save knows the rules").pop();
+        let mut engine = EncounterEngine::load(&content_dir(), Some(serde_json::from_value(saved).unwrap())).unwrap();
+        assert!(engine.state().active.is_none(), "battle {id} is over");
+        let back = engine.take_dropped_return().expect("back to where it began");
+        assert_eq!(back.position, home.position);
+        engine.begin(id, back, 43).unwrap();
+        engine.on_zone_ready(43, 1_000).unwrap();
+        assert_eq!(whole(&engine), at_first, "battle {id}: everybody is there and whole");
+    }
 }
 
 /// One Brawler alone, with the real abilities of the level (`EncounterEngine::simulate_clear`).

@@ -701,10 +701,14 @@ pub enum ContentGoal {
         job: Option<u32>,
         source: Vec<SourceTag>,
     },
-    /// (R) The authoritative terminal win of one encounter or field battle.
+    /// (R) The authoritative terminal win of one encounter or field battle, `count` times
+    /// (once when absent). Encounter 0 is any won fight (Scrap Collector), and only with a `count`:
+    /// a 0 written by mistake is refused.
     CompleteDungeon {
         id: u32,
         encounter_id: u32,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        count: Option<u32>,
         source: Vec<SourceTag>,
     },
     /// T789: (R) one accepted job-ability cast from the toolbar. `target_actor_kind_id` is an
@@ -809,6 +813,11 @@ pub struct Quest {
     /// needs Trick-or-Treat three times (fanbyte Category:Super_Spooktacular).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub prerequisite_completions: BTreeMap<u32, u32>,
+    /// The quests that name the same quest here take turns, lowest id first and then from the
+    /// start again: each completion of that quest opens the next one (Hunting Treasure, one
+    /// riddle for each Scrap Collector). All of them must be repeatable.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub in_turn_after: Option<u32>,
     /// T465: quests this one is mutually exclusive with. While any of them is
     /// offered, active or completed, this one is neither offered nor accepted
     /// (`QuestEngine::requirement_denial`); an abandon reopens it (R). The split
@@ -1788,9 +1797,10 @@ fn validate_goal(
         | ContentGoal::EmoteAt { .. }
         | ContentGoal::ClientReported { .. } => Ok(()),
         ContentGoal::InteractActor { .. } => validate_interact_actor(goal).map_err(shape),
-        ContentGoal::CompleteDungeon { encounter_id, .. } => {
-            positive_goal_field(owner, "goal.encounter_id", u64::from(*encounter_id))
-        }
+        ContentGoal::CompleteDungeon { encounter_id, count, .. } => match count {
+            Some(count) => use_goal_count(owner, count),
+            None => positive_goal_field(owner, "goal.encounter_id", u64::from(*encounter_id)),
+        },
         // T789: sanity bounds only here. The enabled-quest reachability gate resolves the
         // ability id in `job_abilities.json`, the target in `enemies.json` and the item in the
         // shipped catalogue, because the quest engine loads none of those tables.

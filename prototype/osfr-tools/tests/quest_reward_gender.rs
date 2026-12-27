@@ -14,7 +14,7 @@
 mod npc_quest_chain;
 
 use npc_quest_chain::{
-    Fixture, accept, character_at_for, finish_quest, npc_location, offer, quest_status,
+    Fixture, accept, bundle_items, character_at_for, finish_quest, has_family, npc_location, offer, quest_status,
     release_end_screen, seed_active_profile, seed_quest, talk_step,
 };
 use osfr_tools::{
@@ -103,7 +103,8 @@ fn owned(game: &Gameplay, definition: i32) -> u32 {
         .sum()
 }
 
-/// Offer, accept, the one talk and the turn-in; returns what the bag gained of each id.
+/// Offer, accept, the one talk and the turn-in; returns what the bag gained of each id. Both
+/// windows show exactly those pieces.
 fn turn_in(game: &mut Gameplay) -> [u32; 3] {
     let ids = [GIRLS_HOODIE, BOYS_HOODIE, UNISEX_SHARD];
     let before = ids.map(|id| owned(game, id));
@@ -112,10 +113,10 @@ fn turn_in(game: &mut Gameplay) -> [u32; 3] {
         character_at_for(CHARACTER, zone, position)
     };
     let (merigold, ricardo) = (at(MERIGOLD), at(RICARDO));
-    offer(game, &merigold, MERIGOLD, RANGER_REQUISITION, 7_000);
+    let offered = offer(game, &merigold, MERIGOLD, RANGER_REQUISITION, 7_000);
     accept(game, &merigold, RANGER_REQUISITION, 7_010);
     talk_step(game, &ricardo, RICARDO, 7_020, "Chef: Ranger Requisition");
-    release_end_screen(
+    let end = release_end_screen(
         game,
         &ricardo,
         RANGER_REQUISITION,
@@ -137,7 +138,12 @@ fn turn_in(game: &mut Gameplay) -> [u32; 3] {
         QuestStatus::Completed
     );
     let after = ids.map(|id| owned(game, id));
-    [0, 1, 2].map(|i| after[i] - before[i])
+    let gained = [0, 1, 2].map(|i| after[i] - before[i]);
+    let card = offered.replies.iter().find(|packet| has_family(packet, 49, 1, Some(RANGER_REQUISITION))).unwrap();
+    for shown in [bundle_items(&card[31..], 14), bundle_items(&end[26..], 4)] {
+        assert_eq!(ids.map(|id| shown.iter().filter(|item| item.0 == id).count() as u32), gained);
+    }
+    gained
 }
 
 #[test]

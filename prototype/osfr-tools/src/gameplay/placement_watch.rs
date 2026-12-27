@@ -118,6 +118,7 @@ impl PlacementWatch {
 
 impl Gameplay {
     fn save_placements(&self, mut records: Vec<crate::world::Placement>) -> io::Result<()> {
+        crate::playing::may_build()?;
         records.sort_by_key(|r| r.guid);
         let file = crate::world::PlacementFile {
             schema_version: 1,

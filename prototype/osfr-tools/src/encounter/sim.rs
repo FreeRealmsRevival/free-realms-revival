@@ -5,6 +5,8 @@
 use super::*;
 use crate::opening_abilities::JobAbility;
 
+pub mod person;
+
 /// The longest one simulated fight may run.
 pub const LIMIT_MS: u64 = 600_000;
 const STEP_MS: u64 = 100;

@@ -304,7 +304,11 @@ fn document_from_bytes(bytes: &[u8]) -> io::Result<Document> {
 
 /// `previous`: the bytes now in the file, as they were just read and checked.
 fn write_document(path: &Path, document: &Document, previous: Option<&[u8]>) -> io::Result<()> {
-    let bytes = serde_json::to_vec_pretty(document).map_err(invalid)?;
+    let mut bytes = serde_json::to_vec_pretty(document).map_err(invalid)?;
+    if bytes.len() > MAX_SNAPSHOT_BYTES {
+        // More than half of a save with a full house is indentation. Every release reads it without.
+        bytes = serde_json::to_vec(document).map_err(invalid)?;
+    }
     if bytes.len() > MAX_SNAPSHOT_BYTES {
         return Err(invalid("gameplay snapshot exceeds 1 MiB"));
     }

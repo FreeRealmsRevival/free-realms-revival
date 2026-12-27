@@ -105,12 +105,16 @@ impl State {
     /// Drop an unstarted or just-refused run, telling the client to close its start screen.
     fn cancel(&mut self, out: &mut Outcome, text: &str) {
         if let Some(offered) = self.offered.take() {
+            let started = self.runs.state(offered.instance) == Some(RunState::Playing);
             let _ = self.runs.disconnect();
             out.replies.push(chat::system(text));
-            out.replies.push(minigame::state_remove_packet(
-                offered.instance,
-                offered.id as i32,
-            ));
+            let (instance, game) = (offered.instance, offered.id as i32);
+            if started {
+                out.replies.push(minigame::state_remove_packet(instance, game));
+                out.replies.extend(minigame::world_bars_packet());
+            } else {
+                out.replies.extend(minigame::unstarted_end_packets(instance, game));
+            }
         }
     }
 }

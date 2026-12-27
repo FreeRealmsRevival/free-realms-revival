@@ -509,6 +509,15 @@ impl Targets {
                     .filter_map(|row| i32::try_from(row["item_id"].as_i64()?).ok()),
             );
         }
+        // A duel names the region it began in (`Gameplay::count_side_win`).
+        let (duels, regions) = (root.join("duels.json"), root.join("regions.json"));
+        if duels.is_file() && regions.is_file() {
+            let arena = as_u32(&read_json(&duels)["arena"]["encounter_id"]).expect("the duel arena");
+            self.dungeons.insert(arena);
+            for region in read_json(&regions)["regions"].as_array().into_iter().flatten() {
+                self.fight_goals.insert((arena, format!("region-{}", region["id"])));
+            }
+        }
         // One file per fight (design section 10); the folder is absent until fights ship.
         let Ok(fights) = fs::read_dir(root.join("fights")) else {
             return;

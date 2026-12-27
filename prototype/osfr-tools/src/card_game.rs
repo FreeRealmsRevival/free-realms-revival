@@ -386,6 +386,8 @@ pub struct EarnedCards {
 
 /// Set on the number of a card event in [`EarnedCards::beaten`]; deck numbers are far below it.
 const EVENT_PRIZE: u32 = 1 << 31;
+/// And this too for its card pack, which is paid by itself.
+const EVENT_PACK: u32 = 1 << 30;
 
 impl EarnedCards {
     pub fn is_empty(&self) -> bool {
@@ -471,11 +473,11 @@ impl EarnedCards {
         self.beaten.insert(deck)
     }
 
-    /// Notes the prize of this event as paid; false when it already was. The last one is enough, as
-    /// prizes are paid one by one. It is kept in `beaten`, because servers up to 0.7.4 refuse a
+    /// Notes the coins or the pack of this event as paid; false when they already were. The last one is
+    /// enough, as the events' book is written between two of them. It is kept in `beaten`, because servers up to 0.7.4 refuse a
     /// character whose save has a field they do not know.
-    pub fn claim_event(&mut self, session: i32) -> bool {
-        let prize = EVENT_PRIZE | session.unsigned_abs();
+    pub fn claim_event(&mut self, session: i32, pack: bool) -> bool {
+        let prize = EVENT_PRIZE | if pack { EVENT_PACK } else { 0 } | session.unsigned_abs();
         if self.beaten.contains(&prize) {
             return false;
         }
@@ -1245,15 +1247,17 @@ mod tests {
     fn an_event_pays_once_and_adds_no_field_to_the_save() {
         let mut earned = EarnedCards::default();
         assert!(earned.pay_prize(504, &[7]));
-        assert!(earned.claim_event(144_000));
-        assert!(!earned.claim_event(144_000), "once per event");
-        assert!(earned.claim_event(144_001));
+        assert!(earned.claim_event(144_000, false));
+        assert!(!earned.claim_event(144_000, false), "once per event");
+        assert!(earned.claim_event(144_000, true), "the pack by itself");
+        assert!(!earned.claim_event(144_000, true));
+        assert!(earned.claim_event(144_001, false));
         assert_eq!(earned.beaten, BTreeSet::from([504, EVENT_PRIZE | 144_001]), "decks stay, one event");
         let save = serde_json::to_value(&earned).unwrap();
         let fields: Vec<_> = save.as_object().unwrap().keys().map(String::as_str).collect();
         assert!(fields.iter().all(|field| ["beaten", "copies", "decks"].contains(field)), "{fields:?}");
         let mut back: EarnedCards = serde_json::from_value(save).unwrap();
-        assert!(!back.claim_event(144_001));
+        assert!(!back.claim_event(144_001, false));
     }
 
     #[test]

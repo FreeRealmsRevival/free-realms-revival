@@ -55,7 +55,9 @@
       "950013": 660,
       "1415901": 662,
       "1415902": 662,
-      "1415903": 662
+      "1415903": 662,
+      "930041": 11413,
+      "930042": 11413
     },
     "patrols": {
       "4154": 4.0,
@@ -83,7 +85,28 @@
       "3156": {"name": "Wolf", "name_id": 374, "title_id": 4420074, "objective_id": 92660, "count": 5},
       "920001": {"name": "Gloam Creature", "name_id": 5101961, "title_id": 5101961, "objective_id": 76355, "count": 1},
       "920002": {"name": "Mac", "name_id": 5100344, "title_id": 5100344, "objective_id": 76355, "count": 1},
-      "1415903": {"name": "Buzzuz", "name_id": 440714, "title_id": 440714, "objective_id": 441787, "count": 1}
+      "1415903": {"name": "Buzzuz", "name_id": 440714, "title_id": 440714, "objective_id": 441787, "count": 1},
+      "930024": {
+        "name": "The Pumpkin Prince",
+        "name_id": 414863,
+        "title_id": 414863,
+        "objective_id": 416121,
+        "count": 1
+      },
+      "930041": {
+        "name": "One of Three",
+        "name_id": 5102446,
+        "title_id": 5102446,
+        "objective_id": 5102458,
+        "count": 1
+      },
+      "930042": {
+        "name": "Two of Three",
+        "name_id": 5102447,
+        "title_id": 5102447,
+        "objective_id": 5102459,
+        "count": 1
+      }
     }
   },
   "combat_marker": {

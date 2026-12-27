@@ -327,6 +327,34 @@ fn settings_survive_a_relog_and_a_second_character_is_independent() {
     let _ = std::fs::remove_dir_all(dir);
 }
 
+/// Two game servers on one world: each forgets whoever leaves, or it would bring its old copy back.
+#[test]
+fn a_change_made_in_another_world_is_kept() {
+    let dir = scratch("worlds");
+    let path = dir.join("1.chat.json");
+    let bubble = |foreground| BubbleStyle { foreground, background: 0, size: 2 };
+    let (mut first, mut second) = (ChatSettingsBook::default(), ChatSettingsBook::default());
+    first.join(1, Some(&path));
+    first.forget(1);
+
+    second.join(1, Some(&path));
+    let before = second.clone();
+    second.handle(1, &channel_packet(33, "WorldTrade")).unwrap();
+    second.handle(1, &bubble_packet(0x123456, 0, 2, 1)).unwrap();
+    second.save_changed(&before).unwrap();
+    second.forget(1);
+
+    first.join(1, Some(&path));
+    assert_eq!(first.get(1).unwrap().bubble(), bubble(0x123456));
+    let before = first.clone();
+    first.handle(1, &bubble_packet(0x654321, 0, 2, 1)).unwrap();
+    first.save_changed(&before).unwrap();
+    let saved = ChatSettings::load(&path, 1).unwrap();
+    assert!(saved.is_muted(ChatChannel::Trade), "the channel that was switched off in the other world");
+    assert_eq!(saved.bubble(), bubble(0x654321));
+    let _ = std::fs::remove_dir_all(dir);
+}
+
 #[test]
 fn a_bad_file_never_blocks_the_join_and_never_applies() {
     let dir = scratch("badfile");

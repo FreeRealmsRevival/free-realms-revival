@@ -208,6 +208,8 @@ def fight(number, title, about, icon, place, kinds, actors, points, waves, goals
            "rules": {**RULES, "alone_damage_percent": more["alone"]}, "kinds": kinds, "actors": actors, "points": points, "waves": waves, "objectives": goals,
            "script": script, "rewards": {"coins": 25, "job_xp": 50 if difficulty > 2 else STARS[more["difficulty"]], "wheel": prizes(more["prizes"]), "drops": []},
            "source": why("Waves, boss, texts and rewards are ours; coins and experience stay within the shipped battles' own range.")}
+    if difficulty != more["difficulty"]:
+        row["loot_tier"] = more["difficulty"]  # power-ups go by the battle's real strength, not by the number on its card
     fights.append(row)
     pacing[str(row["id"])] = {"wave_gap_ms": 15000, "attack_ms": 2300,
                               "heals": {"chance": 0.8, "budget_pct": 400, "cooldown_ms": 3000},

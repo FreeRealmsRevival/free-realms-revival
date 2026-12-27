@@ -209,9 +209,9 @@ Restoring a copy from your PC to a new server? Set up the new server first, copy
 
 ## Staying safe
 
-- Only four ports should be open to everyone: **UDP 20041**, **UDP 20042**, **TCP 20043** and **TCP 17782** (the card game). Port 22 (SSH) is only for you, so allow
+- Only four ports should be open to everyone: **UDP 20041**, **UDP 20042**, **TCP 20043** and **TCP 17782** (the card game and High Scores). Port 22 (SSH) is only for you, so allow
   only your own home address. If your home address changes, change that rule.
-- Was your server set up with version 0.6.1 or older? Then TCP 17782 is still closed, and players who join can't play cards. Open it in
+- Was your server set up with version 0.6.1 or older? Then TCP 17782 is still closed, and players who join can't play cards or see High Scores. Open it in
   your provider's firewall, and on the server with `sudo ufw allow 17782/tcp` (not on Oracle Cloud: see [its page](Oracle-Cloud.md)).
 - Only people you invite can make an account.
 - The game's traffic isn't encrypted, so someone between you and your players could read the chat. See
@@ -251,6 +251,8 @@ There were three runs, each with one minute of measuring after all 100 were in. 
   while people play.
   A file without this line means 40 players, and one without `max_accounts` means 1000 accounts (up to 0.7.4 it was 16 and 64). Numbers you have
   set yourself stay as they are.
+- **More than one world on the same computer:** possible, but only useful on a large one. See
+  [Several worlds](../Host-from-the-command-line.md#several-worlds). **On a computer from the table above it gains nothing.**
 - **Traffic to the players:** about 12 MB per player for each hour in the same test with 100 simulated players. An older test, on 23 December with ten
   who walked and chatted, used 20 to 40 MB, so plan on 40. Ten players for three hours a day then use about 40 GB per month. Most
   providers include that much. Google Cloud charges for all of it. AWS and Azure charge when it's a lot.

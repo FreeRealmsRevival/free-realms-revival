@@ -6888,6 +6888,795 @@
           "evidence": "(R) Level and fighting values as the other Skullz of the valley. Seen only by the player on this quest."
         }
       ]
+    },
+    {
+      "guid": 100003200092,
+      "definition_id": 1415908,
+      "model_id": 1640,
+      "name_id": 407581,
+      "name": "Biker Ruffian",
+      "texture_alias": "",
+      "position": [
+        514.0,
+        86.8,
+        1956.0
+      ],
+      "heading": 2.6,
+      "max_health": 150,
+      "damage": 6,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [
+        3958861
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 407581, 406828-29."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Spots, number and values are chosen after the Ridgerider Loyals; the body is theirs. Seen only by the player on this quest; leaves a player alone who walks past."
+        }
+      ]
+    },
+    {
+      "guid": 100003200093,
+      "definition_id": 1415908,
+      "model_id": 1640,
+      "name_id": 407581,
+      "name": "Biker Ruffian",
+      "texture_alias": "",
+      "position": [
+        521.0,
+        86.825,
+        1949.0
+      ],
+      "heading": -2.0,
+      "max_health": 150,
+      "damage": 6,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [
+        3958861
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 407581, 406828-29."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Spots, number and values are chosen after the Ridgerider Loyals; the body is theirs. Seen only by the player on this quest; leaves a player alone who walks past."
+        }
+      ]
+    },
+    {
+      "guid": 100003200094,
+      "definition_id": 1415908,
+      "model_id": 1640,
+      "name_id": 407581,
+      "name": "Biker Ruffian",
+      "texture_alias": "",
+      "position": [
+        518.0,
+        87.2,
+        1945.0
+      ],
+      "heading": 1.6,
+      "max_health": 150,
+      "damage": 6,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [
+        3958861
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 407581, 406828-29."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Spots, number and values are chosen after the Ridgerider Loyals; the body is theirs. Seen only by the player on this quest; leaves a player alone who walks past."
+        }
+      ]
+    },
+    {
+      "guid": 100003200095,
+      "definition_id": 1415909,
+      "model_id": 4,
+      "name_id": 70381,
+      "name": "Robgoblin Troublemaker",
+      "texture_alias": "",
+      "position": [
+        448.0,
+        66.3,
+        1768.0
+      ],
+      "heading": 1.2,
+      "max_health": 150,
+      "damage": 6,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [
+        3958867
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 70381, 406700, 406848-49."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Lurking above the workshop; spots, number and values are chosen, the body is that of the Robgoblin Initiates. Seen only by the player on this quest; leaves a player alone who walks past."
+        }
+      ]
+    },
+    {
+      "guid": 100003200096,
+      "definition_id": 1415909,
+      "model_id": 4,
+      "name_id": 70381,
+      "name": "Robgoblin Troublemaker",
+      "texture_alias": "",
+      "position": [
+        452.0,
+        67.0,
+        1774.0
+      ],
+      "heading": 2.4,
+      "max_health": 150,
+      "damage": 6,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [
+        3958867
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 70381, 406700, 406848-49."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Lurking above the workshop; spots, number and values are chosen, the body is that of the Robgoblin Initiates. Seen only by the player on this quest; leaves a player alone who walks past."
+        }
+      ]
+    },
+    {
+      "guid": 100003200097,
+      "definition_id": 1415909,
+      "model_id": 4,
+      "name_id": 70381,
+      "name": "Robgoblin Troublemaker",
+      "texture_alias": "",
+      "position": [
+        456.0,
+        66.6,
+        1768.0
+      ],
+      "heading": -0.6,
+      "max_health": 150,
+      "damage": 6,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [
+        3958867
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 70381, 406700, 406848-49."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Lurking above the workshop; spots, number and values are chosen, the body is that of the Robgoblin Initiates. Seen only by the player on this quest; leaves a player alone who walks past."
+        }
+      ]
+    },
+    {
+      "guid": 100003200098,
+      "definition_id": 1415909,
+      "model_id": 4,
+      "name_id": 70381,
+      "name": "Robgoblin Troublemaker",
+      "texture_alias": "",
+      "position": [
+        455.0,
+        67.525,
+        1779.0
+      ],
+      "heading": -2.6,
+      "max_health": 150,
+      "damage": 6,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [
+        3958867
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 70381, 406700, 406848-49."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Lurking above the workshop; spots, number and values are chosen, the body is that of the Robgoblin Initiates. Seen only by the player on this quest; leaves a player alone who walks past."
+        }
+      ]
+    },
+    {
+      "guid": 100003200099,
+      "definition_id": 1415910,
+      "model_id": 4,
+      "name_id": 70381,
+      "name": "Robgoblin Troublemaker",
+      "texture_alias": "",
+      "position": [
+        570.0,
+        63.5,
+        1729.0
+      ],
+      "heading": 0.4,
+      "max_health": 150,
+      "damage": 6,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [
+        3958877
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 70381, 406816, 406973-74."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) At the dig west of Hutch; spots, number and values are chosen, the body is that of the Robgoblin Initiates. Seen only by the player on this quest; leaves a player alone who walks past."
+        }
+      ]
+    },
+    {
+      "guid": 100003200100,
+      "definition_id": 1415910,
+      "model_id": 4,
+      "name_id": 70381,
+      "name": "Robgoblin Troublemaker",
+      "texture_alias": "",
+      "position": [
+        565.0,
+        61.4,
+        1725.0
+      ],
+      "heading": 1.9,
+      "max_health": 150,
+      "damage": 6,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [
+        3958877
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 70381, 406816, 406973-74."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) At the dig west of Hutch; spots, number and values are chosen, the body is that of the Robgoblin Initiates. Seen only by the player on this quest; leaves a player alone who walks past."
+        }
+      ]
+    },
+    {
+      "guid": 100003200101,
+      "definition_id": 1415910,
+      "model_id": 4,
+      "name_id": 70381,
+      "name": "Robgoblin Troublemaker",
+      "texture_alias": "",
+      "position": [
+        564.0,
+        62.05,
+        1733.0
+      ],
+      "heading": -1.1,
+      "max_health": 150,
+      "damage": 6,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [
+        3958877
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 70381, 406816, 406973-74."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) At the dig west of Hutch; spots, number and values are chosen, the body is that of the Robgoblin Initiates. Seen only by the player on this quest; leaves a player alone who walks past."
+        }
+      ]
+    },
+    {
+      "guid": 100003200102,
+      "definition_id": 1415910,
+      "model_id": 4,
+      "name_id": 70381,
+      "name": "Robgoblin Troublemaker",
+      "texture_alias": "",
+      "position": [
+        562.0,
+        61.1,
+        1730.0
+      ],
+      "heading": 2.8,
+      "max_health": 150,
+      "damage": 6,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [
+        3958877
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 70381, 406816, 406973-74."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) At the dig west of Hutch; spots, number and values are chosen, the body is that of the Robgoblin Initiates. Seen only by the player on this quest; leaves a player alone who walks past."
+        }
+      ]
+    },
+    {
+      "guid": 100003200103,
+      "definition_id": 1415911,
+      "model_id": 387,
+      "name_id": 410359,
+      "name": "Combat Dummy",
+      "tags": ["no_fall"],
+      "texture_alias": "",
+      "position": [
+        537.5,
+        71.375,
+        1790.0
+      ],
+      "heading": -1.6,
+      "max_health": 150,
+      "damage": 1,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [
+        3958874
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 2.0,
+      "leash_radius": 3.0,
+      "behaviour": "stationary",
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 410359, 410366, 406922-23."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Beside Tom Hammer, with the body of the Practice Dummies; its values are chosen so low that anybody can win. no_fall: sg_practicedummy_nodes_01.adr has no clips. Seen only by the player on this quest; leaves a player alone who walks past."
+        }
+      ]
+    },
+    {
+      "guid": 131000102037,
+      "definition_id": 930041,
+      "model_id": 4564,
+      "name_id": 5102446,
+      "name": "One of Three",
+      "texture_alias": "",
+      "position": [
+        -2020.201,
+        -33.10506,
+        550.6256
+      ],
+      "max_health": 180,
+      "damage": 15,
+      "boss": false,
+      "power_up_table": "standard",
+      "respawn_seconds": 60,
+      "aggro_range": 8.0,
+      "leash_radius": 12.0,
+      "behaviour": "field_roamer",
+      "quest_ids": [],
+      "level": 7,
+      "live_event": "halloween",
+      "spawn_area": {
+        "id": "EV-3A",
+        "centre": [
+          -2020.201,
+          -33.10506,
+          550.6256
+        ],
+        "radius": 6.0,
+        "count": 1
+      },
+      "reference_spawn_guid": 9500000510,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5102446 'One of Three'; the achievements One Down and Three Less, 5102457 and 5102464."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "npcs/sanctuary.json 9500000510 (Queensfields). Free Realms wiki, One of Three: near a bumbleberry patch in Queensfields, west of the Greenwood Forest warpstone and south of a cave in Cobblestone Village."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The fighter stands where the friendly figure of the same name stands for the rest of the year; that one is away while Super Spooktacular runs (reference_spawn_guid). Level 7, health, damage, respawn, walk and leash are local policy."
+        }
+      ],
+      "attacks_in_overworld": false
+    },
+    {
+      "guid": 131000102038,
+      "definition_id": 930042,
+      "model_id": 4565,
+      "name_id": 5102447,
+      "name": "Two of Three",
+      "texture_alias": "",
+      "position": [
+        -245.2278,
+        3.118001,
+        578.0795
+      ],
+      "max_health": 180,
+      "damage": 15,
+      "boss": false,
+      "power_up_table": "standard",
+      "respawn_seconds": 60,
+      "aggro_range": 8.0,
+      "leash_radius": 12.0,
+      "behaviour": "field_roamer",
+      "quest_ids": [],
+      "level": 7,
+      "live_event": "halloween",
+      "spawn_area": {
+        "id": "EV-3B",
+        "centre": [
+          -245.2278,
+          3.118001,
+          578.0795
+        ],
+        "radius": 6.0,
+        "count": 1
+      },
+      "reference_spawn_guid": 9500000338,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5102447 'Two of Three'; the achievements One Down and Three Less, 5102457 and 5102464."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "npcs/highroad_junction.json 9500000338. Free Realms wiki, Two of Three: north of the spiralmint patch in Highroad Junction and north of the Cursed Graveyard in Stillwater Crossing."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The fighter stands where the friendly figure of the same name stands for the rest of the year; that one is away while Super Spooktacular runs (reference_spawn_guid). Level 7, health, damage, respawn, walk and leash are local policy."
+        }
+      ],
+      "attacks_in_overworld": false
+    },
+    {
+      "guid": 131000102039,
+      "definition_id": 930085,
+      "model_id": 4563,
+      "name_id": 5102448,
+      "name": "Three of Three",
+      "texture_alias": "",
+      "position": [
+        861.7443,
+        3.662737,
+        2273.059
+      ],
+      "max_health": 180,
+      "damage": 15,
+      "boss": false,
+      "power_up_table": "standard",
+      "respawn_seconds": 60,
+      "aggro_range": 8.0,
+      "leash_radius": 12.0,
+      "behaviour": "field_roamer",
+      "quest_ids": [],
+      "level": 7,
+      "live_event": "halloween",
+      "spawn_area": {
+        "id": "EV-3C",
+        "centre": [
+          861.7443,
+          3.662737,
+          2273.059
+        ],
+        "radius": 6.0,
+        "count": 1
+      },
+      "reference_spawn_guid": 100000004169,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5102448 'Three of Three'; the achievements One Down and Three Less, 5102457 and 5102464."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "npc_spawns_extra.json 100000004169 (Sunstone Valley), the Legacy placement. No wiki place was found."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The fighter stands where the friendly figure of the same name stands for the rest of the year; that one is away while Super Spooktacular runs (reference_spawn_guid). Level 7, health, damage, respawn, walk and leash are local policy."
+        }
+      ],
+      "attacks_in_overworld": false
+    },
+    {
+      "guid": 100003200190,
+      "definition_id": 1414010,
+      "model_id": 4201,
+      "name_id": 5101588,
+      "name": "Gloamling",
+      "texture_alias": "",
+      "position": [
+        -2189,
+        -31.0,
+        346.0
+      ],
+      "heading": 0.9,
+      "max_health": 120,
+      "damage": 4,
+      "boss": false,
+      "level": 4,
+      "quest_ids": [
+        3000019
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5101947: Gloamlings that snuck through Darkthorne's portal to Farnum Farmstead."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) 3 m to either side of the Gloam Creature's spot (3000010), on the level ground T730 sampled around it. That quest is done before this one starts. Fighting values as at the Seaside; it does not attack by itself so near the farm. Look owed."
+        }
+      ]
+    },
+    {
+      "guid": 100003200191,
+      "definition_id": 1414010,
+      "model_id": 4201,
+      "name_id": 5101588,
+      "name": "Gloamling",
+      "texture_alias": "",
+      "position": [
+        -2195,
+        -31.0,
+        346.0
+      ],
+      "heading": 2.7,
+      "max_health": 120,
+      "damage": 4,
+      "boss": false,
+      "level": 4,
+      "quest_ids": [
+        3000019
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5101947: Gloamlings that snuck through Darkthorne's portal to Farnum Farmstead."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) 3 m to either side of the Gloam Creature's spot (3000010), on the level ground T730 sampled around it. That quest is done before this one starts. Fighting values as at the Seaside; it does not attack by itself so near the farm. Look owed."
+        }
+      ]
+    },
+    {
+      "guid": 131000102040,
+      "definition_id": 930024,
+      "model_id": 1702,
+      "name_id": 414863,
+      "name": "The Pumpkin Prince",
+      "texture_alias": "",
+      "position": [
+        74.39,
+        27.57,
+        363.16
+      ],
+      "max_health": 420,
+      "damage": 8,
+      "boss": false,
+      "power_up_table": "standard",
+      "respawn_seconds": 60,
+      "aggro_range": 8.0,
+      "leash_radius": 12.0,
+      "behaviour": "field_roamer",
+      "quest_ids": [],
+      "level": 5,
+      "live_event": "prince_snowhill",
+      "spawn_area": {
+        "id": "EV-PA",
+        "centre": [
+          74.39,
+          27.57,
+          363.16
+        ],
+        "radius": 3.0,
+        "count": 1
+      },
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 414863 'The Pumpkin Prince' and 416810 'The Pumpkin Prince is terrorizing Snowhill!'."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte wiki, FR_Quest:The_Great_Scare and fr_minigame:The_Pumpkin_Prince (search extracts of 2026-12-27): Ghost Hunter in Pixiewood Hills gives it; every half hour a message to the whole world names the town the Pumpkin Prince terrorizes, Snowhill, Bristlewood or Stillwater Crossing."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The place is ours, on open ground near the town's warpstone by the terrain files. Level is that of enemies.json 930024, health and damage are those of Buzzuz, the other boss one player meets alone, before the level scale; respawn, walk and leash are local policy."
+        }
+      ],
+      "attacks_in_overworld": false
+    },
+    {
+      "guid": 131000102041,
+      "definition_id": 930024,
+      "model_id": 1702,
+      "name_id": 414863,
+      "name": "The Pumpkin Prince",
+      "texture_alias": "",
+      "position": [
+        -545.36,
+        -67.39,
+        2210.06
+      ],
+      "max_health": 420,
+      "damage": 8,
+      "boss": false,
+      "power_up_table": "standard",
+      "respawn_seconds": 60,
+      "aggro_range": 8.0,
+      "leash_radius": 12.0,
+      "behaviour": "field_roamer",
+      "quest_ids": [],
+      "level": 5,
+      "live_event": "prince_bristlewood",
+      "spawn_area": {
+        "id": "EV-PB",
+        "centre": [
+          -545.36,
+          -67.39,
+          2210.06
+        ],
+        "radius": 3.0,
+        "count": 1
+      },
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 414863 'The Pumpkin Prince' and 416811 'The Pumpkin Prince is terrorizing Bristlewood!'."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte wiki, FR_Quest:The_Great_Scare and fr_minigame:The_Pumpkin_Prince (search extracts of 2026-12-27): Ghost Hunter in Pixiewood Hills gives it; every half hour a message to the whole world names the town the Pumpkin Prince terrorizes, Snowhill, Bristlewood or Stillwater Crossing."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The place is ours, on open ground near the town's warpstone by the terrain files. Level is that of enemies.json 930024, health and damage are those of Buzzuz, the other boss one player meets alone, before the level scale; respawn, walk and leash are local policy."
+        }
+      ],
+      "attacks_in_overworld": false
+    },
+    {
+      "guid": 131000102042,
+      "definition_id": 930024,
+      "model_id": 1702,
+      "name_id": 414863,
+      "name": "The Pumpkin Prince",
+      "texture_alias": "",
+      "position": [
+        -1236.0,
+        -51.37,
+        801.41
+      ],
+      "max_health": 420,
+      "damage": 8,
+      "boss": false,
+      "power_up_table": "standard",
+      "respawn_seconds": 60,
+      "aggro_range": 8.0,
+      "leash_radius": 12.0,
+      "behaviour": "field_roamer",
+      "quest_ids": [],
+      "level": 5,
+      "live_event": "prince_stillwater",
+      "spawn_area": {
+        "id": "EV-PC",
+        "centre": [
+          -1236.0,
+          -51.37,
+          801.41
+        ],
+        "radius": 3.0,
+        "count": 1
+      },
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 414863 'The Pumpkin Prince' and 416809 'The Pumpkin Prince is terrorizing Stillwater Crossing!'."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte wiki, FR_Quest:The_Great_Scare and fr_minigame:The_Pumpkin_Prince (search extracts of 2026-12-27): Ghost Hunter in Pixiewood Hills gives it; every half hour a message to the whole world names the town the Pumpkin Prince terrorizes, Snowhill, Bristlewood or Stillwater Crossing."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The place is ours, on open ground near the town's warpstone by the terrain files. Level is that of enemies.json 930024, health and damage are those of Buzzuz, the other boss one player meets alone, before the level scale; respawn, walk and leash are local policy."
+        }
+      ],
+      "attacks_in_overworld": false
     }
   ]
 }

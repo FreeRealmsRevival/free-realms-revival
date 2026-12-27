@@ -173,11 +173,16 @@ fn transact(
 }
 
 /// Called at startup, before sessions or gift writers can see the realm. A later character
-/// save is never replaced: only an unchanged payout file allows the debits to be undone.
+/// save is never replaced: only an unchanged payout file allows the debits to be undone. An error names the journal.
 pub fn recover(store: &Path, character_path: impl FnOnce(u64) -> PathBuf) -> io::Result<()> {
-    let _guard = guard();
     let path = gifts::gifts_dir(store).join(JOURNAL);
-    let Some(bytes) = read_bounded(&path, 3 * MAX_FILE_BYTES)? else { return Ok(()) };
+    recover_from(&path, store, character_path)
+        .map_err(|error| io::Error::new(error.kind(), format!("{}: {error}", path.display())))
+}
+
+fn recover_from(path: &Path, store: &Path, character_path: impl FnOnce(u64) -> PathBuf) -> io::Result<()> {
+    let _guard = guard();
+    let Some(bytes) = read_bounded(path, 3 * MAX_FILE_BYTES)? else { return Ok(()) };
     let undo: Undo = serde_json::from_slice(&bytes).map_err(io::Error::other)?;
     let payout = match undo.payout {
         Payout::Character(guid) => character_path(guid),

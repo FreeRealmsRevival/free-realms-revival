@@ -74,18 +74,39 @@ pub(super) fn read(json: &[u8]) -> Result<Vec<Ours>> {
 
 /// Which of `ours` a server's world uses, that the player does not have or has switched off. The
 /// new files of a pack begin with its name (`basics::own_start`).
-pub fn missing<'a>(ours: &'a [Ours], things: &basics::Things, found: &[Found]) -> Vec<&'a Ours> {
+pub fn missing<'a>(ours: &'a [Ours], things: &basics::Things, found: &[Found]) -> Vec<Missing<'a>> {
     let images = things.images.iter().flat_map(|image| image.file.iter().chain(image.files.values()));
     let files = (things.models.iter().map(|model| &model.file)).chain(images);
     let files = files.chain(things.looks.iter().map(|look| &look.picture)).chain(things.wear.iter().map(|wear| &wear.file));
-    let mut used: Vec<&str> = Vec::new();
-    for file in files {
-        let of = ours.iter().filter(|pack| file.starts_with(&basics::own_start(&pack.id)));
-        // `plus_area_x.dds` is of `plus-area` if that is one of ours too, not of `plus`.
-        used.extend(of.max_by_key(|pack| pack.id.len()).map(|pack| pack.id.as_str()));
-    }
+    // `plus_area_x.dds` is of `plus-area` if that is one of ours too, not of `plus`.
+    let of = |file: &String| {
+        let all = ours.iter().filter(|pack| file.starts_with(&basics::own_start(&pack.id)));
+        all.max_by_key(|pack| pack.id.len()).map(|pack| pack.id.as_str())
+    };
+    let seen: Vec<&str> = files.filter_map(of).collect();
+    let heard: Vec<&str> = things.voices.iter().filter_map(|voice| of(&voice.file)).collect();
     let on = |pack: &Ours| pack.installed(found).is_some_and(|own| own.on && own.problem.is_none());
-    ours.iter().filter(|pack| used.contains(&pack.id.as_str()) && !on(pack)).collect()
+    let row = |pack: &'a Ours| Missing { pack, seen: seen.contains(&pack.id.as_str()), heard: heard.contains(&pack.id.as_str()) };
+    ours.iter().filter(|pack| !on(pack)).map(row).filter(|row| row.seen || row.heard).collect()
+}
+
+/// A pack that a server uses and the player lacks: `seen` for its new things, `heard` for its spoken lines.
+#[derive(Debug)]
+pub struct Missing<'a> {
+    pub pack: &'a Ours,
+    pub seen: bool,
+    pub heard: bool,
+}
+
+impl Missing<'_> {
+    /// What the player goes without, on the Mods page.
+    pub fn words(&self) -> &'static str {
+        match (self.seen, self.heard) {
+            (true, false) => "The last server you played on uses this pack. Without it, you'll see the game's own things instead of the new ones, and new places stay closed.",
+            (false, _) => "The last server you played on uses this pack. Without it, you won't hear its characters speak.",
+            (true, true) => "The last server you played on uses this pack. Without it, you'll see the game's own things instead of the new ones, new places stay closed, and you won't hear its characters speak.",
+        }
+    }
 }
 
 impl Ours {

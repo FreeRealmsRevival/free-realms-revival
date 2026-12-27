@@ -335,7 +335,7 @@ Miner has **no combat abilities**. The wiki's Miner page lists none, and the cli
 16. **Gem name.** Wiki: Fireagate. Client: Fire Agate (561868374) and "fire agates" (3573927095). Client used.
 17. **Members.** Wiki marks seven quests members only and says Rich nodes need membership; the Sunstone blurb says Miner is free to level 20, and the client minigame rows are not flagged. The client's general text says anyone can play every job to level 4 (348625404) or at least 5 (2065313732). The non-member cap for Miner is unknown.
 18. **Achievements.** Wiki lists levels 4, 8, 12, 16, 20. Client has 4, 5, 8, 10, 12, 15, 16 and 20 (twice). See above.
-19. **Truth, Ore, Dare place.** The video map has the label near Sunstone Valley (WjpJl2U5OK0/00004), but the description names Seaside. Seaside used.
+19. **Truth, Ore, Dare place.** The name beside the video map (WjpJl2U5OK0, 0:07) is its legend's "Show Active Quest", not a label at a place, and the map marks no place for the vein. The description names Seaside. Seaside used; the exact spot is ours (R).
 
 ## Gaps
 

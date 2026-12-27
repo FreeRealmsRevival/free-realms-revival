@@ -30,6 +30,10 @@ pub enum OfferBlock {
         need: u32,
         done: u32,
     },
+    /// Quests that take turns (`in_turn_after`): `next` is the one that comes now.
+    NotItsTurn {
+        next: u32,
+    },
     /// T465: an exclusive branch already taken.
     Excluded {
         by: u32,
@@ -57,7 +61,9 @@ impl OfferBlock {
     pub fn denial(&self) -> QuestDenial {
         match self {
             Self::WrongGiver => QuestDenial::WrongGiver,
-            Self::Prerequisite { .. } | Self::Completions { .. } => QuestDenial::Prerequisite,
+            Self::Prerequisite { .. } | Self::Completions { .. } | Self::NotItsTurn { .. } => {
+                QuestDenial::Prerequisite
+            }
             Self::Level { .. } => QuestDenial::Level,
             Self::Job { .. } => QuestDenial::Job,
             Self::Membership => QuestDenial::Membership,
@@ -108,7 +114,7 @@ impl QuestEngine {
             },
             _ => {}
         }
-        if let Some(block) = self.requirement_block(definition) {
+        if let Some(block) = self.requirement_block(definition).or_else(|| self.turn_block(quest_id)) {
             return Some(block);
         }
         let limit = if self.eligibility.member {

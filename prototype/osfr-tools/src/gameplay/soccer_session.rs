@@ -66,6 +66,8 @@ impl Gameplay {
         let Some(room) = &self.soccer_room else { return Ok(None) };
         if room.lost {
             let mut out = Outcome::default();
+            let entering = room.entering;
+            out.replies.extend(self.soccer.iter().flat_map(|seat| seat.lost_packets(entering)));
             out.replies.push(chat::system("Your soccer match isn't available anymore."));
             out.replies.push(crate::kart_gateway::player_status(character.guid, 1));
             self.exit_soccer(character, &mut out)?;

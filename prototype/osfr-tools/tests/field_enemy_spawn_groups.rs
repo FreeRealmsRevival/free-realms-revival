@@ -115,7 +115,7 @@ fn starting_regions_have_grouped_reconstructed_placements_and_presets() {
         }
     }
     assert_eq!(grouped.len(), 12);
-    // Every always-on actor belongs to a group. T245's mid-level camps are
+    // Every actor that is there all year belongs to a group. T245's mid-level camps are
     // appended groups too; this test pins the four starter groups above.
     let all_grouped: BTreeSet<u64> = groups
         .iter()
@@ -124,7 +124,7 @@ fn starting_regions_have_grouped_reconstructed_placements_and_presets() {
         .collect();
     for actor in enemies
         .iter()
-        .filter(|actor| actor["quest_ids"] == json!([]))
+        .filter(|actor| actor["quest_ids"] == json!([]) && actor["live_event"].is_null())
     {
         assert!(
             all_grouped.contains(&actor["guid"].as_u64().unwrap()),

@@ -31,6 +31,7 @@
   },
   "rules": {
     "knockouts": 5,
+    "alone_damage_percent": 60,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
@@ -280,6 +281,7 @@
     {"kind": "reconstructed", "evidence": "(R) Practice starts within 12 m, swaps the two pupils to ducks in place and hands the same position to combat Cal at +19 s. Backfire stuns Cal himself for 2 s, separate from the targeted duck and zap. Intervals, exact lightning and sparkle matches, duck departure and spotlight persistence are not retail timings. No independent group-heal or Molotov cast established."},
     {"kind": "reconstructed", "evidence": "(R) Global.Text 130416/130424 and 130434/130437/130438/130439: four independent interactions. Flat paper 585 sg_papers_02.adr with 5192 sparkles; use notices for the page text. The numbered page at the last cart is third; other page numbers and placement within each room are approximate. Gender-neutral job slots use the existing level-one pools. No unconditional seasonal chest or forced event wheel."},
     {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:Tavern Cellar' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_Tavern_Cellar.html). Each class's wheel holds its own items and the shared items; the coins are the page's. (R) The wiki's spelling read as the client's item: 'Ninja Training Sword of 1000 Storms' as 'Ninja's Training Sword of 1000 Storms'. It replaces every earlier note in this record about the prize wheel or its prizes."},
-    {"kind": "reconstructed", "evidence": "(R) Use the ADuqe93Ric8 clear for fixed coins and stars; a single score does not prove the scoring formula. Five knockouts in unHVOx7FzH0 and ADuqe93Ric8, versus 15 in 1glY4phUS-w. Dungeons_Battles Doc pp. 80–81 lists 49 wheel coins, up to 216 stars and a Battle Item Mystery Pack. Use 49 for the unlabeled Coins slot; keep the filmed potions and original job-specific prizes."}
+    {"kind": "reconstructed", "evidence": "(R) Use the ADuqe93Ric8 clear for fixed coins and stars; a single score does not prove the scoring formula. Five knockouts in unHVOx7FzH0 and ADuqe93Ric8, versus 15 in 1glY4phUS-w. Dungeons_Battles Doc pp. 80–81 lists 49 wheel coins, up to 216 stars and a Battle Item Mystery Pack. Use 49 for the unlabeled Coins slot; keep the filmed potions and original job-specific prizes."},
+    {"kind": "reconstructed", "evidence": "(R) alone_damage_percent 60: tests/battle_count.rs, a careful simulated Brawler alone at level 1. At 100 it won 0 of 4 tries without potions and 0 of 4 with five; at 60, 17 of 20 and 20 of 20. Two or more in the battle take the full damage; allowed knockouts, XP and rewards are unchanged. Local balance."}
   ]
 }

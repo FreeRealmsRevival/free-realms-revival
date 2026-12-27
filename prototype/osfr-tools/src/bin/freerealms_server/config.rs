@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 
 /// The launcher's fixed ports (`launcher/src/local.rs`). Friends' launchers expect them.
 pub const PORTS: [u16; 3] = [20041, 20042, 20043];
+pub const WORLDS_PORT: u16 = 20051;
 /// The login server's own number, too (`osfr-login --new-accounts-per-address`).
 pub const NEW_ACCOUNTS: u16 = 3;
 const MAX_CONFIG: u64 = 64 * 1024;
@@ -49,6 +50,10 @@ pub struct Config {
     pub new_accounts_per_address: u16,
     /// Game (UDP), login (UDP), accounts (TCP).
     pub ports: [u16; 3],
+    /// How many game servers share this world (`osfr_tools::playing`). 1: as always.
+    pub worlds: u16,
+    /// The game port of world 2; world 3 has the next number, and so on.
+    pub worlds_port: u16,
     /// The folder with `osfr-gateway` and `osfr-login`; `None` is beside this program.
     pub programs: Option<PathBuf>,
     pub rules: ServerRules,
@@ -68,6 +73,8 @@ impl Default for Config {
             max_accounts: 1000,
             new_accounts_per_address: NEW_ACCOUNTS,
             ports: PORTS,
+            worlds: 1,
+            worlds_port: WORLDS_PORT,
             programs: None,
             rules: ServerRules::default(),
         }
@@ -153,6 +160,11 @@ impl Config {
         if game == login || login == accounts || game == accounts {
             return Err("game_port, login_port and account_port must be three different numbers.".into());
         }
+        config.worlds = number("worlds", 1, 1, osfr_tools::playing::MOST_COPIES as u16)?;
+        config.worlds_port = number("worlds_port", WORLDS_PORT, 1024, u16::MAX - osfr_tools::playing::MOST_COPIES as u16)?;
+        if config.further_ports().any(|port| config.ports.contains(&port)) {
+            return Err("the ports from worlds_port on must be free: one of them is game_port, login_port or account_port.".into());
+        }
         if let Some(programs) = get("programs") {
             let programs = PathBuf::from(programs);
             if !programs.is_absolute() {
@@ -166,9 +178,30 @@ impl Config {
         Ok(config)
     }
 
+    /// The game ports of world 2, 3...
+    pub fn further_ports(&self) -> impl Iterator<Item = u16> + use<> {
+        self.worlds_port..self.worlds_port + self.worlds - 1
+    }
+
+    /// Only for a host who wants several worlds: a server before 0.8.1 does not know these lines.
+    fn worlds_text(&self) -> String {
+        if self.worlds == 1 {
+            return String::new();
+        }
+        format!(
+            "\n\
+             # Several copies of the world on this computer, each with max_players places. Each needs a processor core and\n\
+             # about 830 MB of memory of its own. Ports: UDP from worlds_port on for world 2, 3...\n\
+             # Before you go back to a version older than 0.8.1, delete these two lines.\n\
+             worlds = {}\n\
+             worlds_port = {}\n",
+            self.worlds, self.worlds_port
+        )
+    }
+
     pub fn text(&self) -> String {
         let [game, login, accounts] = self.ports;
-        let [cheats, coins, station_cash, coin_rate, xp_rate, team_dungeons, team_size, duels, leaderboards] = self.rules.values();
+        let [cheats, coins, station_cash, coin_rate, xp_rate, team_dungeons, team_size, duels, leaderboards, solo] = self.rules.values();
         format!(
             "# Free Realms Revival server settings (unofficial fan project).\n\
              # Change a line and start the server again, or run: freerealms-server setup\n\
@@ -211,6 +244,8 @@ impl Config {
              duels = {duels}\n\
              # Whether the High Scores pages keep and show the best runs of your players: on or off.\n\
              leaderboards = {leaderboards}\n\
+             # on: the \"Group:\" achievements of dungeons count without a full group too, also for one player alone.\n\
+             solo_achievements = {solo}\n\
              \n\
              # Leave the ports alone unless you must: other launchers expect these.\n\
              game_port = {game}\n\
@@ -218,7 +253,7 @@ impl Config {
              account_port = {accounts}\n\
              \n\
              # The folder with osfr-gateway and osfr-login. Empty: beside freerealms-server.\n\
-             programs = {}\n",
+             programs = {}\n{}",
             self.name,
             self.access.word(),
             self.address.map(|ip| ip.to_string()).unwrap_or_default(),
@@ -228,6 +263,7 @@ impl Config {
             self.max_accounts,
             self.new_accounts_per_address,
             self.programs.as_ref().map(|dir| dir.display().to_string()).unwrap_or_default(),
+            self.worlds_text(),
         )
     }
 
@@ -250,7 +286,7 @@ impl Config {
     }
 }
 
-const KEYS: [&str; 12] = [
+const KEYS: [&str; 14] = [
     "name",
     "access",
     "address",
@@ -263,6 +299,8 @@ const KEYS: [&str; 12] = [
     "login_port",
     "account_port",
     "programs",
+    "worlds",
+    "worlds_port",
 ];
 
 /// The public server list's rule for names (`servers/schema/server.schema.json`), so any name
@@ -331,6 +369,7 @@ mod tests {
             rules: ServerRules {
                 cheats: true, starting_coins: Some(0), starting_station_cash: Some(1_000_000), coin_rate: 250, xp_rate: 1000,
                 team_dungeons: false, team_size: 5, duels: osfr_tools::server_rules::DuelRule::Off, leaderboards: false,
+                solo_achievements: true,
             },
             ..Config::default()
         };

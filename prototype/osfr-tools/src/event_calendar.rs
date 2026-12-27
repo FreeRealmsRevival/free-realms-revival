@@ -21,6 +21,10 @@
 //!   The file outlives a restart, so a toggle does too. `run_on_real_dates: false` turns every
 //!   `calendar` event off, so nothing starts unless someone switches it on.
 //!
+//! A `visits` row is a part of an event that comes and goes, during the day or by the day: its key runs for
+//! `minutes` out of every `every_minutes`, while the event it names runs. Rows of any kind can
+//! carry the key in `live_event`, as an event's own; it has no season and no hand toggle.
+//!
 //! Everything here is a pure function of a clock the caller passes, so "what is active at this
 //! time", "whose turn is it" and "when does it next start" are all answerable for any instant.
 //! The switch works by answering for the season inside [`ClientAreas`], so everything that asks
@@ -182,6 +186,8 @@ struct Content {
     events: Vec<Event>,
     #[serde(default)]
     rotations: Vec<Rotation>,
+    #[serde(default)]
+    visits: Vec<Visit>,
     source: String,
 }
 
@@ -193,6 +199,7 @@ impl Default for Content {
             on_end: OnEnd::default(),
             events: Vec::new(),
             rotations: Vec::new(),
+            visits: Vec::new(),
             source: String::new(),
         }
     }
@@ -231,6 +238,29 @@ struct Rotation {
     /// How long a turn runs; absent means to the end of the period.
     length_minutes: Option<u32>,
     source: String,
+}
+
+/// A part of an event that comes and goes: the Pumpkin Prince in one of three towns.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Visit {
+    key: String,
+    /// The key of the event it belongs to.
+    during: String,
+    /// The visits start `offset_minutes` after a local midnight and every `every_minutes` after
+    /// that: several in a day, or one in several days.
+    every_minutes: u32,
+    #[serde(default)]
+    offset_minutes: u32,
+    minutes: u32,
+    source: String,
+}
+
+impl Visit {
+    fn open(&self, minute: i64) -> bool {
+        let since = minute - i64::from(self.offset_minutes);
+        since.rem_euclid(i64::from(self.every_minutes)) < i64::from(self.minutes)
+    }
 }
 
 /// One turn of a rotation: whose it is and when it runs, in local minutes since 1970
@@ -338,6 +368,29 @@ impl Content {
                 ));
             }
         }
+        if self.visits.len() > MAX_EVENTS {
+            return Err("needs at most 64 visits".into());
+        }
+        let mut visit_keys = BTreeSet::new();
+        for visit in &self.visits {
+            let sane = valid_key(&visit.key)
+                && !keys.contains(visit.key.as_str())
+                && visit_keys.insert(visit.key.as_str())
+                && keys.contains(visit.during.as_str())
+                // Every day has the same visits, or whole days take turns.
+                && visit.every_minutes > 0
+                && (DAY % i64::from(visit.every_minutes) == 0 || i64::from(visit.every_minutes) % DAY == 0)
+                && visit.offset_minutes < visit.every_minutes
+                && (1..=visit.every_minutes).contains(&visit.minutes)
+                && !visit.source.trim().is_empty();
+            if !sane {
+                return Err(format!(
+                    "visit {:?} needs a key of its own, an event the calendar defines, every_minutes \
+                     that divides a day or is whole days, an offset below it, minutes up to it and a source",
+                    visit.key
+                ));
+            }
+        }
         Ok(())
     }
 }
@@ -403,8 +456,19 @@ impl EventCalendar {
         self.content.events.iter().map(|event| event.key.as_str())
     }
 
+    /// An event or a visit: anything a `live_event` tag may name.
     pub fn has_event(&self, key: &str) -> bool {
-        self.content.events.iter().any(|event| event.key == key)
+        self.has_toggle(key) || self.content.visits.iter().any(|visit| visit.key == key)
+    }
+
+    /// An event an admin can switch by hand; a visit has no toggle of its own.
+    pub fn has_toggle(&self, key: &str) -> bool {
+        self.keys().any(|event| event == key)
+    }
+
+    /// The event a visit belongs to; any other key is its own.
+    pub fn event_of<'a>(&'a self, key: &'a str) -> &'a str {
+        self.content.visits.iter().find(|visit| visit.key == key).map_or(key, |visit| &visit.during)
     }
 
     /// An event's display name and its mode under the hand toggles.
@@ -465,10 +529,23 @@ impl EventCalendar {
             .filter(move |event| areas.is_season_active(&event.season, unix_ms))
     }
 
-    /// The keys of the events running at `unix_ms`. `areas` must be the season table loaded
-    /// beside this calendar; it carries the hand toggles and the clock's offset.
+    /// The visits open at local minute `minute` if their events run, one bit each (`validate`
+    /// allows 64): it changes when one opens or closes.
+    pub fn open_visits(&self, minute: i64) -> u64 {
+        (self.content.visits.iter().enumerate())
+            .fold(0, |bits, (at, visit)| bits | u64::from(visit.open(minute)) << at)
+    }
+
+    /// The keys of the events running at `unix_ms`, and of their open visits. `areas` must be
+    /// the season table loaded beside this calendar; it carries the hand toggles and the clock's
+    /// offset.
     pub fn active_at<'a>(&'a self, areas: &'a ClientAreas, unix_ms: u64) -> Vec<&'a str> {
-        (self.running(areas, unix_ms).map(|event| event.key.as_str())).collect()
+        let mut keys: Vec<_> = self.running(areas, unix_ms).map(|event| event.key.as_str()).collect();
+        let minute = areas.local_minute(unix_ms);
+        let open = |visit: &&Visit| keys.contains(&visit.during.as_str()) && visit.open(minute);
+        let visits: Vec<_> = self.content.visits.iter().filter(open).map(|visit| visit.key.as_str()).collect();
+        keys.extend(visits);
+        keys
     }
 
     /// The one "is this event running now" gate (event-repeat contract): event `key`'s dates
@@ -476,7 +553,21 @@ impl EventCalendar {
     /// (`crate::gifts`) and quest rows (`live_event`, `gameplay/live_events.rs`) ask it; any
     /// row kind with a `live_event` key can.
     pub fn is_running(&self, key: &str, areas: &ClientAreas, unix_ms: u64) -> bool {
-        self.running(areas, unix_ms).any(|event| event.key == key)
+        match self.content.visits.iter().find(|visit| visit.key == key) {
+            Some(visit) => visit.open(areas.local_minute(unix_ms)) && self.is_running(&visit.during, areas, unix_ms),
+            None => self.running(areas, unix_ms).any(|event| event.key == key),
+        }
+    }
+
+    /// How far an open visit is, from 0 to 1; `None` while it is closed.
+    pub(crate) fn visit_progress(&self, key: &str, areas: &ClientAreas, unix_ms: u64) -> Option<f32> {
+        let visit = self.content.visits.iter().find(|visit| visit.key == key)?;
+        if !self.is_running(key, areas, unix_ms) {
+            return None;
+        }
+        let since = (areas.local_minute(unix_ms) - i64::from(visit.offset_minutes)).rem_euclid(i64::from(visit.every_minutes));
+        let ms = since as u64 * 60_000 + unix_ms % 60_000;
+        Some(ms as f32 / (visit.minutes as f32 * 60_000.0))
     }
 
     /// The current run and its one-based local day for a staged event. A hand opening
@@ -694,6 +785,7 @@ pub fn write_toggle(
     toggle: Option<(Mode, Option<u64>)>,
     unix_ms: u64,
 ) -> io::Result<bool> {
+    let _copies = crate::playing::alone("events")?;
     let mut file = read_file(live_dir)?;
     let before = (file.modes.get(key).copied()).map(|mode| (mode, file.until.get(key).copied()));
     // The same toggle again is no write, unless the stored one may have lapsed since.

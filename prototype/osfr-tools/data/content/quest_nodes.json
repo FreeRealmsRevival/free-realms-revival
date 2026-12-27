@@ -9695,6 +9695,1212 @@
         "name_id": "Global.Text 5100518.",
         "drop_table": "(R) Personal quest interaction; no inventory drop."
       }
+    },
+    {
+      "key": "quest-palace-bucket",
+      "name": "Water Bucket",
+      "name_id": 403030,
+      "model_id": 521,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958821: the bucket next to Roxana; the body is chosen.",
+        "name": "Global.Text 403030.",
+        "name_id": "Global.Text 403030.",
+        "model_id": "(R) Quest 3958821: the bucket next to Roxana; the body is chosen.",
+        "scale": "(R) Quest 3958821: the bucket next to Roxana; the body is chosen.",
+        "composite_effect_id": "(R) Quest 3958821: the bucket next to Roxana; the body is chosen.",
+        "interact_range": "(R) Quest 3958821: the bucket next to Roxana; the body is chosen.",
+        "cursor_id": "(R) Quest 3958821: the bucket next to Roxana; the body is chosen.",
+        "hide_nameplate": "(R) Quest 3958821: the bucket next to Roxana; the body is chosen.",
+        "placement_y_offset": "(R) Quest 3958821: the bucket next to Roxana; the body is chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-dust-bunny",
+      "name": "Dust Bunny",
+      "name_id": 391278,
+      "model_id": 403,
+      "scale": 0.7,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen.",
+        "name": "Global.Text 391278.",
+        "name_id": "Global.Text 391278.",
+        "model_id": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen.",
+        "scale": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen.",
+        "composite_effect_id": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen.",
+        "interact_range": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen.",
+        "cursor_id": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen.",
+        "hide_nameplate": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen.",
+        "placement_y_offset": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-tome-page",
+      "name": "Tome Page",
+      "name_id": 390294,
+      "model_id": 585,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958832: a page on the floor of Briarheart Palace; spot and body are chosen.",
+        "name": "Global.Text 390294.",
+        "name_id": "Global.Text 390294.",
+        "model_id": "(R) Quest 3958832: a page on the floor of Briarheart Palace; spot and body are chosen.",
+        "scale": "(R) Quest 3958832: a page on the floor of Briarheart Palace; spot and body are chosen.",
+        "composite_effect_id": "(R) Quest 3958832: a page on the floor of Briarheart Palace; spot and body are chosen.",
+        "interact_range": "(R) Quest 3958832: a page on the floor of Briarheart Palace; spot and body are chosen.",
+        "cursor_id": "(R) Quest 3958832: a page on the floor of Briarheart Palace; spot and body are chosen.",
+        "hide_nameplate": "(R) Quest 3958832: a page on the floor of Briarheart Palace; spot and body are chosen.",
+        "placement_y_offset": "(R) Quest 3958832: a page on the floor of Briarheart Palace; spot and body are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-druidic-tome",
+      "name": "Druidic Tome",
+      "name_id": 391171,
+      "model_id": 800,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958834: the tome near the druid academy; spot and body are chosen.",
+        "name": "Global.Text 391171.",
+        "name_id": "Global.Text 391171.",
+        "model_id": "(R) Quest 3958834: the tome near the druid academy; spot and body are chosen.",
+        "scale": "(R) Quest 3958834: the tome near the druid academy; spot and body are chosen.",
+        "composite_effect_id": "(R) Quest 3958834: the tome near the druid academy; spot and body are chosen.",
+        "interact_range": "(R) Quest 3958834: the tome near the druid academy; spot and body are chosen.",
+        "cursor_id": "(R) Quest 3958834: the tome near the druid academy; spot and body are chosen.",
+        "hide_nameplate": "(R) Quest 3958834: the tome near the druid academy; spot and body are chosen.",
+        "placement_y_offset": "(R) Quest 3958834: the tome near the druid academy; spot and body are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-baby-horse",
+      "name": "Baby Horse",
+      "name_id": 413979,
+      "model_id": 3816,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen.",
+        "name": "Global.Text 413979.",
+        "name_id": "Global.Text 413979.",
+        "model_id": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen.",
+        "scale": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen.",
+        "composite_effect_id": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen.",
+        "interact_range": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen.",
+        "cursor_id": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen.",
+        "hide_nameplate": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen.",
+        "placement_y_offset": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-sniffle-plant",
+      "name": "Sniffle Soothing Plant",
+      "name_id": 413986,
+      "model_id": 670,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen.",
+        "name": "Global.Text 413986.",
+        "name_id": "Global.Text 413986.",
+        "model_id": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen.",
+        "scale": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen.",
+        "composite_effect_id": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen.",
+        "interact_range": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen.",
+        "cursor_id": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen.",
+        "hide_nameplate": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen.",
+        "placement_y_offset": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-mysterious-plant",
+      "name": "Mysterious Plant",
+      "name_id": 413987,
+      "model_id": 3439,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen.",
+        "name": "Global.Text 413987.",
+        "name_id": "Global.Text 413987.",
+        "model_id": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen.",
+        "scale": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen.",
+        "composite_effect_id": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen.",
+        "interact_range": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen.",
+        "cursor_id": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen.",
+        "hide_nameplate": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen.",
+        "placement_y_offset": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-mature-plant",
+      "name": "Mature Mysterious Plant",
+      "name_id": 413989,
+      "model_id": 789,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen.",
+        "name": "Global.Text 413989.",
+        "name_id": "Global.Text 413989.",
+        "model_id": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen.",
+        "scale": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen.",
+        "composite_effect_id": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen.",
+        "interact_range": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen.",
+        "cursor_id": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen.",
+        "hide_nameplate": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen.",
+        "placement_y_offset": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-xeydia-plant",
+      "name": "Mysterious Plant",
+      "name_id": 413987,
+      "model_id": 3439,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen.",
+        "name": "Global.Text 413987.",
+        "name_id": "Global.Text 413987.",
+        "model_id": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen.",
+        "scale": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen.",
+        "composite_effect_id": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen.",
+        "interact_range": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen.",
+        "cursor_id": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen.",
+        "hide_nameplate": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen.",
+        "placement_y_offset": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-xeydia-flower",
+      "name": "Mysterious Plant",
+      "name_id": 413987,
+      "model_id": 789,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen.",
+        "name": "Global.Text 413987.",
+        "name_id": "Global.Text 413987.",
+        "model_id": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen.",
+        "scale": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen.",
+        "composite_effect_id": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen.",
+        "interact_range": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen.",
+        "cursor_id": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen.",
+        "hide_nameplate": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen.",
+        "placement_y_offset": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-stolen-barrel-first",
+      "name": "Stolen Sasparilla",
+      "name_id": 389549,
+      "model_id": 83,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "name": "Global.Text 389549.",
+        "name_id": "Global.Text 389549.",
+        "model_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "scale": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "composite_effect_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "interact_range": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "cursor_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "hide_nameplate": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "placement_y_offset": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-stolen-barrel-second",
+      "name": "Stolen Sasparilla",
+      "name_id": 389549,
+      "model_id": 83,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "name": "Global.Text 389549.",
+        "name_id": "Global.Text 389549.",
+        "model_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "scale": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "composite_effect_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "interact_range": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "cursor_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "hide_nameplate": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "placement_y_offset": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-stolen-barrel-third",
+      "name": "Stolen Sasparilla",
+      "name_id": 389549,
+      "model_id": 83,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "name": "Global.Text 389549.",
+        "name_id": "Global.Text 389549.",
+        "model_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "scale": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "composite_effect_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "interact_range": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "cursor_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "hide_nameplate": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "placement_y_offset": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-stolen-barrel-fourth",
+      "name": "Stolen Sasparilla",
+      "name_id": 389549,
+      "model_id": 83,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "name": "Global.Text 389549.",
+        "name_id": "Global.Text 389549.",
+        "model_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "scale": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "composite_effect_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "interact_range": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "cursor_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "hide_nameplate": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "placement_y_offset": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-water-sample-daybreak",
+      "name": "Samples",
+      "name_id": 7019,
+      "model_id": 3832,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 12,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958857: Collect a sample from Daybreak Falls; spot and body are chosen.",
+        "name": "Global.Text 7019.",
+        "name_id": "Global.Text 7019.",
+        "model_id": "(R) Quest 3958857: Collect a sample from Daybreak Falls; spot and body are chosen.",
+        "scale": "(R) Quest 3958857: Collect a sample from Daybreak Falls; spot and body are chosen.",
+        "composite_effect_id": "(R) Quest 3958857: Collect a sample from Daybreak Falls; spot and body are chosen.",
+        "interact_range": "(R) As the well water of another errand: the player swims, and the surface is known to a metre or two.",
+        "cursor_id": "(R) Quest 3958857: Collect a sample from Daybreak Falls; spot and body are chosen.",
+        "hide_nameplate": "(R) Quest 3958857: Collect a sample from Daybreak Falls; spot and body are chosen.",
+        "placement_y_offset": "(R) Quest 3958857: Collect a sample from Daybreak Falls; spot and body are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-water-sample-ayani",
+      "name": "Samples",
+      "name_id": 7019,
+      "model_id": 3832,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 12,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958857: Collect a sample from Ayani's Rush; spot and body are chosen.",
+        "name": "Global.Text 7019.",
+        "name_id": "Global.Text 7019.",
+        "model_id": "(R) Quest 3958857: Collect a sample from Ayani's Rush; spot and body are chosen.",
+        "scale": "(R) Quest 3958857: Collect a sample from Ayani's Rush; spot and body are chosen.",
+        "composite_effect_id": "(R) Quest 3958857: Collect a sample from Ayani's Rush; spot and body are chosen.",
+        "interact_range": "(R) As the well water of another errand: the player swims, and the surface is known to a metre or two.",
+        "cursor_id": "(R) Quest 3958857: Collect a sample from Ayani's Rush; spot and body are chosen.",
+        "hide_nameplate": "(R) Quest 3958857: Collect a sample from Ayani's Rush; spot and body are chosen.",
+        "placement_y_offset": "(R) Quest 3958857: Collect a sample from Ayani's Rush; spot and body are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-water-sample-dawning",
+      "name": "Samples",
+      "name_id": 7019,
+      "model_id": 3832,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 12,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958857: Collect a sample from Dawning Cascade; spot and body are chosen.",
+        "name": "Global.Text 7019.",
+        "name_id": "Global.Text 7019.",
+        "model_id": "(R) Quest 3958857: Collect a sample from Dawning Cascade; spot and body are chosen.",
+        "scale": "(R) Quest 3958857: Collect a sample from Dawning Cascade; spot and body are chosen.",
+        "composite_effect_id": "(R) Quest 3958857: Collect a sample from Dawning Cascade; spot and body are chosen.",
+        "interact_range": "(R) As the well water of another errand: the player swims, and the surface is known to a metre or two.",
+        "cursor_id": "(R) Quest 3958857: Collect a sample from Dawning Cascade; spot and body are chosen.",
+        "hide_nameplate": "(R) Quest 3958857: Collect a sample from Dawning Cascade; spot and body are chosen.",
+        "placement_y_offset": "(R) Quest 3958857: Collect a sample from Dawning Cascade; spot and body are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-diner-ditcher-shady",
+      "name": "Shady Diner Ditcher",
+      "name_id": 407582,
+      "model_id": 1639,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958862: he hides near the diner; spot and body are chosen.",
+        "name": "Global.Text 407582.",
+        "name_id": "Global.Text 407582.",
+        "model_id": "(R) Quest 3958862: he hides near the diner; spot and body are chosen.",
+        "scale": "(R) Quest 3958862: he hides near the diner; spot and body are chosen.",
+        "composite_effect_id": "(R) Quest 3958862: he hides near the diner; spot and body are chosen.",
+        "interact_range": "(R) Quest 3958862: he hides near the diner; spot and body are chosen.",
+        "cursor_id": "(R) Quest 3958862: he hides near the diner; spot and body are chosen.",
+        "hide_nameplate": "(R) Quest 3958862: he hides near the diner; spot and body are chosen.",
+        "placement_y_offset": "(R) Quest 3958862: he hides near the diner; spot and body are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-diner-ditcher-sneaky",
+      "name": "Sneaky Diner Ditcher",
+      "name_id": 409161,
+      "model_id": 1639,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958862: he hides near the diner; spot and body are chosen.",
+        "name": "Global.Text 409161.",
+        "name_id": "Global.Text 409161.",
+        "model_id": "(R) Quest 3958862: he hides near the diner; spot and body are chosen.",
+        "scale": "(R) Quest 3958862: he hides near the diner; spot and body are chosen.",
+        "composite_effect_id": "(R) Quest 3958862: he hides near the diner; spot and body are chosen.",
+        "interact_range": "(R) Quest 3958862: he hides near the diner; spot and body are chosen.",
+        "cursor_id": "(R) Quest 3958862: he hides near the diner; spot and body are chosen.",
+        "hide_nameplate": "(R) Quest 3958862: he hides near the diner; spot and body are chosen.",
+        "placement_y_offset": "(R) Quest 3958862: he hides near the diner; spot and body are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-diner-ditcher-smelly",
+      "name": "Smelly Diner Ditcher",
+      "name_id": 409162,
+      "model_id": 1639,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958862: he hides near the diner; spot and body are chosen.",
+        "name": "Global.Text 409162.",
+        "name_id": "Global.Text 409162.",
+        "model_id": "(R) Quest 3958862: he hides near the diner; spot and body are chosen.",
+        "scale": "(R) Quest 3958862: he hides near the diner; spot and body are chosen.",
+        "composite_effect_id": "(R) Quest 3958862: he hides near the diner; spot and body are chosen.",
+        "interact_range": "(R) Quest 3958862: he hides near the diner; spot and body are chosen.",
+        "cursor_id": "(R) Quest 3958862: he hides near the diner; spot and body are chosen.",
+        "hide_nameplate": "(R) Quest 3958862: he hides near the diner; spot and body are chosen.",
+        "placement_y_offset": "(R) Quest 3958862: he hides near the diner; spot and body are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-annoying-buzzard",
+      "name": "Annoying Buzzard",
+      "name_id": 406836,
+      "model_id": 343,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 5,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958863: a buzzard at the diner; spots are chosen.",
+        "name": "Global.Text 406836.",
+        "name_id": "(R) No text names one bird alone; the goal 406836 stands over it.",
+        "model_id": "(R) Quest 3958863: a buzzard at the diner; spots are chosen.",
+        "scale": "(R) Quest 3958863: a buzzard at the diner; spots are chosen.",
+        "composite_effect_id": "(R) Quest 3958863: a buzzard at the diner; spots are chosen.",
+        "interact_range": "(R) Quest 3958863: a buzzard at the diner; spots are chosen.",
+        "cursor_id": "(R) Quest 3958863: a buzzard at the diner; spots are chosen.",
+        "hide_nameplate": "(R) Quest 3958863: a buzzard at the diner; spots are chosen.",
+        "placement_y_offset": "(R) Quest 3958863: a buzzard at the diner; spots are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-pile-of-parts",
+      "name": "Pile of Parts",
+      "name_id": 409535,
+      "model_id": 1628,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958865: a pile in the workshop; spot and body are chosen.",
+        "name": "Global.Text 409535.",
+        "name_id": "Global.Text 409535.",
+        "model_id": "(R) Quest 3958865: a pile in the workshop; spot and body are chosen.",
+        "scale": "(R) Quest 3958865: a pile in the workshop; spot and body are chosen.",
+        "composite_effect_id": "(R) Quest 3958865: a pile in the workshop; spot and body are chosen.",
+        "interact_range": "(R) Quest 3958865: a pile in the workshop; spot and body are chosen.",
+        "cursor_id": "(R) Quest 3958865: a pile in the workshop; spot and body are chosen.",
+        "hide_nameplate": "(R) Quest 3958865: a pile in the workshop; spot and body are chosen.",
+        "placement_y_offset": "(R) Quest 3958865: a pile in the workshop; spot and body are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-scrap-parts",
+      "name": "Spare Parts",
+      "name_id": 393300,
+      "model_id": 1628,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958866: parts on the mesa; spot and body are chosen.",
+        "name": "Global.Text 393300.",
+        "name_id": "Global.Text 393300.",
+        "model_id": "(R) Quest 3958866: parts on the mesa; spot and body are chosen.",
+        "scale": "(R) Quest 3958866: parts on the mesa; spot and body are chosen.",
+        "composite_effect_id": "(R) Quest 3958866: parts on the mesa; spot and body are chosen.",
+        "interact_range": "(R) Quest 3958866: parts on the mesa; spot and body are chosen.",
+        "cursor_id": "(R) Quest 3958866: parts on the mesa; spot and body are chosen.",
+        "hide_nameplate": "(R) Quest 3958866: parts on the mesa; spot and body are chosen.",
+        "placement_y_offset": "(R) Quest 3958866: parts on the mesa; spot and body are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-lost-sasparilla",
+      "name": "Bottle of Sasparilla",
+      "name_id": 409209,
+      "model_id": 1629,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958868: bottles beside the road; spot and body are chosen.",
+        "name": "Global.Text 409209.",
+        "name_id": "Global.Text 409209.",
+        "model_id": "(R) Quest 3958868: bottles beside the road; spot and body are chosen.",
+        "scale": "(R) Quest 3958868: bottles beside the road; spot and body are chosen.",
+        "composite_effect_id": "(R) Quest 3958868: bottles beside the road; spot and body are chosen.",
+        "interact_range": "(R) Quest 3958868: bottles beside the road; spot and body are chosen.",
+        "cursor_id": "(R) Quest 3958868: bottles beside the road; spot and body are chosen.",
+        "hide_nameplate": "(R) Quest 3958868: bottles beside the road; spot and body are chosen.",
+        "placement_y_offset": "(R) Quest 3958868: bottles beside the road; spot and body are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-broken-glass",
+      "name": "Broken Glass",
+      "name_id": 409210,
+      "model_id": 1630,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958869: broken bottles beside the road; spots are chosen.",
+        "name": "Global.Text 409210.",
+        "name_id": "Global.Text 409210.",
+        "model_id": "(R) Quest 3958869: broken bottles beside the road; spots are chosen.",
+        "scale": "(R) Quest 3958869: broken bottles beside the road; spots are chosen.",
+        "composite_effect_id": "(R) Quest 3958869: broken bottles beside the road; spots are chosen.",
+        "interact_range": "(R) Quest 3958869: broken bottles beside the road; spots are chosen.",
+        "cursor_id": "(R) Quest 3958869: broken bottles beside the road; spots are chosen.",
+        "hide_nameplate": "(R) Quest 3958869: broken bottles beside the road; spots are chosen.",
+        "placement_y_offset": "(R) Quest 3958869: broken bottles beside the road; spots are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-rumbledome-bottle",
+      "name": "Bottles",
+      "name_id": 38734,
+      "model_id": 1630,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958870: damaged bottles on the floor of the arena, 412740; spots are chosen.",
+        "name": "Global.Text 38734.",
+        "name_id": "Global.Text 38734.",
+        "model_id": "(R) Quest 3958870: damaged bottles on the floor of the arena, 412740; spots are chosen.",
+        "scale": "(R) Quest 3958870: damaged bottles on the floor of the arena, 412740; spots are chosen.",
+        "composite_effect_id": "(R) Quest 3958870: damaged bottles on the floor of the arena, 412740; spots are chosen.",
+        "interact_range": "(R) Quest 3958870: damaged bottles on the floor of the arena, 412740; spots are chosen.",
+        "cursor_id": "(R) Quest 3958870: damaged bottles on the floor of the arena, 412740; spots are chosen.",
+        "hide_nameplate": "(R) Quest 3958870: damaged bottles on the floor of the arena, 412740; spots are chosen.",
+        "placement_y_offset": "(R) Quest 3958870: damaged bottles on the floor of the arena, 412740; spots are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-bone-fragments",
+      "name": "Bone Fragments",
+      "name_id": 410591,
+      "model_id": 724,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958876: a pile of soil at the dig west of Hutch; spot and body are chosen.",
+        "name": "Global.Text 410591.",
+        "name_id": "Global.Text 410591.",
+        "model_id": "(R) Quest 3958876: a pile of soil at the dig west of Hutch; spot and body are chosen.",
+        "scale": "(R) Quest 3958876: a pile of soil at the dig west of Hutch; spot and body are chosen.",
+        "composite_effect_id": "(R) Quest 3958876: a pile of soil at the dig west of Hutch; spot and body are chosen.",
+        "interact_range": "(R) Quest 3958876: a pile of soil at the dig west of Hutch; spot and body are chosen.",
+        "cursor_id": "(R) Quest 3958876: a pile of soil at the dig west of Hutch; spot and body are chosen.",
+        "hide_nameplate": "(R) Quest 3958876: a pile of soil at the dig west of Hutch; spot and body are chosen.",
+        "placement_y_offset": "(R) Quest 3958876: a pile of soil at the dig west of Hutch; spot and body are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-supplies-mucklewhump",
+      "name": "Supplies",
+      "name_id": 36,
+      "model_id": 84,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958878: in Mucklewhump's camp.",
+        "name": "Global.Text 36.",
+        "name_id": "Global.Text 36.",
+        "model_id": "(R) Quest 3958878: in Mucklewhump's camp.",
+        "scale": "(R) Quest 3958878: in Mucklewhump's camp.",
+        "composite_effect_id": "(R) Quest 3958878: in Mucklewhump's camp.",
+        "interact_range": "(R) Quest 3958878: in Mucklewhump's camp.",
+        "cursor_id": "(R) Quest 3958878: in Mucklewhump's camp.",
+        "hide_nameplate": "(R) Quest 3958878: in Mucklewhump's camp.",
+        "placement_y_offset": "(R) Quest 3958878: in Mucklewhump's camp.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-supplies-sal",
+      "name": "Supplies",
+      "name_id": 36,
+      "model_id": 84,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958878: in Sal Monella's camp.",
+        "name": "Global.Text 36.",
+        "name_id": "Global.Text 36.",
+        "model_id": "(R) Quest 3958878: in Sal Monella's camp.",
+        "scale": "(R) Quest 3958878: in Sal Monella's camp.",
+        "composite_effect_id": "(R) Quest 3958878: in Sal Monella's camp.",
+        "interact_range": "(R) Quest 3958878: in Sal Monella's camp.",
+        "cursor_id": "(R) Quest 3958878: in Sal Monella's camp.",
+        "hide_nameplate": "(R) Quest 3958878: in Sal Monella's camp.",
+        "placement_y_offset": "(R) Quest 3958878: in Sal Monella's camp.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-swamp-squirrel",
+      "name": "Squirrel",
+      "name_id": 4233,
+      "model_id": 402,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958879: a squirrel in the swamp; spots are chosen.",
+        "name": "Global.Text 4233.",
+        "name_id": "Global.Text 4233.",
+        "model_id": "(R) Quest 3958879: a squirrel in the swamp; spots are chosen.",
+        "scale": "(R) Quest 3958879: a squirrel in the swamp; spots are chosen.",
+        "composite_effect_id": "(R) Quest 3958879: a squirrel in the swamp; spots are chosen.",
+        "interact_range": "(R) Quest 3958879: a squirrel in the swamp; spots are chosen.",
+        "cursor_id": "(R) Quest 3958879: a squirrel in the swamp; spots are chosen.",
+        "hide_nameplate": "(R) Quest 3958879: a squirrel in the swamp; spots are chosen.",
+        "placement_y_offset": "(R) Quest 3958879: a squirrel in the swamp; spots are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-rare-metal-vein",
+      "name": "Rare Metal Vein",
+      "model_id": 4016,
+      "scale": 0.5,
+      "composite_effect_id": 0,
+      "interact_range": 6,
+      "cursor_id": 20,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) the look of a gold vein (mining_nodes.json rich-gold-vein), for the ore is fool's gold (442869); no source shows this one",
+        "name": "(R) the look of a gold vein (mining_nodes.json rich-gold-vein), for the ore is fool's gold (442869); no source shows this one",
+        "model_id": "(R) the look of a gold vein (mining_nodes.json rich-gold-vein), for the ore is fool's gold (442869); no source shows this one",
+        "scale": "(R) the look of a gold vein (mining_nodes.json rich-gold-vein), for the ore is fool's gold (442869); no source shows this one",
+        "composite_effect_id": "(R) the look of a gold vein (mining_nodes.json rich-gold-vein), for the ore is fool's gold (442869); no source shows this one",
+        "interact_range": "(R) the look of a gold vein (mining_nodes.json rich-gold-vein), for the ore is fool's gold (442869); no source shows this one",
+        "cursor_id": "(R) the look of a gold vein (mining_nodes.json rich-gold-vein), for the ore is fool's gold (442869); no source shows this one",
+        "placement_y_offset": "(R) the look of a gold vein (mining_nodes.json rich-gold-vein), for the ore is fool's gold (442869); no source shows this one",
+        "drop_table": "(R) the look of a gold vein (mining_nodes.json rich-gold-vein), for the ore is fool's gold (442869); no source shows this one",
+        "name_id": "Global.Text 442876 'Rare Metal Vein'.",
+        "notifications": "(R) the pick every vein of mining_nodes.json carries (image 161), with this vein's own name id; the icon also keeps the name shown."
+      },
+      "name_id": 442876,
+      "notifications": [
+        {
+          "kind": 6,
+          "image_id": 161,
+          "state": 161,
+          "name_id": 442876,
+          "subtext_id": -1
+        }
+      ]
+    },
+    {
+      "key": "quest-legendary-seaside-coin",
+      "name": "Legendary Seaside Coin",
+      "model_id": 529,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "name": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "model_id": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "scale": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "composite_effect_id": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "interact_range": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "cursor_id": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "placement_y_offset": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "drop_table": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "name_id": "Global.Text 442875 'Legendary Seaside Coin'."
+      },
+      "name_id": 442875
+    },
+    {
+      "key": "quest-lost-treasure-chest-01",
+      "name": "Lost Treasure Chest",
+      "name_id": 5102617,
+      "model_id": 151,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "name": "Global.Text 5102617.",
+        "name_id": "Global.Text 5102617.",
+        "model_id": "(R) Models.txt 151 sg_treasure_chest_01.adr, the body of the other quest chests; the original's is not recorded",
+        "scale": "(R)",
+        "composite_effect_id": "(R) the sparkle of the other quest pickups",
+        "interact_range": "(R)",
+        "cursor_id": "(R) as the other quest pickups",
+        "placement_y_offset": "(R)"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-02",
+      "name": "Lost Treasure Chest",
+      "name_id": 5102617,
+      "model_id": 151,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "name": "Global.Text 5102617.",
+        "name_id": "Global.Text 5102617.",
+        "model_id": "(R) Models.txt 151 sg_treasure_chest_01.adr, the body of the other quest chests; the original's is not recorded",
+        "scale": "(R)",
+        "composite_effect_id": "(R) the sparkle of the other quest pickups",
+        "interact_range": "(R)",
+        "cursor_id": "(R) as the other quest pickups",
+        "placement_y_offset": "(R)"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-03",
+      "name": "Lost Treasure Chest",
+      "name_id": 5102617,
+      "model_id": 151,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "name": "Global.Text 5102617.",
+        "name_id": "Global.Text 5102617.",
+        "model_id": "(R) Models.txt 151 sg_treasure_chest_01.adr, the body of the other quest chests; the original's is not recorded",
+        "scale": "(R)",
+        "composite_effect_id": "(R) the sparkle of the other quest pickups",
+        "interact_range": "(R)",
+        "cursor_id": "(R) as the other quest pickups",
+        "placement_y_offset": "(R)"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-04",
+      "name": "Lost Treasure Chest",
+      "name_id": 5102617,
+      "model_id": 151,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "name": "Global.Text 5102617.",
+        "name_id": "Global.Text 5102617.",
+        "model_id": "(R) Models.txt 151 sg_treasure_chest_01.adr, the body of the other quest chests; the original's is not recorded",
+        "scale": "(R)",
+        "composite_effect_id": "(R) the sparkle of the other quest pickups",
+        "interact_range": "(R)",
+        "cursor_id": "(R) as the other quest pickups",
+        "placement_y_offset": "(R)"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-05",
+      "name": "Lost Treasure Chest",
+      "name_id": 5102617,
+      "model_id": 151,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "name": "Global.Text 5102617.",
+        "name_id": "Global.Text 5102617.",
+        "model_id": "(R) Models.txt 151 sg_treasure_chest_01.adr, the body of the other quest chests; the original's is not recorded",
+        "scale": "(R)",
+        "composite_effect_id": "(R) the sparkle of the other quest pickups",
+        "interact_range": "(R)",
+        "cursor_id": "(R) as the other quest pickups",
+        "placement_y_offset": "(R)"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-06",
+      "name": "Lost Treasure Chest",
+      "name_id": 5102617,
+      "model_id": 151,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "name": "Global.Text 5102617.",
+        "name_id": "Global.Text 5102617.",
+        "model_id": "(R) Models.txt 151 sg_treasure_chest_01.adr, the body of the other quest chests; the original's is not recorded",
+        "scale": "(R)",
+        "composite_effect_id": "(R) the sparkle of the other quest pickups",
+        "interact_range": "(R)",
+        "cursor_id": "(R) as the other quest pickups",
+        "placement_y_offset": "(R)"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-07",
+      "name": "Lost Treasure Chest",
+      "name_id": 5102617,
+      "model_id": 151,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "name": "Global.Text 5102617.",
+        "name_id": "Global.Text 5102617.",
+        "model_id": "(R) Models.txt 151 sg_treasure_chest_01.adr, the body of the other quest chests; the original's is not recorded",
+        "scale": "(R)",
+        "composite_effect_id": "(R) the sparkle of the other quest pickups",
+        "interact_range": "(R)",
+        "cursor_id": "(R) as the other quest pickups",
+        "placement_y_offset": "(R)"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-08",
+      "name": "Lost Treasure Chest",
+      "name_id": 5102617,
+      "model_id": 151,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "name": "Global.Text 5102617.",
+        "name_id": "Global.Text 5102617.",
+        "model_id": "(R) Models.txt 151 sg_treasure_chest_01.adr, the body of the other quest chests; the original's is not recorded",
+        "scale": "(R)",
+        "composite_effect_id": "(R) the sparkle of the other quest pickups",
+        "interact_range": "(R)",
+        "cursor_id": "(R) as the other quest pickups",
+        "placement_y_offset": "(R)"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-09",
+      "name": "Lost Treasure Chest",
+      "name_id": 5102617,
+      "model_id": 151,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "name": "Global.Text 5102617.",
+        "name_id": "Global.Text 5102617.",
+        "model_id": "(R) Models.txt 151 sg_treasure_chest_01.adr, the body of the other quest chests; the original's is not recorded",
+        "scale": "(R)",
+        "composite_effect_id": "(R) the sparkle of the other quest pickups",
+        "interact_range": "(R)",
+        "cursor_id": "(R) as the other quest pickups",
+        "placement_y_offset": "(R)"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-10",
+      "name": "Lost Treasure Chest",
+      "name_id": 5102617,
+      "model_id": 151,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "name": "Global.Text 5102617.",
+        "name_id": "Global.Text 5102617.",
+        "model_id": "(R) Models.txt 151 sg_treasure_chest_01.adr, the body of the other quest chests; the original's is not recorded",
+        "scale": "(R)",
+        "composite_effect_id": "(R) the sparkle of the other quest pickups",
+        "interact_range": "(R)",
+        "cursor_id": "(R) as the other quest pickups",
+        "placement_y_offset": "(R)"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-11",
+      "name": "Lost Treasure Chest",
+      "name_id": 5102617,
+      "model_id": 151,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "name": "Global.Text 5102617.",
+        "name_id": "Global.Text 5102617.",
+        "model_id": "(R) Models.txt 151 sg_treasure_chest_01.adr, the body of the other quest chests; the original's is not recorded",
+        "scale": "(R)",
+        "composite_effect_id": "(R) the sparkle of the other quest pickups",
+        "interact_range": "(R)",
+        "cursor_id": "(R) as the other quest pickups",
+        "placement_y_offset": "(R)"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-12",
+      "name": "Lost Treasure Chest",
+      "name_id": 5102617,
+      "model_id": 151,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "name": "Global.Text 5102617.",
+        "name_id": "Global.Text 5102617.",
+        "model_id": "(R) Models.txt 151 sg_treasure_chest_01.adr, the body of the other quest chests; the original's is not recorded",
+        "scale": "(R)",
+        "composite_effect_id": "(R) the sparkle of the other quest pickups",
+        "interact_range": "(R)",
+        "cursor_id": "(R) as the other quest pickups",
+        "placement_y_offset": "(R)"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-13",
+      "name": "Lost Treasure Chest",
+      "name_id": 5102617,
+      "model_id": 151,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "name": "Global.Text 5102617.",
+        "name_id": "Global.Text 5102617.",
+        "model_id": "(R) Models.txt 151 sg_treasure_chest_01.adr, the body of the other quest chests; the original's is not recorded",
+        "scale": "(R)",
+        "composite_effect_id": "(R) the sparkle of the other quest pickups",
+        "interact_range": "(R)",
+        "cursor_id": "(R) as the other quest pickups",
+        "placement_y_offset": "(R)"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-14",
+      "name": "Lost Treasure Chest",
+      "name_id": 5102617,
+      "model_id": 151,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "name": "Global.Text 5102617.",
+        "name_id": "Global.Text 5102617.",
+        "model_id": "(R) Models.txt 151 sg_treasure_chest_01.adr, the body of the other quest chests; the original's is not recorded",
+        "scale": "(R)",
+        "composite_effect_id": "(R) the sparkle of the other quest pickups",
+        "interact_range": "(R)",
+        "cursor_id": "(R) as the other quest pickups",
+        "placement_y_offset": "(R)"
+      }
     }
   ],
   "pools": [
@@ -15192,6 +16398,696 @@
         "node_type": "(R) Quest 3000058: one of Lucky's golden pots.",
         "max_active_nodes": "(R) Quest 3000058: one of Lucky's golden pots.",
         "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-palace-bucket",
+      "zone_definition_id": 1,
+      "node_type": "quest-palace-bucket",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958821: the bucket next to Roxana; the body is chosen.",
+        "zone_definition_id": "(R) Quest 3958821: the bucket next to Roxana; the body is chosen.",
+        "node_type": "(R) Quest 3958821: the bucket next to Roxana; the body is chosen.",
+        "max_active_nodes": "(R) Quest 3958821: the bucket next to Roxana; the body is chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-dust-bunny",
+      "zone_definition_id": 1,
+      "node_type": "quest-dust-bunny",
+      "max_active_nodes": 13,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen.",
+        "zone_definition_id": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen.",
+        "node_type": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen.",
+        "max_active_nodes": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-tome-page",
+      "zone_definition_id": 1,
+      "node_type": "quest-tome-page",
+      "max_active_nodes": 10,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958832: a page on the floor of Briarheart Palace; spot and body are chosen.",
+        "zone_definition_id": "(R) Quest 3958832: a page on the floor of Briarheart Palace; spot and body are chosen.",
+        "node_type": "(R) Quest 3958832: a page on the floor of Briarheart Palace; spot and body are chosen.",
+        "max_active_nodes": "(R) Quest 3958832: a page on the floor of Briarheart Palace; spot and body are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-druidic-tome",
+      "zone_definition_id": 1,
+      "node_type": "quest-druidic-tome",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958834: the tome near the druid academy; spot and body are chosen.",
+        "zone_definition_id": "(R) Quest 3958834: the tome near the druid academy; spot and body are chosen.",
+        "node_type": "(R) Quest 3958834: the tome near the druid academy; spot and body are chosen.",
+        "max_active_nodes": "(R) Quest 3958834: the tome near the druid academy; spot and body are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-baby-horse",
+      "zone_definition_id": 1,
+      "node_type": "quest-baby-horse",
+      "max_active_nodes": 7,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen.",
+        "zone_definition_id": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen.",
+        "node_type": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen.",
+        "max_active_nodes": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-sniffle-plant",
+      "zone_definition_id": 1,
+      "node_type": "quest-sniffle-plant",
+      "max_active_nodes": 6,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen.",
+        "zone_definition_id": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen.",
+        "node_type": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen.",
+        "max_active_nodes": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-mysterious-plant",
+      "zone_definition_id": 1,
+      "node_type": "quest-mysterious-plant",
+      "max_active_nodes": 8,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen.",
+        "zone_definition_id": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen.",
+        "node_type": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen.",
+        "max_active_nodes": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-mature-plant",
+      "zone_definition_id": 1,
+      "node_type": "quest-mature-plant",
+      "max_active_nodes": 5,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen.",
+        "zone_definition_id": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen.",
+        "node_type": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen.",
+        "max_active_nodes": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-xeydia-plant",
+      "zone_definition_id": 1,
+      "node_type": "quest-xeydia-plant",
+      "max_active_nodes": 6,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen.",
+        "zone_definition_id": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen.",
+        "node_type": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen.",
+        "max_active_nodes": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-xeydia-flower",
+      "zone_definition_id": 1,
+      "node_type": "quest-xeydia-flower",
+      "max_active_nodes": 10,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen.",
+        "zone_definition_id": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen.",
+        "node_type": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen.",
+        "max_active_nodes": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-stolen-barrel-first",
+      "zone_definition_id": 1,
+      "node_type": "quest-stolen-barrel-first",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "zone_definition_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "node_type": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "max_active_nodes": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-stolen-barrel-second",
+      "zone_definition_id": 1,
+      "node_type": "quest-stolen-barrel-second",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "zone_definition_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "node_type": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "max_active_nodes": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-stolen-barrel-third",
+      "zone_definition_id": 1,
+      "node_type": "quest-stolen-barrel-third",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "zone_definition_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "node_type": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "max_active_nodes": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-stolen-barrel-fourth",
+      "zone_definition_id": 1,
+      "node_type": "quest-stolen-barrel-fourth",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "zone_definition_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "node_type": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "max_active_nodes": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-water-sample-daybreak",
+      "zone_definition_id": 1,
+      "node_type": "quest-water-sample-daybreak",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958857: Collect a sample from Daybreak Falls; spot and body are chosen.",
+        "zone_definition_id": "(R) Quest 3958857: Collect a sample from Daybreak Falls; spot and body are chosen.",
+        "node_type": "(R) Quest 3958857: Collect a sample from Daybreak Falls; spot and body are chosen.",
+        "max_active_nodes": "(R) Quest 3958857: Collect a sample from Daybreak Falls; spot and body are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-water-sample-ayani",
+      "zone_definition_id": 1,
+      "node_type": "quest-water-sample-ayani",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958857: Collect a sample from Ayani's Rush; spot and body are chosen.",
+        "zone_definition_id": "(R) Quest 3958857: Collect a sample from Ayani's Rush; spot and body are chosen.",
+        "node_type": "(R) Quest 3958857: Collect a sample from Ayani's Rush; spot and body are chosen.",
+        "max_active_nodes": "(R) Quest 3958857: Collect a sample from Ayani's Rush; spot and body are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-water-sample-dawning",
+      "zone_definition_id": 1,
+      "node_type": "quest-water-sample-dawning",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958857: Collect a sample from Dawning Cascade; spot and body are chosen.",
+        "zone_definition_id": "(R) Quest 3958857: Collect a sample from Dawning Cascade; spot and body are chosen.",
+        "node_type": "(R) Quest 3958857: Collect a sample from Dawning Cascade; spot and body are chosen.",
+        "max_active_nodes": "(R) Quest 3958857: Collect a sample from Dawning Cascade; spot and body are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-diner-ditcher-shady",
+      "zone_definition_id": 1,
+      "node_type": "quest-diner-ditcher-shady",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958862: he hides near the diner; spot and body are chosen.",
+        "zone_definition_id": "(R) Quest 3958862: he hides near the diner; spot and body are chosen.",
+        "node_type": "(R) Quest 3958862: he hides near the diner; spot and body are chosen.",
+        "max_active_nodes": "(R) Quest 3958862: he hides near the diner; spot and body are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-diner-ditcher-sneaky",
+      "zone_definition_id": 1,
+      "node_type": "quest-diner-ditcher-sneaky",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958862: he hides near the diner; spot and body are chosen.",
+        "zone_definition_id": "(R) Quest 3958862: he hides near the diner; spot and body are chosen.",
+        "node_type": "(R) Quest 3958862: he hides near the diner; spot and body are chosen.",
+        "max_active_nodes": "(R) Quest 3958862: he hides near the diner; spot and body are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-diner-ditcher-smelly",
+      "zone_definition_id": 1,
+      "node_type": "quest-diner-ditcher-smelly",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958862: he hides near the diner; spot and body are chosen.",
+        "zone_definition_id": "(R) Quest 3958862: he hides near the diner; spot and body are chosen.",
+        "node_type": "(R) Quest 3958862: he hides near the diner; spot and body are chosen.",
+        "max_active_nodes": "(R) Quest 3958862: he hides near the diner; spot and body are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-annoying-buzzard",
+      "zone_definition_id": 1,
+      "node_type": "quest-annoying-buzzard",
+      "max_active_nodes": 7,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958863: a buzzard at the diner; spots are chosen.",
+        "zone_definition_id": "(R) Quest 3958863: a buzzard at the diner; spots are chosen.",
+        "node_type": "(R) Quest 3958863: a buzzard at the diner; spots are chosen.",
+        "max_active_nodes": "(R) Quest 3958863: a buzzard at the diner; spots are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-pile-of-parts",
+      "zone_definition_id": 1,
+      "node_type": "quest-pile-of-parts",
+      "max_active_nodes": 7,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958865: a pile in the workshop; spot and body are chosen.",
+        "zone_definition_id": "(R) Quest 3958865: a pile in the workshop; spot and body are chosen.",
+        "node_type": "(R) Quest 3958865: a pile in the workshop; spot and body are chosen.",
+        "max_active_nodes": "(R) Quest 3958865: a pile in the workshop; spot and body are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-scrap-parts",
+      "zone_definition_id": 1,
+      "node_type": "quest-scrap-parts",
+      "max_active_nodes": 8,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958866: parts on the mesa; spot and body are chosen.",
+        "zone_definition_id": "(R) Quest 3958866: parts on the mesa; spot and body are chosen.",
+        "node_type": "(R) Quest 3958866: parts on the mesa; spot and body are chosen.",
+        "max_active_nodes": "(R) Quest 3958866: parts on the mesa; spot and body are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-lost-sasparilla",
+      "zone_definition_id": 1,
+      "node_type": "quest-lost-sasparilla",
+      "max_active_nodes": 8,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958868: bottles beside the road; spot and body are chosen.",
+        "zone_definition_id": "(R) Quest 3958868: bottles beside the road; spot and body are chosen.",
+        "node_type": "(R) Quest 3958868: bottles beside the road; spot and body are chosen.",
+        "max_active_nodes": "(R) Quest 3958868: bottles beside the road; spot and body are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-broken-glass",
+      "zone_definition_id": 1,
+      "node_type": "quest-broken-glass",
+      "max_active_nodes": 8,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958869: broken bottles beside the road; spots are chosen.",
+        "zone_definition_id": "(R) Quest 3958869: broken bottles beside the road; spots are chosen.",
+        "node_type": "(R) Quest 3958869: broken bottles beside the road; spots are chosen.",
+        "max_active_nodes": "(R) Quest 3958869: broken bottles beside the road; spots are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-rumbledome-bottle",
+      "zone_definition_id": 256670,
+      "node_type": "quest-rumbledome-bottle",
+      "max_active_nodes": 4,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958870: damaged bottles on the floor of the arena, 412740; spots are chosen.",
+        "zone_definition_id": "(R) Quest 3958870: damaged bottles on the floor of the arena, 412740; spots are chosen.",
+        "node_type": "(R) Quest 3958870: damaged bottles on the floor of the arena, 412740; spots are chosen.",
+        "max_active_nodes": "(R) Quest 3958870: damaged bottles on the floor of the arena, 412740; spots are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-bone-fragments",
+      "zone_definition_id": 1,
+      "node_type": "quest-bone-fragments",
+      "max_active_nodes": 7,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958876: a pile of soil at the dig west of Hutch; spot and body are chosen.",
+        "zone_definition_id": "(R) Quest 3958876: a pile of soil at the dig west of Hutch; spot and body are chosen.",
+        "node_type": "(R) Quest 3958876: a pile of soil at the dig west of Hutch; spot and body are chosen.",
+        "max_active_nodes": "(R) Quest 3958876: a pile of soil at the dig west of Hutch; spot and body are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-supplies-mucklewhump",
+      "zone_definition_id": 1,
+      "node_type": "quest-supplies-mucklewhump",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958878: in Mucklewhump's camp.",
+        "zone_definition_id": "(R) Quest 3958878: in Mucklewhump's camp.",
+        "node_type": "(R) Quest 3958878: in Mucklewhump's camp.",
+        "max_active_nodes": "(R) Quest 3958878: in Mucklewhump's camp.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-supplies-sal",
+      "zone_definition_id": 1,
+      "node_type": "quest-supplies-sal",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958878: in Sal Monella's camp.",
+        "zone_definition_id": "(R) Quest 3958878: in Sal Monella's camp.",
+        "node_type": "(R) Quest 3958878: in Sal Monella's camp.",
+        "max_active_nodes": "(R) Quest 3958878: in Sal Monella's camp.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-swamp-squirrel",
+      "zone_definition_id": 1,
+      "node_type": "quest-swamp-squirrel",
+      "max_active_nodes": 8,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958879: a squirrel in the swamp; spots are chosen.",
+        "zone_definition_id": "(R) Quest 3958879: a squirrel in the swamp; spots are chosen.",
+        "node_type": "(R) Quest 3958879: a squirrel in the swamp; spots are chosen.",
+        "max_active_nodes": "(R) Quest 3958879: a squirrel in the swamp; spots are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-rare-metal-vein",
+      "zone_definition_id": 1,
+      "node_type": "quest-rare-metal-vein",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) one pick-up at one place, back after half a minute",
+        "zone_definition_id": "(R) one pick-up at one place, back after half a minute",
+        "node_type": "(R) one pick-up at one place, back after half a minute",
+        "max_active_nodes": "(R) one pick-up at one place, back after half a minute",
+        "respawn_seconds": "(R) one pick-up at one place, back after half a minute"
+      }
+    },
+    {
+      "key": "quest-legendary-seaside-coin",
+      "zone_definition_id": 1,
+      "node_type": "quest-legendary-seaside-coin",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) one pick-up at one place, back after half a minute",
+        "zone_definition_id": "(R) one pick-up at one place, back after half a minute",
+        "node_type": "(R) one pick-up at one place, back after half a minute",
+        "max_active_nodes": "(R) one pick-up at one place, back after half a minute",
+        "respawn_seconds": "(R) one pick-up at one place, back after half a minute"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-01",
+      "zone_definition_id": 1,
+      "node_type": "quest-lost-treasure-chest-01",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "zone_definition_id": "FabledRealms",
+        "node_type": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "max_active_nodes": "(R) one place for each riddle",
+        "respawn_seconds": "(R) the quest gates it"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-02",
+      "zone_definition_id": 1,
+      "node_type": "quest-lost-treasure-chest-02",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "zone_definition_id": "FabledRealms",
+        "node_type": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "max_active_nodes": "(R) one place for each riddle",
+        "respawn_seconds": "(R) the quest gates it"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-03",
+      "zone_definition_id": 1,
+      "node_type": "quest-lost-treasure-chest-03",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "zone_definition_id": "FabledRealms",
+        "node_type": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "max_active_nodes": "(R) one place for each riddle",
+        "respawn_seconds": "(R) the quest gates it"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-04",
+      "zone_definition_id": 1,
+      "node_type": "quest-lost-treasure-chest-04",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "zone_definition_id": "FabledRealms",
+        "node_type": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "max_active_nodes": "(R) one place for each riddle",
+        "respawn_seconds": "(R) the quest gates it"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-05",
+      "zone_definition_id": 1,
+      "node_type": "quest-lost-treasure-chest-05",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "zone_definition_id": "FabledRealms",
+        "node_type": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "max_active_nodes": "(R) one place for each riddle",
+        "respawn_seconds": "(R) the quest gates it"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-06",
+      "zone_definition_id": 1,
+      "node_type": "quest-lost-treasure-chest-06",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "zone_definition_id": "FabledRealms",
+        "node_type": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "max_active_nodes": "(R) one place for each riddle",
+        "respawn_seconds": "(R) the quest gates it"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-07",
+      "zone_definition_id": 1,
+      "node_type": "quest-lost-treasure-chest-07",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "zone_definition_id": "FabledRealms",
+        "node_type": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "max_active_nodes": "(R) one place for each riddle",
+        "respawn_seconds": "(R) the quest gates it"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-08",
+      "zone_definition_id": 1,
+      "node_type": "quest-lost-treasure-chest-08",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "zone_definition_id": "FabledRealms",
+        "node_type": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "max_active_nodes": "(R) one place for each riddle",
+        "respawn_seconds": "(R) the quest gates it"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-09",
+      "zone_definition_id": 1,
+      "node_type": "quest-lost-treasure-chest-09",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "zone_definition_id": "FabledRealms",
+        "node_type": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "max_active_nodes": "(R) one place for each riddle",
+        "respawn_seconds": "(R) the quest gates it"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-10",
+      "zone_definition_id": 1,
+      "node_type": "quest-lost-treasure-chest-10",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "zone_definition_id": "FabledRealms",
+        "node_type": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "max_active_nodes": "(R) one place for each riddle",
+        "respawn_seconds": "(R) the quest gates it"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-11",
+      "zone_definition_id": 1,
+      "node_type": "quest-lost-treasure-chest-11",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "zone_definition_id": "FabledRealms",
+        "node_type": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "max_active_nodes": "(R) one place for each riddle",
+        "respawn_seconds": "(R) the quest gates it"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-12",
+      "zone_definition_id": 1,
+      "node_type": "quest-lost-treasure-chest-12",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "zone_definition_id": "FabledRealms",
+        "node_type": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "max_active_nodes": "(R) one place for each riddle",
+        "respawn_seconds": "(R) the quest gates it"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-13",
+      "zone_definition_id": 1,
+      "node_type": "quest-lost-treasure-chest-13",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "zone_definition_id": "FabledRealms",
+        "node_type": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "max_active_nodes": "(R) one place for each riddle",
+        "respawn_seconds": "(R) the quest gates it"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-14",
+      "zone_definition_id": 1,
+      "node_type": "quest-lost-treasure-chest-14",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "zone_definition_id": "FabledRealms",
+        "node_type": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "max_active_nodes": "(R) one place for each riddle",
+        "respawn_seconds": "(R) the quest gates it"
       }
     }
   ],
@@ -36372,6 +38268,2602 @@
         "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
       },
       "live_event": "saint_patricks"
+    },
+    {
+      "id": 101412,
+      "pool_key": "quest-palace-bucket",
+      "zone_definition_id": 1,
+      "position": [
+        -1057.7,
+        5.16,
+        310.6
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958821: the bucket next to Roxana; the body is chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958821: the bucket next to Roxana; the body is chosen."
+      }
+    },
+    {
+      "id": 101413,
+      "pool_key": "quest-dust-bunny",
+      "zone_definition_id": 1,
+      "position": [
+        -1062.5,
+        4.4,
+        306
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen."
+      }
+    },
+    {
+      "id": 101414,
+      "pool_key": "quest-dust-bunny",
+      "zone_definition_id": 1,
+      "position": [
+        -1066,
+        4.3,
+        306
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen."
+      }
+    },
+    {
+      "id": 101415,
+      "pool_key": "quest-dust-bunny",
+      "zone_definition_id": 1,
+      "position": [
+        -1069.5,
+        4.3,
+        306
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen."
+      }
+    },
+    {
+      "id": 101416,
+      "pool_key": "quest-dust-bunny",
+      "zone_definition_id": 1,
+      "position": [
+        -1073,
+        4.4,
+        306
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen."
+      }
+    },
+    {
+      "id": 101417,
+      "pool_key": "quest-dust-bunny",
+      "zone_definition_id": 1,
+      "position": [
+        -1076.5,
+        4.33,
+        306
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen."
+      }
+    },
+    {
+      "id": 101418,
+      "pool_key": "quest-dust-bunny",
+      "zone_definition_id": 1,
+      "position": [
+        -1079.5,
+        3.8,
+        306
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen."
+      }
+    },
+    {
+      "id": 101419,
+      "pool_key": "quest-dust-bunny",
+      "zone_definition_id": 1,
+      "position": [
+        -1046.5,
+        4.6,
+        306
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen."
+      }
+    },
+    {
+      "id": 101420,
+      "pool_key": "quest-dust-bunny",
+      "zone_definition_id": 1,
+      "position": [
+        -1046.5,
+        4.67,
+        302.5
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen."
+      }
+    },
+    {
+      "id": 101421,
+      "pool_key": "quest-dust-bunny",
+      "zone_definition_id": 1,
+      "position": [
+        -1046,
+        4.75,
+        309
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen."
+      }
+    },
+    {
+      "id": 101422,
+      "pool_key": "quest-dust-bunny",
+      "zone_definition_id": 1,
+      "position": [
+        -1042.5,
+        4.92,
+        304
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen."
+      }
+    },
+    {
+      "id": 101423,
+      "pool_key": "quest-dust-bunny",
+      "zone_definition_id": 1,
+      "position": [
+        -1042.5,
+        4.95,
+        308
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen."
+      }
+    },
+    {
+      "id": 101424,
+      "pool_key": "quest-dust-bunny",
+      "zone_definition_id": 1,
+      "position": [
+        -1047.5,
+        5.36,
+        299.5
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen."
+      }
+    },
+    {
+      "id": 101425,
+      "pool_key": "quest-dust-bunny",
+      "zone_definition_id": 1,
+      "position": [
+        -1044.5,
+        5.22,
+        312.5
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen."
+      }
+    },
+    {
+      "id": 101426,
+      "pool_key": "quest-tome-page",
+      "zone_definition_id": 1,
+      "position": [
+        44,
+        -31.0,
+        2805
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958832: a page on the floor of Briarheart Palace; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958832: a page on the floor of Briarheart Palace; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101427,
+      "pool_key": "quest-tome-page",
+      "zone_definition_id": 1,
+      "position": [
+        48,
+        -31.1,
+        2808
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958832: a page on the floor of Briarheart Palace; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958832: a page on the floor of Briarheart Palace; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101428,
+      "pool_key": "quest-tome-page",
+      "zone_definition_id": 1,
+      "position": [
+        52,
+        -30.85,
+        2805
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958832: a page on the floor of Briarheart Palace; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958832: a page on the floor of Briarheart Palace; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101429,
+      "pool_key": "quest-tome-page",
+      "zone_definition_id": 1,
+      "position": [
+        56,
+        -30.9,
+        2808
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958832: a page on the floor of Briarheart Palace; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958832: a page on the floor of Briarheart Palace; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101430,
+      "pool_key": "quest-tome-page",
+      "zone_definition_id": 1,
+      "position": [
+        46,
+        -31.0,
+        2814
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958832: a page on the floor of Briarheart Palace; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958832: a page on the floor of Briarheart Palace; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101431,
+      "pool_key": "quest-tome-page",
+      "zone_definition_id": 1,
+      "position": [
+        52,
+        -30.7,
+        2816
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958832: a page on the floor of Briarheart Palace; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958832: a page on the floor of Briarheart Palace; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101432,
+      "pool_key": "quest-tome-page",
+      "zone_definition_id": 1,
+      "position": [
+        56,
+        -30.4,
+        2820
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958832: a page on the floor of Briarheart Palace; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958832: a page on the floor of Briarheart Palace; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101433,
+      "pool_key": "quest-tome-page",
+      "zone_definition_id": 1,
+      "position": [
+        48,
+        -30.65,
+        2821
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958832: a page on the floor of Briarheart Palace; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958832: a page on the floor of Briarheart Palace; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101434,
+      "pool_key": "quest-tome-page",
+      "zone_definition_id": 1,
+      "position": [
+        42.5,
+        -31.1,
+        2819.25
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958832: a page on the floor of Briarheart Palace; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958832: a page on the floor of Briarheart Palace; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101435,
+      "pool_key": "quest-tome-page",
+      "zone_definition_id": 1,
+      "position": [
+        55,
+        -30.48,
+        2801
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958832: a page on the floor of Briarheart Palace; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958832: a page on the floor of Briarheart Palace; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101436,
+      "pool_key": "quest-druidic-tome",
+      "zone_definition_id": 1,
+      "position": [
+        90,
+        69.0,
+        1235
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958834: the tome near the druid academy; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958834: the tome near the druid academy; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101437,
+      "pool_key": "quest-baby-horse",
+      "zone_definition_id": 1,
+      "position": [
+        917.0,
+        10.9,
+        1296.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101438,
+      "pool_key": "quest-baby-horse",
+      "zone_definition_id": 1,
+      "position": [
+        917.0,
+        10.45,
+        1314.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101439,
+      "pool_key": "quest-baby-horse",
+      "zone_definition_id": 1,
+      "position": [
+        953.0,
+        12.15,
+        1302.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101440,
+      "pool_key": "quest-baby-horse",
+      "zone_definition_id": 1,
+      "position": [
+        965.0,
+        13.8,
+        1300.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101441,
+      "pool_key": "quest-baby-horse",
+      "zone_definition_id": 1,
+      "position": [
+        923.0,
+        12.9,
+        1248.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101442,
+      "pool_key": "quest-baby-horse",
+      "zone_definition_id": 1,
+      "position": [
+        911.0,
+        12.7,
+        1234.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101443,
+      "pool_key": "quest-baby-horse",
+      "zone_definition_id": 1,
+      "position": [
+        941.0,
+        14.2,
+        1231.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101444,
+      "pool_key": "quest-sniffle-plant",
+      "zone_definition_id": 1,
+      "position": [
+        792.0,
+        25.3,
+        1217.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101445,
+      "pool_key": "quest-sniffle-plant",
+      "zone_definition_id": 1,
+      "position": [
+        786.0,
+        26.5,
+        1210.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101446,
+      "pool_key": "quest-sniffle-plant",
+      "zone_definition_id": 1,
+      "position": [
+        778.0,
+        26.8,
+        1212.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101447,
+      "pool_key": "quest-sniffle-plant",
+      "zone_definition_id": 1,
+      "position": [
+        772.0,
+        27.6,
+        1204.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101448,
+      "pool_key": "quest-sniffle-plant",
+      "zone_definition_id": 1,
+      "position": [
+        766.0,
+        28.55,
+        1201.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101449,
+      "pool_key": "quest-sniffle-plant",
+      "zone_definition_id": 1,
+      "position": [
+        778.0,
+        27.8,
+        1200.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101450,
+      "pool_key": "quest-mysterious-plant",
+      "zone_definition_id": 1,
+      "position": [
+        766.0,
+        34.8,
+        1096.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101451,
+      "pool_key": "quest-mysterious-plant",
+      "zone_definition_id": 1,
+      "position": [
+        778.0,
+        33.9,
+        1104.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101452,
+      "pool_key": "quest-mysterious-plant",
+      "zone_definition_id": 1,
+      "position": [
+        790.0,
+        33.2,
+        1112.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101453,
+      "pool_key": "quest-mysterious-plant",
+      "zone_definition_id": 1,
+      "position": [
+        784.0,
+        33.3,
+        1126.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101454,
+      "pool_key": "quest-mysterious-plant",
+      "zone_definition_id": 1,
+      "position": [
+        774.0,
+        32.7,
+        1142.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101455,
+      "pool_key": "quest-mysterious-plant",
+      "zone_definition_id": 1,
+      "position": [
+        788.0,
+        31.8,
+        1140.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101456,
+      "pool_key": "quest-mysterious-plant",
+      "zone_definition_id": 1,
+      "position": [
+        776.0,
+        31.3,
+        1160.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101457,
+      "pool_key": "quest-mysterious-plant",
+      "zone_definition_id": 1,
+      "position": [
+        790.0,
+        30.1,
+        1162.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101458,
+      "pool_key": "quest-mature-plant",
+      "zone_definition_id": 1,
+      "position": [
+        752.0,
+        33.4,
+        1114.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101459,
+      "pool_key": "quest-mature-plant",
+      "zone_definition_id": 1,
+      "position": [
+        746.0,
+        33.1,
+        1130.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101460,
+      "pool_key": "quest-mature-plant",
+      "zone_definition_id": 1,
+      "position": [
+        754.0,
+        33.6,
+        1138.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101461,
+      "pool_key": "quest-mature-plant",
+      "zone_definition_id": 1,
+      "position": [
+        764.0,
+        33.8,
+        1114.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101462,
+      "pool_key": "quest-mature-plant",
+      "zone_definition_id": 1,
+      "position": [
+        768.0,
+        33.7,
+        1132.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101463,
+      "pool_key": "quest-xeydia-plant",
+      "zone_definition_id": 1,
+      "position": [
+        754.0,
+        26.0,
+        1296.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101464,
+      "pool_key": "quest-xeydia-plant",
+      "zone_definition_id": 1,
+      "position": [
+        762.0,
+        27.0,
+        1304.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101465,
+      "pool_key": "quest-xeydia-plant",
+      "zone_definition_id": 1,
+      "position": [
+        772.0,
+        27.0,
+        1308.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101466,
+      "pool_key": "quest-xeydia-plant",
+      "zone_definition_id": 1,
+      "position": [
+        756.0,
+        26.7,
+        1320.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101467,
+      "pool_key": "quest-xeydia-plant",
+      "zone_definition_id": 1,
+      "position": [
+        768.0,
+        26.9,
+        1326.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101468,
+      "pool_key": "quest-xeydia-plant",
+      "zone_definition_id": 1,
+      "position": [
+        780.0,
+        26.7,
+        1334.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101469,
+      "pool_key": "quest-xeydia-flower",
+      "zone_definition_id": 1,
+      "position": [
+        752.0,
+        33.2,
+        1120.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101470,
+      "pool_key": "quest-xeydia-flower",
+      "zone_definition_id": 1,
+      "position": [
+        776.0,
+        33.9,
+        1120.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101471,
+      "pool_key": "quest-xeydia-flower",
+      "zone_definition_id": 1,
+      "position": [
+        790.0,
+        30.1,
+        1160.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101472,
+      "pool_key": "quest-xeydia-flower",
+      "zone_definition_id": 1,
+      "position": [
+        766.0,
+        31.4,
+        1160.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101473,
+      "pool_key": "quest-xeydia-flower",
+      "zone_definition_id": 1,
+      "position": [
+        780.0,
+        27.8,
+        1200.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101474,
+      "pool_key": "quest-xeydia-flower",
+      "zone_definition_id": 1,
+      "position": [
+        794.0,
+        25.15,
+        1217.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101475,
+      "pool_key": "quest-xeydia-flower",
+      "zone_definition_id": 1,
+      "position": [
+        760.0,
+        26.4,
+        1296.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101476,
+      "pool_key": "quest-xeydia-flower",
+      "zone_definition_id": 1,
+      "position": [
+        772.0,
+        26.8,
+        1326.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101477,
+      "pool_key": "quest-xeydia-flower",
+      "zone_definition_id": 1,
+      "position": [
+        825.0,
+        18.45,
+        1274.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101478,
+      "pool_key": "quest-xeydia-flower",
+      "zone_definition_id": 1,
+      "position": [
+        843.0,
+        15.65,
+        1310.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101479,
+      "pool_key": "quest-stolen-barrel-first",
+      "zone_definition_id": 1,
+      "position": [
+        -300.0,
+        3.0,
+        -460.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101480,
+      "pool_key": "quest-stolen-barrel-second",
+      "zone_definition_id": 1,
+      "position": [
+        -320.0,
+        7.9,
+        -380.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101481,
+      "pool_key": "quest-stolen-barrel-third",
+      "zone_definition_id": 1,
+      "position": [
+        -360.0,
+        12.5,
+        -420.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101482,
+      "pool_key": "quest-stolen-barrel-fourth",
+      "zone_definition_id": 1,
+      "position": [
+        -340.0,
+        10.1,
+        -400.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101483,
+      "pool_key": "quest-water-sample-daybreak",
+      "zone_definition_id": 1,
+      "position": [
+        94,
+        35.1,
+        996
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958857: a jar that floats in the pool below the falls; height of the water body in the client's world.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958857: Collect a sample from Daybreak Falls; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101484,
+      "pool_key": "quest-water-sample-ayani",
+      "zone_definition_id": 1,
+      "position": [
+        10,
+        52.4,
+        1326
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958857: a jar that floats in the pool below the falls; height of the water body in the client's world.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958857: Collect a sample from Ayani's Rush; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101485,
+      "pool_key": "quest-water-sample-dawning",
+      "zone_definition_id": 1,
+      "position": [
+        168,
+        44.2,
+        1118
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958857: a jar that floats in the pool below the falls; height of the water body in the client's world.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958857: Collect a sample from Dawning Cascade; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101486,
+      "pool_key": "quest-diner-ditcher-shady",
+      "zone_definition_id": 1,
+      "position": [
+        555.0,
+        87.7,
+        1946.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958862: he hides near the diner; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958862: he hides near the diner; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101487,
+      "pool_key": "quest-diner-ditcher-sneaky",
+      "zone_definition_id": 1,
+      "position": [
+        507.0,
+        86.55,
+        1954.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958862: he hides near the diner; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958862: he hides near the diner; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101488,
+      "pool_key": "quest-diner-ditcher-smelly",
+      "zone_definition_id": 1,
+      "position": [
+        563.0,
+        87.95,
+        1955.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958862: he hides near the diner; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958862: he hides near the diner; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101489,
+      "pool_key": "quest-annoying-buzzard",
+      "zone_definition_id": 1,
+      "position": [
+        505.0,
+        86.32,
+        1935.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958863: a buzzard at the diner; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958863: a buzzard at the diner; spots are chosen."
+      }
+    },
+    {
+      "id": 101490,
+      "pool_key": "quest-annoying-buzzard",
+      "zone_definition_id": 1,
+      "position": [
+        496.0,
+        86.45,
+        1945.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958863: a buzzard at the diner; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958863: a buzzard at the diner; spots are chosen."
+      }
+    },
+    {
+      "id": 101491,
+      "pool_key": "quest-annoying-buzzard",
+      "zone_definition_id": 1,
+      "position": [
+        520.0,
+        87.0,
+        1944.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958863: a buzzard at the diner; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958863: a buzzard at the diner; spots are chosen."
+      }
+    },
+    {
+      "id": 101492,
+      "pool_key": "quest-annoying-buzzard",
+      "zone_definition_id": 1,
+      "position": [
+        529.0,
+        87.22,
+        1945.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958863: a buzzard at the diner; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958863: a buzzard at the diner; spots are chosen."
+      }
+    },
+    {
+      "id": 101493,
+      "pool_key": "quest-annoying-buzzard",
+      "zone_definition_id": 1,
+      "position": [
+        535.0,
+        87.22,
+        1934.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958863: a buzzard at the diner; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958863: a buzzard at the diner; spots are chosen."
+      }
+    },
+    {
+      "id": 101494,
+      "pool_key": "quest-annoying-buzzard",
+      "zone_definition_id": 1,
+      "position": [
+        547.0,
+        86.75,
+        1942.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958863: a buzzard at the diner; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958863: a buzzard at the diner; spots are chosen."
+      }
+    },
+    {
+      "id": 101495,
+      "pool_key": "quest-annoying-buzzard",
+      "zone_definition_id": 1,
+      "position": [
+        518.0,
+        86.8,
+        1949.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958863: a buzzard at the diner; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958863: a buzzard at the diner; spots are chosen."
+      }
+    },
+    {
+      "id": 101496,
+      "pool_key": "quest-pile-of-parts",
+      "zone_definition_id": 1,
+      "position": [
+        466.0,
+        65.7,
+        1756.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958865: a pile in the workshop; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958865: a pile in the workshop; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101497,
+      "pool_key": "quest-pile-of-parts",
+      "zone_definition_id": 1,
+      "position": [
+        469.0,
+        66.47,
+        1761.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958865: a pile in the workshop; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958865: a pile in the workshop; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101498,
+      "pool_key": "quest-pile-of-parts",
+      "zone_definition_id": 1,
+      "position": [
+        477.0,
+        67.05,
+        1760.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958865: a pile in the workshop; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958865: a pile in the workshop; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101499,
+      "pool_key": "quest-pile-of-parts",
+      "zone_definition_id": 1,
+      "position": [
+        462.0,
+        65.35,
+        1755.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958865: a pile in the workshop; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958865: a pile in the workshop; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101500,
+      "pool_key": "quest-pile-of-parts",
+      "zone_definition_id": 1,
+      "position": [
+        462.0,
+        65.0,
+        1749.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958865: a pile in the workshop; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958865: a pile in the workshop; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101501,
+      "pool_key": "quest-pile-of-parts",
+      "zone_definition_id": 1,
+      "position": [
+        473.0,
+        67.1,
+        1764.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958865: a pile in the workshop; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958865: a pile in the workshop; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101502,
+      "pool_key": "quest-pile-of-parts",
+      "zone_definition_id": 1,
+      "position": [
+        458.0,
+        65.0,
+        1752.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958865: a pile in the workshop; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958865: a pile in the workshop; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101503,
+      "pool_key": "quest-scrap-parts",
+      "zone_definition_id": 1,
+      "position": [
+        514.0,
+        70.3,
+        1786.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958866: parts on the mesa; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958866: parts on the mesa; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101504,
+      "pool_key": "quest-scrap-parts",
+      "zone_definition_id": 1,
+      "position": [
+        461.0,
+        67.3,
+        1776.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958866: parts on the mesa; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958866: parts on the mesa; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101505,
+      "pool_key": "quest-scrap-parts",
+      "zone_definition_id": 1,
+      "position": [
+        530.0,
+        72.7,
+        1861.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958866: parts on the mesa; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958866: parts on the mesa; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101506,
+      "pool_key": "quest-scrap-parts",
+      "zone_definition_id": 1,
+      "position": [
+        557.0,
+        87.8,
+        1948.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958866: parts on the mesa; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958866: parts on the mesa; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101507,
+      "pool_key": "quest-scrap-parts",
+      "zone_definition_id": 1,
+      "position": [
+        486.0,
+        69.2,
+        1796.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958866: parts on the mesa; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958866: parts on the mesa; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101508,
+      "pool_key": "quest-scrap-parts",
+      "zone_definition_id": 1,
+      "position": [
+        561.0,
+        76.55,
+        1810.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958866: parts on the mesa; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958866: parts on the mesa; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101509,
+      "pool_key": "quest-scrap-parts",
+      "zone_definition_id": 1,
+      "position": [
+        590.0,
+        81.3,
+        1832.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958866: parts on the mesa; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958866: parts on the mesa; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101510,
+      "pool_key": "quest-scrap-parts",
+      "zone_definition_id": 1,
+      "position": [
+        470.0,
+        68.9,
+        1792.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958866: parts on the mesa; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958866: parts on the mesa; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101511,
+      "pool_key": "quest-lost-sasparilla",
+      "zone_definition_id": 1,
+      "position": [
+        501.0,
+        67.58,
+        1809.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958868: bottles beside the road; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958868: bottles beside the road; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101512,
+      "pool_key": "quest-lost-sasparilla",
+      "zone_definition_id": 1,
+      "position": [
+        505.0,
+        67.4,
+        1817.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958868: bottles beside the road; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958868: bottles beside the road; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101513,
+      "pool_key": "quest-lost-sasparilla",
+      "zone_definition_id": 1,
+      "position": [
+        520.0,
+        68.3,
+        1834.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958868: bottles beside the road; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958868: bottles beside the road; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101514,
+      "pool_key": "quest-lost-sasparilla",
+      "zone_definition_id": 1,
+      "position": [
+        521.0,
+        69.55,
+        1846.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958868: bottles beside the road; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958868: bottles beside the road; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101515,
+      "pool_key": "quest-lost-sasparilla",
+      "zone_definition_id": 1,
+      "position": [
+        513.0,
+        74.05,
+        1870.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958868: bottles beside the road; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958868: bottles beside the road; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101516,
+      "pool_key": "quest-lost-sasparilla",
+      "zone_definition_id": 1,
+      "position": [
+        510.0,
+        77.25,
+        1883.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958868: bottles beside the road; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958868: bottles beside the road; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101517,
+      "pool_key": "quest-lost-sasparilla",
+      "zone_definition_id": 1,
+      "position": [
+        515.0,
+        80.5,
+        1898.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958868: bottles beside the road; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958868: bottles beside the road; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101518,
+      "pool_key": "quest-lost-sasparilla",
+      "zone_definition_id": 1,
+      "position": [
+        518.0,
+        83.9,
+        1914.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958868: bottles beside the road; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958868: bottles beside the road; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101519,
+      "pool_key": "quest-broken-glass",
+      "zone_definition_id": 1,
+      "position": [
+        497.0,
+        68.15,
+        1803.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958869: broken bottles beside the road; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958869: broken bottles beside the road; spots are chosen."
+      }
+    },
+    {
+      "id": 101520,
+      "pool_key": "quest-broken-glass",
+      "zone_definition_id": 1,
+      "position": [
+        501.0,
+        67.4,
+        1814.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958869: broken bottles beside the road; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958869: broken bottles beside the road; spots are chosen."
+      }
+    },
+    {
+      "id": 101521,
+      "pool_key": "quest-broken-glass",
+      "zone_definition_id": 1,
+      "position": [
+        519.0,
+        68.6,
+        1827.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958869: broken bottles beside the road; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958869: broken bottles beside the road; spots are chosen."
+      }
+    },
+    {
+      "id": 101522,
+      "pool_key": "quest-broken-glass",
+      "zone_definition_id": 1,
+      "position": [
+        521.0,
+        68.65,
+        1839.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958869: broken bottles beside the road; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958869: broken bottles beside the road; spots are chosen."
+      }
+    },
+    {
+      "id": 101523,
+      "pool_key": "quest-broken-glass",
+      "zone_definition_id": 1,
+      "position": [
+        519.0,
+        70.85,
+        1856.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958869: broken bottles beside the road; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958869: broken bottles beside the road; spots are chosen."
+      }
+    },
+    {
+      "id": 101524,
+      "pool_key": "quest-broken-glass",
+      "zone_definition_id": 1,
+      "position": [
+        509.0,
+        75.9,
+        1877.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958869: broken bottles beside the road; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958869: broken bottles beside the road; spots are chosen."
+      }
+    },
+    {
+      "id": 101525,
+      "pool_key": "quest-broken-glass",
+      "zone_definition_id": 1,
+      "position": [
+        513.0,
+        78.7,
+        1890.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958869: broken bottles beside the road; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958869: broken bottles beside the road; spots are chosen."
+      }
+    },
+    {
+      "id": 101526,
+      "pool_key": "quest-broken-glass",
+      "zone_definition_id": 1,
+      "position": [
+        516.0,
+        82.3,
+        1906.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958869: broken bottles beside the road; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958869: broken bottles beside the road; spots are chosen."
+      }
+    },
+    {
+      "id": 101527,
+      "pool_key": "quest-rumbledome-bottle",
+      "zone_definition_id": 256670,
+      "position": [
+        154.5,
+        71.8,
+        316.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958870: on the floor of the arena between its grates; height as battle 13078 uses it.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958870: damaged bottles on the floor of the arena, 412740; spots are chosen."
+      }
+    },
+    {
+      "id": 101528,
+      "pool_key": "quest-rumbledome-bottle",
+      "zone_definition_id": 256670,
+      "position": [
+        161.0,
+        71.8,
+        321.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958870: on the floor of the arena between its grates; height as battle 13078 uses it.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958870: damaged bottles on the floor of the arena, 412740; spots are chosen."
+      }
+    },
+    {
+      "id": 101529,
+      "pool_key": "quest-rumbledome-bottle",
+      "zone_definition_id": 256670,
+      "position": [
+        153.0,
+        71.8,
+        328.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958870: on the floor of the arena between its grates; height as battle 13078 uses it.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958870: damaged bottles on the floor of the arena, 412740; spots are chosen."
+      }
+    },
+    {
+      "id": 101530,
+      "pool_key": "quest-rumbledome-bottle",
+      "zone_definition_id": 256670,
+      "position": [
+        159.0,
+        71.8,
+        331.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958870: on the floor of the arena between its grates; height as battle 13078 uses it.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958870: damaged bottles on the floor of the arena, 412740; spots are chosen."
+      }
+    },
+    {
+      "id": 101531,
+      "pool_key": "quest-bone-fragments",
+      "zone_definition_id": 1,
+      "position": [
+        573.0,
+        63.55,
+        1726.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958876: a pile of soil at the dig west of Hutch; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958876: a pile of soil at the dig west of Hutch; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101532,
+      "pool_key": "quest-bone-fragments",
+      "zone_definition_id": 1,
+      "position": [
+        567.0,
+        62.8,
+        1732.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958876: a pile of soil at the dig west of Hutch; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958876: a pile of soil at the dig west of Hutch; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101533,
+      "pool_key": "quest-bone-fragments",
+      "zone_definition_id": 1,
+      "position": [
+        580.0,
+        62.51,
+        1723.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958876: a pile of soil at the dig west of Hutch; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958876: a pile of soil at the dig west of Hutch; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101534,
+      "pool_key": "quest-bone-fragments",
+      "zone_definition_id": 1,
+      "position": [
+        567.0,
+        62.15,
+        1727.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958876: a pile of soil at the dig west of Hutch; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958876: a pile of soil at the dig west of Hutch; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101535,
+      "pool_key": "quest-bone-fragments",
+      "zone_definition_id": 1,
+      "position": [
+        562.0,
+        60.25,
+        1721.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958876: a pile of soil at the dig west of Hutch; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958876: a pile of soil at the dig west of Hutch; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101536,
+      "pool_key": "quest-bone-fragments",
+      "zone_definition_id": 1,
+      "position": [
+        566.0,
+        63.3,
+        1736.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958876: a pile of soil at the dig west of Hutch; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958876: a pile of soil at the dig west of Hutch; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101537,
+      "pool_key": "quest-bone-fragments",
+      "zone_definition_id": 1,
+      "position": [
+        588.0,
+        62.4,
+        1728.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958876: a pile of soil at the dig west of Hutch; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958876: a pile of soil at the dig west of Hutch; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101538,
+      "pool_key": "quest-supplies-mucklewhump",
+      "zone_definition_id": 1,
+      "position": [
+        -1873.0,
+        -30.2,
+        1010.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958878: in Mucklewhump's camp. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958878: in Mucklewhump's camp."
+      }
+    },
+    {
+      "id": 101539,
+      "pool_key": "quest-supplies-sal",
+      "zone_definition_id": 1,
+      "position": [
+        -2109.0,
+        -32.05,
+        1090.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958878: in Sal Monella's camp. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958878: in Sal Monella's camp."
+      }
+    },
+    {
+      "id": 101540,
+      "pool_key": "quest-swamp-squirrel",
+      "zone_definition_id": 1,
+      "position": [
+        -2229.0,
+        -32.42,
+        1067.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958879: a squirrel in the swamp; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958879: a squirrel in the swamp; spots are chosen."
+      }
+    },
+    {
+      "id": 101541,
+      "pool_key": "quest-swamp-squirrel",
+      "zone_definition_id": 1,
+      "position": [
+        -2232.0,
+        -33.0,
+        1076.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958879: a squirrel in the swamp; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958879: a squirrel in the swamp; spots are chosen."
+      }
+    },
+    {
+      "id": 101542,
+      "pool_key": "quest-swamp-squirrel",
+      "zone_definition_id": 1,
+      "position": [
+        -2237.0,
+        -31.45,
+        1100.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958879: a squirrel in the swamp; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958879: a squirrel in the swamp; spots are chosen."
+      }
+    },
+    {
+      "id": 101543,
+      "pool_key": "quest-swamp-squirrel",
+      "zone_definition_id": 1,
+      "position": [
+        -2198.0,
+        -29.6,
+        1087.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958879: a squirrel in the swamp; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958879: a squirrel in the swamp; spots are chosen."
+      }
+    },
+    {
+      "id": 101544,
+      "pool_key": "quest-swamp-squirrel",
+      "zone_definition_id": 1,
+      "position": [
+        -2176.0,
+        -31.95,
+        1063.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958879: a squirrel in the swamp; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958879: a squirrel in the swamp; spots are chosen."
+      }
+    },
+    {
+      "id": 101545,
+      "pool_key": "quest-swamp-squirrel",
+      "zone_definition_id": 1,
+      "position": [
+        -2184.0,
+        -32.4,
+        1012.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958879: a squirrel in the swamp; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958879: a squirrel in the swamp; spots are chosen."
+      }
+    },
+    {
+      "id": 101546,
+      "pool_key": "quest-swamp-squirrel",
+      "zone_definition_id": 1,
+      "position": [
+        -2226.0,
+        -30.0,
+        1037.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958879: a squirrel in the swamp; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958879: a squirrel in the swamp; spots are chosen."
+      }
+    },
+    {
+      "id": 101547,
+      "pool_key": "quest-swamp-squirrel",
+      "zone_definition_id": 1,
+      "position": [
+        -2210.0,
+        -32.1,
+        992.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958879: a squirrel in the swamp; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958879: a squirrel in the swamp; spots are chosen."
+      }
+    },
+    {
+      "id": 101600,
+      "pool_key": "quest-rare-metal-vein",
+      "zone_definition_id": 1,
+      "position": [
+        -1039.9,
+        3.87,
+        -1069.2
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) against the rocks at the south end of Seaside's road (road_graph.json node 290). 442857 says only 'in Seaside', and the map in WjpJl2U5OK0 marks no place; the spot is ours",
+        "heading": "(R) not recorded"
+      }
+    },
+    {
+      "id": 101601,
+      "pool_key": "quest-legendary-seaside-coin",
+      "zone_definition_id": 1,
+      "position": [
+        -757.3,
+        -39.78,
+        -1549.3
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) on Shadeside Island, the end of the launch pads (quest 3956073): 442861 and 5101786 say southern Seaside, and the title speaks of hops and a bounce. The spot is ours",
+        "heading": "(R) not recorded"
+      }
+    },
+    {
+      "id": 101602,
+      "live_event": "lost_treasures",
+      "pool_key": "quest-lost-treasure-chest-01",
+      "zone_definition_id": 1,
+      "position": [
+        -1051.61,
+        5.38,
+        296.14
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) beside the doors of the Royal Palace, the great tree of Sanctuary. Riddle 5102603. The spot is ours, clear of the placed objects by the terrain files",
+        "heading": "(R) not recorded",
+        "live_event": "opened only for quest 3959911"
+      }
+    },
+    {
+      "id": 101603,
+      "live_event": "lost_treasures",
+      "pool_key": "quest-lost-treasure-chest-02",
+      "zone_definition_id": 1,
+      "position": [
+        -2275.39,
+        -16.33,
+        589.9
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) at Wildwood Speedway, the southernmost of the five (north is +x: Snowhill lies north, Blackspore south). Riddle 5102604. The spot is ours, clear of the placed objects by the terrain files",
+        "heading": "(R) not recorded",
+        "live_event": "opened only for quest 3959912"
+      }
+    },
+    {
+      "id": 101604,
+      "live_event": "lost_treasures",
+      "pool_key": "quest-lost-treasure-chest-03",
+      "zone_definition_id": 1,
+      "position": [
+        -1047.3,
+        -40.54,
+        -396.2
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) beside the rainbow fountain of Merry Vale (terrain object mv_rainbow_fountain_01). No object of the client is called a rainbow spire. Riddle 5102605. The spot is ours, clear of the placed objects by the terrain files",
+        "heading": "(R) not recorded",
+        "live_event": "opened only for quest 3959913"
+      }
+    },
+    {
+      "id": 101605,
+      "live_event": "lost_treasures",
+      "pool_key": "quest-lost-treasure-chest-04",
+      "zone_definition_id": 1,
+      "position": [
+        -998.3,
+        -47.75,
+        -1423.8
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) on the deck of the pirate ship off Seaside on which nobody stands (hsg_pirateship_01); the pirates stand at the other one. Riddle 5102606. The spot is ours, clear of the placed objects by the terrain files",
+        "heading": "(R) not recorded",
+        "live_event": "opened only for quest 3959914"
+      }
+    },
+    {
+      "id": 101606,
+      "live_event": "lost_treasures",
+      "pool_key": "quest-lost-treasure-chest-05",
+      "zone_definition_id": 1,
+      "position": [
+        29.5,
+        -14.56,
+        -1188.9
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) at the entrance of Sandstorm Speedway in Seaside. Riddle 5102607. The spot is ours, clear of the placed objects by the terrain files",
+        "heading": "(R) not recorded",
+        "live_event": "opened only for quest 3959915"
+      }
+    },
+    {
+      "id": 101607,
+      "live_event": "lost_treasures",
+      "pool_key": "quest-lost-treasure-chest-06",
+      "zone_definition_id": 1,
+      "position": [
+        77.24,
+        26.74,
+        -413.47
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) on the stage of Wugachug (wc_stage_01). Riddle 5102608. The spot is ours, clear of the placed objects by the terrain files",
+        "heading": "(R) not recorded",
+        "live_event": "opened only for quest 3959916"
+      }
+    },
+    {
+      "id": 101608,
+      "live_event": "lost_treasures",
+      "pool_key": "quest-lost-treasure-chest-07",
+      "zone_definition_id": 1,
+      "position": [
+        -160.0,
+        -5.4,
+        178.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) behind the goal of the soccer field that has the entrance gate (sh_soccer_goal_01, sg_soccer_entrance_01). Riddle 5102609. The spot is ours, clear of the placed objects by the terrain files",
+        "heading": "(R) not recorded",
+        "live_event": "opened only for quest 3959917"
+      }
+    },
+    {
+      "id": 101609,
+      "live_event": "lost_treasures",
+      "pool_key": "quest-lost-treasure-chest-08",
+      "zone_definition_id": 1,
+      "position": [
+        -2500.8,
+        -24.58,
+        1093.8
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) at the anvil in Blackspore (sg_anvil_stump_01). Riddle 5102610. The spot is ours, clear of the placed objects by the terrain files",
+        "heading": "(R) not recorded",
+        "live_event": "opened only for quest 3959918"
+      }
+    },
+    {
+      "id": 101610,
+      "live_event": "lost_treasures",
+      "pool_key": "quest-lost-treasure-chest-09",
+      "zone_definition_id": 1,
+      "position": [
+        -1869.15,
+        -25.1,
+        658.37
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) at the end of the tunnel to Blackspore (sg_blackspore_tunnel_01). Riddle 5102611. The spot is ours, clear of the placed objects by the terrain files",
+        "heading": "(R) not recorded",
+        "live_event": "opened only for quest 3959919"
+      }
+    },
+    {
+      "id": 101611,
+      "live_event": "lost_treasures",
+      "pool_key": "quest-lost-treasure-chest-10",
+      "zone_definition_id": 1,
+      "position": [
+        -905.6,
+        -50.0,
+        1821.9
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) in the hedge maze of Briarwood, on a point of its path (road_graph.json). Which turn is the first right one was not walked. Riddle 5102612. The spot is ours, clear of the placed objects by the terrain files",
+        "heading": "(R) not recorded",
+        "live_event": "opened only for quest 3959920"
+      }
+    },
+    {
+      "id": 101612,
+      "live_event": "lost_treasures",
+      "pool_key": "quest-lost-treasure-chest-11",
+      "zone_definition_id": 1,
+      "position": [
+        -550.5,
+        -40.8,
+        2588.01
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) before the gates of the palisade in Briarwood (sh_gates_01, bw_palisade_02), the only gates there with a fort around them. Riddle 5102613. The spot is ours, clear of the placed objects by the terrain files",
+        "heading": "(R) not recorded",
+        "live_event": "opened only for quest 3959921"
+      }
+    },
+    {
+      "id": 101613,
+      "live_event": "lost_treasures",
+      "pool_key": "quest-lost-treasure-chest-12",
+      "zone_definition_id": 1,
+      "position": [
+        -75.44,
+        46.14,
+        995.27
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) in the tunnel to Shrouded Glade (gl_cave_tunnel_01). Riddle 5102614. The spot is ours, clear of the placed objects by the terrain files",
+        "heading": "(R) not recorded",
+        "live_event": "opened only for quest 3959922"
+      }
+    },
+    {
+      "id": 101614,
+      "live_event": "lost_treasures",
+      "pool_key": "quest-lost-treasure-chest-13",
+      "zone_definition_id": 1,
+      "position": [
+        421.6,
+        5.91,
+        2207.5
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) outside the entrance of the Precursor Ruins in Sunstone Valley. Riddle 5102615. The spot is ours, clear of the placed objects by the terrain files",
+        "heading": "(R) not recorded",
+        "live_event": "opened only for quest 3959923"
+      }
+    },
+    {
+      "id": 101615,
+      "live_event": "lost_treasures",
+      "pool_key": "quest-lost-treasure-chest-14",
+      "zone_definition_id": 1,
+      "position": [
+        954.09,
+        1.18,
+        2430.94
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) east of the dam in Sunstone Valley (sv_river_dam_01), taken for the great gears of water. Riddle 5102616. The spot is ours, clear of the placed objects by the terrain files",
+        "heading": "(R) not recorded",
+        "live_event": "opened only for quest 3959924"
+      }
     }
   ]
 }

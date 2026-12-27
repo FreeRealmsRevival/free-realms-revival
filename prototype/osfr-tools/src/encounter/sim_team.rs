@@ -254,12 +254,22 @@ impl TeamRig {
                 let i = def.targets(&goal.target).into_iter().find(|&i| run.lives[i] == Life::Alive)?;
                 (state.state == GoalState::Active && goal.route.is_none()).then(|| (i, run.bind.followers.get(&i).cloned(), to))
             });
+            // Who walks a fixed way: where they are, and whether they still wait to be asked.
+            let walker = def.objectives.iter().zip(&run.goals).find_map(|(goal, state)| {
+                goal.route.as_ref().filter(|_| goal.kind == GoalKind::Escort && state.state == GoalState::Active)?;
+                let i = def.targets(&goal.target).into_iter().find(|&i| run.lives[i] == Life::Alive)?;
+                let held = goal.stops.get(&1).and_then(|stop| stop.blocked_by.as_ref()).is_some_and(|tag| {
+                    def.roster.iter().zip(&run.lives).any(|(slot, life)| slot.tags.contains(tag) && matches!(life, Life::Waiting | Life::Alive))
+                });
+                Some((i, run.bind.spots.get(&i).map_or(def.roster[i].spot, |spot| spot.0), held))
+            });
             // What an open goal wants clicked. Half the group does it, the others fight.
             let mut clicks: Vec<(u64, [f32; 3])> = (def.roster.iter().enumerate())
                 .filter(|(i, slot)| {
                     run.lives[*i] == Life::Alive && slot.interact.as_ref().and_then(|a| a.goal.as_ref()).is_some_and(|id| {
                         def.objectives.iter().zip(&run.goals).any(|(goal, state)| {
-                            goal.id == *id && goal.kind != GoalKind::Escort && state.state == GoalState::Active
+                            let asks = goal.kind != GoalKind::Escort || walker.is_some_and(|w| w.0 == *i && w.2);
+                            goal.id == *id && asks && state.state == GoalState::Active
                         })
                     })
                 })
@@ -270,8 +280,8 @@ impl TeamRig {
             let named = def.objectives.iter().zip(&run.goals).find_map(|(goal, state)| {
                 (goal.kind == GoalKind::Reach && state.state == GoalState::Active).then_some(goal.target.point.as_deref()?)
             });
-            let ahead = named.or_else(|| run.places_ahead().first().copied())
-                .and_then(|name| def.points.get(name)?.first().copied());
+            let ahead = walker.map(|w| w.1).or_else(|| named.or_else(|| run.places_ahead().first().copied())
+                .and_then(|name| def.points.get(name)?.first().copied()));
             let door = run.exit_open.then(|| run.door_spot());
             for i in 0..self.seats.len() {
                 if !self.seats[i].here {

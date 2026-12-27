@@ -29,7 +29,7 @@ pub(super) struct AchievementSession {
     /// Actor receiving in-world celebrations; absent during login catch-up.
     pub(super) player: Option<u64>,
     /// The last overworld region the player stood in; 0 before the first classification.
-    region: u32,
+    pub(super) region: u32,
     /// Read owned lots once on entry, then use the committed edit's snapshot.
     house_items_max: u32,
     house_customized: bool,
@@ -185,10 +185,13 @@ impl Gameplay {
                 Some(arg.split('|').filter(|id| id.parse().is_ok_and(|id| state.is_done(id))).count() as u32)
             }
             "quest_repeat_completions" => {
-                let id = arg.parse().ok()?;
+                // One quest, or several counted together (`<id>|<id>`).
                 let quests = self.npc_quests.as_ref()?;
-                quests.repeat_hours(id)?;
-                Some(quests.state().completions(id))
+                arg.split('|').try_fold(0u32, |sum, id| {
+                    let id = id.parse().ok()?;
+                    quests.repeat_hours(id)?;
+                    Some(sum.saturating_add(quests.state().completions(id)))
+                })
             }
             "event_repeat_completions" => {
                 let quests = self.npc_quests.as_ref()?;
@@ -408,6 +411,32 @@ impl Gameplay {
         }
         out.retain(|(key, _)| rules.iter().any(|r| &r.counter_key == key));
         out
+    }
+
+    /// `kinds_beaten:<name>|<name>`: one step for each of these enemies at its first defeat, which
+    /// stays in the save as the note `beaten:<name>`.
+    pub(super) fn first_defeats(&mut self, event: &crate::quest_engine::QuestEvent) -> Vec<(String, u32)> {
+        let crate::quest_engine::QuestEvent::Kill { fact } = event else { return Vec::new() };
+        let Some(name) = self.achievement_bindings.kind_name(fact.kind) else { return Vec::new() };
+        let state = self.progression_extras.achievement_state_ref();
+        let note = format!("beaten:{name}");
+        if state.counters.contains_key(&note) {
+            return Vec::new();
+        }
+        let steps: Vec<_> = (self.achievement_bindings.rules().iter())
+            .filter(|rule| !state.completed.contains(&rule.key))
+            .filter(|rule| {
+                let kinds = rule.counter_key.strip_prefix("kinds_beaten:");
+                kinds.is_some_and(|kinds| kinds.split('|').any(|kind| kind == name))
+            })
+            .map(|rule| (rule.counter_key.clone(), 1))
+            .collect();
+        if !steps.is_empty() {
+            let mut state = state.clone();
+            state.counters.insert(note, 1);
+            self.progression_extras.set_achievement_state(state);
+        }
+        steps
     }
 
     /// Add event increments to every bound rule. Bad amounts are logged and
@@ -865,5 +894,182 @@ mod tests {
         let mut again = Outcome::default();
         game.sync_achievement_at_login(&mut again).unwrap();
         assert!(!again.replies.iter().any(|p| p.starts_with(&[150, 0, 3, 0])));
+    }
+
+    /// One Down needs any of the Three, Three Less all of them: the same one twice is one step, and
+    /// a reload forgets none.
+    #[test]
+    fn the_three_count_once_each() {
+        const THREE: [u32; 3] = [930_041, 930_042, 930_085];
+        let mut game = game();
+        let beat = |game: &mut Gameplay, kind| {
+            game.npc_quest_event(kill(kind), &mut Outcome::default()).unwrap();
+        };
+        assert!(!done(&game, 300));
+        beat(&mut game, THREE[0]);
+        assert!(done(&game, 300), "One Down");
+        beat(&mut game, THREE[0]);
+        beat(&mut game, THREE[1]);
+        beat(&mut game, THREE[1]);
+        assert!(!done(&game, 301), "two of the three");
+        let saved = game.progression_extras.state();
+        game.progression_extras =
+            crate::progression_extras::ProgressionExtras::load(Some(saved)).unwrap();
+        beat(&mut game, THREE[0]);
+        assert!(!done(&game, 301), "still two of the three after a reload");
+        beat(&mut game, THREE[2]);
+        assert!(done(&game, 301), "Three Less");
+    }
+
+    /// Sticker Fever I and A True Hero opened after their quests: nine stickers or three books are
+    /// not enough, the next one is, and who has them already gets the row at login, once.
+    #[test]
+    fn ten_sticker_quests_and_four_story_books_count_at_login() {
+        use crate::quest_engine::{CharacterEligibility, QuestEngine, QuestProgress, QuestStatus};
+
+        let mut game = game();
+        let content = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+        let load = |saved| {
+            QuestEngine::from_split_content(&content, 1, CharacterEligibility::default(), saved).unwrap()
+        };
+        let mut saved = load(None).state().clone();
+        let mut finish = |game: &mut Gameplay, quests: &[u32]| {
+            for id in quests {
+                saved.quests.insert(*id, QuestProgress { status: QuestStatus::Completed, counts: Vec::new() });
+            }
+            game.npc_quests = Some(load(Some(saved.clone())));
+            game.sync_achievement_at_login(&mut Outcome::default()).unwrap();
+        };
+        finish(&mut game, &[2568, 2569, 2570, 2571, 2572, 2573, 2574, 2575, 2587]);
+        assert!(!done(&game, 1018), "nine stickers");
+        finish(&mut game, &[3_000_016]);
+        assert!(done(&game, 1018), "ten stickers");
+
+        let books: Vec<u32> = (3_958_791..=3_958_814).chain(3_958_727..=3_958_737).collect();
+        finish(&mut game, &books);
+        finish(&mut game, &[3_958_749]);
+        assert!(done(&game, 1005) && done(&game, 1042) && done(&game, 1021));
+        assert!(!done(&game, 234), "the tutorial is missing");
+        let mut state = game.progression_extras.achievement_state();
+        let tutorial = (game.achievement_bindings.rules().iter())
+            .find(|rule| key_number(&rule.key) == Some(243))
+            .unwrap();
+        state.completed.insert(tutorial.key.clone());
+        game.progression_extras.set_achievement_state(state);
+        finish(&mut game, &[]);
+        assert!(done(&game, 234), "all four books");
+
+        let mut again = Outcome::default();
+        game.sync_achievement_at_login(&mut again).unwrap();
+        assert!(!again.replies.iter().any(|p| p.starts_with(&[150, 0, 3, 0])));
+    }
+
+    /// Fortune and Glory: Kara Loft's fourteen riddles come in turn, one for each finished Scrap
+    /// Collector, and every chest counts, a riddle's second one too.
+    #[test]
+    fn twenty_five_lost_treasure_chests_count_and_the_riddles_take_turns() {
+        use crate::quest_engine::{CharacterEligibility, OfferBlock, QuestEngine, QuestRepeat};
+
+        const JONES: u64 = 9_500_000_537;
+        const SCRAPS: u32 = 3_959_910;
+        const HUNTS: std::ops::RangeInclusive<u32> = 3_959_911..=3_959_924;
+        let mut game = game();
+        let content = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+        let load = |saved| {
+            QuestEngine::from_split_content(&content, 1, CharacterEligibility::default(), saved).unwrap()
+        };
+        let mut saved = load(None).state().clone();
+        let turn = |saved: &crate::quest_engine::QuestState| {
+            let engine = load(Some(saved.clone()));
+            HUNTS.filter(|&id| engine.turn_block(id).is_none()).collect::<Vec<_>>()
+        };
+        assert!(turn(&saved).is_empty(), "no scraps, no riddle");
+        // The first two chests, the end of the first round, the start of the second, the last one.
+        for found in [0, 1, 13, 14, 24u32] {
+            for (place, id) in (0u32..).zip(HUNTS) {
+                let times = found / 14 + u32::from(place < found % 14);
+                if times > 0 {
+                    saved.repeats.insert(id, QuestRepeat { last: 1, times });
+                }
+            }
+            saved.repeats.insert(SCRAPS, QuestRepeat { last: 1, times: found });
+            assert!(turn(&saved).is_empty(), "one riddle for one map, {found} found");
+            saved.repeats.insert(SCRAPS, QuestRepeat { last: 1, times: found + 1 });
+            assert_eq!(turn(&saved), [HUNTS.start() + found % 14], "{found} found");
+        }
+        game.npc_quests = Some(load(Some(saved.clone())));
+        game.sync_achievement_at_login(&mut Outcome::default()).unwrap();
+        assert!(!done(&game, 1063), "twenty-four chests");
+        saved.repeats.insert(HUNTS.start() + 10, QuestRepeat { last: 2, times: 2 });
+        let engine = load(Some(saved.clone()));
+        assert_eq!(engine.offer_block(SCRAPS, JONES), Some(OfferBlock::LiveEventOff), "outside the month");
+        game.npc_quests = Some(engine);
+        game.sync_achievement_at_login(&mut Outcome::default()).unwrap();
+        assert!(done(&game, 1063), "twenty-five chests");
+
+        // A release that does not know the quests keeps the trophy, and it is not paid again here.
+        let kept = game.progression_extras.state();
+        game.progression_extras =
+            crate::progression_extras::ProgressionExtras::load(Some(kept)).unwrap();
+        for quests in [None, Some(saved)] {
+            game.npc_quests = Some(load(quests));
+            let mut again = Outcome::default();
+            game.sync_achievement_at_login(&mut again).unwrap();
+            assert!(done(&game, 1063));
+            assert!(!again.replies.iter().any(|p| p.starts_with(&[150, 0, 3, 0])));
+        }
+    }
+
+    /// Scrap Collector counts any won fight, three of them.
+    #[test]
+    fn any_won_fight_gives_a_map_scrap() {
+        use crate::quest_engine::{CharacterEligibility, QuestEngine, QuestProgress, QuestStatus};
+
+        const SCRAPS: u32 = 3_959_910;
+        let content = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+        let load = |saved| {
+            QuestEngine::from_split_content(&content, 1, CharacterEligibility::default(), saved).unwrap()
+        };
+        let mut saved = load(None).state().clone();
+        saved.quests.insert(SCRAPS, QuestProgress { status: QuestStatus::Active, counts: vec![0, 0, 0] });
+        let mut engine = load(Some(saved));
+        for (won, fight) in [13_003, 930_041, 13_003].into_iter().enumerate() {
+            assert_eq!(engine.state().quests[&SCRAPS].counts[0], won as u32);
+            assert!(engine.on_event(QuestEvent::CompleteDungeon { encounter_id: fight }).unwrap().changed);
+        }
+        assert_eq!(engine.state().quests[&SCRAPS].counts[0], 3);
+        assert!(!engine.on_event(QuestEvent::CompleteDungeon { encounter_id: 13_003 }).unwrap().changed);
+    }
+
+    /// Choosing Sides takes a duel from the day's region only, and one a day: giving the quest up
+    /// and taking it again wins nothing more.
+    #[test]
+    fn a_duel_counts_for_the_region_it_began_in_and_once_a_day() {
+        use crate::quest_engine::{CharacterEligibility, QuestEngine, QuestProgress, QuestStatus};
+
+        const SNOWHILL: u32 = 3_959_930;
+        const GLEAM: &str = "pvp_duel_won_with_gleam";
+        let content = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+        let load = |saved| {
+            QuestEngine::from_split_content(&content, 1, CharacterEligibility::default(), saved).unwrap()
+        };
+        let mut saved = load(None).state().clone();
+        saved.quests.insert(SNOWHILL, QuestProgress { status: QuestStatus::Active, counts: vec![0, 0] });
+        let taken = load(Some(saved));
+        let mut game = game();
+        let duel = |game: &mut Gameplay, region: u32, day: u32| {
+            game.achievement_session.region = region;
+            game.count_side_win(GLEAM, 13_900, day, &mut Outcome::default()).unwrap();
+            let goal = game.npc_quests.as_ref().unwrap().state().quests[&SNOWHILL].counts[0];
+            let counters = &game.progression_extras.achievement_state_ref().counters;
+            (goal, counters.iter().find(|(key, _)| key_number(key) == Some(315)).map_or(0, |(_, wins)| *wins))
+        };
+        game.npc_quests = Some(taken.clone());
+        assert_eq!(duel(&mut game, 2, 20_000), (0, 0), "Blackspore");
+        assert_eq!(duel(&mut game, 8, 20_000), (1, 1), "Snowhill");
+        game.npc_quests.as_mut().unwrap().abandon(SNOWHILL);
+        game.npc_quests = Some(taken);
+        assert_eq!(duel(&mut game, 8, 20_000), (0, 1), "taken again on the same day");
+        assert_eq!(duel(&mut game, 8, 20_001), (1, 2), "the next day");
     }
 }

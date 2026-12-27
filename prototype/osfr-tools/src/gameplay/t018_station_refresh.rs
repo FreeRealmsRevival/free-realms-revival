@@ -227,8 +227,9 @@ fn the_games_window_recipe_row_switches_into_its_job_and_wants_the_job() {
         .handle_in_world(&play, &character_at(station::NEAR), 2_500)
         .unwrap();
     let alert = crate::activity_portal::join_error(crate::activity_portal::MISSING_JOB_TEXT);
+    let learn = chat::system("Visit Sorin in Snowhill to become a Miner!");
     let [unblock, hud] = portal_games::hud_back().unwrap();
-    assert_eq!(refused.replies, [alert, unblock, hud]);
+    assert_eq!(refused.replies, [alert, learn, unblock, hud]);
     assert!(!refused.changed);
     assert_eq!(game.state(), before);
 

@@ -189,6 +189,8 @@ pub struct NpcVisibility {
     excluded: HashSet<u64>,
     quest_gates: Arc<Vec<(u64, QuestGate)>>,
     quest_hidden: BTreeSet<u64>,
+    /// Placed figure (content key) -> the event in which its fighting double has its place.
+    event_doubles: Arc<BTreeMap<u64, String>>,
     /// A moving challenge target temporarily replaces its fixed NPC for this player only.
     hidden_challenge_giver: Option<u64>,
     /// Cooldowns belong to the viewer, not the shared zone's actor records.
@@ -1054,6 +1056,13 @@ impl NpcVisibility {
         if npc.spawn.name_string_id == 440_941 && self.merchant.is_some_and(|id| id != npc.spawn.actor_id) {
             return false;
         }
+        let guid = npc.spawn.actor_id;
+        let double = self.event_doubles.get(self.content_keys.get(&guid).unwrap_or(&guid));
+        if let (Some(event), Some(areas)) = (double, &self.seasons)
+            && areas.calendar().is_running(event, areas, now_ms)
+        {
+            return false;
+        }
         let Some(key) = npc.live_event.as_deref() else {
             return true;
         };
@@ -1358,6 +1367,12 @@ impl NpcVisibility {
         self.quest_hidden.contains(&guid)
     }
 
+    /// Take the figures away for whose event `engine` has a fighting double.
+    pub(crate) fn set_event_doubles(&mut self, engine: &crate::encounter::EncounterEngine) {
+        self.event_doubles = Arc::new(engine.event_doubles().iter().cloned().collect());
+        self.revision = self.revision.wrapping_add(1);
+    }
+
     /// Add every battle spawner as a static actor, with its combat marker (T879).
     pub fn add_battle_spawners(&mut self, engine: &crate::encounter::EncounterEngine) {
         // No shared quest starter stands until the viewer's journal selects its route.
@@ -1387,7 +1402,7 @@ impl NpcVisibility {
             {
                 (npc.spawn.rotation, npc.spawn.scale) = (facing(heading), scale);
                 if let Some((battle, _)) = engine.entrance(npc.spawn.actor_id) {
-                    npc.live_event = engine.battle_event(battle).map(|(_, key)| key.to_owned());
+                    npc.live_event = engine.battle_event(battle).map(|(_, keys)| keys[0].to_owned());
                 }
             }
         }
@@ -2941,6 +2956,31 @@ mod tests {
             row.id = id;
             row.kind = InstanceKind::Encounter { encounter_id: 0 };
             world.instances.insert(id, row);
+        }
+    }
+
+    /// One, Two and Three of Three stand about all year. While Super Spooktacular runs their
+    /// fighting doubles have their places, and afterwards they are back.
+    #[test]
+    fn a_figure_is_away_while_its_fighting_double_stands() {
+        const FIGURES: [u64; 3] = [9_500_000_510, 9_500_000_338, 100_000_004_169];
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+        let mut engine = crate::encounter::EncounterEngine::load(&dir, None).unwrap();
+        engine.load_behaviours(&dir.join("behaviours.json")).unwrap();
+        engine.load_field_enemies(&dir.join("field_enemies.json")).unwrap();
+        let mut doubles: Vec<_> = engine.event_doubles().iter().map(|(guid, _)| *guid).collect();
+        doubles.sort_unstable();
+        let mut expected = FIGURES.to_vec();
+        expected.sort_unstable();
+        assert_eq!(doubles, expected);
+        // 2026-10-20 and 2026-07-10, UTC.
+        for (now_ms, stands) in [(1_792_454_400_000, false), (1_783_641_600_000, true)] {
+            let mut view = NpcVisibility::load_in_season_at(&dir, now_ms).unwrap();
+            assert!(FIGURES.iter().all(|&guid| view.model_of(guid).is_some()), "all year without doubles");
+            view.set_event_doubles(&engine);
+            for guid in FIGURES {
+                assert_eq!(view.model_of(guid).is_some(), stands, "{guid} at {now_ms}");
+            }
         }
     }
 

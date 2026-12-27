@@ -1196,6 +1196,26 @@ fn gameplay_routes_the_npc_offer_and_closes_a_fabricated_contact_without_paying(
     assert_eq!(game.state().derby, None);
 }
 
+/// The client's cancel (26/42) in the race removes the game, and only then the world's bars come
+/// back: 39/19 alone left the player without them.
+#[test]
+fn a_cancel_in_the_race_sends_the_removal_and_then_the_bars() {
+    let fixture = GameplayFixture::new();
+    let mut game = Gameplay::load(&fixture.path, None).unwrap();
+    let character = routed_character();
+    let coins = game.state().inventory.coins;
+    let instance = enter_derby(&mut game, &character, 1_000);
+    run_to_running(&mut game, &character, instance, 1_000);
+    assert_eq!(game.derby_phase(), Some(DerbyPhase::Running));
+
+    let out = game.handle_in_world(&[26, 0, 42, 0], &character, 3_500).unwrap();
+    let bars = osfr_tools::base_ui::execute_script("MiniGameHandler.EncounterCancelled", &[]).unwrap();
+    assert!(out.replies[0].starts_with(&[39, 0, 19]));
+    assert_eq!(out.replies[1], bars);
+    assert!(!game.derby_active());
+    assert_eq!(game.state().inventory.coins, coins, "a cancelled race pays nothing");
+}
+
 #[test]
 fn gameplay_routes_the_offer_pays_one_completion_and_ignores_replays() {
     let fixture = GameplayFixture::new();

@@ -377,7 +377,7 @@ pub(super) fn add(
             Ok((made, left)) => {
                 files.extend(made);
                 if left > 0 {
-                    notes.push(format!("{left} spoken lines use numbers the game already has, so you won't hear them."));
+                    notes.push(format!("You won't hear every spoken line, because the game already uses some of their numbers. Left out: {left}."));
                 }
             }
             // The lines are there to read, so the rest goes in.

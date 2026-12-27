@@ -210,7 +210,9 @@ fn a_running_match_can_be_watched_without_a_hidden_card() {
 
     matches.command(0, KIM, &watch(id), SEED);
     let said = matches.drain().0;
-    assert_eq!(classes(&said, KIM), [92, 124, 90008, 90007, 65, 364, 68, 364]);
+    assert_eq!(classes(&said, KIM), [92, 124, 90008, 66, 90007, 364, 68, 364]);
+    let mode = said.iter().find(|said| said.to == KIM && class_id(&said.body).unwrap() == 66).unwrap();
+    assert_eq!(wire::played(66, &mode.body).unwrap(), [1, KIM], "on, for this account");
     assert_eq!((classes(&said, ANNA), classes(&said, BEN)), (vec![92], vec![92]));
     for card in [501, 502] {
         let mut hidden = Vec::new();
@@ -226,20 +228,51 @@ fn a_running_match_can_be_watched_without_a_hidden_card() {
     matches.enter(0, duelist(ANNA, "Anna", 501));
     matches.command(0, KIM, &watch(id), SEED);
     matches.drain();
-    // A watcher's moves and giving up are nobody's.
+    // Whatever a watcher sends for the game is nobody's: no answer, and no clock starts or stops.
     let play = |player| wire::game_command(MOVE, 3, player, id);
-    matches.command(1, KIM, &play(first), SEED);
-    matches.command(1, KIM, &wire::game_command(wire::CONCEDE_GAME, 1, first, id), SEED);
+    let clocks = |matches: &Matches| {
+        let seats = matches.tables[&id].seats.iter();
+        seats.map(|seat| (seat.used_ms, seat.idle_ms, seat.ready, seat.deck.clone())).collect::<Vec<_>>()
+    };
+    matches.tick(5_000);
+    matches.drain();
+    let before = clocks(&matches);
+    for body in [
+        // Its window says so by itself, as a player's does.
+        wire::game_command(wire::READY_FOR_START, 2, 3, id),
+        play(first),
+        play(second),
+        wire::game_command(wire::PLAY_CARD, 3, first, id),
+        wire::game_command(BROKEN_MOVE, 3, first, id),
+        wire::game_command(wire::CONCEDE_GAME, 1, first, id),
+        wire::draw(first, id),
+        sync_command(wire::CONCEDE_MATCH, 1, [first, id]),
+        choose(id, "Good"),
+        wire::set_ready(first, id, false),
+        cancel(),
+    ] {
+        matches.command(5_000, KIM, &body, SEED);
+        let said = matches.drain().0;
+        assert!(said.is_empty(), "{body:?}: {said:?}");
+    }
+    assert_eq!(clocks(&matches), before);
+    // A watcher whose line is cut holds nobody up: the players only hear that they are gone.
+    matches.leave(5_000, KIM);
+    let said = matches.drain().0;
+    assert_eq!((classes(&said, first), classes(&said, second)), (vec![wire::LEAVE], vec![wire::LEAVE]));
+    assert_eq!(clocks(&matches), before);
+    matches.enter(5_000, duelist(KIM, "Kim", 503));
+    matches.command(5_000, KIM, &watch(id), SEED);
     assert!(matches.tables[&id].game.is_some());
     // The players have left the end of the match before the watcher does.
     for player in [first, second, first] {
-        matches.command(1, player, &play(player), SEED);
+        matches.command(5_000, player, &play(player), SEED);
     }
     for player in [first, second] {
-        matches.command(1, player, &wire::left(player, id), SEED);
+        matches.command(5_000, player, &wire::left(player, id), SEED);
     }
     assert!(matches.tables.contains_key(&id));
-    matches.command(1, KIM, &wire::left(KIM, id), SEED);
+    matches.command(5_000, KIM, &wire::left(KIM, id), SEED);
     assert!(matches.tables.is_empty());
 }
 
@@ -538,6 +571,11 @@ fn damaged_commands_change_nothing() {
     assert!(matches.tables.len() <= 2);
 }
 
+/// "Cancel" at the question for a deck. It names no match.
+fn cancel() -> Vec<u8> {
+    events::event_command(events::DONT_PLAY, 1, [0])
+}
+
 fn paired(matches: &mut Matches) -> i32 {
     matches.enter(0, duelist(KIM, "Kim", 503));
     matches.pair(0, [ANNA, BEN], 60).unwrap()
@@ -555,6 +593,9 @@ fn an_events_match_starts_as_soon_as_both_have_a_deck() {
     }
     assert!(classes(&said, KIM).is_empty(), "nobody else sees it");
     assert!(matches.pair(0, [ANNA, KIM], 60).is_none(), "Anna is taken");
+    // Each window says it is ready before it has asked for a deck; that is no bad deck.
+    matches.command(1, ANNA, &wire::set_ready(ANNA, id, true), SEED);
+    assert!(!classes(&matches.drain().0, ANNA).contains(&107));
 
     matches.command(1, ANNA, &choose(id, "Odd"), SEED);
     assert_eq!(classes(&matches.drain().0, ANNA).last(), Some(&521), "asked again after a bad deck");
@@ -581,7 +622,7 @@ fn who_brings_no_deck_to_an_events_match_has_lost_it() {
     // Too late, "Cancel", and a closed window.
     let ways: [fn(&mut Matches); 3] = [
         |matches| matches.tick(60_000),
-        |matches| matches.command(1, ANNA, &events::does_not_play(0), SEED),
+        |matches| matches.command(59_999, ANNA, &cancel(), SEED),
         |matches| matches.leave(1, ANNA),
     ];
     for (way, quit) in ways.into_iter().enumerate() {
@@ -594,7 +635,8 @@ fn who_brings_no_deck_to_an_events_match_has_lost_it() {
         let (said, finished) = matches.drain();
         assert_eq!((finished.len(), finished[0].winner), (1, Some(BEN)), "{way}");
         assert_eq!(matches.absent(), [ANNA], "{way}");
-        assert!(classes(&said, BEN).contains(&events::DONT_PLAY), "{way}");
+        let told = events::match_ended(BEN, id, BEN, ANNA);
+        assert!(said.iter().any(|said| said.to == BEN && said.body == told), "{way}");
         assert!(matches.is_free(BEN) && matches.tables.is_empty(), "{way}");
     }
     // Neither has one: nobody wins.
@@ -602,6 +644,64 @@ fn who_brings_no_deck_to_an_events_match_has_lost_it() {
     paired(&mut matches);
     matches.tick(60_000);
     assert_eq!((matches.drain().1[0].winner, matches.absent()), (None, vec![ANNA, BEN]));
+}
+
+#[test]
+fn a_late_cancel_does_not_lose_the_next_event_match() {
+    let mut matches = lobby();
+    paired(&mut matches);
+    matches.command(9_990, ANNA, &cancel(), SEED);
+    // The next pairing comes before Ben's own cancel of the same match does.
+    let next = matches.pair(10_000, [BEN, KIM], 60).unwrap();
+    matches.drain();
+    matches.command(10_050, BEN, &cancel(), SEED);
+    assert!(matches.tables.contains_key(&next) && matches.drain().1.is_empty());
+    matches.command(12_000, BEN, &cancel(), SEED);
+    let finished = matches.drain().1;
+    assert_eq!((finished.len(), finished[0].match_id, finished[0].winner), (1, next, Some(KIM)));
+}
+
+#[test]
+fn a_deck_for_a_match_that_is_gone_gets_an_answer() {
+    // An event's match whose other player never brought a deck: told at once, and again at the deck.
+    let mut matches = lobby();
+    let id = paired(&mut matches);
+    matches.command(2_000, ANNA, &cancel(), SEED);
+    assert!(classes(&matches.drain().0, BEN).contains(&events::MATCH_ENDED));
+    matches.command(2_001, BEN, &choose(id, "Good"), SEED);
+    let answers = |matches: &mut Matches| {
+        let said = matches.drain().0;
+        said.iter().filter(|said| said.to == BEN && said.body == wire::error(0, GONE)).count()
+    };
+    assert_eq!(answers(&mut matches), 1);
+    // Any other match, whose maker left while the deck was chosen: the window sends the join and the
+    // deck together, and is told once.
+    matches.command(3, ANNA, &new_match("Good", false), SEED);
+    let id = matches.last_id;
+    matches.leave(3, ANNA);
+    assert!(matches.tables.is_empty());
+    matches.command(4, BEN, &join(id), SEED);
+    matches.command(4, BEN, &choose(id, "Good"), SEED);
+    assert!(answers(&mut matches) == 1 && matches.is_free(BEN));
+    // The maker leaves between the join and the deck: the window hears that the match is gone, so the
+    // deck needs no answer, and the player can go on at once.
+    matches.enter(5, duelist(ANNA, "Anna", 501));
+    matches.command(5, ANNA, &new_match("Good", false), SEED);
+    let id = matches.last_id;
+    matches.command(5, BEN, &join(id), SEED);
+    matches.drain();
+    matches.command(6, ANNA, &wire::left(ANNA, id), SEED);
+    matches.command(6, BEN, &choose(id, "Good"), SEED);
+    let said = matches.drain().0;
+    assert_eq!(classes(&said, BEN), [wire::LEAVE, wire::REMOVE_GROUPS]);
+    assert!(matches.tables.is_empty());
+    matches.command(7, ANNA, &new_match("Good", false), SEED);
+    let id = matches.last_id;
+    matches.command(7, BEN, &join(id), SEED);
+    assert_eq!(matches.table_of(BEN), Some(id));
+    matches.command(8, BEN, &wire::left(BEN, id), SEED);
+    matches.command(8, BEN, &new_match("Good", false), SEED);
+    assert!(matches.last_id > id && matches.table_of(BEN) == Some(matches.last_id));
 }
 
 #[test]

@@ -30,6 +30,7 @@
   },
   "rules": {
     "knockouts": 5,
+    "alone_damage_percent": 60,
     "wire": {"lives": true},
     "group_max": 4,
     "time_limit_s": 0,
@@ -372,6 +373,7 @@
     {"kind": "reconstructed", "evidence": "(R) Starts, exit, headings, encounter extents, fall threshold and damage/HP tuned from map and footage, not recorded transforms or server stats. Models by appearance: 409 purple armor, 338 blue smith, 65 soldiers/lookouts, 1016 bows, 221 chef, 14 Jimmy, 139 boars, 160 pests. Waiting, resting and marching NPCs use stationary poses; talks use client lines in bubbles. Boss return positions, timing, attack rotation and threat radii inferred."},
     {"kind": "client", "evidence": "Global.Text 422923 Nibbler Nest; Models.txt 1922 sg_spawner_plantoid_01, magenta and green texture, ADR amb_oneshot_01 maps to loc_spawn. AnimationTypes 2001; ActorCompositeEffectDefinitions 16323 plantoid despawn."},
     {"kind": "reconstructed", "evidence": "(R) Four nest centers by registering the red markers in kzQwygvZGos against the client tiles; ramp sentry by cage, lamps and ramp. Heights from zone 1227 terrain. Model 1922, spawn animation, death dust, 10 m activation after Chef, one finite brood per surviving nest and 50% small-heart chance on a pest are inferred. Keep the four owner pest spots, move ten estimated spots to the upper swarms. No extra kill objective. The soldier pool includes adjacent 91629; exact speech timers not recorded."},
-    {"kind": "reconstructed", "evidence": "(R) Three 727 rollers follow sampled terrain at 8 m/s staggered four seconds; exact stream, collision and animation not recovered. 727 ADR and manifest known, mesh and motion not confirmed in installed packs. Health, coin drop rates and job bonus pools reconstructed; item IDs from the matching release sets. No general grant of the members-only coins."}
+    {"kind": "reconstructed", "evidence": "(R) Three 727 rollers follow sampled terrain at 8 m/s staggered four seconds; exact stream, collision and animation not recovered. 727 ADR and manifest known, mesh and motion not confirmed in installed packs. Health, coin drop rates and job bonus pools reconstructed; item IDs from the matching release sets. No general grant of the members-only coins."},
+    {"kind": "reconstructed", "evidence": "(R) alone_damage_percent 60: tests/battle_count.rs, a careful simulated Brawler alone at level 13. At 100 it won 0 of 4 tries without potions and 1 of 4 with five; at 60, 14 of 20 and 20 of 20. Two or more in the battle take the full damage; allowed knockouts, XP and rewards are unchanged. Local balance."}
   ]
 }

@@ -14,6 +14,8 @@ const GLADE: std::ops::RangeInclusive<u32> = 3_958_685..=3_958_709;
 const FIRST: u32 = 3_958_670;
 const LAST: u32 = 3_958_684;
 pub(super) const LINE: std::ops::RangeInclusive<u32> = FIRST..=LAST;
+/// High Class Vitamins: five of the palace's creatures get one each.
+pub(super) const VITAMINS: u32 = 3_958_831;
 const DORN: u64 = 9_500_000_668;
 const GOLMIE: u64 = 9_500_000_821;
 
@@ -106,7 +108,11 @@ pub(super) const ROUTES: &[(u32, &[u32])] = &[
     (3_958_807, &[12311]),
     (3_958_808, &[14151, 14151, 14151]),
     (3_958_810, &[14152]),
+    (3_958_833, &[14012, 14012]),
     (world_hunts::HAMMERING, &[14154]),
+    (3_958_860, &[13019]),
+    (3_958_864, &[13078]),
+    (3_958_870, &[13078]),
 ];
 /// Enemies that open a fight of their own where they stand: the quest-gated ones of the invaded
 /// Glade, the unmasked one of Seaside, the ninjawugs, and the camps two lines hunt.
@@ -715,4 +721,268 @@ fn red_sends_her_apprentice_after_jarvus() {
     gathering::train(&mut state, std::iter::once(&shipped().records[&world_hunts::HAMMERING]), &fixture);
     client.game = fixture.game(Some(state));
     play(&fixture, &mut client, world_hunts::HAMMERING, &[]);
+}
+
+/// The palace after Geoffrey: Ladyslipper's three tasks, then Captain Stalwart's four. The guards
+/// who forgot their oath stand there until they are dismissed, and the recruits take their posts.
+#[test]
+fn the_palace_is_put_in_order_after_geoffrey() {
+    const DISMISSED: u64 = 9_500_006_043;
+    const ON_THE_ROAD: u64 = 9_500_006_046;
+    const RECRUITED: u64 = 9_500_006_049;
+    let fixture = world(gathering::fixture());
+    fixture.copy_content(osfr_tools::sword_game::CONTENT_FILE);
+    let mut client = hero(&fixture, 3_958_820, 5);
+    for id in 3_958_820..=3_958_826 {
+        assert_eq!(play(&fixture, &mut client, id, &[DISMISSED, ON_THE_ROAD, RECRUITED]),
+            [id < 3_958_824, false, id >= 3_958_825], "after {id}");
+    }
+}
+
+/// Briarheart Palace: Reli's hint, Sorrowspine's four tasks, the search for a food tester and his
+/// first meal. The tester leaves Wugachug once he is hired and then stands in the palace.
+#[test]
+fn briarheart_palace_gets_its_vitamins_its_frogs_and_a_food_tester() {
+    const IN_WUGACHUG: u64 = 9_500_000_992;
+    const IN_THE_PALACE: u64 = 9_500_006_054;
+    let fixture = world(gathering::fixture());
+    let mut client = hero(&fixture, 3_958_830, 20);
+    for id in 3_958_830..=3_958_834 {
+        play(&fixture, &mut client, id, &[]);
+    }
+    let mut client = hero(&fixture, 3_958_835, 20);
+    for id in [3_958_835, 3_958_836] {
+        let hired = id == 3_958_836;
+        assert_eq!(play(&fixture, &mut client, id, &[IN_WUGACHUG, IN_THE_PALACE]), [!hired, hired], "after {id}");
+    }
+}
+
+/// Pony Vale: thirteen tasks from Peppermint's welcome to Xeydia's flowers. Sadie spies on the
+/// druids while the player helps her, and Xeydia comes to Green Watch only for the end. Yarith and
+/// Xeydia are asked twice in vain (answers 0 and 1) and once well (2); every walk reaches the end.
+#[test]
+fn pony_vale_cures_its_unicorns_and_xeydia_grows_flowers() {
+    const SADIE: u64 = 9_500_000_849;
+    const SADIE_SPIES: u64 = 9_500_006_060;
+    const XEYDIA: u64 = 9_500_000_863;
+    const RAZZLE: u64 = 9_500_000_845;
+    let fixture = world(gathering::fixture());
+    fixture.copy_content("vendors.json");
+    for answer in 0..3 {
+        packs::ANSWER.set(answer);
+        let mut client = hero(&fixture, 3_958_840, 5);
+        for id in 3_958_840..=3_958_852 {
+            if id == 3_958_848 {
+                for flavor in [2895, 2896] {
+                    client.buy_supply(RAZZLE, flavor, 1, 12);
+                }
+            }
+            let spying = (3_958_842..3_958_845).contains(&id);
+            let gone = (3_958_842..3_958_850).contains(&id);
+            assert_eq!(play(&fixture, &mut client, id, &[SADIE, SADIE_SPIES, XEYDIA]),
+                [!spying, spying, !gone], "answer {answer}, after {id}");
+        }
+    }
+}
+
+/// Tugaboom after Sasparilla Thieves: four bixies to catch, choychoy for the recipe, a captive who
+/// tastes it, and the stolen barrels. The captive and his guard go once he has tasted it.
+#[test]
+fn wugachug_keeps_its_sasparilla_from_the_bixies() {
+    const CAPTIVE: u64 = 9_500_006_072;
+    const GUARD: u64 = 9_500_006_073;
+    let fixture = world(gathering::fixture());
+    let mut client = hero(&fixture, 3_958_853, 10);
+    // The scripted player takes the choychoy from the farm game, which is a Chef's. Without that
+    // job it is picked from the plants in the village: see the next test.
+    let mut state = client.game.state();
+    gathering::train(&mut state, std::iter::once(&shipped().records[&3_958_854]), &fixture);
+    client.game = fixture.game(Some(state));
+    for id in 3_958_853..=3_958_856 {
+        let caught = id == 3_958_854;
+        assert_eq!(play(&fixture, &mut client, id, &[CAPTIVE, GUARD]), [caught; 2], "after {id}");
+    }
+}
+
+const WUGACHUG_FARM: [f32; 2] = [64.0, -353.0];
+/// The place the client's text 406919 names for Bran's gummyfruit.
+const LAKESHORE_FIELDS: [f32; 2] = [-797.42, 938.269];
+pub(super) const BRANS_FOOD: u32 = 3_958_873;
+
+impl Client {
+    /// Pick `count` plants of that name near `place`, each of them twice: it counts once.
+    fn pick_plants(&mut self, name: &str, place: [f32; 2], count: usize, picked: impl Fn(&Client) -> u32) {
+        let extras = read_json(&content_dir().join("npc_spawns_extra.json"));
+        let plants: Vec<_> = extras["records"].as_array().unwrap().iter()
+            .filter(|row| row["name"] == name)
+            .map(|row| (serde_json::from_value::<[f32; 3]>(row["position"].clone()).unwrap(), row["spawn_guid"].as_u64().unwrap()))
+            .filter(|(at, _)| (at[0] - place[0]).hypot(at[2] - place[1]) < 25.0)
+            .take(count).collect();
+        assert_eq!(plants.len(), count, "{name} near {place:?}");
+        for (n, (position, plant)) in (1..).zip(plants) {
+            self.at = character_at_for(CHARACTER, 0, position);
+            self.game.update_npc_visibility(&self.at).unwrap();
+            for _ in 0..2 {
+                self.now += 10;
+                self.send(npc_interact(plant)).unwrap();
+                assert_eq!(picked(self), n, "{name} {plant}");
+            }
+        }
+    }
+
+    /// Bran's gummyfruit comes from the plants of Lakeshore Fields, so nobody has to become a Chef.
+    pub(super) fn pick_gummyfruit(&mut self, quest: &RawQuest, i: usize) {
+        assert!(!self.game.state().profiles.unwrap().unlocked.contains(&osfr_tools::harvesting::CHEF_PROFILE_ID));
+        let needed = quest.objectives[i]["quantity"].as_u64().unwrap() as usize;
+        self.pick_plants("Gummyfruit Plant", LAKESHORE_FIELDS, needed, |client| counts(&client.game, quest.id)[i]);
+    }
+}
+
+/// The plants of Wugachug count for the goal, so nobody has to become a Chef for it. One plant
+/// counts once until it has grown back.
+#[test]
+fn choychoy_picked_in_wugachug_counts_without_the_chef_job() {
+    const QUEST: u32 = 3_958_854;
+    let fixture = world(gathering::fixture());
+    let mut client = hero(&fixture, QUEST, 10);
+    assert!(!client.game.state().profiles.unwrap().unlocked.contains(&osfr_tools::harvesting::CHEF_PROFILE_ID));
+    let book = shipped();
+    let quest = &book.records[&QUEST];
+    let (at, giver) = book.giver(CHARACTER, quest.giver_npc_id).unwrap();
+    client.at = at;
+    client.walk(giver, Some(QUEST)).unwrap();
+    client.send(quest_reply(QUEST, true)).unwrap();
+    let mut state = client.game.state();
+    state.npc_quests.as_mut().unwrap().quests.get_mut(&QUEST).unwrap().counts[0] = 1;
+    client.game = fixture.game(Some(state));
+    let picked = |client: &Client| client.game.state().npc_quests.unwrap().quests[&QUEST].counts[1];
+    client.pick_plants("Choychoy Plant", WUGACHUG_FARM, 4, picked);
+}
+
+/// Three falls, a warning for Lakeshore and the bait of Little J, who stays where he is.
+#[test]
+fn embir_finds_what_stinks_in_the_water() {
+    const LITTLE_J: u64 = 9_500_000_699;
+    let fixture = world(gathering::fixture());
+    let mut client = hero(&fixture, 3_958_857, 5);
+    for id in 3_958_857..=3_958_859 {
+        assert_eq!(play(&fixture, &mut client, id, &[LITTLE_J]), [true], "after {id}");
+    }
+}
+
+/// Saedi's three pieces: one from each Berserker of the Forgotten Caves.
+#[test]
+fn saedi_gets_the_mural_of_her_sister_back() {
+    const SAEDI: u64 = 9_500_000_528;
+    let fixture = world(battles::battle_fixture());
+    let mut client = hero(&fixture, 3_958_860, 20);
+    assert_eq!(play(&fixture, &mut client, 3_958_860, &[SAEDI]), [true]);
+}
+
+/// The mesa above the Rumbledome: Wade's diner, Tommy's workshop, the road of Finnerty, the errands
+/// of Will Bartley, Zippy's race and the dig of Hutch. Each of them goes on without the others.
+#[test]
+fn the_people_of_the_gateway_each_have_their_own_tasks() {
+    let fixture = world(gathering::fixture());
+    for line in [3_958_861..=3_958_864, 3_958_865..=3_958_867, 3_958_868..=3_958_870,
+        3_958_871..=3_958_874, 3_958_875..=3_958_875, 3_958_876..=3_958_877] {
+        let mut client = hero(&fixture, *line.start(), 10);
+        for id in line {
+            play(&fixture, &mut client, id, &[]);
+        }
+    }
+}
+
+/// Sirdo calls himself Squirrel Chaser until the player finds a better name for him. The King of
+/// Squirrels stands there from then on. Every answer reaches the end.
+#[test]
+fn sirdo_becomes_the_king_of_squirrels() {
+    const CHASER: u64 = 9_500_006_078;
+    const KING: u64 = 9_500_000_064;
+    let fixture = world(battles::battle_fixture());
+    for answer in 0..3 {
+        packs::ANSWER.set(answer);
+        let mut client = hero(&fixture, 3_958_878, 5);
+        for id in 3_958_878..=3_958_880 {
+            let king = id == 3_958_880;
+            assert_eq!(play(&fixture, &mut client, id, &[CHASER, KING]), [!king, king], "answer {answer}, after {id}");
+        }
+    }
+}
+
+/// People who share one line in the journal still say what is theirs, the last one too.
+#[test]
+fn everybody_on_a_shared_line_says_their_own_words() {
+    let fixture = world(gathering::fixture());
+    for id in [FIRST, 3_958_680] {
+        let book = shipped();
+        let quest = &book.records[&id];
+        let mut client = hero(&fixture, id, 20);
+        let (at, giver) = book.giver(CHARACTER, quest.giver_npc_id).unwrap();
+        client.at = at;
+        client.walk(giver, Some(id)).unwrap();
+        client.send(quest_reply(id, true)).unwrap();
+        let mut heard = 0;
+        for goal in &quest.objectives {
+            let Some(line) = goal["dialogue_string_id"].as_u64() else { continue };
+            let (at, actor) = book.giver(CHARACTER, goal["npc_id"].as_u64().unwrap()).unwrap();
+            client.at = at;
+            client.now += 10;
+            client.game.update_npc_visibility(&client.at).unwrap();
+            let said = npc_quest_chain::talk(&mut client.game, &client.at, actor, client.now);
+            assert_eq!(u64::from(npc_quest_chain::dialogue_body(&said)), line, "quest {id}: {actor}");
+            heard += 1;
+        }
+        assert_eq!(heard, if id == FIRST { 5 } else { 2 });
+    }
+}
+
+/// An errand to several people counts each of them once, in any order, and a save in the middle of
+/// Show Promoter from the time of the single counter goes on where it was. The journal has one line
+/// for all of them, and the client hears of no other.
+#[test]
+fn nobody_counts_twice_for_an_errand_to_several_people() {
+    let fixture = world(gathering::fixture());
+    for (id, first, people) in [(3_958_110, 1, 3), (3_958_849, 0, 5)] {
+        let book = shipped();
+        let quest = &book.records[&id];
+        let who: Vec<u64> = quest.objectives[first..first + people].iter().map(|g| g["npc_id"].as_u64().unwrap()).collect();
+        let mut client = hero(&fixture, id, 20);
+        let (at, giver) = book.giver(CHARACTER, quest.giver_npc_id).unwrap();
+        client.at = at;
+        client.walk(giver, Some(id)).unwrap();
+        client.send(quest_reply(id, true)).unwrap();
+        let mut state = client.game.state();
+        let saved = &mut state.npc_quests.as_mut().unwrap().quests.get_mut(&id).unwrap().counts;
+        saved[..first].fill(1);
+        client.game = fixture.game(Some(state));
+        for (met, &npc) in who.iter().rev().enumerate() {
+            let (line, met_now) = (first as u32 + 1, met as u32 + 1);
+            let mut told = vec![];
+            for _ in 0..people {
+                let (at, actor) = book.giver(CHARACTER, npc).unwrap();
+                client.at = at;
+                client.now += 10;
+                let said = npc_quest_chain::talk(&mut client.game, &client.at, actor, client.now);
+                let read = |p: &Vec<u8>, at: usize| u32::from_le_bytes(p[at..at + 4].try_into().unwrap());
+                told.extend(said.replies.iter()
+                    .filter(|p| npc_quest_chain::has_family(p, 49, 9, Some(id)))
+                    .map(|p| (read(p, 10), read(p, 14))));
+                if met + 1 < people {
+                    assert!(!npc_quest_chain::objective_complete(&said, id, line), "quest {id}: done after {met_now}");
+                }
+            }
+            assert_eq!(told, [(line, met_now)], "quest {id}, {npc}: one step of the one line");
+            let given: u32 = counts(&client.game, id)[first..first + people].iter().sum();
+            assert_eq!(given, met as u32 + 1, "quest {id}, {npc} asked {people} times");
+        }
+    }
+    for given in 0..=3 {
+        let mut state = hero(&fixture, 3_958_110, 20).game.state();
+        state.npc_quests.as_mut().unwrap().quests.insert(3_958_110, QuestProgress { status: QuestStatus::Active, counts: vec![1, given, 0] });
+        let game = fixture.game(Some(state));
+        let now = counts(&game, 3_958_110);
+        assert_eq!((now.len(), now[0], now[1..4].iter().sum::<u32>(), now[4]), (5, 1, given, 0));
+        assert_eq!(quest_status(&game, 3_958_110), QuestStatus::Active);
+    }
 }

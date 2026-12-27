@@ -52,20 +52,47 @@
           "relation": "gives"
         },
         {
-          "quest_id": null,
-          "title": "Scrap-happy Scavengers",
-          "title_string_id": null,
-          "relation": "page_lists",
+          "quest_id": 3958865,
+          "title": "Beware of Dog",
+          "title_string_id": 406693,
+          "relation": "gives",
           "source": [
             {
               "kind": "client",
-              "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part H. The Sunstone Gateway (client-only quest hub), row 129; source cell: [client]"
+              "evidence": "Global.Text 406692, 406693: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958866,
+          "title": "Taking Inventory",
+          "title_string_id": 406697,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 406696, 406697: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958867,
+          "title": "Scrap-happy Scavengers",
+          "title_string_id": 406701,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 406700, 406701: this offer."
             }
           ]
         }
       ],
       "quest_ids_given": [
-        3958654
+        3958654,
+        3958865,
+        3958866,
+        3958867
       ],
       "quests_given_text": [
         "Three tasks of his own: clean up the workshop (3342797507; crates 328579710, 733226754, 4215604050); scavenge scrap parts on the mesa (2796544307; 198899522; 590763619; 4168653196); stop robgoblins stealing parts (3758239227; 2526369025). Also the airship step for Garrick: Tommy needs \"an example of a floating object\" from the Precursor Ruins (3581303426; 3712154655; reply 1831448119; \"Let Garrick Highflyer know he can return home\", 1871718639). A possible title is Scrap-happy Scavengers (ucdt 1240642016); weak."
@@ -2364,29 +2391,29 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        900.79,
-        -0.756,
-        2252.78
+        511.0,
+        86.5,
+        1939.0
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.9839107013146425,
+        -0.389418,
         0.0,
-        0.17866094099866447
+        0.921061
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
+      "placement": "poi_anchor",
+      "placement_source": "reconstructed_poi_name_match",
       "placement_confidence": "low",
       "placement_candidates": [
         {
-          "poi_id": 152,
-          "poi_name": "Sunstone Valley",
-          "match_score": 0
+          "poi_id": 151,
+          "poi_name": "Rumble Ridge",
+          "match_score": 12
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 152. This is not a recovered NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3.5 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.8 m from every other row; moved 14.8 m south-east from [906.794499, 2.463198, 2239.275019] to [900.79, -0.756, 2252.78], the lab terrain bake: terrain floor, no obstacle over it. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) In front of the diner; the spot is chosen. Not a captured transform.",
       "source": [
         {
           "kind": "client",
@@ -2461,7 +2488,7 @@
         "zone": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part H. The Sunstone Gateway (client-only quest hub), row 135; source cell: [client]"
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part H. The Sunstone Gateway (client-only quest hub), row 121; source cell: [client]"
           },
           {
             "kind": "reconstructed",
@@ -2477,7 +2504,7 @@
         "zone_reason": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part H. The Sunstone Gateway (client-only quest hub), row 135; source cell: [client]"
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part H. The Sunstone Gateway (client-only quest hub), row 121; source cell: [client]"
           },
           {
             "kind": "reconstructed",
@@ -2589,17 +2616,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 152 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "evidence": "Global.Text 408012, 410364: on the mesa, and hungry."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) In front of the diner; the spot is chosen. Not a captured transform."
           }
         ],
         "position_reason": [
           {
+            "kind": "client",
+            "evidence": "Global.Text 408012, 410364: on the mesa, and hungry."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) In front of the diner; the spot is chosen. Not a captured transform."
           }
         ],
         "position_w": [
@@ -2611,35 +2642,35 @@
         "rotation": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 152 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "evidence": "Global.Text 408012, 410364: on the mesa, and hungry."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) In front of the diner; the spot is chosen. Not a captured transform."
           }
         ],
         "placement": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) Use Rumble Ridge (POI 151) as the local landmark only. No separate Gateway POI; the exact match to the client-only hub is uncertain."
           }
         ],
         "placement_source": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) Use Rumble Ridge (POI 151) as the local landmark only. No separate Gateway POI; the exact match to the client-only hub is uncertain."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Use Rumble Ridge (POI 151) as the local landmark only. No separate Gateway POI; the exact match to the client-only hub is uncertain."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Use Rumble Ridge (POI 151) as the local landmark only. No separate Gateway POI; the exact match to the client-only hub is uncertain."
           }
         ],
         "capture_match": [
@@ -2647,8 +2678,37 @@
             "kind": "reconstructed",
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Models.txt 1639 dwarf_m_biker.adr."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) A Freewheeler dwarf with the common biker body; his own look is unknown."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Models.txt 1639 dwarf_m_biker.adr."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) A Freewheeler dwarf with the common biker body; his own look is unknown."
+          }
+        ],
+        "greeting_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 410364: the line follows this person's name among the client's texts."
+          }
         ]
-      }
+      },
+      "model_id": 1639,
+      "model_file_name": "dwarf_m_biker.adr",
+      "greeting_string_id": 410364
     },
     {
       "npc_id": 9500000804,
@@ -7832,8 +7892,49 @@
       "location_evidence": [
         "At the Gateway (the truck \"on the way into the Sunstone Gateway\")."
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 3958868,
+          "title": "Fetch Me a Sasparilla",
+          "title_string_id": 406721,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 406720, 406721: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958869,
+          "title": "Walk, Walk, Walking on Broken Glass",
+          "title_string_id": 406725,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 406724, 406725: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958870,
+          "title": "Trash or Treasure",
+          "title_string_id": 412720,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 412737, 412720: this offer."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958868,
+        3958869,
+        3958870
+      ],
       "quests_given_text": [
         "Recover the Sweetwater Sasparilla that fell off the truck (2850531601, 3745313560; \"Return the Sasparilla bottles to Finnerty Windchaser\", 2669202727); recover \"the rare and valuable bottles that Rumbledome spectators sometimes throw into the arena\" (1634212145; 1766084512; 3038615291; \"Return the rare bottles\", 532798021). Titles not found."
       ],
@@ -7844,29 +7945,29 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        909.11,
-        0.778,
-        2247.65
+        498.0,
+        69.5,
+        1794.0
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.9839107013146425,
+        0.564642,
         0.0,
-        0.17866094099866447
+        0.825336
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
+      "placement": "poi_anchor",
+      "placement_source": "reconstructed_poi_name_match",
       "placement_confidence": "low",
       "placement_candidates": [
         {
-          "poi_id": 152,
-          "poi_name": "Sunstone Valley",
-          "match_score": 0
+          "poi_id": 151,
+          "poi_name": "Rumble Ridge",
+          "match_score": 12
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 152. This is not a recovered NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3.5 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.8 m from every other row; moved 4.5 m north-east from [905.109355, 2.463198, 2245.652743] to [909.11, 0.778, 2247.65], the lab terrain bake: terrain floor, no obstacle over it. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) Beside the road near the warpstone; the spot is chosen. Not a captured transform.",
       "source": [
         {
           "kind": "client",
@@ -7941,7 +8042,7 @@
         "zone": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part H. The Sunstone Gateway (client-only quest hub), row 131; source cell: [client]"
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part H. The Sunstone Gateway (client-only quest hub), row 121; source cell: [client]"
           },
           {
             "kind": "reconstructed",
@@ -7957,7 +8058,7 @@
         "zone_reason": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part H. The Sunstone Gateway (client-only quest hub), row 131; source cell: [client]"
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part H. The Sunstone Gateway (client-only quest hub), row 121; source cell: [client]"
           },
           {
             "kind": "reconstructed",
@@ -8069,17 +8170,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 152 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "evidence": "Global.Text 406720, 406722: on the road into the Sunstone Gateway."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Beside the road near the warpstone; the spot is chosen. Not a captured transform."
           }
         ],
         "position_reason": [
           {
+            "kind": "client",
+            "evidence": "Global.Text 406720, 406722: on the road into the Sunstone Gateway."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Beside the road near the warpstone; the spot is chosen. Not a captured transform."
           }
         ],
         "position_w": [
@@ -8091,35 +8196,35 @@
         "rotation": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 152 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "evidence": "Global.Text 406720, 406722: on the road into the Sunstone Gateway."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Beside the road near the warpstone; the spot is chosen. Not a captured transform."
           }
         ],
         "placement": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) Use Rumble Ridge (POI 151) as the local landmark only. No separate Gateway POI; the exact match to the client-only hub is uncertain."
           }
         ],
         "placement_source": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) Use Rumble Ridge (POI 151) as the local landmark only. No separate Gateway POI; the exact match to the client-only hub is uncertain."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Use Rumble Ridge (POI 151) as the local landmark only. No separate Gateway POI; the exact match to the client-only hub is uncertain."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Use Rumble Ridge (POI 151) as the local landmark only. No separate Gateway POI; the exact match to the client-only hub is uncertain."
           }
         ],
         "capture_match": [
@@ -8127,8 +8232,37 @@
             "kind": "reconstructed",
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Models.txt 1639 dwarf_m_biker.adr."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) A Freewheeler dwarf with the common biker body; his own look is unknown."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Models.txt 1639 dwarf_m_biker.adr."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) A Freewheeler dwarf with the common biker body; his own look is unknown."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Finnerty's lines (406720 to 412740) are the Sasparilla quests' offers and thanks, not a separate greeting."
+          }
         ]
-      }
+      },
+      "model_id": 1639,
+      "model_file_name": "dwarf_m_biker.adr",
+      "greeting_reason": "Finnerty's lines (406720 to 412740) are the Sasparilla quests' offers and thanks, not a separate greeting."
     },
     {
       "npc_id": 9500000817,
@@ -11943,9 +12077,49 @@
               "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part I. Pony Vale (through the Mystical Barrier), row 146; source cell: [client][wiki]"
             }
           ]
+        },
+        {
+          "quest_id": 3958841,
+          "title": "Helping Honeydew",
+          "title_string_id": 413084,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413083, 413084: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958842,
+          "title": "Meeting the Princess",
+          "title_string_id": 413088,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413087, 413088: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958843,
+          "title": "Distracting Druids",
+          "title_string_id": 413092,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413091, 413092: this offer."
+            }
+          ]
         }
       ],
-      "quest_ids_given": [],
+      "quest_ids_given": [
+        3958841,
+        3958842,
+        3958843
+      ],
       "quests_given_text": [
         "Helping Honeydew (4087056571; 1905476990), Meeting the Princess (1458404763) and Distracting Druids (2725293763) per the wiki's Honeydew list. She sends the player on to Sadie (453574182)."
       ],
@@ -12358,9 +12532,9 @@
         }
       ],
       "name_string_id_reason": "The guide lists multiple locale-table name IDs; see name_string_ids.",
-      "zone": null,
-      "zone_id": null,
-      "zone_reason": "The guide explicitly leaves the standing place unproven or gives no place.",
+      "zone": "Sunstone Valley",
+      "zone_id": 15,
+      "zone_reason": null,
       "region_pages": [
         "Sunstone Valley"
       ],
@@ -12375,8 +12549,36 @@
       "location_evidence": [
         "Not stated; the \"archaelogical [sic] dig site\" (543105992)."
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 3958876,
+          "title": "Look at the Bones!",
+          "title_string_id": 406817,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 406816, 406817: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958877,
+          "title": "They Belong in a Museum",
+          "title_string_id": 406821,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 406820, 406821: this offer."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958876,
+        3958877
+      ],
       "quests_given_text": [
         "Two tasks: \"dig up fossils\" (49193589; \"Deliver the bone fragments to Hutch Diggerson\", 4059710869) and \"deal with the Robgoblins milling about the archaelogical [sic] dig site\" (543105992). Titles not found."
       ],
@@ -12387,29 +12589,29 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        905.72,
-        1.664,
-        2245.62
+        561.0,
+        71.55,
+        1761.0
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.9839107013146425,
+        0.999784,
         0.0,
-        0.17866094099866447
+        0.020795
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
+      "placement": "poi_anchor",
+      "placement_source": "reconstructed_poi_name_match",
       "placement_confidence": "low",
       "placement_candidates": [
         {
-          "poi_id": 152,
-          "poi_name": "Sunstone Valley",
-          "match_score": 0
+          "poi_id": 151,
+          "poi_name": "Rumble Ridge",
+          "match_score": 12
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 152. This is not a recovered NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3.5 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.8 m from every other row; moved 2.9 m north-west from [903.222057, 2.463198, 2247.12466] to [905.72, 1.664, 2245.62], the lab terrain bake: terrain floor, no obstacle over it. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) On the slope east of the dig; the spot is chosen. Not a captured transform.",
       "source": [
         {
           "kind": "client",
@@ -12484,7 +12686,7 @@
         "zone": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part H. The Sunstone Gateway (client-only quest hub), row 130; source cell: [client]"
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part H. The Sunstone Gateway (client-only quest hub), row 121; source cell: [client]"
           },
           {
             "kind": "reconstructed",
@@ -12500,7 +12702,7 @@
         "zone_reason": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part H. The Sunstone Gateway (client-only quest hub), row 130; source cell: [client]"
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part H. The Sunstone Gateway (client-only quest hub), row 121; source cell: [client]"
           },
           {
             "kind": "reconstructed",
@@ -12612,17 +12814,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 152 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "evidence": "Global.Text 406816, 406818: the find lies to the west of him."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) On the slope east of the dig; the spot is chosen. Not a captured transform."
           }
         ],
         "position_reason": [
           {
+            "kind": "client",
+            "evidence": "Global.Text 406816, 406818: the find lies to the west of him."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) On the slope east of the dig; the spot is chosen. Not a captured transform."
           }
         ],
         "position_w": [
@@ -12634,35 +12840,35 @@
         "rotation": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 152 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "evidence": "Global.Text 406816, 406818: the find lies to the west of him."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) On the slope east of the dig; the spot is chosen. Not a captured transform."
           }
         ],
         "placement": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) Use Rumble Ridge (POI 151) as the local landmark only. No separate Gateway POI; the exact match to the client-only hub is uncertain."
           }
         ],
         "placement_source": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) Use Rumble Ridge (POI 151) as the local landmark only. No separate Gateway POI; the exact match to the client-only hub is uncertain."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Use Rumble Ridge (POI 151) as the local landmark only. No separate Gateway POI; the exact match to the client-only hub is uncertain."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Use Rumble Ridge (POI 151) as the local landmark only. No separate Gateway POI; the exact match to the client-only hub is uncertain."
           }
         ],
         "capture_match": [
@@ -12670,8 +12876,37 @@
             "kind": "reconstructed",
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Models.txt 37 dwarf_m_miner_01.adr."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The body is chosen; no picture of this person is known."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Models.txt 37 dwarf_m_miner_01.adr."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The body is chosen; no picture of this person is known."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 406816 introduces Hutch, but it is the fossil quest's offer and ends in its request. No separate greeting identified."
+          }
         ]
-      }
+      },
+      "model_id": 37,
+      "model_file_name": "dwarf_m_miner_01.adr",
+      "greeting_reason": "Global.Text 406816 introduces Hutch, but it is the fossil quest's offer and ends in its request. No separate greeting identified."
     },
     {
       "npc_id": 9000000109,
@@ -17947,11 +18182,18 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2693; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4026 (ModelId=4758, ModelFileName=horse_m_nosaddle.adr, NameId=413067)."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 413418 opens like a greeting and then answers the player's story about the remedy: a quest step, not a greeting."
+          }
         ]
       },
       "heading": -0.673095,
       "model_id": 4758,
-      "model_file_name": "horse_m_nosaddle.adr"
+      "model_file_name": "horse_m_nosaddle.adr",
+      "greeting_reason": "Global.Text 413418 opens like a greeting and then answers the player's story about the remedy: a quest step, not a greeting."
     },
     {
       "npc_id": 9500000835,
@@ -19339,29 +19581,29 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        889.11,
-        -2.645,
-        2242.38
+        540.0,
+        74.9,
+        1846.0
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.9839107013146425,
+        -0.644218,
         0.0,
-        0.17866094099866447
+        0.764842
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
+      "placement": "poi_anchor",
+      "placement_source": "reconstructed_poi_name_match",
       "placement_confidence": "low",
       "placement_candidates": [
         {
-          "poi_id": 152,
-          "poi_name": "Sunstone Valley",
-          "match_score": 0
+          "poi_id": 151,
+          "poi_name": "Rumble Ridge",
+          "match_score": 12
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 152. This is not a recovered NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.2 m from every other row; moved 6.2 m south from [895.106029, 2.463198, 2243.88226] to [889.11, -2.645, 2242.38], the lab terrain bake: terrain floor, no obstacle over it. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) Beside the road on the mesa; the spot is chosen. Not a captured transform.",
       "source": [
         {
           "kind": "client",
@@ -19436,7 +19678,7 @@
         "zone": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part H. The Sunstone Gateway (client-only quest hub), row 133; source cell: [client]"
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part H. The Sunstone Gateway (client-only quest hub), row 121; source cell: [client]"
           },
           {
             "kind": "reconstructed",
@@ -19452,7 +19694,7 @@
         "zone_reason": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part H. The Sunstone Gateway (client-only quest hub), row 133; source cell: [client]"
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part H. The Sunstone Gateway (client-only quest hub), row 121; source cell: [client]"
           },
           {
             "kind": "reconstructed",
@@ -19564,17 +19806,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 152 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "evidence": "Global.Text 406764, 406911: around the mesa."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Beside the road on the mesa; the spot is chosen. Not a captured transform."
           }
         ],
         "position_reason": [
           {
+            "kind": "client",
+            "evidence": "Global.Text 406764, 406911: around the mesa."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Beside the road on the mesa; the spot is chosen. Not a captured transform."
           }
         ],
         "position_w": [
@@ -19586,35 +19832,35 @@
         "rotation": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 152 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "evidence": "Global.Text 406764, 406911: around the mesa."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Beside the road on the mesa; the spot is chosen. Not a captured transform."
           }
         ],
         "placement": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) Use Rumble Ridge (POI 151) as the local landmark only. No separate Gateway POI; the exact match to the client-only hub is uncertain."
           }
         ],
         "placement_source": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) Use Rumble Ridge (POI 151) as the local landmark only. No separate Gateway POI; the exact match to the client-only hub is uncertain."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Use Rumble Ridge (POI 151) as the local landmark only. No separate Gateway POI; the exact match to the client-only hub is uncertain."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Use Rumble Ridge (POI 151) as the local landmark only. No separate Gateway POI; the exact match to the client-only hub is uncertain."
           }
         ],
         "capture_match": [
@@ -19622,8 +19868,37 @@
             "kind": "reconstructed",
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Models.txt 1639 dwarf_m_biker.adr."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) A Freewheeler dwarf with the common biker body; his own look is unknown."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Models.txt 1639 dwarf_m_biker.adr."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) A Freewheeler dwarf with the common biker body; his own look is unknown."
+          }
+        ],
+        "greeting_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 410361: the line follows this person's name among the client's texts."
+          }
         ]
-      }
+      },
+      "model_id": 1639,
+      "model_file_name": "dwarf_m_biker.adr",
+      "greeting_string_id": 410361
     },
     {
       "npc_id": 9500000838,
@@ -21181,9 +21456,23 @@
               "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part I. Pony Vale (through the Mystical Barrier), row 145; source cell: [client][wiki]"
             }
           ]
+        },
+        {
+          "quest_id": 3958840,
+          "title": "Warm Welcome",
+          "title_string_id": 413080,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413079, 413080: this offer."
+            }
+          ]
         }
       ],
-      "quest_ids_given": [],
+      "quest_ids_given": [
+        3958840
+      ],
       "quests_given_text": [
         "Warm Welcome (title ucdt 2407274093; \"A talking horse named Peppermint wants you to meet her friend Honeydew near Skysong Ledge.\", 300322100)."
       ],
@@ -21561,11 +21850,18 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2692; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4025 (ModelId=4758, ModelFileName=horse_m_nosaddle.adr, NameId=413058)."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 413079 is the offer that sends newcomers to Unicorn Forest, not a separate greeting."
+          }
         ]
       },
       "heading": -0.387133,
       "model_id": 4758,
-      "model_file_name": "horse_m_nosaddle.adr"
+      "model_file_name": "horse_m_nosaddle.adr",
+      "greeting_reason": "Global.Text 413079 is the offer that sends newcomers to Unicorn Forest, not a separate greeting."
     },
     {
       "npc_id": 9500000842,
@@ -21965,9 +22261,36 @@
               "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part I. Pony Vale (through the Mystical Barrier), row 147; source cell: [client][wiki]"
             }
           ]
+        },
+        {
+          "quest_id": 3958846,
+          "title": "Investigating the Cause",
+          "title_string_id": 413104,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413103, 413104: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958847,
+          "title": "Gathering Evidence",
+          "title_string_id": 413108,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413107, 413108: this offer."
+            }
+          ]
         }
       ],
-      "quest_ids_given": [],
+      "quest_ids_given": [
+        3958846,
+        3958847
+      ],
       "quests_given_text": [
         "Investigating the Cause (2078923075) and Gathering Evidence (110873814) per the wiki; she also comes to Green Watch to help reason with Xeydia (1496747253)."
       ],
@@ -22345,11 +22668,32 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2696; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4029 (ModelId=4759, ModelFileName=horse_f_nosaddle.adr, NameId=413057)."
           }
+        ],
+        "quest_gate": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: she has come to Green Watch; 413503: she went back afterwards."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 413352 welcomes the player who has already helped Honeydew: a quest step, not a greeting for everybody."
+          }
         ]
       },
       "heading": -2.304958,
       "model_id": 4759,
-      "model_file_name": "horse_f_nosaddle.adr"
+      "model_file_name": "horse_f_nosaddle.adr",
+      "quest_gate": {
+        "unless_quest": 3958851,
+        "objectives": [
+          2,
+          3,
+          4
+        ]
+      },
+      "greeting_reason": "Global.Text 413352 welcomes the player who has already helped Honeydew: a quest step, not a greeting for everybody."
     },
     {
       "npc_id": 9500000844,
@@ -23244,16 +23588,16 @@
       ],
       "services_reason": null,
       "position": [
-        908.84,
-        0.381,
-        2251.64
+        932.0,
+        10.8,
+        1368.0
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.9839107013146425,
+        1.0,
         0.0,
-        0.17866094099866447
+        0.0
       ],
       "placement": "unanchored",
       "placement_source": "reconstructed_zone_center",
@@ -23266,7 +23610,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 152. This is not a recovered NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.2 m from every other row; moved 6.5 m east from [908.835926, 1.3992, 2245.136441] to [908.84, 0.381, 2251.64], world editor /api/probe: stand.y 0.381 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) Moved from [908.84, 0.381, 2251.64], which was no known place of his: Global.Text 413418, \"You can even get some right here in Pony Vale. A little fellow named Razzle sells it from a kart to the east\". The spot on the open meadow east of Marzipan is chosen; no transform of his was recovered.",
       "source": [
         {
           "kind": "client",
@@ -23562,6 +23906,10 @@
           {
             "kind": "reconstructed",
             "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413418: he sells in Pony Vale, to the east."
           }
         ],
         "position_reason": [
@@ -27211,11 +27559,21 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2694; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4027 (ModelId=4759, ModelFileName=horse_f_nosaddle.adr, NameId=3431)."
           }
+        ],
+        "quest_gate": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413091, 413224, 413234: she is outside Green Watch and spies on the druids."
+          }
         ]
       },
       "heading": -0.376041,
       "model_id": 4759,
-      "model_file_name": "horse_f_nosaddle.adr"
+      "model_file_name": "horse_f_nosaddle.adr",
+      "quest_gate": {
+        "away_after": 3958842,
+        "back_after": 3958845
+      }
     },
     {
       "npc_id": 9500000850,
@@ -30579,9 +30937,49 @@
               "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part I. Pony Vale (through the Mystical Barrier), row 149; source cell: [client][wiki]"
             }
           ]
+        },
+        {
+          "quest_id": 3958845,
+          "title": "Unicorn's Plight",
+          "title_string_id": 413100,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413099, 413100: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958849,
+          "title": "Nature's Cure",
+          "title_string_id": 413116,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413115, 413116: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958850,
+          "title": "Stopping the Spread",
+          "title_string_id": 413120,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413119, 413120: this offer."
+            }
+          ]
         }
       ],
-      "quest_ids_given": [],
+      "quest_ids_given": [
+        3958845,
+        3958849,
+        3958850
+      ],
       "quests_given_text": [
         "Unicorn's Plight (1601265710), Nature's Cure (1099712997) and Stopping the Spread (1595202748) per the wiki."
       ],
@@ -30959,11 +31357,18 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2705; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4038 (ModelId=4761, ModelFileName=horse_unicorn_nosaddle.adr, NameId=413065)."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Silverspark's lines (413098 to 413119, 413392, 413414) are about the sneezing and its cure. No separate greeting identified."
+          }
         ]
       },
       "heading": 1.861608,
       "model_id": 4761,
-      "model_file_name": "horse_unicorn_nosaddle.adr"
+      "model_file_name": "horse_unicorn_nosaddle.adr",
+      "greeting_reason": "Silverspark's lines (413098 to 413119, 413392, 413414) are about the sneezing and its cure. No separate greeting identified."
     },
     {
       "npc_id": 9500000857,
@@ -31852,29 +32257,29 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        909.01,
-        1.642,
-        2241.91
+        533.0,
+        71.75,
+        1790.0
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.9839107013146425,
+        -0.717356,
         0.0,
-        0.17866094099866447
+        0.696707
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
+      "placement": "poi_anchor",
+      "placement_source": "reconstructed_poi_name_match",
       "placement_confidence": "low",
       "placement_candidates": [
         {
-          "poi_id": 152,
-          "poi_name": "Sunstone Valley",
-          "match_score": 0
+          "poi_id": 151,
+          "poi_name": "Rumble Ridge",
+          "match_score": 12
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 152. This is not a recovered NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.2 m from every other row; moved 2.5 m south-west from [910.509792, 1.5247, 2243.905742] to [909.01, 1.642, 2241.91], world editor /api/probe: stand.y 1.642 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) On the open ground east of the road; the spot is chosen. Not a captured transform.",
       "source": [
         {
           "kind": "client",
@@ -31949,7 +32354,7 @@
         "zone": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part H. The Sunstone Gateway (client-only quest hub), row 134; source cell: [client]"
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part H. The Sunstone Gateway (client-only quest hub), row 121; source cell: [client]"
           },
           {
             "kind": "reconstructed",
@@ -31965,7 +32370,7 @@
         "zone_reason": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part H. The Sunstone Gateway (client-only quest hub), row 134; source cell: [client]"
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part H. The Sunstone Gateway (client-only quest hub), row 121; source cell: [client]"
           },
           {
             "kind": "reconstructed",
@@ -32077,17 +32482,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 152 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "evidence": "Global.Text 408016, 410366: beside the combat dummy."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) On the open ground east of the road; the spot is chosen. Not a captured transform."
           }
         ],
         "position_reason": [
           {
+            "kind": "client",
+            "evidence": "Global.Text 408016, 410366: beside the combat dummy."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) On the open ground east of the road; the spot is chosen. Not a captured transform."
           }
         ],
         "position_w": [
@@ -32099,35 +32508,35 @@
         "rotation": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 152 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "evidence": "Global.Text 408016, 410366: beside the combat dummy."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) On the open ground east of the road; the spot is chosen. Not a captured transform."
           }
         ],
         "placement": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) Use Rumble Ridge (POI 151) as the local landmark only. No separate Gateway POI; the exact match to the client-only hub is uncertain."
           }
         ],
         "placement_source": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) Use Rumble Ridge (POI 151) as the local landmark only. No separate Gateway POI; the exact match to the client-only hub is uncertain."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Use Rumble Ridge (POI 151) as the local landmark only. No separate Gateway POI; the exact match to the client-only hub is uncertain."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Use Rumble Ridge (POI 151) as the local landmark only. No separate Gateway POI; the exact match to the client-only hub is uncertain."
           }
         ],
         "capture_match": [
@@ -32147,10 +32556,17 @@
             "kind": "client",
             "evidence": "Resources/Models.txt and the client locale: the file and line named after this NPC."
           }
+        ],
+        "greeting_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 410366: the line follows this person's name among the client's texts."
+          }
         ]
       },
       "model_id": 4132,
-      "model_file_name": "dwarf_f_factionleader_hammer.adr"
+      "model_file_name": "dwarf_f_factionleader_hammer.adr",
+      "greeting_string_id": 410366
     },
     {
       "npc_id": 9500000860,
@@ -32187,8 +32603,62 @@
       "location_evidence": [
         "Wheelie Pete's. No wiki page, no video."
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 3958861,
+          "title": "Wild and Wicked",
+          "title_string_id": 406687,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 406978, 406687: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958862,
+          "title": "Cough up the Cash!",
+          "title_string_id": 406680,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 406679, 406680: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958863,
+          "title": "Birds of Prey",
+          "title_string_id": 406689,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 406688, 406689: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958864,
+          "title": "Beyond Rumbledome",
+          "title_string_id": 412727,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 412741, 412727: this offer."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958861,
+        3958862,
+        3958863,
+        3958864
+      ],
       "quests_given_text": [
         "Four client quests, titles not found: buzzards (\"Wade Shatterslag has asked you to scare off the buzzards that have been making a mess of the roadhouse\", 3430524572); biker ruffians (\"... knock some sense into the Sunstone Gateway ruffians that wrecked his diner\", 2871991629; \"Wanted KO'd or alive for fighting at Wheelie Pete's\" poster 3027504107); diner ditchers (\"... catch the Sunstone Gateway diner ditchers that owe him money\", 2338405787); and a Rumbledome fight (\"... defeat the boss of the Skullz in the Rumbledome\", 510140821; \"The Skullz are claiming the rights to my diner\", 3176104239). The NPCs - Wilds page assigns him and Fry to this inn."
       ],
@@ -32201,29 +32671,29 @@
       ],
       "services_reason": null,
       "position": [
-        893.332933,
-        2.463198,
-        2243.405785
+        501.0,
+        86.4,
+        1943.0
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.9839107013146425,
+        0.564642,
         0.0,
-        0.17866094099866447
+        0.825336
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
+      "placement": "poi_anchor",
+      "placement_source": "reconstructed_poi_name_match",
       "placement_confidence": "low",
       "placement_candidates": [
         {
-          "poi_id": 152,
-          "poi_name": "Sunstone Valley",
-          "match_score": 0
+          "poi_id": 151,
+          "poi_name": "Rumble Ridge",
+          "match_score": 12
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 152. This is not a recovered NPC transform.",
+      "position_reason": "(R) In front of the diner; the spot is chosen. Not a captured transform.",
       "source": [
         {
           "kind": "client",
@@ -32298,7 +32768,7 @@
         "zone": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part A. Rumble Ridge: the Freewheelers and Wheelie Pete's Roadhouse, row 38; source cell: [client]"
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part H. The Sunstone Gateway (client-only quest hub), row 121; source cell: [client]"
           },
           {
             "kind": "reconstructed",
@@ -32314,7 +32784,7 @@
         "zone_reason": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part A. Rumble Ridge: the Freewheelers and Wheelie Pete's Roadhouse, row 38; source cell: [client]"
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part H. The Sunstone Gateway (client-only quest hub), row 121; source cell: [client]"
           },
           {
             "kind": "reconstructed",
@@ -32426,17 +32896,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 152 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "evidence": "Global.Text 406688, 406837, 407536: his diner at Wheelie Pete's."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) In front of the diner; the spot is chosen. Not a captured transform."
           }
         ],
         "position_reason": [
           {
+            "kind": "client",
+            "evidence": "Global.Text 406688, 406837, 407536: his diner at Wheelie Pete's."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) In front of the diner; the spot is chosen. Not a captured transform."
           }
         ],
         "position_w": [
@@ -32448,35 +32922,35 @@
         "rotation": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 152 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "evidence": "Global.Text 406688, 406837, 407536: his diner at Wheelie Pete's."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) In front of the diner; the spot is chosen. Not a captured transform."
           }
         ],
         "placement": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) Use Rumble Ridge (POI 151) as the local landmark only. No separate Gateway POI; the exact match to the client-only hub is uncertain."
           }
         ],
         "placement_source": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) Use Rumble Ridge (POI 151) as the local landmark only. No separate Gateway POI; the exact match to the client-only hub is uncertain."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Use Rumble Ridge (POI 151) as the local landmark only. No separate Gateway POI; the exact match to the client-only hub is uncertain."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Use Rumble Ridge (POI 151) as the local landmark only. No separate Gateway POI; the exact match to the client-only hub is uncertain."
           }
         ],
         "capture_match": [
@@ -32484,8 +32958,37 @@
             "kind": "reconstructed",
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Models.txt 1639 dwarf_m_biker.adr."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) A Freewheeler dwarf with the common biker body; his own look is unknown."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Models.txt 1639 dwarf_m_biker.adr."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) A Freewheeler dwarf with the common biker body; his own look is unknown."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Wade's lines (406679 to 406979, 412741, 412744) are the diner quests' offers and endings, not a separate greeting."
+          }
         ]
-      }
+      },
+      "model_id": 1639,
+      "model_file_name": "dwarf_m_biker.adr",
+      "greeting_reason": "Wade's lines (406679 to 406979, 412741, 412744) are the diner quests' offers and endings, not a separate greeting."
     },
     {
       "npc_id": 9500000861,
@@ -33137,9 +33640,9 @@
         }
       ],
       "name_string_id_reason": "The guide lists multiple locale-table name IDs; see name_string_ids.",
-      "zone": null,
-      "zone_id": null,
-      "zone_reason": "The guide explicitly leaves the standing place unproven or gives no place.",
+      "zone": "Sunstone Valley",
+      "zone_id": 15,
+      "zone_reason": null,
       "region_pages": [
         "Sunstone Valley"
       ],
@@ -33154,8 +33657,62 @@
       "location_evidence": [
         "Not stated."
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 3958871,
+          "title": "Security Duty",
+          "title_string_id": 406761,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 406760, 406761: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958872,
+          "title": "Faster Than a Speeding Biker",
+          "title_string_id": 406765,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 406764, 406765: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958873,
+          "title": "A Test of Taste",
+          "title_string_id": 406769,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 406768, 406769: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958874,
+          "title": "Hit 'em Hard",
+          "title_string_id": 406773,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 406772, 406773: this offer."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958871,
+        3958872,
+        3958873,
+        3958874
+      ],
       "quests_given_text": [
         "The recruit chain \"Will Bartley is trying to convince the Freewheelers of the Sunstone Gateway to work security, but they need more persuading.\" (3952985242): talk to Muller the Wolf, Bran Hardtop and Tom Hammer; completion \"You've gotten the Freewheelers to agree to work for us\" (2888769881) and \"earned the respect of the Freewheelers with swift handing of a blade\" (4142868831). Title not found."
       ],
@@ -33166,29 +33723,29 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        904.397303,
-        2.463198,
-        2249.393562
+        444.0,
+        70.6,
+        1828.0
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.9839107013146425,
+        -0.564642,
         0.0,
-        0.17866094099866447
+        0.825336
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
+      "placement": "poi_anchor",
+      "placement_source": "reconstructed_poi_name_match",
       "placement_confidence": "low",
       "placement_candidates": [
         {
-          "poi_id": 152,
-          "poi_name": "Sunstone Valley",
-          "match_score": 0
+          "poi_id": 151,
+          "poi_name": "Rumble Ridge",
+          "match_score": 12
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 152. This is not a recovered NPC transform.",
+      "position_reason": "(R) Where the crowd of the Rumbledome gathers; spot and body are chosen. Not a captured transform.",
       "source": [
         {
           "kind": "client",
@@ -33263,7 +33820,7 @@
         "zone": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part H. The Sunstone Gateway (client-only quest hub), row 132; source cell: [client]"
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part H. The Sunstone Gateway (client-only quest hub), row 121; source cell: [client]"
           },
           {
             "kind": "reconstructed",
@@ -33279,7 +33836,7 @@
         "zone_reason": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part H. The Sunstone Gateway (client-only quest hub), row 132; source cell: [client]"
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part H. The Sunstone Gateway (client-only quest hub), row 121; source cell: [client]"
           },
           {
             "kind": "reconstructed",
@@ -33391,17 +33948,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 152 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "evidence": "Global.Text 406760, 410361: he is not from here and speaks of a concert."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Where the crowd of the Rumbledome gathers; spot and body are chosen. Not a captured transform."
           }
         ],
         "position_reason": [
           {
+            "kind": "client",
+            "evidence": "Global.Text 406760, 410361: he is not from here and speaks of a concert."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Where the crowd of the Rumbledome gathers; spot and body are chosen. Not a captured transform."
           }
         ],
         "position_w": [
@@ -33413,35 +33974,35 @@
         "rotation": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 152 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "evidence": "Global.Text 406760, 410361: he is not from here and speaks of a concert."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Where the crowd of the Rumbledome gathers; spot and body are chosen. Not a captured transform."
           }
         ],
         "placement": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) Use Rumble Ridge (POI 151) as the local landmark only. No separate Gateway POI; the exact match to the client-only hub is uncertain."
           }
         ],
         "placement_source": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) Use Rumble Ridge (POI 151) as the local landmark only. No separate Gateway POI; the exact match to the client-only hub is uncertain."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Use Rumble Ridge (POI 151) as the local landmark only. No separate Gateway POI; the exact match to the client-only hub is uncertain."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Use Rumble Ridge (POI 151) as the local landmark only. No separate Gateway POI; the exact match to the client-only hub is uncertain."
           }
         ],
         "capture_match": [
@@ -33449,8 +34010,37 @@
             "kind": "reconstructed",
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Models.txt 1457 human_m_manager_landon.agr."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The body is chosen; no picture of this person is known."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Models.txt 1457 human_m_manager_landon.agr."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The body is chosen; no picture of this person is known."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Will Bartley's lines (406760 to 406775) are about the deal with the Freewheelers, not a separate greeting."
+          }
         ]
-      }
+      },
+      "model_id": 1457,
+      "model_file_name": "human_m_manager_landon.agr",
+      "greeting_reason": "Will Bartley's lines (406760 to 406775) are about the deal with the Freewheelers, not a separate greeting."
     },
     {
       "npc_id": 9500000863,
@@ -33879,11 +34469,28 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2691; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4024 (ModelId=456, ModelFileName=fairy_druid_f.adr, NameId=413066)."
           }
+        ],
+        "quest_gate": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413365: Yarith has seen nobody but the horses and Lorel; 413446, 413256: she comes to Green Watch."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Xeydia's lines (413448, 413461, 413503) follow the quarrel about the plants and its end. No separate greeting identified."
+          }
         ]
       },
       "heading": 1.186213,
       "model_id": 456,
-      "model_file_name": "fairy_druid_f.adr"
+      "model_file_name": "fairy_druid_f.adr",
+      "quest_gate": {
+        "away_after": 3958842,
+        "back_after": 3958850
+      },
+      "greeting_reason": "Xeydia's lines (413448, 413461, 413503) follow the quarrel about the plants and its end. No separate greeting identified."
     },
     {
       "npc_id": 9500000864,
@@ -33932,9 +34539,49 @@
               "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part I. Pony Vale (through the Mystical Barrier), row 151; source cell: [client][wiki]"
             }
           ]
+        },
+        {
+          "quest_id": 3958848,
+          "title": "Sweets for Sniffles",
+          "title_string_id": 413112,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413111, 413112: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958851,
+          "title": "Truth be Told",
+          "title_string_id": 413124,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413123, 413124: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958852,
+          "title": "Flowers for Xeydia",
+          "title_string_id": 413128,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413127, 413128: this offer."
+            }
+          ]
         }
       ],
-      "quest_ids_given": [],
+      "quest_ids_given": [
+        3958848,
+        3958851,
+        3958852
+      ],
       "quests_given_text": [
         "Sweets for Sniffles (2752052808) per the wiki; gives the remedy and the cleansing potion (3900292272)."
       ],
@@ -34312,11 +34959,18 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2689; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4022 (ModelId=468, ModelFileName=fairy_druid_m.adr, NameId=413063)."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 413365 leads into the search for the cause of the sneezing: a quest step. No separate greeting identified."
+          }
         ]
       },
       "heading": 2.090193,
       "model_id": 468,
-      "model_file_name": "fairy_druid_m.adr"
+      "model_file_name": "fairy_druid_m.adr",
+      "greeting_reason": "Global.Text 413365 leads into the search for the cause of the sneezing: a quest step. No separate greeting identified."
     },
     {
       "npc_id": 9500000865,
@@ -34888,20 +35542,21 @@
           "relation": "gives"
         },
         {
-          "quest_id": null,
+          "quest_id": 3958875,
           "title": "Easy Rider",
           "title_string_id": 406805,
-          "relation": "page_lists",
+          "relation": "gives",
           "source": [
             {
               "kind": "client",
-              "evidence": "Global.Text 406804–07: Zippy’s foot race is Easy Rider. 406764–67 sends the player to race Muller instead."
+              "evidence": "Global.Text 406804, 406805: this offer."
             }
           ]
         }
       ],
       "quest_ids_given": [
-        3958625
+        3958625,
+        3958875
       ],
       "quests_given_text": [
         "Faster Than a Speeding Biker (client title 4178548251 / 537015965; by wording: foot-race challenge \"beat his time\", 151751681; \"Complete Zippy Dustkicker's foot race challenge\", 4061609409; completion \"runs faster than a speeding motorcycle\", 3634773687); crashed bike recovery in the Sandscale Oasis (2059334123; \"Zippy's Wrecked Bike Parts\", 3545462957; 3247185896); replacement ride (3921873022; speech 1809765561; \"Deliver the bill of sale to Zippy Dustkicker\", 3631268451; completion 1846514539)."

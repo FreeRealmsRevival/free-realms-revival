@@ -1023,6 +1023,65 @@ fn every_shipped_event_starts_and_stops_on_its_window_edges() {
     assert!(!calendar.active_at(&areas, unix(2026, 11, 13)).contains(&"halloween"));
 }
 
+/// The Great Scare: the Pumpkin Prince is in one town at a time, each half hour in the next one,
+/// for 25 minutes. The town's line is sent as he comes, and Halloween's own end takes him along.
+#[test]
+fn the_pumpkin_prince_visits_one_town_at_a_time_while_halloween_runs() {
+    let mut areas = ClientAreas::load(&content_dir()).unwrap();
+    let day = unix(2026, 10, 21);
+    let minute = |minute: u64| day + minute * 60_000;
+    let towns = ["prince_snowhill", "prince_bristlewood", "prince_stillwater"];
+    let here = |areas: &ClientAreas, at: u64| -> Vec<&str> {
+        towns.into_iter().filter(|key| areas.calendar().is_running(key, areas, at)).collect()
+    };
+    for at in 0..DAY / 60_000 {
+        // The first visit is at a quarter past midnight; the last of the day before is over by then.
+        let since = (at + 1440 - 15) % 1440;
+        let expected: Vec<_> = (since % 30 < 25).then(|| towns[(since / 30 % 3) as usize]).into_iter().collect();
+        assert_eq!(here(&areas, minute(at)), expected, "minute {at}");
+        let active = areas.calendar().active_at(&areas, minute(at));
+        assert_eq!(active.iter().filter(|key| towns.contains(key)).count(), expected.len());
+    }
+    assert!(!areas.calendar().keys().any(|key| towns.contains(&key)), "a visit has no toggle");
+    assert!(here(&areas, unix(2026, 11, 13) + 15 * 60_000).is_empty(), "after the season");
+    areas.set_hand_modes([("halloween".to_owned(), Mode::Off)].into());
+    assert!(here(&areas, minute(15)).is_empty(), "Halloween is switched off");
+
+    let read = |name: &str| -> Value {
+        serde_json::from_slice(&fs::read(content_dir().join(name)).unwrap()).unwrap()
+    };
+    let (shows, foes) = (read("world_events.json"), read("field_enemies.json"));
+    for (turn, town) in towns.iter().enumerate() {
+        let show = (shows["events"].as_array().unwrap().iter())
+            .find(|show| show["schedule"]["live_event"] == *town)
+            .unwrap();
+        assert_eq!(show["schedule"]["slot_minutes"], 90);
+        assert_eq!(show["schedule"]["offset_minutes"], 15 + 30 * turn, "{town}: the line comes with him");
+        let there = foes["enemies"].as_array().unwrap().iter().filter(|foe| foe["live_event"] == *town);
+        assert_eq!(there.count(), 1, "{town}");
+    }
+}
+
+/// Choosing Sides names another region each day of HeroRealms Month, and only one at a time.
+#[test]
+fn choosing_sides_names_one_region_a_day() {
+    let areas = ClientAreas::load(&content_dir()).unwrap();
+    let regions = ["wilds", "sunstone", "seaside", "blackspore", "briarwood", "snowhill"].map(|r| format!("sides_{r}"));
+    let open = |at: u64| -> Vec<usize> {
+        (0..6).filter(|region| areas.calendar().is_running(&regions[*region], &areas, at)).collect()
+    };
+    let first = unix(2027, 1, 14);
+    let start = open(first);
+    assert_eq!(start.len(), 1);
+    for day in 0..31 {
+        let today = [(start[0] + day as usize) % 6];
+        for at in [0, DAY / 2, DAY - 60_000] {
+            assert_eq!(open(first + day * DAY + at), today, "day {day}");
+        }
+    }
+    assert!(open(first - 60_000).is_empty() && open(first + 31 * DAY).is_empty(), "outside the month");
+}
+
 /// The 13 Halloween client areas among opcode-89 packets, as (id, enabled).
 fn halloween_areas(packets: &[Vec<u8>]) -> Vec<(i32, bool)> {
     let mut areas = switches(packets);

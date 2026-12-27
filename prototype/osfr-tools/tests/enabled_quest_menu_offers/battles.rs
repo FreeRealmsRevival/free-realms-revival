@@ -220,6 +220,8 @@ const HUNTS: &[(u32, &[u32])] = &[
     (3110009, &[13003]), (3110010, &[14025]), (3160025, &[14106, 14047]),
     (3000061, &[13041]),
     (3090014, &[13041, 14029]),
+    (3090022, &[13019]),
+    (3090028, &[13072, 14072]),
     (3110021, &[14047]),
     (3150006, &[14043, 14022]),
     (3150017, &[13002, 14101, 14101]),
@@ -241,7 +243,11 @@ const HUNTS: &[(u32, &[u32])] = &[
     (3958491, &[14029]),
 ];
 
+/// In a route: a pack in the open world (`skirmishes.rs`), not a numbered battle.
+pub(super) const FIELD_PACK: u32 = 0;
+
 const FIELD_RUNS: &[(u32, &[u32])] = &[
+    (3090007, &[12301, FIELD_PACK]),
     (3090008, &[12301]),
     (3090015, &[14017]),
     (3110002, &[96]),
@@ -344,6 +350,7 @@ pub(super) fn route(id: u32) -> Option<&'static [u32]> {
         3160015 => return Some(&[14037]),
         3160032 => return Some(&[14072]),
         3160033 => return Some(&[14003]),
+        3_958_874 => return Some(&[world_hunts::DUMMY]),
         _ => {}
     }
     [ROUTES, BOSS_ROUTES, CLEARS, CAVE, SAMPLES, HUNTS, FIELD_RUNS, LATER, DROPS, world_hunts::ROUTES, story_lines::ROUTES]
@@ -451,7 +458,7 @@ pub(super) fn fight_step(goal: &serde_json::Value) -> bool {
             | "quest-dewpetal-leaves-q3090020" | "quest-stolen-paddles-q3090025"
             | "quest-vicki-arrows-q3010013" | "quest-vicki-bow-q3010014"
             | "quest-ruthenium-q3010032" | "quest-kazuo-q3958761"
-            | "quest-tanglewood-axes"
+            | "quest-tanglewood-axes" | "quest-rumbledome-bottle"
             | "quest-oasis-razorthorn-cactus" | "quest-oasis-wrecked-bike"
             | "quest-oasis-water" | "quest-oasis-scrap-wood"
             | "quest-temple-precursor-artifact" | "quest-temple-tommy-research" | "quest-temple-boril-greybeard"
@@ -1338,7 +1345,7 @@ impl Client {
             );
             assert_eq!(row["zone"]["zone_id"], arena.zone_id);
             assert_eq!(npc_quest_chain::active_job(&self.game), quest.job.unwrap_or(43));
-            let mut vitals = battle == 12301 && counts(&self.game, id)[i - 1] == 0;
+            let mut vitals = battle == 12301 && i > 0 && counts(&self.game, id)[i - 1] == 0;
             for _ in 0..500 {
                 let run = self.game.state().encounter.unwrap().active.unwrap();
                 assert_eq!(run.encounter_id, battle);
@@ -1393,7 +1400,7 @@ impl Client {
             && !story_lines::PACKS.contains(&battle)
         {
             // The clan's tasks lead to dungeons that were there before; four battles are their own.
-            let older = (3_958_754..=3_958_810).contains(&id) && !(14145..=14152).contains(&battle)
+            let older = ((3_958_754..=3_958_810).contains(&id) || id == 3_958_833) && !(14145..=14152).contains(&battle)
                 && quest.objectives[i]["kind"] != "collect_node";
             if !older {
                 return self.story_battle(quest, i, battle);
@@ -1403,7 +1410,7 @@ impl Client {
         if story_lines::PACKS.contains(&battle) {
             return self.fight_pack(quest, i);
         }
-        if world_hunts::ROUTES.iter().chain(story_lines::ROUTES).any(|r| r.0 == id) {
+        if battle == world_hunts::DUMMY || world_hunts::ROUTES.iter().chain(story_lines::ROUTES).any(|r| r.0 == id) {
             return self.hunt_world(quest, i, battle);
         }
         let wrong = match id {

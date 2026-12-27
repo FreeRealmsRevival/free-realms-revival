@@ -670,18 +670,18 @@ impl Inventory {
             let rows = if name == "item-catalogue.json" {
                 load_catalogue(file)?
             } else {
-                let (rows, names) = item_table::load(&read_catalogue_file(file)?)?;
-                // Only the supplement can translate a missing PC name. Require the original
-                // NameId at +4 (008e3760); neither captured rows nor corrected names are replaced.
-                for (id, [original, pc]) in names {
-                    if name != "item-table-supplement.json" || id <= 0 || original <= 0 || pc <= 0 {
-                        return Err(invalid("invalid PC item name override"));
+                let (rows, overrides) = item_table::load(&read_catalogue_file(file)?)?;
+                // Only the supplement can translate a PC name, description or picture. Require the
+                // original id there (008e3760); neither captured nor corrected rows are replaced.
+                for (id, offset, original, pc) in overrides {
+                    if name != "item-table-supplement.json" || id <= 0 || original < 0 || pc <= 0 {
+                        return Err(invalid("invalid PC item id override"));
                     }
                     if let Some(row) = definitions.get_mut(&id)
                         && !captured_definition_ids.contains(&id)
-                        && le::i32(&row.bytes, 4) == Some(original)
+                        && le::i32(&row.bytes, offset) == Some(original)
                     {
-                        row.bytes[4..8].copy_from_slice(&pc.to_le_bytes());
+                        row.bytes[offset..offset + 4].copy_from_slice(&pc.to_le_bytes());
                     }
                 }
                 rows
@@ -1375,6 +1375,19 @@ impl Inventory {
                 entry.profile_id == profile_id && entry.slot == slot && entry.item_id != 0
             })
         })
+    }
+
+    /// Whether a starter piece may go into this slot: nothing is saved there. An item that waits in
+    /// the save counts as worn, except where a job without Chest or Legs could not be shown.
+    pub(crate) fn fillable_slot(&self, profile_id: i32, slot: i32) -> bool {
+        let empty = |state: &InventoryState| {
+            !(state.equipment.iter())
+                .any(|worn| (worn.profile_id, worn.slot) == (profile_id, slot) && worn.item_id != 0)
+        };
+        match REQUIRED_PROFILE_SLOTS.contains(&slot) {
+            true => empty(&self.client_visible_state()),
+            false => empty(&self.state),
+        }
     }
 
     pub fn equip_owned_definition(

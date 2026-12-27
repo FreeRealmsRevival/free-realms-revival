@@ -770,6 +770,208 @@ fn a_standing_block_picks_up_as_one_block_and_the_save_reloads() {
     assert_eq!(standing(&relogged), standing(&game));
 }
 
+/// A placed piece whose model has click animations plays one for everybody near, and the player
+/// rests before the next. A piece without a row in the table does nothing.
+#[test]
+fn a_click_on_a_piece_that_can_do_something_plays_it() {
+    // The kit's block stands in for a Stone Head: it is the piece every new Condo has.
+    const BLOCK_MODEL: i32 = 1926;
+    let clicked = |table: &str| {
+        let content = Content::with_houses();
+        let settings = format!(r#"{{"schema_version":1,"creative_catalog":false,"click_animations":{table}}}"#);
+        fs::write(content.0.join("housing_settings.json"), settings).unwrap();
+        let mut game = content.game();
+        decorating(&mut game);
+        game.handle_in_world(&edit(false), &character(), 6_000).unwrap();
+        let block = fixture_actor_guid(standing(&game)[0].fixture_guid);
+        let click = [vec![26, 0, 8, 0], block.to_le_bytes().to_vec(), vec![0]].concat();
+        // 35/8: the actor, then the animation.
+        let played = |out: osfr_tools::gameplay::Outcome| {
+            let play = out.nearby.iter().find(|p| p.starts_with(&[35, 0, 8, 0]))?;
+            assert_eq!(play[4..12], block.to_le_bytes());
+            Some(i32::from_le_bytes(play[12..16].try_into().unwrap()))
+        };
+        [20_003, 21_000, 30_004].map(|now| played(game.handle_in_world(&click, &character(), now).unwrap()))
+    };
+    assert_eq!(clicked(&format!(r#"{{"{BLOCK_MODEL}":5}}"#)), [Some(2004), None, Some(2005)]);
+    assert_eq!(clicked("{}"), [None; 3]);
+}
+
+/// A click on a jukebox starts the next song for everybody near, the last step is silence, and who
+/// enters the house while a song plays hears it.
+#[test]
+fn a_jukebox_goes_through_its_songs_and_plays_on_for_the_next_visitor() {
+    // The kit's block stands in for the jukebox.
+    let content = Content::with_houses();
+    let settings = r#"{"schema_version":1,"creative_catalog":false,"click_loops":{"1926":[2100,2110,2190]}}"#;
+    fs::write(content.0.join("housing_settings.json"), settings).unwrap();
+    let mut game = content.game();
+    decorating(&mut game);
+    game.handle_in_world(&edit(false), &character(), 6_000).unwrap();
+    let block = fixture_actor_guid(standing(&game)[0].fixture_guid);
+    let click = [vec![26, 0, 8, 0], block.to_le_bytes().to_vec(), vec![0]].concat();
+    // 35/8: the actor, the animation, a word and the flag for the base animation.
+    let song = |packets: &[Vec<u8>]| {
+        let play = packets.iter().find(|p| p.starts_with(&[35, 0, 8, 0]))?;
+        assert_eq!((&play[4..12], play[20]), (&block.to_le_bytes()[..], 1));
+        Some(i32::from_le_bytes(play[12..16].try_into().unwrap()))
+    };
+    let played = [20_000, 20_500, 21_000, 22_000, 23_000].map(|now| {
+        song(&game.handle_in_world(&click, &character(), now).unwrap().nearby)
+    });
+    assert_eq!(played, [Some(2100), None, Some(2110), Some(2190), Some(2100)]);
+
+    // Out and in again, as another player who comes to visit would.
+    let lot = game.visiting_house().unwrap();
+    game.handle_in_world(&LEAVE, &character(), 24_000).unwrap();
+    game.handle_in_world(&enter(lot), &character(), 25_000).unwrap();
+    let loaded = game.initialize_world(&character(), 26_000).unwrap();
+    assert_eq!(song(&loaded.replies), Some(2100), "the song plays on");
+}
+
+/// A door opens and shuts with a click for everybody in the house, however far away, stands open for
+/// who comes later, and is shut from the moment somebody begins to decorate. A house of its own, as
+/// the doors of all houses of the program are shared.
+#[test]
+fn a_door_opens_and_shuts_and_is_shut_for_decorating() {
+    use osfr_tools::gameplay::{due_doors, note_decorated};
+    const OPEN_MODEL: i32 = 4_087;
+    // The kit's block stands in for the door.
+    let content = Content::with_houses();
+    let settings = r#"{"schema_version":1,"creative_catalog":false,"doors":{"1926":4087}}"#;
+    fs::write(content.0.join("housing_settings.json"), settings).unwrap();
+    let me = CharacterState { guid: 4_087, ..character() };
+    let inside = || {
+        let mut game = content.game();
+        let granted = game.handle_in_world(&GRANT, &me, 1_000).unwrap();
+        let lot = starter_record(&only_list(&granted.replies).records).instance_guid;
+        game.handle_in_world(&enter(lot), &me, 2_000).unwrap();
+        let loaded = game.initialize_world(&me, 3_000).unwrap();
+        (game, lot, loaded.replies)
+    };
+    let (mut game, lot, _) = inside();
+    let block = standing(&game)[0].clone();
+    let door = fixture_actor_guid(block.fixture_guid);
+    // What everybody in the house gets. Nothing goes the way that ends at a distance.
+    let click = |game: &mut Gameplay, actor: u64, now: u64| {
+        let click = [vec![26, 0, 8, 0], actor.to_le_bytes().to_vec(), vec![0]].concat();
+        let out = game.handle_in_world(&click, &me, now).unwrap();
+        assert!(out.nearby.is_empty());
+        let due = due_doors();
+        assert!(due.iter().all(|(house, _)| *house == lot));
+        due.into_iter().map(|(_, packet)| packet).collect::<Vec<_>>()
+    };
+    let open = |packets: &[Vec<u8>]| {
+        let spawned = actors(packets);
+        spawned.iter().find(|npc| npc.model_id == OPEN_MODEL).map(|npc| (npc.actor_id, npc.position))
+    };
+    // 127/51: where the shut door is now.
+    let height = |packets: &[Vec<u8>]| {
+        let moved = packets.iter().find(|p| p.starts_with(&[127, 0, 51, 0]) && p[4..12] == door.to_le_bytes())?;
+        Some(f32::from_le_bytes(moved[16..20].try_into().unwrap()))
+    };
+    let [x, y, z] = block.transform.position;
+
+    let opened = click(&mut game, door, 20_000);
+    let (first, place) = open(&opened).expect("the open door");
+    assert_eq!(&place[..3], &[x, y, z][..]);
+    assert!(height(&opened).unwrap() < y - 100.0, "the shut one is out of the way");
+    assert!(click(&mut game, first, 20_500).is_empty());
+    let shut = click(&mut game, first, 22_000);
+    assert!(shut.contains(&removal(first)));
+    assert_eq!(height(&shut), Some(y));
+
+    let (second, _) = open(&click(&mut game, door, 24_000)).unwrap();
+    assert_ne!(first, second);
+    let (mut visitor, _, loaded) = inside();
+    assert_eq!(open(&loaded).map(|(actor, _)| actor), Some(second), "it still stands open");
+    let left = visitor.handle_in_world(&LEAVE, &me, 26_000).unwrap();
+    assert!(left.replies.contains(&removal(second)));
+    let (mut visitor, ..) = inside();
+
+    game.handle_in_world(&edit(true), &me, 29_000).unwrap();
+    let decorate: Vec<_> = due_doors().into_iter().map(|(_, packet)| packet).collect();
+    assert!(decorate.contains(&removal(second)));
+    assert_eq!(height(&decorate), Some(y));
+    // The other player clicks before the next tick has told who decorates.
+    assert!(click(&mut visitor, door, 32_000).is_empty(), "shut while somebody decorates");
+    note_decorated(BTreeSet::new());
+    assert!(open(&click(&mut visitor, door, 34_000)).is_some());
+}
+
+/// A click on a finale block sends up its fireworks where it lies, and not again while they last. A
+/// yeti falls with a click, lies there for who comes in later, and gets up with the next click. One
+/// test, as what is due is shared by all houses of the program.
+#[test]
+fn dominos_fall_and_get_up_and_the_finale_sends_up_fireworks() {
+    use osfr_tools::{abilities::effect_packets, encounter::animation, gameplay::due_dominos};
+    // The kit's block stands in for both.
+    let play = |piece: &str| {
+        let content = Content::with_houses();
+        let settings = format!(r#"{{"schema_version":1,"creative_catalog":false,{piece}}}"#);
+        fs::write(content.0.join("housing_settings.json"), settings).unwrap();
+        let mut game = content.game();
+        decorating(&mut game);
+        game.handle_in_world(&edit(false), &character(), 6_000).unwrap();
+        let block = standing(&game)[0].clone();
+        let actor = fixture_actor_guid(block.fixture_guid);
+        (content, game, actor, block.transform.position)
+    };
+    let click = |game: &mut Gameplay, actor: u64, now: u64| {
+        let click = [vec![26, 0, 8, 0], actor.to_le_bytes().to_vec(), vec![0]].concat();
+        game.handle_in_world(&click, &character(), now).unwrap();
+        let house = game.visiting_house().unwrap();
+        let due = due_dominos(now);
+        assert!(due.iter().all(|(at, _)| *at == house));
+        due.into_iter().map(|(_, packet)| packet).collect::<Vec<_>>()
+    };
+
+    let (_content, mut game, actor, place) = play(&format!(r#""finales":{{"{KIT_BLOCK}":5349}}"#));
+    let fireworks = vec![effect_packets::encode_play_composite_effect(actor, 5349, place)];
+    let shown = [20_000, 22_000, 25_000].map(|now| click(&mut game, actor, now));
+    assert_eq!(shown, [fireworks.clone(), Vec::new(), fireworks]);
+
+    // It reaches none of the other blocks.
+    let domino = format!(r#""dominos":{{"{KIT_BLOCK}":{{"reach":0.1,"width":0.1,"delay_ms":700}}}}"#);
+    let (_content, mut game, actor, _) = play(&domino);
+    let lies = animation(actor, 1152, true);
+    assert_eq!(click(&mut game, actor, 30_000), [lies.clone(), animation(actor, 1151, false)]);
+    let lot = game.visiting_house().unwrap();
+    game.handle_in_world(&LEAVE, &character(), 32_000).unwrap();
+    game.handle_in_world(&enter(lot), &character(), 33_000).unwrap();
+    let loaded = game.initialize_world(&character(), 34_000).unwrap();
+    assert!(loaded.replies.contains(&lies), "it still lies there");
+    assert_eq!(click(&mut game, actor, 36_000), [animation(actor, 1, true), animation(actor, 1403, false)]);
+}
+
+/// A launch pad in a house throws who steps on it, once until they step off it, and nobody who is
+/// decorating or flying over it.
+#[test]
+fn a_launch_pad_in_a_house_throws_the_player_who_steps_on_it() {
+    // The kit's block stands in for the pad.
+    let content = Content::with_houses();
+    let settings = r#"{"schema_version":1,"creative_catalog":false,"launch_pads":{"1926":{"radius":1.5,"height":9.0}}}"#;
+    fs::write(content.0.join("housing_settings.json"), settings).unwrap();
+    let mut game = content.game();
+    decorating(&mut game);
+    let [x, y, z] = standing(&game)[0].transform.position;
+    let zone_id = game.current_zone().unwrap().zone_id;
+    let mut step = |game: &mut Gameplay, position, now| {
+        let here = CharacterState { zone_id, position, ..character() };
+        let replies = game.on_location(&here, now).unwrap().replies;
+        let jump = replies.iter().find(|p| p.starts_with(&[35, 0, 70, 0]))?;
+        assert_eq!(jump[4..12], OWNER.to_le_bytes());
+        Some(f32::from_le_bytes(jump[12..16].try_into().unwrap()))
+    };
+    assert_eq!(step(&mut game, [x, y + 0.6, z], 5_000), None, "decorating");
+    game.handle_in_world(&edit(false), &character(), 6_000).unwrap();
+    assert_eq!(step(&mut game, [x, y + 6.0, z], 7_000), None, "above it");
+    assert_eq!(step(&mut game, [x, y + 0.6, z], 8_000), Some(9.0));
+    assert_eq!(step(&mut game, [x, y + 0.6, z], 20_000), None, "still on it");
+    assert_eq!(step(&mut game, [x - 8.0, y, z], 21_000), None, "beside it");
+    assert_eq!(step(&mut game, [x, y + 0.6, z], 30_000), Some(9.0), "and on it again");
+}
+
 /// T847 (native 2026-10-27 23:30Z): the radial's one vertical button (`Housing_Radial_Up`,
 /// `ScriptsBase.lua` `MakeHousingRadialMenu`) enters a mouse-follow vertical mode (`sub_AB2250`
 /// sets edit mode 2; `sub_ABB630` moves from the mouse ray) and commits with 127/5 (`00abf620`).
@@ -892,6 +1094,196 @@ fn owning(content: &Content, definitions: &[i32]) -> Gameplay {
         state.inventory.items.push(single(id, definition));
     }
     Gameplay::load(&content.0, Some(state)).unwrap()
+}
+
+/// A race between checkpoints: a click on the first starts it, they count in their order only, and
+/// the player is told the time at the last.
+#[test]
+fn a_race_starts_at_the_first_checkpoint_and_ends_at_the_last() {
+    const CHECKPOINT: i32 = 9118;
+    let content = Content::with_fixtures();
+    item_catalogue::write(
+        &content.0,
+        &[KIT_BLOCK, CHECKPOINT].map(|id| item_catalogue::sized_row(id as u32, 64)),
+    );
+    let mut game = owning(&content, &[CHECKPOINT; 3]);
+    let lot = granted(&mut game).instance_guid;
+    game.handle_in_world(&enter(lot), &character(), 2_000).unwrap();
+    game.initialize_world(&character(), 3_000).unwrap();
+    game.handle_in_world(&edit(true), &character(), 4_000).unwrap();
+    let [x, y, z, _] = ON_THE_LOT;
+    let z = z - 15.0; // all three arches stand inside the build box
+    let mut arches: Vec<_> = owned(&game, CHECKPOINT).into_iter().map(|(id, _)| id as u32).collect();
+    arches.sort();
+    let place_at = |game: &mut Gameplay, item: u32, along: f32| {
+        game.handle_in_world(&ask(item), &character(), 5_000).unwrap();
+        let mut request = place(item);
+        request[16..20].copy_from_slice(&(z + along).to_le_bytes());
+        let placed = game.handle_in_world(&request, &character(), 5_000).unwrap();
+        FixtureUpdate::decode(reply(&placed.replies, 40)).unwrap().instance.guid
+    };
+    let first = place_at(&mut game, arches[0], 0.0);
+    let second = place_at(&mut game, arches[1], 10.0);
+    place_at(&mut game, arches[2], 20.0);
+
+    let click = |game: &mut Gameplay, fixture: u64, now| {
+        let actor = fixture_actor_guid(fixture).to_le_bytes();
+        let packet = [&[26, 0, 8, 0][..], &actor, &[0]].concat();
+        let out = game.handle_in_world(&packet, &character(), now).unwrap();
+        out.replies.first().and_then(|line| osfr_tools::chat::broadcast_text(line))
+    };
+    game.handle_in_world(&edit(false), &character(), 6_000).unwrap();
+    assert_eq!(
+        click(&mut game, second, 7_000).as_deref(),
+        Some("This is checkpoint 2 of 3. The race starts at checkpoint 1.")
+    );
+    assert_eq!(click(&mut game, first, 10_000).as_deref(), Some("Go! Run through every checkpoint."));
+
+    let zone_id = game.current_zone().unwrap().zone_id;
+    let mut run = |along: f32, now| {
+        let here = CharacterState { zone_id, position: [x, y, z + along], ..character() };
+        let replies = game.on_location(&here, now).unwrap().replies;
+        replies.iter().find_map(|packet| osfr_tools::chat::broadcast_text(packet))
+    };
+    assert_eq!(run(20.0, 11_000), None, "not the last one before the second");
+    assert_eq!(run(15.0, 11_500), None);
+    assert_eq!(run(8.0, 12_300).as_deref(), Some("Checkpoint 1 of 2: 2.3 seconds"));
+    assert_eq!(run(21.0, 14_560).as_deref(), Some("You finished the race in 4.5 seconds!"));
+    assert_eq!(run(21.0, 15_000), None, "the race is over");
+}
+
+/// A Jackpot Plant is watered by its owner, stays in the house, and outlives a save.
+#[test]
+fn a_jackpot_plant_lives_in_the_house_and_cannot_go_back_into_the_bag() {
+    const PLANT: i32 = 4977;
+    let content = Content::with_fixtures();
+    let shipped = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content/farm.json");
+    fs::copy(shipped, content.0.join("farm.json")).unwrap();
+    item_catalogue::write(
+        &content.0,
+        &[KIT_BLOCK, PLANT].map(|id| item_catalogue::sized_row(id as u32, 64)),
+    );
+    let mut game = owning(&content, &[PLANT]);
+    let lot = granted(&mut game).instance_guid;
+    let go_in = |game: &mut Gameplay| {
+        game.handle_in_world(&enter(lot), &character(), 2_000).unwrap();
+        game.initialize_world(&character(), 3_000).unwrap()
+    };
+    go_in(&mut game);
+    game.handle_in_world(&edit(true), &character(), 4_000).unwrap();
+    let item = owned(&game, PLANT)[0].0 as u32;
+    let plant = place_item(&mut game, item);
+    let kept = game.handle_in_world(&pickup(plant), &character(), 7_000).unwrap();
+    assert_eq!(
+        osfr_tools::chat::broadcast_text(&kept.replies[0]).as_deref(),
+        Some("You can move a Jackpot Plant, but you can't put it back in your bag.")
+    );
+    game.handle_in_world(&PICKUP_ALL, &character(), 8_000).unwrap();
+    let left: Vec<u64> = standing(&game).iter().map(|fixture| fixture.fixture_guid).collect();
+    assert_eq!(left, [plant]);
+    game.handle_in_world(&edit(false), &character(), 9_000).unwrap();
+
+    let click = [&[26, 0, 8, 0][..], &fixture_actor_guid(plant).to_le_bytes(), &[0]].concat();
+    let said = |game: &mut Gameplay| {
+        let out = game.handle_in_world(&click, &character(), 10_000).unwrap();
+        out.replies.iter().find_map(|packet| osfr_tools::chat::system_text(packet)).unwrap()
+    };
+    assert!(said(&mut game).starts_with("You just watered this plant."), "fresh from the bag");
+
+    // Through the written form of a save; the bag has no second one.
+    let path = content.0.join("character.json");
+    let snapshot = osfr_tools::game_store::Snapshot {
+        character: character(),
+        gameplay: Some(game.state()),
+        pets: None,
+    };
+    osfr_tools::game_store::save(&path, &snapshot).unwrap();
+    let saved = osfr_tools::game_store::read_snapshot(&path).unwrap().gameplay.unwrap();
+    let plants = |state: &osfr_tools::gameplay::GameplayState| {
+        let lots = &state.housing.as_ref().unwrap().lots;
+        lots.iter().find(|saved| saved.lot_guid == lot).unwrap().farm.clone().unwrap().plants
+    };
+    assert_eq!(plants(&saved), plants(&game.state()));
+    assert!(plants(&saved).contains_key(&plant));
+    assert!(owned(&game, PLANT).is_empty());
+
+    // An older release picked the piece up and left its notes: they go when the owner comes in.
+    let mut state = saved;
+    let house = state.housing.as_mut().unwrap().lots.iter_mut().find(|saved| saved.lot_guid == lot).unwrap();
+    house.fixtures.retain(|fixture| fixture.fixture_guid != plant);
+    house.count = house.fixtures.len() as u32;
+    house.farm.as_mut().unwrap().pads.push(plant);
+    let mut game = Gameplay::load(&content.0, Some(state)).unwrap();
+    go_in(&mut game);
+    let lots = game.state().housing.unwrap().lots;
+    let farm = lots.into_iter().find(|saved| saved.lot_guid == lot).unwrap().farm.unwrap();
+    assert!(farm.plants.is_empty() && farm.pads.is_empty());
+}
+
+/// Only the three longest-standing Jackpot Plants of a player pay, over all their lots.
+#[test]
+fn a_fourth_jackpot_plant_on_any_lot_pays_nothing() {
+    const PLANT: i32 = 4977;
+    let content = Content::with_fixtures();
+    let shipped = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content/farm.json");
+    fs::copy(shipped, content.0.join("farm.json")).unwrap();
+    item_catalogue::write(
+        &content.0,
+        &[KIT_BLOCK, PLANT].map(|id| item_catalogue::sized_row(id as u32, 64)),
+    );
+    let mut game = owning(&content, &[PLANT; 4]);
+    let list = only_list(&game.handle_in_world(&GRANT, &character(), 1_000).unwrap().replies);
+    let farm = list.records.iter().find(|lot| lot.name_id == WILDS_FARM).unwrap().instance_guid;
+    let home = starter_record(&list.records).instance_guid;
+    let go_in = |game: &mut Gameplay, lot: u64, now: u64| {
+        game.handle_in_world(&enter(lot), &character(), now).unwrap();
+        game.initialize_world(&character(), now + 1_000).unwrap();
+    };
+    go_in(&mut game, home, 2_000);
+    game.handle_in_world(&edit(true), &character(), 4_000).unwrap();
+    let item = owned(&game, PLANT)[0].0 as u32;
+    let mut guids = vec![place_item(&mut game, item)];
+    go_in(&mut game, farm, 7_000);
+    game.handle_in_world(&edit(true), &character(), 9_000).unwrap();
+    for (step, x) in [1_380.0f32, 1_383.0, 1_386.0].into_iter().enumerate() {
+        let now = 10_000 + 2_000 * step as u64;
+        let item = owned(&game, PLANT)[0].0 as u32;
+        game.handle_in_world(&ask(item), &character(), now).unwrap();
+        let mut placing = place(item);
+        for (at, value) in [(8, x), (12, 0.0), (16, 750.0)] {
+            placing[at..at + 4].copy_from_slice(&value.to_le_bytes());
+        }
+        let placed = game.handle_in_world(&placing, &character(), now + 1_000).unwrap();
+        guids.push(updates(&placed.replies)[0].instance.guid);
+    }
+
+    // A day and an hour later all four bloom; the first of the farm is the youngest.
+    let mut state = game.state();
+    let age = |guid: u64| if guid == guids[1] { 90_000 } else { 100_000 };
+    for lot in &mut state.housing.as_mut().unwrap().lots {
+        for (guid, plant) in lot.farm.iter_mut().flat_map(|farm| &mut farm.plants) {
+            plant.planted -= age(*guid);
+            plant.since -= 90_000;
+            plant.watered -= 90_000;
+        }
+    }
+    let mut game = Gameplay::load(&content.0, Some(state)).unwrap();
+    let mut now = 20_000;
+    let mut said = |game: &mut Gameplay, plant: u64| {
+        now += 2_000;
+        let click = [&[26, 0, 8, 0][..], &fixture_actor_guid(plant).to_le_bytes(), &[0]].concat();
+        let out = game.handle_in_world(&click, &character(), now).unwrap();
+        out.replies.iter().find_map(|packet| osfr_tools::chat::system_text(packet)).unwrap()
+    };
+    go_in(&mut game, farm, 18_000);
+    assert_eq!(
+        said(&mut game, guids[1]),
+        "Only 3 of your Jackpot Plants pay coins, and this one doesn't."
+    );
+    let coins = "You harvest 500 coins from your Jackpot Plant.";
+    assert_eq!([guids[2], guids[3]].map(|plant| said(&mut game, plant)), [coins, coins]);
+    go_in(&mut game, home, 26_500);
+    assert_eq!(said(&mut game, guids[0]), coins, "the house counts with the farm");
 }
 
 /// A live edit and a re-entry use the same native actor GUID and material. Furniture,
@@ -2451,4 +2843,100 @@ fn a_seed_grows_on_the_farm_while_the_world_is_closed() {
     let cleared = game.handle_in_world(&click, &character(), 13_000).unwrap();
     assert!(cleared.replies.contains(&removal(fixture_actor_guid(bed))), "cleared away");
     assert_eq!((crops(&game), owned(&game, SOIL).len()), (5, 0), "harvested once, soil spent");
+}
+
+/// The tool shed beside the field: its window, the tools by farm level, and what each does to a bed.
+#[test]
+fn the_tool_shed_gives_tools_and_each_does_its_own_work() {
+    let content = farm_content(500);
+    let has = |out: &osfr_tools::gameplay::Outcome, sub: u8| {
+        out.replies.iter().any(|r| r.starts_with(&[188, 0, sub, 0]))
+    };
+    let click = |actor: u64| [vec![26, 0, 8, 0], actor.to_le_bytes().to_vec(), vec![0]].concat();
+    let hold = |tool: u32| [vec![188, 0, 7, 0], tool.to_le_bytes().to_vec()].concat();
+    let shed = fixture_actor_guid(0);
+    let mut game = owning(&content, &[SOIL, SOIL, SOIL, SEED, SEED]);
+    let first = updates(&lay_soil(&mut game).replies)[0].instance.guid;
+    let soil = owned(&game, SOIL)[0].0 as u32;
+    game.handle_in_world(&ask(soil), &character(), 6_100).unwrap();
+    let mut placing = place(soil);
+    for (at, value) in [(8, 1_382.0f32), (12, 0.0), (16, 750.0)] {
+        placing[at..at + 4].copy_from_slice(&value.to_le_bytes());
+    }
+    let placed = game.handle_in_world(&placing, &character(), 6_200).unwrap();
+    let second = updates(&placed.replies)[0].instance.guid;
+    game.handle_in_world(&edit(false), &character(), 7_000).unwrap();
+    let mut now = 8_000;
+    let mut send = |game: &mut Gameplay, packet: Vec<u8>| {
+        now += 1_000;
+        game.handle_in_world(&packet, &character(), now).unwrap()
+    };
+
+    assert!(has(&send(&mut game, click(shed)), 26), "the shed opens the window");
+    assert!(has(&send(&mut game, vec![188, 0, 6, 0]), 22), "the window gets its list");
+    assert!(!has(&send(&mut game, hold(5)), 23), "the bucket waits for farm level 10");
+    assert!(!has(&send(&mut game, hold(2)), 23), "a tool with nothing to do isn't handed out");
+    for bed in [first, second] {
+        let plant = [vec![188, 0, 2, 0], SEED.to_le_bytes().to_vec(), bed.to_le_bytes().to_vec()].concat();
+        assert!(send(&mut game, plant).changed);
+    }
+    // The scythe takes an unripe crop away, and the bed is bare soil again.
+    let farm_of = |game: &Gameplay| {
+        let lots = game.state().housing.unwrap().lots;
+        lots.into_iter().find(|lot| lot.fixtures.iter().any(|f| f.fixture_guid == first)).unwrap().farm.unwrap()
+    };
+    assert!(has(&send(&mut game, hold(15)), 23));
+    let cut = send(&mut game, click(fixture_actor_guid(second)));
+    let bare = [&[35, 0, 14, 0][..], &3_417u32.to_le_bytes(), &fixture_actor_guid(second).to_le_bytes()].concat();
+    assert!(cut.changed && cut.replies.contains(&bare));
+    assert!(!farm_of(&game).beds.contains_key(&second));
+    assert!(!send(&mut game, click(fixture_actor_guid(second))).changed, "no crop, no seed window");
+    assert!(has(&send(&mut game, hold(0)), 23));
+    assert!(has(&send(&mut game, click(fixture_actor_guid(second))), 24), "an empty hand plants again");
+
+    // At a high farm level: one bucket for both beds, then the tiller for used-up soil.
+    let mut state = game.state();
+    let lots = &mut state.housing.as_mut().unwrap().lots;
+    let farm = lots.iter_mut().find_map(|lot| lot.farm.as_mut().filter(|farm| !farm.beds.is_empty())).unwrap();
+    farm.farm_points = 1_000_000;
+    let dry = farm.beds[&first];
+    farm.beds.insert(second, dry);
+    let house = only_list(&game.handle_in_world(&GRANT, &character(), 40_000).unwrap().replies);
+    let house = house.records.iter().find(|lot| lot.name_id == WILDS_FARM).unwrap().instance_guid;
+    let mut game = Gameplay::load(&content.0, Some(state)).unwrap();
+    game.handle_in_world(&enter(house), &character(), 41_000).unwrap();
+    let drawn = actors(&game.initialize_world(&character(), 42_000).unwrap().replies);
+    assert_eq!(drawn.iter().filter(|npc| npc.actor_id == shed && npc.model_id == 3_415).count(), 1);
+    let mut now = 50_000;
+    let mut send = |game: &mut Gameplay, packet: Vec<u8>| {
+        now += 1_000;
+        game.handle_in_world(&packet, &character(), now).unwrap()
+    };
+    assert!(has(&send(&mut game, hold(5)), 23));
+    assert!(send(&mut game, click(fixture_actor_guid(first))).changed);
+    assert!([first, second].iter().all(|bed| farm_of(&game).beds[bed].watered), "one click, two crops");
+    assert!(!send(&mut game, click(fixture_actor_guid(first))).changed, "nothing left to water");
+
+    let mut state = game.state();
+    for lot in &mut state.housing.as_mut().unwrap().lots {
+        if let Some(bed) = lot.farm.as_mut().and_then(|farm| farm.beds.get_mut(&first)) {
+            *bed = osfr_tools::farm::Bed { fallow: true, ..Default::default() };
+        }
+    }
+    let mut game = Gameplay::load(&content.0, Some(state)).unwrap();
+    game.handle_in_world(&enter(house), &character(), 80_000).unwrap();
+    game.initialize_world(&character(), 81_000).unwrap();
+    let mut now = 90_000;
+    let mut send = |game: &mut Gameplay, packet: Vec<u8>| {
+        now += 1_000;
+        game.handle_in_world(&packet, &character(), now).unwrap()
+    };
+    assert!(has(&send(&mut game, hold(11)), 23));
+    let count = |game: &Gameplay| owned(game, SOIL).iter().map(|item| item.1).sum::<u32>();
+    assert_eq!(count(&game), 1);
+    let tilled = send(&mut game, click(fixture_actor_guid(first)));
+    assert!(tilled.changed && !tilled.replies.contains(&removal(fixture_actor_guid(first))), "the bed stays");
+    assert_eq!((count(&game), farm_of(&game).beds.contains_key(&first)), (0, false), "fresh soil from the bag");
+    let left = game.handle_in_world(&LEAVE, &character(), 100_000).unwrap();
+    assert!(left.replies.contains(&removal(shed)), "the shed goes with the farm");
 }

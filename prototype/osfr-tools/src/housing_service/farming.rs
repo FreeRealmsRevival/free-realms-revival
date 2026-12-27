@@ -2,10 +2,12 @@
 //! actor shows the crop with the model of the crop's stage. The client opens the seed browser only
 //! for an actor that is a placed fixture (009e9060), so there is no second actor.
 use super::*;
+use crate::coin_plant::{Care, Plant, PlantContent};
 use crate::farm::{Deed, Farm, FarmContent, Work};
 
-/// The seed browser, for the player who clicked alone: `outcome` also goes to the visitors.
-pub struct SeedBrowser {
+/// A packet for the player who clicked alone, most often a window: `outcome` also goes to the
+/// visitors.
+pub struct FarmWindow {
     /// Every seed it lists. The client must know them all first, or it shows none.
     pub seeds: Vec<i32>,
     pub packet: Vec<u8>,
@@ -17,10 +19,12 @@ pub struct FarmDone {
     pub outcome: ServiceOutcome,
     pub text: String,
     pub deed: Option<Deed>,
-    pub browser: Option<SeedBrowser>,
+    /// Coins for the player who clicked.
+    pub coins: u32,
+    pub window: Option<FarmWindow>,
 }
 
-fn name_of(content: &FarmContent, crop: u32) -> &str {
+pub(super) fn name_of(content: &FarmContent, crop: u32) -> &str {
     content.crop(crop).map_or("crop", |crop| &crop.name)
 }
 
@@ -39,7 +43,7 @@ impl HousingService {
         self
     }
 
-    fn field(&self, lot: &LotSnapshot) -> Option<Arc<FarmContent>> {
+    pub(super) fn field(&self, lot: &LotSnapshot) -> Option<Arc<FarmContent>> {
         self.farm.clone().filter(|content| content.lots.contains(&lot.property_id))
     }
 
@@ -80,7 +84,7 @@ impl HousingService {
     /// its temporary appearance: the client drops an actor that is removed and spawned again under
     /// the same guid, and takes a new base model (35/49) only once (009653c0 sets +0x1b0, which
     /// only the constructor clears). A client that comes later gets the model with the spawn.
-    fn show(&self, lot: &LotSnapshot, beds: &[u64]) -> Vec<FixtureActor> {
+    pub(super) fn show(&self, lot: &LotSnapshot, beds: &[u64]) -> Vec<FixtureActor> {
         let model = |&bed: &u64| {
             let model = lot.farm.as_ref()?.model(self.farm.as_ref()?, bed)?;
             Some(FixtureActor::Model(fixture_actor_guid(bed), model))
@@ -98,7 +102,17 @@ impl HousingService {
         let before = models(farm);
         farm.grow(&content, now);
         let after = models(farm);
-        Ok(before.iter().zip(&after).filter(|(old, new)| old != new).map(|(old, _)| old.0).collect())
+        let mut grown: Vec<u64> =
+            before.iter().zip(&after).filter(|(old, new)| old != new).map(|(old, _)| old.0).collect();
+        if let Some(rules) = &content.coin_plant {
+            for (&guid, plant) in &mut farm.plants {
+                plant.catch_up(now);
+                if plant.look(rules, now) {
+                    grown.push(guid);
+                }
+            }
+        }
+        Ok(grown)
     }
 
     /// The farm of the lot the character stands in grows; `None` while nothing looks different.
@@ -123,7 +137,124 @@ impl HousingService {
             && let Ok(farm) = self.housing.owner_farm(actor, house)
         {
             farm.grow(&content, now);
+            if let Some(rules) = &content.coin_plant {
+                for plant in farm.plants.values_mut() {
+                    plant.catch_up(now);
+                    plant.look(rules, now);
+                }
+            }
         }
+    }
+
+    /// The Jackpot Plants that the owner has put down begin to live. A free piece of the creative
+    /// catalog stays an ornament.
+    pub fn start_plants(&mut self, actor: u64, house: u64, now: u64) {
+        self.housing.drop_stale_notes(house);
+        let Some(content) = self.farm.clone() else { return };
+        let Some(rules) = &content.coin_plant else { return };
+        let Some((fixtures, _)) = self.housing.visit_fixtures(actor, house) else { return };
+        let known = self.housing.farm(house).map(|farm| &farm.plants);
+        let new: Vec<u64> = (fixtures.values())
+            .filter(|f| f.fixture_definition_id == rules.fixture && !creative::is_placed_id(f.item_instance_id))
+            .map(|f| f.fixture_guid)
+            .filter(|guid| known.is_none_or(|plants| !plants.contains_key(guid)))
+            .collect();
+        if !new.is_empty() && let Ok(farm) = self.housing.owner_farm(actor, house) {
+            farm.plants.extend(new.into_iter().map(|guid| (guid, Plant::new(rules, now))));
+        }
+    }
+
+    /// A living Jackpot Plant can be moved, but not taken back into the bag.
+    pub(super) fn is_plant(&self, house: u64, fixture: u64) -> bool {
+        self.housing.farm(house).is_some_and(|farm| farm.plants.contains_key(&fixture))
+    }
+
+    /// A click on a Jackpot Plant: harvest its coins, water it, or take the golden one it became.
+    /// `None` when the click meant something else.
+    pub fn click_plant(
+        &mut self,
+        actor: u64,
+        target: u64,
+        now: u64,
+        stock: &mut dyn FurnitureStock,
+    ) -> Option<Result<FarmDone, ServiceError>> {
+        if self.edit_mode.contains_key(&actor) {
+            return None;
+        }
+        let house = self.house_of(actor).ok()?;
+        let plants = &self.housing.farm(house)?.plants;
+        let guid = *plants.keys().find(|guid| fixture_actor_guid(**guid) == target)?;
+        Some(self.tend_plant(actor, house, guid, now, stock))
+    }
+
+    /// Whether this plant is one of the longest-standing of its owner, over all their lots. One whose
+    /// days are over makes room for the next.
+    fn pays(&self, actor: u64, guid: u64, rules: &PlantContent, now: u64) -> bool {
+        let mut living: Vec<(u64, u64)> = (self.housing.plants_of(actor))
+            .filter(|(_, plant)| !plant.over(rules, now))
+            .map(|(guid, plant)| (plant.planted, guid))
+            .collect();
+        living.sort_unstable();
+        living.iter().take(rules.paying).any(|(_, paying)| *paying == guid)
+    }
+
+    fn tend_plant(
+        &mut self,
+        actor: u64,
+        house: u64,
+        guid: u64,
+        now: u64,
+        stock: &mut dyn FurnitureStock,
+    ) -> Result<FarmDone, ServiceError> {
+        let content = self.farm.clone();
+        let rules = (content.as_ref().and_then(|content| content.coin_plant.as_ref()))
+            .ok_or(ServiceError::Refused("This plant doesn't grow here."))?;
+        let pays = self.pays(actor, guid, rules, now);
+        let farm = (self.housing.owner_farm(actor, house))
+            .map_err(|_| ServiceError::Refused("Only its owner can take care of this plant."))?;
+        let plant = farm.plants.get_mut(&guid).ok_or(HousingError::UnknownFixture)?;
+        plant.catch_up(now);
+        let care = if pays { plant.click(rules, now) } else { plant.click_unpaid(rules, now) };
+        let (text, coins) = match care {
+            Care::Unpaid => {
+                (format!("Only {} of your Jackpot Plants pay coins, and this one doesn't.", rules.paying), 0)
+            }
+            Care::Watered => ("You water your Jackpot Plant.".to_owned(), 0),
+            Care::Revived => ("You water your Jackpot Plant, and it comes back to life.".to_owned(), 0),
+            Care::Harvested(coins) => (format!("You harvest {coins} coins from your Jackpot Plant."), coins),
+            Care::Waits(seconds) => {
+                let text = format!("You just watered this plant. It will bloom in {}.", wait(seconds));
+                return Ok(FarmDone { text, ..FarmDone::default() });
+            }
+            Care::Golden => return self.take_golden_plant(actor, house, guid, rules.golden_item, stock),
+        };
+        let look = FixtureActor::Model(fixture_actor_guid(guid), plant.model);
+        let outcome = ServiceOutcome { actors: vec![look], changed: true, ..ServiceOutcome::default() };
+        Ok(FarmDone { outcome, text, coins, ..FarmDone::default() })
+    }
+
+    fn take_golden_plant(
+        &mut self,
+        actor: u64,
+        house: u64,
+        guid: u64,
+        item: i32,
+        stock: &mut dyn FurnitureStock,
+    ) -> Result<FarmDone, ServiceError> {
+        stock.return_instance(item, 0)?;
+        self.housing.clear_soil(actor, house, guid)?;
+        let lot = self.lot(house)?;
+        let outcome = ServiceOutcome {
+            replies: vec![
+                HousingReply::FixtureRemove(FixtureRemove { fixture_guid: guid }),
+                HousingReply::HouseInfo(self.house_info(actor, &lot)),
+            ],
+            actors: vec![FixtureActor::Remove(fixture_actor_guid(guid))],
+            changed: true,
+            ..ServiceOutcome::default()
+        };
+        let text = "Your Jackpot Plant turned to gold. It's in your bag now.".to_owned();
+        Ok(FarmDone { outcome, text, ..FarmDone::default() })
     }
 
     /// The bed this fixture is, on the lot the character stands in.
@@ -150,7 +281,10 @@ impl HousingService {
         }
         let (content, lot, bed) = self.bed(actor, |guid| fixture_actor_guid(guid) == target)?;
         Some(self.after_growing(actor, lot.lot_guid, now, |service| {
-            service.use_bed(actor, &content, &lot, bed, stock)
+            match service.tool_in_hand(actor, &content) {
+                Some(tool) => service.use_tool(actor, &content, &lot, tool, bed, stock),
+                None => service.use_bed(actor, &content, &lot, bed, stock),
+            }
         }))
     }
 
@@ -212,8 +346,8 @@ impl HousingService {
                 stacks.map(|instance| instance.count).sum()
             };
             let (seeds, packet) = (content.seeds().collect(), content.seed_browser(bed, count));
-            let browser = Some(SeedBrowser { seeds, packet });
-            return Ok(FarmDone { browser, ..FarmDone::default() });
+            let window = Some(FarmWindow { seeds, packet });
+            return Ok(FarmDone { window, ..FarmDone::default() });
         }
         let (work, text) = if farm.water(bed) {
             (Work::Water, format!("You water the {name}."))

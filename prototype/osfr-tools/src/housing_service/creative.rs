@@ -24,7 +24,7 @@
 use super::ServiceError;
 use crate::housing::LotSnapshot;
 use serde::Deserialize;
-use std::{collections::BTreeSet, fs::File, io::Read, path::Path};
+use std::{collections::{BTreeMap, BTreeSet}, fs::File, io::Read, path::Path};
 
 /// First reserved id. Bit 30 keeps every id a positive `i32`, the type of an inventory item id.
 pub const SELECTOR_BASE: u32 = 1 << 30;
@@ -75,6 +75,40 @@ pub fn next_placed_id(lots: &[LotSnapshot]) -> Option<u32> {
     is_placed_id(next).then_some(next)
 }
 
+/// A launch pad or trampoline: how far from its middle it still throws, and how high, in metres.
+#[derive(Clone, Copy, Debug, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LaunchPad {
+    pub radius: f32,
+    pub height: f32,
+}
+
+/// (R) Where a lot's scene ends for a player: some farm scenes lack ground that the client can't get.
+/// Who goes west of `min_x` or south of `max_z` stands at `to` again.
+#[derive(Clone, Copy, Debug, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Edge {
+    pub min_x: f32,
+    pub max_z: f32,
+    pub to: [f32; 3],
+}
+
+impl Edge {
+    pub fn holds(&self, [x, _, z]: [f32; 3]) -> bool {
+        x >= self.min_x && z <= self.max_z
+    }
+}
+
+/// A piece that falls and knocks over what stands in front of it. At scale 1, from middle to middle (R).
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Domino {
+    pub reach: f32,
+    /// To either side.
+    pub width: f32,
+    pub delay_ms: u64,
+}
+
 #[derive(Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Settings {
@@ -83,6 +117,28 @@ struct Settings {
     /// Pictures: models that lie on their back and are hung upright on a wall (`upright`).
     #[serde(default)]
     upright_models: BTreeSet<i32>,
+    /// Model -> how many `amb_oneshot_NN` animations it has. Read from the client's `.adr` files;
+    /// only those whose `.gr2` a player's client can get.
+    #[serde(default)]
+    click_animations: BTreeMap<i32, u8>,
+    /// Model -> the `amb_loop_NN` animations a click goes through; the last one is the piece at rest.
+    #[serde(default)]
+    click_loops: BTreeMap<i32, Vec<i32>>,
+    /// Door model -> the client's model of the same door, open.
+    #[serde(default)]
+    doors: BTreeMap<i32, i32>,
+    /// Item -> the composite effect it goes off with. By item, as other blocks share the model.
+    #[serde(default)]
+    finales: BTreeMap<i32, i32>,
+    /// Item -> how it knocks over the next one.
+    #[serde(default)]
+    dominos: BTreeMap<i32, Domino>,
+    /// Model -> pad. The radius is the model's, a little inside its edge; the heights are ours (R).
+    #[serde(default)]
+    launch_pads: BTreeMap<i32, LaunchPad>,
+    /// Lot (property id) -> its edge.
+    #[serde(default)]
+    edges: BTreeMap<i32, Edge>,
     piece_limit: Option<usize>,
 }
 
@@ -96,6 +152,85 @@ pub fn catalog_setting(directory: &Path) -> Result<bool, ServiceError> {
 /// `upright_models` from the same file; empty without it.
 pub fn upright_models(directory: &Path) -> Result<BTreeSet<i32>, ServiceError> {
     Ok(settings(directory)?.upright_models)
+}
+
+/// `click_animations` from the same file; empty without it. A model with none has no row, and the
+/// client knows ten (`AnimationTypes.xml`, 2001 to 2010).
+pub fn click_animations(directory: &Path) -> Result<BTreeMap<i32, u8>, ServiceError> {
+    let counts = settings(directory)?.click_animations;
+    if counts.values().any(|count| !(1..=10).contains(count)) {
+        return Err(ServiceError::HousingContentInvalid("invalid click animation count"));
+    }
+    Ok(counts)
+}
+
+/// `click_loops` from the same file; empty without it. The client's loops are 2100, 2110 and so on
+/// to 2190 (`AnimationTypes.xml`).
+pub fn click_loops(directory: &Path) -> Result<BTreeMap<i32, Vec<i32>>, ServiceError> {
+    let loops = settings(directory)?.click_loops;
+    let known = |id: &i32| (2100..=2190).contains(id) && id % 10 == 0;
+    let sound = |ids: &Vec<i32>| {
+        ids.len() >= 2 && ids.iter().all(known) && ids.iter().collect::<BTreeSet<_>>().len() == ids.len()
+    };
+    if !loops.values().all(sound) {
+        return Err(ServiceError::HousingContentInvalid("invalid click loops"));
+    }
+    Ok(loops)
+}
+
+/// `doors` from the same file; empty without it.
+pub fn doors(directory: &Path) -> Result<BTreeMap<i32, i32>, ServiceError> {
+    let doors = settings(directory)?.doors;
+    if doors.iter().any(|(shut, open)| *shut <= 0 || *open <= 0 || doors.contains_key(open)) {
+        return Err(ServiceError::HousingContentInvalid("invalid doors"));
+    }
+    Ok(doors)
+}
+
+/// `finales` from the same file; empty without it.
+pub fn finales(directory: &Path) -> Result<BTreeMap<i32, i32>, ServiceError> {
+    let finales = settings(directory)?.finales;
+    if finales.iter().any(|(item, effect)| *item <= 0 || *effect <= 0) {
+        return Err(ServiceError::HousingContentInvalid("invalid finales"));
+    }
+    Ok(finales)
+}
+
+/// `dominos` from the same file; empty without it.
+pub fn dominos(directory: &Path) -> Result<BTreeMap<i32, Domino>, ServiceError> {
+    let dominos = settings(directory)?.dominos;
+    let sound = |domino: &Domino| {
+        (0.1..=20.0).contains(&domino.reach)
+            && (0.1..=20.0).contains(&domino.width)
+            && (50..=10_000).contains(&domino.delay_ms)
+    };
+    if !dominos.values().all(sound) {
+        return Err(ServiceError::HousingContentInvalid("invalid domino"));
+    }
+    Ok(dominos)
+}
+
+/// `launch_pads` from the same file; empty without it.
+pub fn launch_pads(directory: &Path) -> Result<BTreeMap<i32, LaunchPad>, ServiceError> {
+    let pads = settings(directory)?.launch_pads;
+    let sound = |pad: &LaunchPad| (0.1..=10.0).contains(&pad.radius) && (0.1..=80.0).contains(&pad.height);
+    if !pads.values().all(sound) {
+        return Err(ServiceError::HousingContentInvalid("invalid launch pad"));
+    }
+    Ok(pads)
+}
+
+/// `edges` from the same file; empty without it.
+pub fn edges(directory: &Path) -> Result<BTreeMap<i32, Edge>, ServiceError> {
+    let edges = settings(directory)?.edges;
+    let sound = |edge: &Edge| {
+        edge.to.iter().chain([&edge.min_x, &edge.max_z]).all(|value| value.abs() <= 1_000_000.0)
+            && edge.holds(edge.to)
+    };
+    if !edges.values().all(sound) {
+        return Err(ServiceError::HousingContentInvalid("invalid lot edge"));
+    }
+    Ok(edges)
 }
 
 /// (R) The pieces one character's lots may hold together. All of a character is one save of at most

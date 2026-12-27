@@ -402,7 +402,7 @@
       "enabled": false,
       "bounds_source": "legacy (R)",
       "scene_source": null,
-      "disabled_reason": "a developers' test lot: its scene is hsg_emptylot_castle_01, but the client packs have none of its 16 .gck2 drawing chunks and none of its castle models (hsg_princess_tower_corner_01.adr and four more)"
+      "disabled_reason": "a developers' test lot: its scene is hsg_emptylot_castle_01, but none of its 16 .gck2 drawing chunks is in the client packs or on the asset host (launcher/assets/unavailable.txt), and neither are the meshes of its princess tower, rook tower and large crenellated wall"
     },
     {
       "property_id": 8,

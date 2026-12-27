@@ -9,6 +9,7 @@ use super::*;
 
 mod cast;
 pub(super) mod equipment;
+pub(crate) use equipment::{GLEAM_STRENGTH, GLOAM_POWER};
 pub mod status;
 pub mod table;
 

@@ -208,6 +208,7 @@ impl EncounterEngine {
         let Some((a, s)) = self.enemy(guid) else { return };
         let (definition, level, boss) = (a.definition_id, a.level, a.boss);
         let keep_body = boss && a.boss_bar_hit_to_results;
+        let delay = if keep_body { 10_000 } else { self.rules.death_delay(field_index.is_some(), a) };
         let killed_at = s.position;
         let target_name = a.name.clone();
         let drop_table = a.power_up_table.clone();
@@ -220,7 +221,6 @@ impl EncounterEngine {
         if self.shared_sender.is_none() && death == acts::Death::Die {
             // 35/3 queues fall and rest immediately, then waits before fading
             // (0096b520). Explicit KO instead drops the boss bar at once.
-            let delay = if keep_body { 10_000 } else { self.rules.death_delay(field_index.is_some()) };
             self.enemy_death_packets(guid, delay, &mut out.replies);
         }
         // A farewell keeps the empty strip, not a second copy of the body.
@@ -244,7 +244,7 @@ impl EncounterEngine {
         } else if let (Some(active), Some(d)) = (&self.state.active, self.dungeon()) {
             let (count, goal) = goal_progress(d, active);
             if !directed && !d.completion_only {
-                out.replies.extend(card::goal_counted(d.objective_id, count));
+                out.replies.extend(card::goal_counted(d.objective_id, cave::shown_progress(d, active).0));
             }
             if !directed && count >= goal && !self.next_round(now_ms) {
                 self.win_run(now_ms, out);

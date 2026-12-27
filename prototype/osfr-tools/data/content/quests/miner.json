@@ -2837,6 +2837,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) title_string_id is null because the guide says no live title id was found; page title is 'Miner: Speed Smelting'"
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Checked for 1.0 on 2026-12-27: stays off. Its wiki page is the one the live 3956080 'Miner: Smelting Skills' (Global.Text 35775) is built from; the client has no title 'Miner: Speed Smelting'."
         }
       ],
       "enabled": false

@@ -8,7 +8,7 @@ use crate::npc_interaction::{self, INTERACTION_RADIUS};
 const COW_MODEL: u32 = 145;
 /// The Rocket Ship housing item, `hsg_rocket_01.adr`: `amb_oneshot_01` is `rocket_amb_01_blastoff`.
 const ROCKET_SHIP: i32 = 2710;
-/// AnimationGroups.xml `amb_oneshot_01`.
+/// AnimationGroups.xml `amb_oneshot_01`; the next ones follow it.
 const ONE_SHOT: i32 = 2001;
 /// (R) One rest for the player, whatever is clicked: everyone near sees each cow and rocket.
 const ONE_SHOT_REST_MS: u64 = 8_000;
@@ -73,8 +73,9 @@ impl Gameplay {
         }
     }
 
-    /// A click on a cow tips it; a click on a placed Rocket Ship launches it. The animation is
-    /// the model's own one-shot, shown to everyone near.
+    /// A click on a cow tips it; a click on a placed piece that can do something (a Rocket Ship
+    /// launches, a Pirate Ship fires, a Stone Head makes one of its five noises) plays the model's
+    /// own one-shot, shown to everyone near.
     pub(super) fn one_shot_click(
         &mut self,
         inner: &[u8],
@@ -84,8 +85,24 @@ impl Gameplay {
         let Ok(click) = npc_interaction::decode_npc_interact_26_8(inner) else {
             return Ok(None);
         };
-        let event = if self.lot_fixture_item(click.target) == Some(ROCKET_SHIP) {
-            "rocket_launched"
+        let resting =
+            self.busy_outside_housing() || now_ms < self.achievement_session.one_shot_after;
+        if let Some(out) = self.checkpoint_click(click.target, character, now_ms) {
+            return Ok(Some(out));
+        }
+        if let Some(out) = self.door_click(click.target, resting, now_ms)? {
+            return Ok(Some(out));
+        }
+        if let Some(out) = self.domino_click(click.target, resting, now_ms) {
+            return Ok(Some(out));
+        }
+        if let Some(out) = self.song_click(click.target, resting, now_ms) {
+            return Ok(Some(out));
+        }
+        let (event, shot) = if let Some((item, count @ 1..)) = self.click_fixture(click.target) {
+            // (R) Which of several is played: the client's tables don't say, so it varies.
+            let shot = ONE_SHOT + (now_ms % u64::from(count)) as i32;
+            ((item == ROCKET_SHIP).then_some("rocket_launched"), shot)
         } else if self.content_npc_key(click.target).is_none()
             && (self.npc_visibility.as_ref())
                 .and_then(|view| view.model_location(click.target))
@@ -95,19 +112,21 @@ impl Gameplay {
                         && within(at, character, INTERACTION_RADIUS as f32)
                 })
         {
-            "cow_tipped"
+            (Some("cow_tipped"), ONE_SHOT)
         } else {
             return Ok(None);
         };
         let mut out = Outcome::default();
-        if self.busy_outside_housing() || now_ms < self.achievement_session.one_shot_after {
+        if resting {
             return Ok(Some(out));
         }
         self.achievement_session.one_shot_after = now_ms.saturating_add(ONE_SHOT_REST_MS);
-        let play = crate::encounter::animation(click.target, ONE_SHOT, false);
+        let play = crate::encounter::animation(click.target, shot, false);
         out.nearby.push(play.clone());
         out.replies.push(play);
-        self.achievement_event(event, 1, &mut out);
+        if let Some(event) = event {
+            self.achievement_event(event, 1, &mut out);
+        }
         Ok(Some(out))
     }
 }
@@ -209,6 +228,10 @@ mod tests {
         ];
         game.credit_combat(vec![], vec![], None, vec![], clear(13041), &mut out).unwrap();
         assert_eq!(counted(&game, "145"), 0, "a plain clear is no group clear");
+        let mut solo = game.clone();
+        solo.game_rules.policy.solo_achievements = true;
+        solo.credit_combat(vec![], vec![], None, vec![], clear(13041), &mut Outcome::default()).unwrap();
+        assert_eq!(counted(&solo, "145"), 1, "but it is where the host's rules say so");
         // What the clear itself paid is not part of the table.
         game.inventory.take_earned_coins();
         for (raise, number, value) in table {

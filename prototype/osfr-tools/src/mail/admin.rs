@@ -10,6 +10,7 @@
 use super::{Attachments, LIMITS, Letter, MailError, mailbox_path, refused, unix_now};
 use crate::account_store::{AccountRole, AccountStore};
 use crate::admin::audit;
+use crate::places::Report;
 /// The staff member a send is audited under: the admin core's own.
 pub use crate::admin::Staff;
 use serde::{Deserialize, Serialize};
@@ -24,7 +25,7 @@ use std::{
 };
 
 /// Who a send is for. `Everyone` and `Role` cover offline characters too (every character in
-/// the account store); `Online` and `Zone` are the sessions the caller lists.
+/// the account store); `Online` and `Zone` are the sessions the caller lists, `Online` with those in other worlds.
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum To {
@@ -151,7 +152,10 @@ pub fn send(
         return Err(refused("an attached item is unknown or its count exceeds one stack"));
     }
     let store = AccountStore::load(account_store)?;
-    let recipients = recipients(&store, to, online)?;
+    // `online` is what this game server knows. With several worlds the others say who plays there, but not where.
+    let others = if crate::playing::shared() { Report::others(account_store, crate::playing::number(), unix_now()) } else { Vec::new() };
+    let elsewhere = others.into_iter().flat_map(|(_, report)| report.characters).collect();
+    let recipients = recipients(&store, to, online, elsewhere)?;
     let total = recipients.len();
     let summary = summary(&store, to, total);
     let job = Arc::new(Job {
@@ -222,6 +226,7 @@ fn recipients(
     store: &AccountStore,
     to: &To,
     online: &[OnlineCharacter],
+    elsewhere: BTreeSet<u64>,
 ) -> Result<Vec<u64>, MailError> {
     let role_of = |guid: u64| {
         store
@@ -241,7 +246,7 @@ fn recipients(
             .map(|record| record.guid)
             .filter(|guid| role_of(*guid) == *role)
             .collect(),
-        To::Online => online.iter().map(|character| character.guid).collect(),
+        To::Online => online.iter().map(|character| character.guid).chain(elsewhere).collect(),
         To::Zone(zone) => (online.iter())
             .filter(|character| character.zone == *zone)
             .map(|character| character.guid)

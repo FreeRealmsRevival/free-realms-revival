@@ -89,6 +89,7 @@
           <section class="panel orange">
             <h2>News</h2>
             <ul class="news">
+              <li><time datetime="2026-12-27">December 27, 2026</time><h3><a href="https://github.com/Thomasc33/free-realms-revival/releases/tag/v0.8.0">Version 0.8.0: old stories, farming and duels</a></h3><p>Our biggest update so far. Old stories are back, you can farm at home, and friends can duel each other. There are four new packs, too: The Unfinished Tales and three dungeons for a team.</p></li>
               <li><time datetime="2026-12-27">December 27, 2026</time><h3><a href="https://github.com/Thomasc33/free-realms-revival/releases/tag/v0.7.4">Version 0.7.4: a crash fix for challenges</a></h3><p>We fixed a crash that could hit when a world challenge ends, whether you win, run out of time, or leave. If you host a realm, please update too.</p></li>
               <li><time datetime="2026-12-26">December 26, 2026</time><h3><a href="https://github.com/Thomasc33/free-realms-revival/releases/tag/v0.7.3">Version 0.7.3: fewer crashes, cleaner battles</a></h3><p>We fixed a crash in fights with lots of effects. Battle effects that got stuck on the ground now go away.</p></li>
               <li><time datetime="2026-12-26">December 26, 2026</time><h3><a href="https://github.com/Thomasc33/free-realms-revival/releases/tag/v0.7.2">Version 0.7.2: easier to play with friends</a></h3><p>Give a friend's realm your own nickname, and see how many quests are really in your journal.</p></li>
@@ -101,7 +102,7 @@
             <h2>Pick a job</h2>
             <div class="jobs" id="jobs" role="group" aria-label="Jobs"></div>
             <div class="jobcard" id="job-card" aria-live="polite"></div>
-            <p class="small">There are 16 jobs, and you can switch any time. We made these hats just for Chatty. The game has its own outfits.</p>
+            <p class="small">There are 17 jobs, and you can switch any time. We made these hats just for Chatty. He doesn't have one for the Pet Trainer yet. The game has its own outfits.</p>
           </section>
 
           <section class="panel green">
@@ -128,7 +129,7 @@
               <h3>What works</h3>
               <ul>
             <li>Create a character and step into the world.</li>
-            <li>Play 1,195 quests, from the opening story to the job quests. 87 of them only show up during a season or an event.</li>
+            <li>Play 1,354 quests, from the opening story to the job quests. 93 of them only show up during a season or an event.</li>
             <li>Travel by warpstone.</li>
             <li>Visit your first house, place furniture and pick it up again. You can invite a friend over, too.</li>
             <li>Play the card game against Kai with a starter deck, or duel another player. Player duels are new, and so far only our AI testers have played one.</li>
@@ -137,6 +138,8 @@
             <li>Join in seasonal events. They follow the real calendar: Snow Days, for example, runs from December 1 to January 14.</li>
             <li>Use the shop. Station Cash and membership are free.</li>
             <li>Set down a boombox and dance.</li>
+            <li>Try what's new in 0.8.0: duels between players outside the card game, leaderboards, farming on your own lot, the racing tutorials and the Pet Trainer job.</li>
+            <li>We've tried these in the game, but not every part of them. We haven't finished the Advanced Racing Tutorial or visited another player's farm yet.</li>
             <li>Buy a pet, take it with you and teach it tricks. There are 113 kinds of pets and 92 rides.</li>
             <li>Fight as a Brawler, Archer, Medic, Ninja, Warrior or Wizard. We're still balancing combat.</li>
             <li>Take on more than 100 dungeons and battles. A test program that can't be hurt has finished them all, so we know they can be finished, but not whether they're fair. Our AI testers have played only some of them in the real game.</li>
@@ -146,13 +149,14 @@
             <div class="leaf" id="rough" data-tab="What's missing">
               <h3>What's missing or still rough</h3>
               <ul>
-            <li>These aren't in this version: duels between players outside the card game, leaderboards, card tournaments, farming on your own lot, Treasure War, the racing tutorial and the Pet Trainer job. The original game removed that job in 2009, but we plan to bring it back.</li>
-            <li>You can't earn about 50 of the 331 achievements yet, so the game doesn't show them.</li>
-            <li>Seven of the 31 house lots are closed.</li>
-            <li>Tower Defense has 44 games. So far, we've recorded a win in only 10 of them.</li>
+            <li>These aren't in this version: card tournaments, watching a friend's card match and Treasure War.</li>
+            <li>You can't earn 10 of the 331 achievements yet, so the game doesn't show them.</li>
+            <li>One of the 31 house lots is closed. The game's files don't include its castle.</li>
+            <li>One character can place up to 800 pieces of furniture, counting all its lots. That's our own limit, so the save can't get too full.</li>
+            <li>Tower Defense has 44 games. A scripted player has won all of them, two only just. That was in our own Flash player, not in the original game client.</li>
             <li>Group battles are new. Everyone in the group fights the same enemies, but so far only test programs and AI testers have tried them.</li>
-            <li>Version 0.7.3 fixed battle effects that never went away, but a few are left, such as the glow next to Brienne in "This Glade is Ours!".</li>
-            <li>AI agents and test programs did most of our testing, not people, and they used Macs with Apple chips. On Windows, we've only tried test builds made shortly before version 0.7 was finished. As far as we know, nobody has entered the world on Windows with a finished 0.7 version yet.</li>
+            <li>We fixed the battle effects we knew about that never went away. If you still see one, tell us which battle it was.</li>
+            <li>AI agents and test programs did most of our testing, not people, and they used Macs with Apple chips. On Windows, a test program played version 0.7.4 on one PC, in an installation that was already there. For 0.8.0, we only had a short look at the last test build there, without the new launcher. We haven't tried the installer or a fresh installation of a finished version there yet.</li>
             <li>The original server is gone, so many rewards, prices and lines of dialogue are our best guess.</li>
             <li>It's quiet. You're on your own in your world until friends join.</li>
           </ul>
@@ -167,12 +171,13 @@
             </div>
             <div class="leaf" id="packs" data-tab="Extra packs">
               <h3>Extra packs</h3>
-              <p>The launcher's Mods page has 15 packs that we made. They aren't part of the original game. Click <strong>Get</strong> on the ones you like. <a href="mods.html">See them all</a>.</p>
+              <p>The launcher's Mods page has 19 packs that we made. They aren't part of the original game. Click <strong>Get</strong> on the ones you like. <a href="mods.html">See them all</a>.</p>
               <ul>
         <li><strong>New looks for Sanctuary:</strong> Painted Sanctuary, Snow Day in Sanctuary, Sanctuary Goes Sweet and Sanctuary in High Detail. You can use one at a time.</li>
         <li><strong>New loading pictures:</strong> Postcards from Sanctuary.</li>
         <li><strong>New places:</strong> The Lost Property Room and The Bare Hill, a small island.</li>
-        <li><strong>New stories and battles:</strong> The Littlest Seed, with 30 quests and 10 side quests, and The Big Nap, with six new foes.</li>
+        <li><strong>New stories and battles:</strong> The Littlest Seed, with 30 quests and 10 side quests, The Big Nap, with six new foes, and The Unfinished Tales, seven stories that carry on where the original stopped.</li>
+        <li><strong>New dungeons for a team:</strong> Soup for Everyone, Under the Isle of Tears and The Seal Under Briarheart.</li>
         <li><strong>New things to wear, ride and own:</strong> Odd Jobs Outfitters, The Night Porter's Wardrobe, Nana Gasket's Garage and Open Door Days.</li>
         <li><strong>Something every day:</strong> Lively Days, with five small events and a Fun Board.</li>
         <li><strong>For other packs to use:</strong> Things from the Attic.</li>

@@ -2457,6 +2457,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+        },
+        {
+          "kind": "client",
+          "evidence": "Checked for 1.0 on 2026-12-27: stays off. Same quest as the live 3958509: the client has one title 'Blacksmith: Teacher's Aid', Global.Text 95095, and 3958509 uses it."
         }
       ],
       "enabled": false
@@ -3552,6 +3556,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+        },
+        {
+          "kind": "client",
+          "evidence": "Checked for 1.0 on 2026-12-27: stays off. Same quest as the live 3958710: the client has one title 'Blacksmith: Helping the Hospital', Global.Text 384059, and 3958710 uses it."
         }
       ],
       "enabled": false

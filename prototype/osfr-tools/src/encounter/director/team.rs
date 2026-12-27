@@ -15,8 +15,11 @@ use crate::gameplay::GameplayState;
 /// From the fall of the last player to the room's new start: time to read what happened.
 const WIPE_MS: u64 = 4_000;
 /// The client may drop an actor that is removed and added again in one update, so the room's
-/// actors come back this long after they were taken away.
-const REFILL_MS: u64 = 1_500;
+/// actors come back this long after they were taken away. Longer than the body of one that fell just
+/// before lies and fades (`death_delay_ms` of a battle and 1 s).
+const REFILL_MS: u64 = 3_500;
+/// (R) How long nobody in the room can be hurt once its actors are back.
+const UNHURT_MS: u64 = 2_000;
 /// A player who did nothing for this long is not taking part.
 const IDLE_MS: u64 = 20_000;
 /// Without a life left, a team waits this long for those who still stand but do nothing.
@@ -530,7 +533,12 @@ impl EncounterEngine {
         }
         if state.wipe.is_some() && !self.fight_state.seen.wiping {
             self.fight_state.seen.wiping = true;
-            let line = "Your whole team was knocked out. This room will start over in a moment.";
+            // A kettle lost while everybody stands is no knockout, and the line must not say so.
+            let line = if state.failed && state.down.len() < size {
+                "This room is lost. It will start over in a moment."
+            } else {
+                "Your whole team was knocked out. This room will start over in a moment."
+            };
             out.replies.push(crate::chat::broadcast(line));
         }
         let late = joining && state.room.is_some();
@@ -556,6 +564,8 @@ impl EncounterEngine {
         );
         self.fight_state.land = Some((start.at, start.heading));
         self.rise(now_ms, out);
+        let back = run.bind.team.refill_at.saturating_add(UNHURT_MS);
+        self.fight_state.guarded_until = self.fight_state.guarded_until.max(back);
         self.stay_down(run, now_ms, out);
     }
 

@@ -611,7 +611,8 @@
       ],
       "matches": {
         "idle_seconds": 300,
-        "lost_line_seconds": 180
+        "lost_line_seconds": 180,
+        "watchers": 0
       },
       "events": {
         "utc_offset_minutes": -480,
@@ -623,7 +624,8 @@
         "deck_seconds": 60,
         "place_coins": [500, 300, 200],
         "taking_part_coins": 50,
-        "winner_pack": 55340
+        "winner_pack": 55340,
+        "short_game_seconds": 300
       }
     },
     "duel": {

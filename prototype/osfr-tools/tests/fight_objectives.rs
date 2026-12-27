@@ -891,6 +891,51 @@ fn leaving_a_run_clears_the_goals_panel() {
     let _ = std::fs::remove_dir_all(dir);
 }
 
+/// The panel shows six rows and scrolls back to the top: the seventh goal starts it over with the
+/// goals still open, drawn by the client's own script, while the card's list gets each goal once.
+#[test]
+fn the_goals_panel_starts_over_when_the_seventh_goal_opens() {
+    let key = |i: i32| format!("g{i}");
+    let mut kinds = kinds();
+    kinds["grunt"]["max_health"] = json!(1);
+    let actors: serde_json::Map<_, _> = (1..=8)
+        .map(|i| (key(i), json!({"definition": "grunt", "at": [0, 0, 20 * i]}))).collect();
+    let goals: Vec<_> = (1..=8).map(|i| json!({"id": key(i), "kind": "defeat", "text_id": 100 + i,
+        "target": {"actor": key(i)}, "primary": true})).collect();
+    let (dir, mut engine) = engine_with(&[fight(
+        633, json!({"kind": "dungeon", "kinds": kinds, "actors": actors, "objectives": goals}),
+    )]);
+    let draw = osfr_tools::base_ui::execute_script("ObjectiveWindow.ObjectiveListPopulate", &[]).unwrap();
+    let (mut panel, mut listed, mut drawn) = (Vec::new(), Vec::new(), 0);
+    let mut read = |packets: &[Vec<u8>], panel: &mut Vec<i32>| {
+        for p in packets {
+            let id = || i32::from_le_bytes(p[3..7].try_into().unwrap());
+            match p.get(..3) {
+                Some([47, 0, 5]) => panel.clear(),
+                Some([47, 0, 1]) if !panel.contains(&id()) => panel.push(id()),
+                Some([45, 0, 1]) => listed.push(id()),
+                _ => drawn += usize::from(*p == draw),
+            }
+        }
+    };
+    read(&enter(&mut engine, 633, 1_000), &mut panel);
+    let mut now = 1_000;
+    for done in 1..8 {
+        let def = engine.fight_run().unwrap().definition().clone();
+        let guid = def.guid(def.roster.iter().position(|slot| slot.key == key(done)));
+        let at = [0.0, 0.0, 20.0 * done as f32 - 2.0];
+        now += 1_000;
+        read(&engine.tick(at, BRAWLER, now).unwrap().replies, &mut panel);
+        read(&engine.attack(guid, at, BRAWLER, 0, now + 100).unwrap().replies, &mut panel);
+        read(&engine.tick(at, BRAWLER, now + 200).unwrap().replies, &mut panel);
+        let shown: Vec<i32> = if done < 6 { (101..=101 + done).collect() } else { (107..=101 + done).collect() };
+        assert_eq!(panel, shown, "after goal {done}");
+    }
+    assert_eq!(listed, (101..=108).collect::<Vec<_>>(), "the card's list");
+    assert_eq!(drawn, 1, "the panel is drawn again once");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
 /// A26 (native, 2026-11-13): the Bixie Hive's first guards stood 32-34 m from the arrival,
 /// inside the 40 m chase limit, and charged the player before they could act. In a dungeon (an
 /// unpaced fight) an enemy standing there from the start waits until the player comes within
@@ -1069,4 +1114,27 @@ fn a_saved_run_resumes_where_it_stopped() {
     ));
     assert!(Run::restore(&other, &saved, 0).is_none());
     assert!(Run::restore(&battle, &Saved::default(), 0).is_none());
+}
+
+/// An enemy's delay is the arena's; a friend's waits in the script, and then it is gone for good.
+#[test]
+fn a_friend_that_leaves_with_a_delay_goes_when_it_is_over() {
+    let mut kinds = kinds();
+    kinds["friend"] = json!({"definition_id": 7011, "name": "Friend", "name_id": 1, "model_id": 3, "side": "ally", "rank": "object"});
+    let story = parse(&fight(637, json!({
+        "kinds": kinds,
+        "actors": {"foe": {"definition": "grunt", "at": [9, 0, 0]}, "friend": {"definition": "friend", "at": [3, 0, 0]}},
+        "objectives": [{"id": "foes", "kind": "defeat", "target": {"actor": "foe"}, "primary": true}],
+        "script": [{"id": "bye", "when": {"fight_started": {"after_ms": 1000}}, "once": true, "do": [
+            {"on": "actor:friend", "leave": {"ms": 600}}, {"on": "actor:foe", "leave": {"ms": 600}}]}]
+    })));
+    let mut run = Replay::start(&story, 1);
+    let left = |guid, ms| DirectorAct::Actor { guid, act: Act::Leave(ms) };
+    let (foe, friend) = (run.guid("foe"), run.guid("friend"));
+    let acts = run.step(1_000);
+    assert!(acts.contains(&left(foe, 600)) && !acts.iter().any(|act| matches!(act, DirectorAct::Actor { guid, .. } if *guid == friend)), "{acts:?}");
+    assert!(run.living("actor:friend").contains(&friend), "it still stands there");
+    assert!(run.step(500).is_empty());
+    assert_eq!(run.step(100), [left(friend, 0)]);
+    assert!(run.living("actor:friend").is_empty());
 }

@@ -56,6 +56,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) W110: DISABLED: No regional tutorial giver 9000000226; guards and four tutorial Gloamlings are not field_enemies targets. Existing opening engine is separate and preserved."
+        },
+        {
+          "kind": "client",
+          "evidence": "Checked for 1.0 on 2026-12-27: stays off. The texts around its title, Global.Text 4419550 and 4419552-4419553, all read 'If you see this, please tell Erik to fill the text box.': the client has a title and no quest text, so the card would show a developer's note."
         }
       ],
       "description_string_id": 4419552,
@@ -120,6 +124,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) W110: DISABLED: No regional tutorial giver; ultimate-use/potion steps have no split objective kind; exact tough/more Gloam field targets absent."
+        },
+        {
+          "kind": "client",
+          "evidence": "Checked for 1.0 on 2026-12-27: stays off. The texts around its title, Global.Text 4419554 and 4419556-4419557, all read 'If you see this, please tell Erik to fill the text box.': the client has a title and no quest text, so the card would show a developer's note."
         }
       ],
       "description_string_id": 4419556,
@@ -188,6 +196,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) W110: DISABLED: Darkthorne regional placement is poi_anchor; journal interaction/close have no split kind; no catalogue Hero's Journal item. Separate opening works."
+        },
+        {
+          "kind": "client",
+          "evidence": "Checked for 1.0 on 2026-12-27: stays off. Title 4419559 is already played by every new character as opening stage 910001 (data/release/opening.json, same title id). A second copy in the open world would give the same quest twice."
         }
       ],
       "description_string_id": 4419560,
@@ -264,6 +276,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) W110: DISABLED: Regional giver 9000000068 absent; three Gloam defenders are not defined in field_enemies; prerequisite blocked. Separate opening works."
+        },
+        {
+          "kind": "client",
+          "evidence": "Checked for 1.0 on 2026-12-27: stays off. Title 4419563 is already played by every new character as opening stage 910002 (data/release/opening.json, same title id). A second copy in the open world would give the same quest twice."
         }
       ],
       "description_string_id": 4419564,
@@ -332,6 +348,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) W110: DISABLED: Well/fill and three ordered fire interactions have no split interaction kind; prerequisite blocked. Do not replace fire extinguishing with talking."
+        },
+        {
+          "kind": "client",
+          "evidence": "Checked for 1.0 on 2026-12-27: stays off. Title 4420042 is already played by every new character as opening stage 910003 (data/release/opening.json, same title id). A second copy in the open world would give the same quest twice."
         }
       ],
       "description_string_id": 4420043,
@@ -469,6 +489,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) 49/1 offer line (ShowQuestStartScreen 0x00a94be0 formats it as QuestNpcIntroTextMessage; 0 shows the client's default 'Can you help me?' 8125): (R) the client's string block [intro, title, description, end] around title 4420053, as the nearest quests with a known intro (lab/reports/locale-id-to-text.json)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Checked for 1.0 on 2026-12-27: stays off. Title 4420053 'Farming 101' is played in the opening as the cooking part of stage 910004; the same title must not be offered twice."
         }
       ],
       "description_string_id": 4420054,
@@ -571,6 +595,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) W110: DISABLED: Prerequisite 3000006 blocked; smelting is one-time opening-stage-gated. Event counts one recipe completion, not five bars."
+        },
+        {
+          "kind": "client",
+          "evidence": "Checked for 1.0 on 2026-12-27: stays off. Title 4420058 is already played by every new character as opening stage 910005 (data/release/opening.json, same title id). A second copy in the open world would give the same quest twice."
         }
       ],
       "description_string_id": 4420059,
@@ -675,6 +703,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) W110: DISABLED: Predecessor Gear Up blocked; forging is one-time opening-stage-gated, not started by regional quest acceptance."
+        },
+        {
+          "kind": "client",
+          "evidence": "Checked for 1.0 on 2026-12-27: stays off. Title 4420066 is already played by every new character as opening stage 910006 (data/release/opening.json, same title id). A second copy in the open world would give the same quest twice."
         }
       ],
       "description_string_id": 4420067,
@@ -1005,6 +1037,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) W110: DISABLED: Three ordered artifact interactions have no split interaction objective; predecessor blocked. Opening artifact actions are not TalkToNpc events."
+        },
+        {
+          "kind": "client",
+          "evidence": "Checked for 1.0 on 2026-12-27: stays off. Title 4420098 is already played by every new character as opening stage 910010 (data/release/opening.json, same title id). A second copy in the open world would give the same quest twice."
         }
       ],
       "description_string_id": 4420099,
@@ -1069,6 +1105,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) W110: DISABLED: Mac has no field_enemies definition; opening Mac is a separate stage; predecessor blocked."
+        },
+        {
+          "kind": "client",
+          "evidence": "Checked for 1.0 on 2026-12-27: stays off. Title 4420106 is already played by every new character as opening stage 910011 (data/release/opening.json, same title id). A second copy in the open world would give the same quest twice."
         }
       ],
       "description_string_id": 4420107,
@@ -1149,6 +1189,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) W110: DISABLED: Regional Queen 9500000519 does not spawn; no recovered Palace entry geometry; predecessor blocked. Talk objective is a partial plan only."
+        },
+        {
+          "kind": "client",
+          "evidence": "Checked for 1.0 on 2026-12-27: stays off. Title 4420114 is already played by every new character as opening stage 910012 (data/release/opening.json, same title id). A second copy in the open world would give the same quest twice."
         }
       ],
       "description_string_id": 4420115,
@@ -1247,6 +1291,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) W110: DISABLED: Second cooking requires repeatable station entry; existing station refuses after opening recipe objective. Do not count first stew as second helping."
+        },
+        {
+          "kind": "client",
+          "evidence": "Checked for 1.0 on 2026-12-27: stays off. Title 5100479 is already played by every new character as opening stage 910013 (data/release/opening.json, same title id). A second copy in the open world would give the same quest twice."
         }
       ],
       "description_string_id": 5100480,
@@ -1460,6 +1508,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) W110: DISABLED: Another hammer requires repeatable forging; opening anvil refuses after its one-time objective."
+        },
+        {
+          "kind": "client",
+          "evidence": "Checked for 1.0 on 2026-12-27: stays off. Title 5100487 is already played by every new character as opening stage 910015 (data/release/opening.json, same title id). A second copy in the open world would give the same quest twice."
         }
       ],
       "description_string_id": 5100488,
@@ -1593,9 +1645,32 @@
     {
       "id": 3000019,
       "title_string_id": 5101946,
-      "giver_npc_id": 9000000509,
-      "prerequisite_quest_ids": [],
-      "objectives": [],
+      "intro_text_string_id": 5101947,
+      "description_string_id": 5101947,
+      "end_text_string_id": 5101949,
+      "giver_npc_id": 9000000165,
+      "prerequisite_quest_ids": [
+        3000010
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 5101948,
+          "model_id": 1414010,
+          "count": 5,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101948 'Defeat Gloamlings'."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The journal shows no number; five, as in the Seaside Gloam quest 3958734."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 5,
@@ -1628,32 +1703,22 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) giver name is unresolved or ambiguous; see npcs_unresolved.json for the explicit reference and reason"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
         },
         {
           "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
         },
         {
+          "kind": "client",
+          "evidence": "Global.Text 5101946 title, 5101947 'Help clear out some of the Gloamlings that snuck through Darkthorne's portal to Farnum Farmstead.', 5101949 'Thanks for your help! Those little creatures were becoming a nuisance!'."
+        },
+        {
           "kind": "reconstructed",
-          "evidence": "(R) W110: DISABLED: Giver 9000000509 absent; exact portal Gloamling population/count unresolved; no matching field_enemies target."
+          "evidence": "(R) Pappy Farnum gives it after One More Gloam: no source names a giver, and he asks for the farm's other Gloam work. 5101945 beside the title is a battle cry about robgoblins, so the offer shows the description."
         }
       ],
-      "description_string_id": 5101947,
-      "intro_text_string_id": 5101945,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3000020,
@@ -2027,6 +2092,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) W110: DISABLED: Retired Sacred Glade tutorial: giver absent; robgoblin/Wilbur escort and job unlock unavailable through split schema."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Checked for 1.0 on 2026-12-27: stays off. A quest of the old Sacred Glade tutorial, which the opening at the Farnum farm replaced. Its giver has no row in npcs/, and the wiki marks that tutorial as no longer in the game."
         }
       ],
       "description_string_id": 45852,
@@ -2362,21 +2431,51 @@
     {
       "id": 3000026,
       "title_string_id": 391030,
+      "intro_text_string_id": 391029,
+      "description_string_id": 391031,
+      "end_text_string_id": 390257,
       "giver_npc_id": 9000000104,
       "prerequisite_quest_ids": [],
       "objectives": [
         {
-          "kind": "talk_to_npc",
+          "kind": "visit_position",
           "id": 1,
-          "npc_id": 9500000519,
+          "text_string_id": 390297,
+          "zone_id": 0,
+          "position": [
+            -1223.0,
+            2.767,
+            301.7
+          ],
+          "radius": 30.0,
           "source": [
             {
-              "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Adventurer.md:114; see exact objective wording in the chain table."
-            },
+              "kind": "reconstructed",
+              "evidence": "(R) The same step as in Sal's Suggestion (3000025), with its evidence: Global.Text 390297."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 390299,
+          "npc_id": 9500003915,
+          "source": [
             {
               "kind": "reconstructed",
-              "evidence": "(R) W110: objective ordinal, numeric content-key binding and ordered server event policy; not a recovered retail objective table."
+              "evidence": "(R) The same step as in Sal's Suggestion (3000025), with its evidence: Global.Text 390299."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 391023,
+          "npc_id": 9500000520,
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The same step as in Sal's Suggestion (3000025), with its evidence: Global.Text 391023."
             }
           ]
         }
@@ -2384,7 +2483,18 @@
       "rewards": [
         {
           "coins": 5,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 3992,
+              "count": 5,
+              "source": [
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Its siblings' reward: Sal's Suggestion, Sharing Your Talents and Local Hero pay 5 Queen's Firecrackers and 5 coins."
+                }
+              ]
+            }
+          ],
           "job_xp": {},
           "source": [
             {
@@ -2424,17 +2534,19 @@
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) W110: DISABLED: Giver 9000000346 absent; Henry alias not proven to be Henry Farnum. Regional Queen does not spawn."
+          "kind": "client",
+          "evidence": "Global.Text 391029 offer, 391030 title, 391031 'Henry Farnum has seen something special in you, and recommends that you offer your services to Queen Valerian.'"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1195 (owner 2026-11-09: finish the quests in quest-line order): stays disabled. Henry Farnum is in no npcs file or spawn (only Cleetus, Mae and Pappy Farnum are placed), so the quest has no giver yet."
+          "evidence": "(R) Henry 9000000104 at Farnum's Farm is Henry Farnum: he already greets with 391041 'I'm just a humble farmer...', this quest's own line. He offers it after Unmasking the Bandits, which he keeps."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The palace has no interior yet, so the steps end at Quills with the family's end line 390257, as in Sal's Suggestion (3000025)."
         }
       ],
-      "description_string_id": 391031,
-      "intro_text_string_id": 391029,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3000027,

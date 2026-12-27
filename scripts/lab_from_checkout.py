@@ -101,10 +101,11 @@ def catalogue():
     items = {}
     for name in TABLES:
         table, whole = read(RELEASE / name), hashlib.sha256()
-        for ident, (original, pc) in table.get("pc_name_ids", {}).items():
-            data = items.get(int(ident), ({}, b""))[1]
-            if data[4:8] == struct.pack("<i", original):
-                items[int(ident)] = items[int(ident)][0], data[:4] + struct.pack("<i", pc) + data[8:]
+        for at, key in (4, "pc_name_ids"), (8, "pc_description_ids"), (12, "pc_image_ids"):
+            for ident, (original, pc) in table.get(key, {}).items():
+                data = items.get(int(ident), ({}, b""))[1]
+                if data[at:at + 4] == struct.pack("<i", original):
+                    items[int(ident)] = items[int(ident)][0], data[:at] + struct.pack("<i", pc) + data[at + 4:]
         for row in table["rows"]:
             v, data = row[1], wire(row)
             whole.update(data)

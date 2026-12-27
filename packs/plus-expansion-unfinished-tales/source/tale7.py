@@ -217,12 +217,15 @@ half = {"definition_id": foe(34), "name": "The Other Half", "name_id": label("Th
 ALIVE = {"tag_alive": {"tag": "actor:boss", "min": 1}}
 
 
-def doubt(name, phase, queen, princess):
-    """He makes them doubt, and nothing can hurt him until first one and then the other has said what was never said."""
+def doubt(name, phase, queen, princess, pause):
+    """He makes them doubt, and nothing can hurt him until first one and then the other has said what was never said.
+    When nobody clicks, Darkthorne answers `pause` ms after the seed, so that Valerian can finish. That waits for a
+    signal and in a phase of its own (`slow`): once he's down or doubts again, the answer isn't said anymore."""
     together = [{"phase": {"n": 0}}, {**DARK, **say(princess)}, {**SEED, "effect": {"id": 5386}, "wait_ms": 700},
                 {**BOSS, "set": {"invulnerable": False}}, {**BOSS, "status": {"id": "stun", "to": "self", "ms": 6000}},
                 say("The seed answers them! Now!", "notice_green")]
-    signal, late = f"doubt_{name}", f"late_{name}"
+    _, answer, *seed = together
+    signal, late, last, slow = f"doubt_{name}", f"late_{name}", f"answer_{name}", phase + 4
     return [
         {"id": signal, "when": {"signal": {"name": signal}}, "do": [
             {**BOSS, "set": {"invulnerable": True}}, {"phase": {"n": phase}},
@@ -231,7 +234,9 @@ def doubt(name, phase, queen, princess):
         {"id": f"queen_{name}", "when": {"talked": {"tag": "actor:valerian"}}, "if": [{"phase": phase}, ALIVE], "do": [
             {"phase": {"n": phase + 1}}, {**VAL, **say(queen)}, say("Now Darkthorne!", "notice_yellow")]},
         {"id": f"princess_{name}", "when": {"talked": {"tag": "actor:darkthorne"}}, "if": [{"phase": phase + 1}, ALIVE], "do": together},
-        {"id": f"slow_{name}", "when": {"signal": {"name": late}}, "if": [{"phase": phase}, ALIVE], "do": [{**VAL, **say(queen)}, *together]},
+        {"id": f"slow_{name}", "when": {"signal": {"name": late}}, "if": [{"phase": phase}, ALIVE], "do": [
+            {**VAL, **say(queen)}, {"phase": {"n": slow}}, *seed, {"signal": {"name": last}, "wait_ms": pause}]},
+        {"id": last, "when": {"signal": {"name": last}}, "if": [{"phase": slow}, ALIVE], "do": [answer]},
         {"id": f"half_{name}", "when": {"signal": {"name": late}}, "if": [{"phase": phase + 1}, ALIVE], "do": together}]
 
 
@@ -253,8 +258,8 @@ meeting = fight(
       "target": {"pickup": "seed", "actor": "seed"}, "count": 1, "primary": True}],
     [{"id": "met", "when": {"fight_started": {"after_ms": 3500}}, "once": True, "do": [
         {**VAL, **say("Lavender! Behind you!")}, {**DARK, **say("Hello to you, too!"), "wait_ms": 2500}]},
-     *doubt("one", 1, "I kept your room. I should've asked you. I only asked HIM.", "I wrote every birthday. I should've come and knocked."),
-     *doubt("two", 3, "I'm sorry, Lavender. I'll say it every day.", "I heard you the first time. I'm sorry, too!"),
+     *doubt("one", 1, "I kept your room. I should've asked you. I only asked HIM.", "I wrote every birthday. I should've come and knocked.", 3300),
+     *doubt("two", 3, "I'm sorry, Lavender. I'll say it every day.", "I heard you the first time. I'm sorry, too!", 2400),
      {"id": "gone", "when": {"objective_done": {"id": "boss"}}, "once": True, "do": [
          {**DARK, **say("He's only a shadow. The rest of him stays behind my seal.")},
          {**say("The Other Half is coming up! Click it!", "notice_green"), "wait_ms": 1500}]},

@@ -16,20 +16,27 @@ impl Session {
         let me = self.character_guid;
         // L081: only an admin's wheel carries the GM entry, and only an admin's choice acts.
         let admin = self.gateway.role() == AccountRole::Admin;
+        let foe = self.gateway.duel_foe();
         let replies = if inner == [149, 0, 2] {
             self.radial.stop_inspect(inner).map(|()| Vec::new())
         } else if inner.starts_with(&[26, 0, 19, 0]) {
             // W163: Trade is offered only where an invite would be admitted right now.
             let trades = &world.trades;
             self.radial
-                .select_menu(&world.players, self.id, inner, |guid| MenuOffer {
-                    inspect: looks.contains_key(&guid),
-                    trade: trades.can_invite(&world.players, &world.social, me, guid),
-                    gm: admin,
-                    // PB2: only a player the 40/1 path can name (an identity row).
-                    group: world.identities.contains_key(&guid)
-                        && world.social.can_group_invite(me, guid),
-                    duel: world.duels.questions.tuning.is_some(),
+                .select_menu(&world.players, self.id, inner, |guid| {
+                    // In a duel a click on the opponent opens nothing over the fight.
+                    if foe == Some(guid) {
+                        return MenuOffer::default();
+                    }
+                    MenuOffer {
+                        inspect: looks.contains_key(&guid),
+                        trade: trades.can_invite(&world.players, &world.social, me, guid),
+                        gm: admin,
+                        // PB2: only a player the 40/1 path can name (an identity row).
+                        group: world.identities.contains_key(&guid)
+                            && world.social.can_group_invite(me, guid),
+                        duel: world.duels.questions.tuning.is_some(),
+                    }
                 })
         } else {
             match self

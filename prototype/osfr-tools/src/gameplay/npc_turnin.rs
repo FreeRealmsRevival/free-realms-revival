@@ -1,6 +1,7 @@
 //! Saved turn-in replay: a pending 49/13 end screen is re-sent only in a batch that also
 //! carries its opener's 35/2 AddNpc, on both the per-session and shared-field view paths.
 use super::*;
+use crate::rewards::{ItemGrant, RewardBundleRow};
 
 impl Gameplay {
     /// Reopen a saved pending turn-in only in a batch that also sends its speaker's 35/2
@@ -28,8 +29,28 @@ impl Gameplay {
         }) else {
             return Ok(());
         };
-        packets.push(engine.quest_end_packet(quest_id, runtime_actor)?);
+        packets.push(engine.quest_end_packet_with(quest_id, runtime_actor, self.quest_item_rows(quest_id))?);
         Ok(())
+    }
+
+    /// The item entries of a quest's offer card and end screen for this wearer.
+    pub(super) fn quest_item_rows(&self, quest_id: u32) -> Vec<RewardBundleRow> {
+        self.npc_quests.as_ref().map_or_else(Vec::new, |engine| self.item_rows(engine.announced_items(quest_id)))
+    }
+
+    /// One entry for each item this player will get: the other gender's piece is not paid, so it is
+    /// not shown, and an item the catalogue does not have can't be drawn. A promised item has no
+    /// instance yet, so its trailing word is 0 (R).
+    pub(super) fn item_rows(&self, items: &[ItemGrant]) -> Vec<RewardBundleRow> {
+        (items.iter())
+            .filter(|item| self.inventory.reward_fits_gender(item.definition_id, self.gender))
+            .filter_map(|item| {
+                let look = self.inventory.presentation(item.definition_id).ok()?;
+                let count = i32::try_from(item.count).ok().filter(|count| *count > 0)?;
+                let look = [0, look.icon_tint, look.icon_id, look.name_id];
+                Some(RewardBundleRow::item(item.definition_id, count, look, Some(0)))
+            })
+            .collect()
     }
 
     /// Shared-field path: the same saved end screen, but a packet failure is logged for this

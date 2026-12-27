@@ -508,12 +508,12 @@ impl Denied {
             Self::TooFar => "Move closer to use that.".into(),
             // (R) T503 wording; the client has no reader for this refusal.
             Self::NotNeeded => "You don't need that right now.".into(),
-            // Client text 705975744.
-            Self::NoJob(Gather::Mining) => {
-                "You need to be a Miner to use that. Visit Sorin in Snowhill to become a Miner!"
-                    .into()
+            // Client text 705975744 for the Miner; the Chef's follows it (R).
+            Self::NoJob(g) => {
+                let verb = if g == Gather::Mining { "use" } else { "gather" };
+                let learn = crate::activity_portal::where_to_learn(g.job()).unwrap_or_default();
+                format!("You need to be a {} to {verb} that. {learn}", g.word()).trim_end().into()
             }
-            Self::NoJob(g) => format!("You need to be a {} to gather that.", g.word()),
         }
     }
 }

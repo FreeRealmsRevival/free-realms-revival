@@ -2575,10 +2575,23 @@
               "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
             }
           ]
+        },
+        {
+          "quest_id": 3000026,
+          "title": "Farnum's Free Advice",
+          "title_string_id": 391030,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391030-391031: 'Henry Farnum has seen something special in you'."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
-        3957607
+        3957607,
+        3000026
       ],
       "quests_given_text": [
         "Farnum's Free Advice (wiki: Henry Farnum gives it; client 409884327 and 2346967042 \"Henry Farnum has seen something special in you, and recommends that you offer your services to Queen Valerian\", both †). Soccer Star: Sidekicks Steal (steal the hooligans' soccer balls from Highroad Hijinx, 2068833246). A hooligan-trouble quest started by a Sanctuary guard: \"Henry at Farnum Farmstead has been complaining about a problem with some local Hooligans\" (1379065920), \"Commander Kiggle wants you to help Henry out with his his Hooligan trouble.\" (757525356), \"Visit Farnum Farmstead and help out Henry with his Hooligan problem.\" (57420792), \"Talk to Henry\" (1175135747); title not found. A prank errand (likely his): \"Go into the hooligan camp in Highroad Hijinx and sneak up on their leader Cal's tent and turn on his radio.\" (925272355; candidate title \"Cal's Tent\", ucdt 3099843788, by wording only). The crate-thief report goes to him (\"go tell Henry what you've found out about the chugawug thief!\" 737956380) and the Wompugg thread starts with him (below)."
@@ -5513,12 +5526,29 @@
               "evidence": "title_string_id corrected from raw locale hash 1802815127 to Global.Text id 4420082 (content_check text_raw_hash, 2026-10-15)"
             }
           ]
+        },
+        {
+          "quest_id": 3000019,
+          "title": "Portal Remnants",
+          "title_string_id": 5101946,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101946-5101947: Gloamlings at Farnum Farmstead."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The client names no giver; Pappy gives the farm's other Gloam quest."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
         3000005,
         3000010,
-        3000011
+        3000011,
+        3000019
       ],
       "quests_given_text": [
         "The Last Best Hope (turn-in; 3 coins, 3caQP-As968/00424), Saving Farnum's Farm (offer and turn-in; 4 coins, /00526), Farming 101 (offers it: \"Go talk to Mae Farnum\", /00526), One More Gloam (\"Before you leave to find the Queen, Pappy Farnum asked for your help defeating one last Gloam Creature\", 1632941585; the request 157225278 is a † match), Where's the Help? (sends the player to Bartle, 2810438267). Also the giver of the BBQ-invitation errand, title not found: \"Pappy Farnum wants to have some old friends over for a BBQ, but since their mailbox was stolen by hooligans ... Deliver the invitations personally.\" (660366901; objective \"Deliver the BBQ invitations to Pappy Farnum's guests.\" 3991845361). Receiver of food baskets (\"Deliver a food basket to Pappy Farnum.\" 1176729407; the Chef basket round names \"Pappy Farnum at Farnum's Farmstead\", 1273056963) and one of four guests a cook asks about for the Queen's party (984519267, 334490405). Objectives \"Talk to Pappy Farnum\" / \"Return to Pappy Farnum\" (456125280, 1048585713, 1517746564, 2427301939, 1705842179, 2441435923) and \"What has Pappy Farnum asked you to do? Well get to it.\" (2428241805) are unplaced. Video: an \"Active Quest!\" label naming Pappy follows an Adventurer 4 player through Snowhill and a beach (oGuD65aK9Yg/00092 to /00364); the quest title is not on screen."

@@ -1,7 +1,7 @@
 //! NPC quest glue: catalogue binding, breadcrumbs, eligibility and quest events for NPC interactions.
 #[path = "holiday_treats.rs"]
 mod holiday_treats;
-use super::npc::quest_offer_packet;
+use super::npc::quest_offer_packet_with;
 use super::*;
 use crate::quest_markers::{QuestMarker, encode_add_notifications, encode_remove_notifications, marker_for};
 
@@ -300,6 +300,16 @@ impl Gameplay {
         Ok(())
     }
 
+    /// What the journal shows as done: its stickers and its chapters. The chapters' rows are in
+    /// `startup/snapshot.json`, `hub_quests`: 57 of the original's 58, each with our quest of the
+    /// same chapter, place and text (R; only 2513, Hero's Journal, is proven). Left out is 2538,
+    /// The Way of the Wilds: ours can be skipped, and the page would then wait for it for ever.
+    pub(crate) fn finished_quests_packet(&self) -> Option<Vec<u8>> {
+        let stages = self.opening.iter().flat_map(|opening| &opening.state().stages);
+        let opening = stages.filter(|(_, progress)| progress.completed).map(|(id, _)| *id);
+        Some(self.npc_quests.as_ref()?.finished_quests_packet(opening))
+    }
+
     fn sync_quest_actors(&mut self) -> bool {
         self.npc_visibility.as_mut().is_some_and(|view| {
             view.sync_quest_actors(self.npc_quests.as_ref(), self.encounter.as_ref())
@@ -322,7 +332,7 @@ impl Gameplay {
                         .as_ref()
                         .ok_or_else(|| invalid("NPC quest engine is unavailable"))?;
                     out.replies.push(
-                        quest_offer_packet(engine, quest_id)
+                        quest_offer_packet_with(engine, quest_id, self.quest_item_rows(quest_id), None)
                             .map_err(|_| invalid("NPC quest offer could not be encoded"))?,
                     );
                     npc_event(serde_json::json!({
@@ -347,12 +357,15 @@ impl Gameplay {
                         .npc_quests
                         .as_ref()
                         .ok_or_else(|| invalid("NPC quest engine is unavailable"))?
-                        .quest_end_packet(quest_id, actor_id)?;
+                        .quest_end_packet_with(quest_id, actor_id, self.quest_item_rows(quest_id))?;
                     out.replies.push(packet);
                 }
                 crate::quest_engine::OutboundMessage::Quest(message) => {
                     if let Some(packet) = message.encode_exact() {
                         out.replies.push(packet);
+                    }
+                    if matches!(message, crate::quest_engine::QuestMessage::QuestComplete { .. }) {
+                        out.replies.extend(self.finished_quests_packet());
                     }
                     self.refresh_training_goal(&message, out)?;
                 }
@@ -399,7 +412,8 @@ impl Gameplay {
         }
         self.pet_earn_quest_event(&event);
         self.note_deed(&event);
-        let achievement_events = self.achievement_events_for(&event);
+        let mut achievement_events = self.achievement_events_for(&event);
+        achievement_events.extend(self.first_defeats(&event));
         if let Some(engine) = &mut self.npc_quests {
             // PB2: the one place credit is granted; a shared event also waits for the group.
             let result =

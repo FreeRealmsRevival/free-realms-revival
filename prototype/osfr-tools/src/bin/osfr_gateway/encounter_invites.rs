@@ -153,8 +153,8 @@ pub(super) fn prompt(
 
 /// The responder is this session, never the packet, and no reply field is a key (a real client's
 /// word B is its last battle instance). A reply with no live invite changes nothing; who accepts one
-/// whose inviter has left is told so, or asked again if the group is still inside. Every refused
-/// Accept says why, but for one that has run out or was withdrawn because of an ignore. Decline
+/// that has run out or whose inviter has left is told so, or asked again if the group is still inside.
+/// Every refused Accept says why, but for one that was withdrawn because of an ignore. Decline
 /// or an ignore consumes the invite. Accept enters the run only after the group, the inviter's
 /// live run and this player's Go gates are rechecked. The invite is not consumed here: the join's
 /// own membership install removes it (`World::commit_membership`), so it goes with the join or
@@ -171,7 +171,8 @@ fn answer(
     let Some(row) = membership.invites_mut().live(guid, now_ms).cloned() else {
         if let Some(row) = membership.invites_mut().take_called_off(guid, now_ms).filter(|_| reply.accept) {
             let inside = me.gateway.gameplay_mut().is_some_and(|game| game.ask_in(row.encounter));
-            tell(me, if inside { osfr_tools::gameplay::Gameplay::GROUP_INSIDE } else { INVITER_LEFT });
+            let line = if now_ms < row.deadline_ms { INVITER_LEFT } else { NOT_ANYMORE };
+            tell(me, if inside { osfr_tools::gameplay::Gameplay::GROUP_INSIDE } else { line });
         }
         return Ok(());
     };

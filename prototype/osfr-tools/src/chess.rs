@@ -1544,6 +1544,16 @@ impl ChessTable {
         self.accept_move(player_id, mv, false)
     }
 
+    /// The moves this player has made: the sides take turns, and white begins.
+    pub(crate) fn moves_by(&self, player_id: u64) -> u32 {
+        let plies = self.position.plies();
+        match self.side_for_player(player_id) {
+            Some(Side::White) => plies.div_ceil(2),
+            Some(Side::Black) => plies / 2,
+            None => 0,
+        }
+    }
+
     fn side_for_player(&self, player_id: u64) -> Option<Side> {
         if self.white.player_id == player_id {
             return Some(Side::White);

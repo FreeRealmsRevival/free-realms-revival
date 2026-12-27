@@ -21,15 +21,14 @@
 //! 49/2 `00a86400` (constructor), 49/14 `00a864c0` (constructor); 49/1 `QuestInfoPacket`
 //! `00c7bb60` -> `ReadFields` `00c7b7a0`; 49/13 `QuestEndPacket::ReadFields`
 //! `00c7b990`; both call the reward-bundle reader `008e7930`. 165/5 vendor sell
-//! `00c76dd0` (writer `00c75a70`). No field is added: the item display row is the known
-//! T318 gap (`definition_from_content` builds `reward.items` but no
-//! `RewardDisplay.rows`), so both screens keep the 69-byte empty-row base.
+//! `00c76dd0` (writer `00c75a70`). Both screens show the promised items: the inventory
+//! draws one Item entry for each (`Gameplay::item_rows`), behind the 61-byte bundle head.
 
 #[path = "support/npc_quest_chain.rs"]
 mod npc_quest_chain;
 
 use npc_quest_chain::{
-    BAG_SLOTS, FILLER_ITEM, Fixture as ContentFixture, accept, active_job, character_at_for, coins,
+    BAG_SLOTS, FILLER_ITEM, Fixture as ContentFixture, accept, active_job, bundle_items, character_at_for, coins,
     content_dir, dialogue_choice, end_screen_reward, fill_bag, finish_quest, has_family, interact,
     menu_option, npc_interact, npc_select, offer, pending_turnin, profile_xp, quest_end_reply,
     quest_reply, quest_status, read_json, release_end_screen, saved, select_job, send, talk,
@@ -462,7 +461,7 @@ fn the_turn_in_grants_two_of_the_item_once_and_the_save_keeps_them() {
 }
 
 #[test]
-fn the_offer_and_end_screens_keep_the_base_bundle_and_grant_nothing() {
+fn the_offer_and_end_screens_show_the_item_and_grant_nothing() {
     let fixture = Fixture::new();
     let mut game = fixture.game(A, None);
     let mut now = 2_000;
@@ -481,23 +480,18 @@ fn the_offer_and_end_screens_keep_the_base_bundle_and_grant_nothing() {
             .expect("the catalogue loads")
             .quest_reward_bundle(QUEST)
             .expect("the reward encodes");
-    // T318 gap: the item builds `reward.items` but no display row, so the body is the
-    // 69-byte base (row count 0 at bundle 61..65) with the coin and summed-XP words.
+    // The quest engine knows no pictures: its own body is the 69-byte base (row count 0 at
+    // bundle 61..65) with the coin and summed-XP words. The inventory adds the entries.
     assert_eq!(bundle.len(), 69);
     assert_eq!(u32::from_le_bytes(bundle[1..5].try_into().unwrap()), COINS);
     assert_eq!(u32::from_le_bytes(bundle[5..9].try_into().unwrap()), XP);
     assert_eq!(i32::from_le_bytes(bundle[61..65].try_into().unwrap()), 0);
     let decoded = decode_quest_offer_49_1(&offer).expect("the 49/1 decodes");
-    assert_eq!(
-        decoded.reward_bundle_body, bundle,
-        "the offer card's bundle"
-    );
-    // 49/13: actor, quest, end text and animation precede the bundle at 26.
-    assert_eq!(
-        end.get(26..26 + 69),
-        Some(bundle.as_slice()),
-        "the end screen"
-    );
+    let shown = decoded.reward_bundle_body;
+    assert_eq!(shown[..61], bundle[..61], "the offer card's bundle");
+    assert_eq!(bundle_items(&shown, 0), [(ITEM, COUNT as i32)], "the offer card's item");
+    // 49/13: actor, quest, end text and animation precede the bundle at 26, a float follows it.
+    assert_eq!(end[26..end.len() - 4], shown, "the end screen");
     assert_eq!(end_screen_reward(&end), (COINS, XP));
 
     turn_in(&mut game, A, now);

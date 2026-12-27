@@ -1898,7 +1898,7 @@
         "greeting_string_id": [
           {
             "kind": "client",
-            "evidence": "T378: en_us_data.dat Global.Text.140533, JenkinsLookup2 hash 317487775, line 8407; Carlos's own closing line of 'Brawler: Bringing Back Brazenfist'. It replaces 9800, whose lesson, gear, potions and 'talk to me again' the server does not give. notes/Build Guides/Content/Jobs/Brawler.md line 90."
+            "evidence": "T378: en_us_data.dat Global.Text.140533, JenkinsLookup2 hash 317487775, line 8407; Carlos's own closing line of 'Brawler: Bringing Back Brazenfist' (data/content/quests/brawler.json quest 3030004). It replaces 9800, whose lesson, gear, potions and 'talk to me again' the server does not give. notes/Build Guides/Content/Jobs/Brawler.md line 90."
           },
           {
             "kind": "reconstructed",
@@ -3357,11 +3357,24 @@
               "evidence": "title_string_id corrected from raw locale hash 29593774 to Global.Text id 100543 (content_check text_raw_hash, 2026-10-15)"
             }
           ]
+        },
+        {
+          "quest_id": 2587,
+          "title": "Spreading the Cheer",
+          "title_string_id": 5101187,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101186 to 5101196; the journal's sticker page names quest 2587 (data/content/startup/snapshot.json)."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
         3050008,
-        3050009
+        3050009,
+        2587
       ],
       "quests_given_text": [
         "Chef: Package Recovery! (recover her packages from robgoblins; the delivery is for Simone, 3465204697), Chef: Queensfields (sends the player to Honey, 3180537411; the wiki gives Jonelle this quest). Postman text: \"As a Postman help Jonelle deliver packages in Cobblestone Village.\" (3770658307); \"As a Postman help Jonelle deliver care packages to the people of Cobblestone Village.\" (4102638192); \"Ever since you freed Cobblestone Village the care packages have been flowing in like crazy.\" (2385826955) (titles not found; see #Quest index). A warpstone-test hook: \"Jonelle is scared to use warpstones and wonders if you could try it out for her.\" (2265639688, 3753501674; objective 1574399668)."
@@ -8087,11 +8100,18 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:838; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2082 (ModelId=4508, ModelFileName=fairy_f_merchant_brawler_african_raven.agr, NameId=5102196)."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The client names Roosey (Global.Text 5102196) and has no line of Roosey's own."
+          }
         ]
       },
       "heading": -1.379954,
       "model_id": 4508,
-      "model_file_name": "fairy_f_merchant_brawler_african_raven.agr"
+      "model_file_name": "fairy_f_merchant_brawler_african_raven.agr",
+      "greeting_reason": "The client names Roosey (Global.Text 5102196) and has no line of Roosey's own."
     },
     {
       "npc_id": 9000000189,

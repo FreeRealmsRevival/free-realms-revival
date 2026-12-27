@@ -24,7 +24,7 @@
 //! with the same origin can, and even then the lead confirms it.
 
 #[allow(unused_imports)]
-use osfr_tools::farm;
+use osfr_tools::{coin_plant, farm};
 #[path = "../src/restoration/piece_030.rs"]
 #[allow(dead_code)]
 mod piece_030;

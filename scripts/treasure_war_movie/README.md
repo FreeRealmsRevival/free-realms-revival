@@ -19,6 +19,9 @@ committed here.
 
 ## Status
 
-Compiled and decompiled back; not yet run in a client. Until it has been, and until it ships in a
-fill pack, `data/content/treasure_war.json` keeps `"open": false` and the Games window row stays
-greyed.
+Players have it: the launcher's fill pack v5 (`launcher/src/fill.rs`, `launcher/assets/fill-rows.txt`)
+holds this movie, 10,305 bytes, and its load list `game_treasurewar.lst`. A changed movie needs a new
+fill pack and new rows, so the client's copy and this script stay the same.
+
+Not yet run in a client. Until it has been, `data/content/treasure_war.json` keeps `"open": false` and
+the Games window row stays greyed.

@@ -3,10 +3,6 @@
 use super::movie::{Movie, elapsed_if_due};
 use super::*;
 
-fn missing_job_alert() -> Vec<u8> {
-    crate::activity_portal::join_error(crate::activity_portal::MISSING_JOB_TEXT)
-}
-
 /// Encode recipes against the new ingredient stacks. Commit neither bag nor book
 /// until every grant fits and every recipe can be sent.
 pub(super) fn give_quest_supplies(
@@ -661,8 +657,8 @@ impl Gameplay {
     }
 
     /// One job rule for both doors, the station and the Games window: a recipe of another job
-    /// switches into it, and a job the player lacks gets the client's own alert. True when the
-    /// craft started.
+    /// switches into it, and a job the player lacks gets `missing_job`. True when
+    /// the craft started.
     pub(super) fn start_recipe(
         &mut self,
         recipe_id: i32,
@@ -677,7 +673,7 @@ impl Gameplay {
                 if profiles.state().unlocked.contains(&job) {
                     return self.start_recipe_in_job(job, recipe_id, anywhere, character, now_ms, out);
                 }
-                out.replies.push(missing_job_alert());
+                out.replies.extend(crate::activity_portal::missing_job(job));
                 Ok(false)
             }
             _ => self.begin_recipe(recipe_id, anywhere, character, now_ms, out),
@@ -732,16 +728,16 @@ impl Gameplay {
         }
         // A job the player lacks has nothing to list. Any other opens; the start switches into it.
         let job = station.job;
-        let reply = if profiles.state().unlocked.contains(&job.profile_id()) {
-            crate::recipe_book::open_window(
-                job,
-                character.zone_id,
-                character.position,
-                std::slice::from_ref(&station),
-            )
-        } else {
-            missing_job_alert()
-        };
+        if !profiles.state().unlocked.contains(&job.profile_id()) {
+            let replies = crate::activity_portal::missing_job(job.profile_id());
+            return Ok(Some(Outcome { replies, ..Outcome::default() }));
+        }
+        let reply = crate::recipe_book::open_window(
+            job,
+            character.zone_id,
+            character.position,
+            std::slice::from_ref(&station),
+        );
         let mut out = Outcome::default();
         // Only the successful ShowRecipeWindow reply, never a range or job refusal.
         // Send each Add first: 00c8d170 inserts the row and raises RecipeLearned.

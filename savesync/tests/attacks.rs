@@ -407,6 +407,31 @@ fn an_account_made_in_the_gap_never_costs_the_arriving_world() {
     assert_eq!(phone.backups().unwrap().len(), 1);
 }
 
+/// The copies of a world (`osfr_tools::playing`) hold its locks shared. One of them is enough, whichever it is, and so
+/// is each of its locks.
+#[test]
+fn one_copy_of_a_world_that_still_runs_refuses_a_move() {
+    let scratch = Scratch::new();
+    let (pc, phone) = pc_and_phone(&scratch);
+    let root = scratch.join("phone");
+    let refused = || {
+        assert!(matches!(phone.snapshot(), Err(Error::Running)));
+        assert!(matches!(phone.import(&snapshot(&pc), Replace::IfNewer), Err(Error::Running)));
+    };
+    let copy = || osfr_tools::save_lease::take_with_copies(&root.join("state/character.json")).unwrap();
+    let (first, second) = (copy(), copy());
+    refused();
+    drop(first);
+    refused();
+    drop(second);
+    for name in ["state.lock", "state/characters/.osfr-gateway.lock", "state/character.json.gateway.lock"] {
+        let lock = File::open(root.join(name)).unwrap();
+        lock.try_lock_shared().unwrap();
+        refused();
+    }
+    phone.import(&snapshot(&pc), Replace::IfNewer).unwrap();
+}
+
 /// As after a command with `sudo`: the gateway starts with such a lock too.
 #[cfg(unix)]
 #[test]

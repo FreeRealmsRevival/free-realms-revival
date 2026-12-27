@@ -174,6 +174,14 @@ pub(crate) fn actor_say(speaker: u64, string_id: i32, hud_colour: Option<i32>) -
     packet
 }
 
+/// The same line said to someone: the first trailing id is the actor whose name fills the
+/// line's `[*target*]` (`00b14a48`). Without one the client shows the bare placeholder.
+pub(crate) fn actor_say_to(speaker: u64, target: u64, string_id: i32, hud_colour: Option<i32>) -> Vec<u8> {
+    let mut packet = actor_say(speaker, string_id, hud_colour);
+    packet[23..31].copy_from_slice(&target.to_le_bytes());
+    packet
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

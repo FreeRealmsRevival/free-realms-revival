@@ -24,9 +24,9 @@ mod quest_battle;
 
 use npc_quest_chain::{
     CHARACTER, Fixture, accept, active_job, assert_no_offer, assert_packet_changes_nothing,
-    character_at_for, coins, content_dir, content_position, counts, finish_quest, has_family,
+    bundle_items, character_at_for, coins, content_dir, content_position, counts, finish_quest, has_family,
     kill_shared_target, npc_interact, objective_update, offer, pending_offer, pending_turnin,
-    profile_xp, quest_end_reply, quest_reply, quest_status, read_json, release_end_screen, saved,
+    profile_xp, promised_items, quest_end_reply, quest_reply, quest_status, read_json, release_end_screen, saved,
     select_job, send, talk,
 };
 use osfr_tools::{
@@ -171,11 +171,7 @@ fn open_end_screen(game: &mut Gameplay, at: &CharacterState, now: u64) -> Vec<u8
 /// 49/13: actor 6..14, quest 14..18, end text 18..22, bundle success 26, coins
 /// 27..31, displayed XP 31..35 (client reader `0x00c7b990`, `008e7930`).
 fn assert_end_reward(packet: &[u8], coins: u32, xp: u32) {
-    assert_eq!(
-        packet.len(),
-        99,
-        "the empty-display reward bundle is 99 bytes"
-    );
+    assert_eq!(bundle_items(&packet[26..], 4), promised_items(QUEST), "the items in the window");
     assert_eq!(
         u64::from_le_bytes(packet[6..14].try_into().unwrap()),
         GEOFFREY,

@@ -25,7 +25,7 @@
 mod npc_quest_chain;
 
 use npc_quest_chain::{
-    Fixture, accept, assert_packet_changes_nothing, character_at_for, coins, content_dir,
+    Fixture, accept, assert_packet_changes_nothing, bundle_items, character_at_for, coins, content_dir,
     end_screen_reward, finish_quest, offer, pending_turnin, profile_xp, quest_end_reply,
     release_end_screen, seed_active_profile, seed_quest, talk_step,
 };
@@ -64,6 +64,7 @@ const EMPTY_REWARD_STARS: i32 = 300;
 /// Queen's Firecrackers.
 const SECOND_GIVER: u64 = 9_000_000_444;
 const SECOND_REWARD_QUEST: u32 = 3_000_024;
+const FIRECRACKERS: i32 = 3_992;
 
 fn character_at(guid: u64, npc_id: u64) -> CharacterState {
     let content = content_dir();
@@ -433,12 +434,9 @@ fn two_players_see_their_own_offer_reward() {
         first_body,
         engine(318_101).quest_reward_bundle(REWARD_QUEST).unwrap()
     );
-    assert_eq!(
-        second_body,
-        engine(318_102)
-            .quest_reward_bundle(SECOND_REWARD_QUEST)
-            .unwrap()
-    );
+    let second = engine(318_102).quest_reward_bundle(SECOND_REWARD_QUEST).unwrap();
+    assert_eq!(second_body[..61], second[..61]);
+    assert_eq!(bundle_items(&second_body, 0), [(FIRECRACKERS, 5)], "the card shows the five firecrackers");
     assert_eq!(
         i32::from_le_bytes(first_body[1..5].try_into().unwrap()),
         5,

@@ -97,8 +97,9 @@ impl Gameplay {
     }
 
     /// Grant and equip a job's starter outfit from the content's starter table.
-    /// With `reuse_owned`, a piece the player already owns is equipped instead
-    /// of granting a duplicate. (R) Pieces the catalogue lacks are skipped.
+    /// With `reuse_owned`, only the empty slots are filled (`fillable_slot`), and a piece the
+    /// player already owns is equipped instead of granting a duplicate. (R) Pieces the catalogue
+    /// lacks are skipped.
     /// Inventory quest events are emitted once for the whole call.
     pub(super) fn give_starter_outfit(
         &mut self,
@@ -145,7 +146,15 @@ impl Gameplay {
             }
             return Ok(());
         }
+        // Taken before the first piece goes on: of two pieces for one slot the last still wins.
+        let worn: Vec<i32> = (items.iter())
+            .filter_map(|&definition| self.inventory.definition_slot(definition))
+            .filter(|&slot| reuse_owned && !self.inventory.fillable_slot(job, slot))
+            .collect();
         for definition in items {
+            if self.inventory.definition_slot(definition).is_some_and(|slot| worn.contains(&slot)) {
+                continue;
+            }
             // The inherited Chef defaults include the same hat that
             // this local story awards at Cooking101 turn-in. Defer only
             // that cosmetic in the versioned Cooking campaign; older
@@ -178,19 +187,12 @@ impl Gameplay {
             return Ok(());
         }
         let inactive = job != self.profiles.as_ref().unwrap().active();
-        let owned = if reuse_owned {
-            self.inventory.equip_owned_definition(definition, job).ok()
-        } else {
-            None
-        };
-        let result = match owned {
-            Some(result) => result,
-            None => {
-                out.replies
-                    .extend(self.inventory.grant(0, definition, 1)?.replies);
-                self.inventory.equip_owned_definition(definition, job)?
-            }
-        };
+        let owned = self.inventory.state().items.iter().any(|item| item.definition_id == definition);
+        if !(reuse_owned && owned) {
+            out.replies
+                .extend(self.inventory.grant(0, definition, 1)?.replies);
+        }
+        let result = self.inventory.equip_owned_definition(definition, job)?;
         out.changed = true;
         out.replies.extend(
             result
@@ -202,9 +204,9 @@ impl Gameplay {
     }
 
     /// L933: a job at its work is dressed and armed. An outfit without the Chest and Legs the
-    /// client's profile swap needs gets the whole starter outfit (owned pieces equipped, none
-    /// granted twice); a complete outfit is left alone, then the tool slot is checked. Inventory
-    /// quest events are the request boundary's, as for the trainer path.
+    /// client's profile swap needs gets starter pieces in its empty slots (owned pieces equipped,
+    /// none granted twice); what is worn stays, then the tool slot is checked. Inventory quest
+    /// events are the request boundary's, as for the trainer path.
     pub(super) fn ensure_job_gear(&mut self, job: i32, out: &mut Outcome) -> io::Result<()> {
         if !self.inventory.has_required_profile_slots(job) {
             self.grant_starter_outfit(job, true, out)?;
@@ -238,8 +240,8 @@ impl Gameplay {
     }
 
     /// (R) A job never stays bare: when a job without the Chest and Legs the client needs
-    /// becomes active, it gets its starter outfit (The owner, 2026-10-15). Fixes
-    /// saves whose job was unlocked by a path that granted no clothes.
+    /// becomes active, its empty slots get the starter pieces (The owner, 2026-10-15); what is
+    /// worn stays. Fixes saves whose job was unlocked by a path that granted no clothes.
     pub(super) fn ensure_outfit(&mut self, job: i32, out: &mut Outcome) -> io::Result<()> {
         if !self.inventory.has_required_profile_slots(job) {
             self.give_starter_outfit(job, true, out)?;

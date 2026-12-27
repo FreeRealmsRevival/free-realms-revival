@@ -156,6 +156,8 @@ pub struct Found {
     pub text: usize,
     /// New models, icons, looks for clothes and spoken lines.
     pub things: usize,
+    /// How many of `things` are spoken lines.
+    pub voices: usize,
     pub world: bool,
     pub problem: Option<String>,
     /// Another mod that is on, changes the same files and wins, and whether that is all of this one.
@@ -194,6 +196,7 @@ pub fn list(mods: &Path) -> Vec<Found> {
                 looks: looks.map_or(0, |files| files.len()),
                 text: things.text.len(),
                 things: things.models.len() + things.images.len() + things.looks.len() + things.wear.len() + things.voices.len(),
+                voices: things.voices.len(),
                 world: folder.join("server").is_dir(),
                 problem,
                 beaten: None,
@@ -254,11 +257,6 @@ fn folders(mods: &Path, wanted: impl Fn(&Found) -> bool) -> Vec<PathBuf> {
         .collect()
 }
 
-/// What Windows and macOS leave in folders by themselves, and so in the zip of one: it is passed over.
-fn left_by_the_system(name: &str) -> bool {
-    matches!(name, "Thumbs.db" | "desktop.ini" | ".DS_Store")
-}
-
 /// The files under a mod's `client` folder. No links, no odd names.
 fn files(root: &Path) -> Result<Vec<PathBuf>> {
     fn walk(at: &Path, depth: usize, out: &mut Vec<PathBuf>, total: &mut u64) -> Result<()> {
@@ -266,7 +264,7 @@ fn files(root: &Path) -> Result<Vec<PathBuf>> {
             let entry = entry.map_err(io_error)?;
             let (kind, path) = (entry.file_type().map_err(io_error)?, entry.path());
             let name = entry.file_name();
-            if name.to_str().is_some_and(left_by_the_system) {
+            if name.to_str().is_some_and(basics::left_by_the_system) {
                 continue;
             }
             no_link(&path)?;
@@ -975,6 +973,7 @@ fn is_table(name: &str, bytes: &[u8]) -> Result<bool> {
     let (most, checked) = match name {
         "tables/models.json" => (basics::MAX_TABLE_FILE, basics::parse_models(bytes).map(drop)),
         "tables/images.json" => (basics::MAX_TABLE_FILE, basics::parse_images(bytes).map(drop)),
+        "tables/voices.json" => (basics::MAX_TABLE_FILE, basics::parse_voices(bytes).map(drop)),
         "client/clothing.json" => (basics::MAX_TABLE_FILE, basics::parse_clothing(bytes).map(drop)),
         _ if name.strip_prefix("text/").is_some_and(basics::is_text_file) => {
             (basics::MAX_TEXT_FILE, basics::parse_text(bytes).map(drop))
@@ -1021,7 +1020,7 @@ fn add(zip: &[u8], mods: &Path, old: Option<&Found>) -> Result<Manifest> {
     let _ = fs::remove_dir_all(&half);
     let written = (|| {
         fs::create_dir_all(&half).map_err(io_error)?;
-        let ours = |name: &str| !name.starts_with(SOURCE) && !left_by_the_system(name.rsplit('/').next().unwrap_or(name));
+        let ours = |name: &str| !name.starts_with(SOURCE) && !basics::left_by_the_system(name.rsplit('/').next().unwrap_or(name));
         for (name, bytes) in files.iter().filter(|(name, _)| ours(name)) {
             let world = name.starts_with("server/") && name.to_ascii_lowercase().ends_with(".json");
             let kind = Kind::of(Path::new(name)).filter(|_| name.starts_with("client/"));

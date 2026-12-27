@@ -1,8 +1,8 @@
 {
- "format": 2,
+ "format": 4,
  "id": "plus-home-open-door",
  "name": "Open Door Days",
- "version": "0.1.1",
+ "version": "0.1.2",
  "author": "Free Realms Revival",
- "description": "Twenty-two new things for your home, drawn for the revival, and a clock that ran away in eight parts. Three small quests. Not part of the original game."
+ "description": "Twenty-two new things for your home, drawn for the revival, and a clock that ran away in eight parts. Three small quests. Not part of the original game. Voices made with AI."
 }

@@ -1,6 +1,6 @@
 # What works, and what's still missing
 
-This page describes version 0.7.4, and what we're working on for 0.8.0 and later. The [release notes](https://github.com/Thomasc33/free-realms-revival/releases) say what changed in each version. Known problems are in the [issues](https://github.com/Thomasc33/free-realms-revival/issues).
+This page describes version 0.8.0, and what we're working on for later versions. The [release notes](https://github.com/Thomasc33/free-realms-revival/releases) say what changed in each version. Known problems are in the [issues](https://github.com/Thomasc33/free-realms-revival/issues).
 
 **How sure are we?** We have three kinds of proof, and some are better than others:
 
@@ -14,6 +14,7 @@ Programs have tested most quests and battles, but nobody has played them all to 
 
 This is the full list. The website shows the most important ones. We only take something off the list when it's built, checked, and seen working in the game, or when we can prove that it can't be done.
 
+- **To be seen:** it's in 0.8.0, and programs have tested it. Nobody has watched it work in the finished version yet.
 - **Being built:** it's part of our current work.
 - **Planned:** we know how to do it, but nobody has started.
 - **Needs players:** we can't finish it without help from real people.
@@ -24,33 +25,38 @@ There are no dates here, because we don't want to promise something we can't kee
 
 | What | Today | What's next |
 |---|---|---|
-| Duels between players, outside the card game | You can't challenge anyone yet. Four achievements wait for it. | Being built. The rules are still in the game's own files. |
-| Leaderboards | There aren't any. | Being built, after duels. |
-| Farming on your own lot | You can't plant anything at home yet. The farm plots out in the world start the Harvesting game. | Being built. The game still has the 21 crops, their growing times and the tools. Old player guides gave us most of the rest. |
+| Leaderboards | New in 0.8.0, for races, derbies, soccer, mining and many other minigames. They show the best scores or times on your own server. A win counts, and so does any race you finish, or a Pirate's Plunder match you finish with gold. Cooking, smelting, Hack 'n' Slash, Feeling the Beat!, Tower Defense, Spot the Difference, fishing, chess and checkers don't have them yet. We've seen the pages in the game, with a race time we drove ourselves. We've also seen the server save the score of a Pirate's Plunder match we finished. | To be seen. Chess and checkers are next. |
+| Farming on your own lot | New in 0.8.0. On the Wilds Farm lot, you can put down topsoil, plant, water and harvest. Weeds, crop samples and the Farm-O-Matic are still missing. We haven't seen yet how a visitor sees your farm. | The missing parts are planned. |
 | Treasure War, the second card game | Closed. | Planned. We know the rules and prizes. We only found the color and power of 27 of the 82 cards, so the others will be (R). |
-| Card tournaments, and watching other people's matches | Not there. | Being built. |
-| Racing Tutorial and Advanced Racing Tutorial | Closed. | Planned. We thought their tracks were lost, but two old videos show them: Frost Ridge and Tangletrack. |
-| Pet Trainer job | Not there. The original game removed it on December 14, 2009. | Planned: we're bringing it back. Its quests and tricks are still in the game's files. How many points and coins you earn will be (R). |
-| Tower Defense | It has 44 games. We've recorded a win in only 10 of them, and 17 quests need one of the others. | Being built. |
-| Achievements | You can't earn about 50 of the 331 yet, so the game doesn't show them. | Being built. |
-| Quests | 1,195 of 1,296 are switched on. See [the quests that are off](#the-quests-that-are-off). | Being built. |
-| "Tides of Change" (Seaside) and "A Brewing Darkness" (Wugachug) | Off. | Built, and tested by a program. We still have to see them in the game. |
-| Pet items | You can't find 143 of them anywhere. | Being built. |
-| House lots | Seven of the 31 are closed, for example because we couldn't match them to a place. | Being built. |
+| Card tournaments | Not there. | Being built. |
+| Watching other people's card matches | Not there. | Being built. |
+| Racing Tutorial and Advanced Racing Tutorial | New in 0.8.0. The tracks are Frost Ridge and Tangletrack, as in two old videos. We've finished the first tutorial in the game, but haven't finished the advanced one there yet. | To be seen: the advanced one. |
+| Pet Trainer job | New in 0.8.0. The original game removed this job on December 14, 2009. 25 of its 26 quests are on. How many points and coins you earn is (R). | To be seen. We've only looked at it in an earlier test build. |
+| Tower Defense | It has 44 games. A scripted player has won all of them, two only just. That was in our own Flash player, not in the original game client. | Being built. |
+| Achievements | You can't earn 10 of the 331 yet, so the game doesn't show them. Two are about quests. Three are about duels, three about fights of the Super Spooktacular, one about an arrow game and one about lost treasure chests. 24 of the others only count in card matches against another player. | Being built. |
+| Quests | 1,354 of 1,398 are switched on. See [the quests that are off](#the-quests-that-are-off). | We look at each one. |
+| "Tides of Change" (Seaside) and "A Brewing Darkness" (Wugachug) | New in 0.8.0, with new stories in the Southern Wilds and about the ninja Kazuo. We've seen how four of them begin in the game. Only a scripted player has finished them. | To be seen, from start to end. |
+| Blacksmith quests that need a Miner | For "Grave Discovery" you need Miner level 13, and for "Hammering It Out" level 17. You only find out when you're at the vein. | Planned. |
+| Pet items | You can now find more of them (R). Fan wikis name 12 pets that aren't in the game's files, so nobody can have those. | The 12 stay out. |
+| House lots | 30 of the 31 are open. The Castle Test Lot stays closed, because the game's files don't include its castle. | To be seen: the six lots that opened in 0.8.0. |
 
 ### Things that don't work well yet
 
 | What | Today | What's next |
 |---|---|---|
-| Balance of battles | In our simulator, a hero alone lost 29 battles and ran out of time in 10. We've made some easier since then. | Being built. |
-| Battle effects | A few never go away, such as the glow next to Brienne in "This Glade is Ours!". Some attacks don't show an effect on the enemies they hit. | Being built. |
+| Balance of battles | In our simulator, a hero alone lost 29 battles and ran out of time in 10. Since then, we've made some easier. In 0.8.0, those are Snowy Canyon, Briarheart Caverns, Forest Troll Fort and Dark Spore Depths: a simulated hero can now win them alone at level 13. We've only seen the first room of Snowy Canyon in the game. | To be seen. We still have to check the rest. |
+| Battle effects | Some looked wrong or never went away. In 0.8.0, we changed the ones we knew about, such as the glow next to Brienne in "This Glade is Ours!". | To be seen. If you see one, tell us which battle it was. |
 | "Take Me There" | Sometimes it only turns your character. Press it again. | Being built. |
-| Your journal | With 100 open quests, you don't get new ones until you finish one or give one up. That's our own limit, not the original's. | Being built. |
-| Playing with friends | Small problems. For example, when the host quits, nobody tells you, and leaving a card duel makes the other player wait three minutes. | Being built. |
-| Joining a friend by address | You have to type numbers, such as 203.0.113.5. A name such as friend.example.org doesn't work. | Being built. |
-| Crashes | We fixed the ones we could repeat. A few weak spots in the old program are left. | Being built. The size "Original" runs the game without our fixes, so we also plan a version that has only the crash fixes. |
-| The game's own video button | It shows an error. On Windows, press Win+G to record. | Being built. |
-| Backup before an update | You have to make it yourself. | Being built. |
+| Pirate's Plunder on a slow computer | If your computer needs more than about 15 seconds to load it, the match starts without you, so you can't play it for now. From 0.8.0 on, the game tells you and takes you back. | Planned. |
+| Chess | If you leave before the first move, you get an empty "Try again" page. | Being built. |
+| A loading screen that stays | In rare cases, the server turns you away after the launcher has let you in. Then the loading screen just stays. We found this in the code and haven't seen it happen. | Planned. |
+| Lots of furniture | One character can place up to 800 pieces, counting all its lots. That's our own limit, so the save can't get too full. If you already have more, you keep them all, but you can't place another one until you pick some up. | To be seen. |
+| Your journal | With 100 open quests, you don't get new ones until you finish one or give one up. That's our own limit, not the original's. | Planned. |
+| Playing with friends | In 0.8.0, you see why your game ended when a host quits, and leaving a card duel ends it right away. In group battles, everyone sees what one player's click changes. | To be seen. |
+| Joining a friend by address | New in 0.8.0. You can type a name such as friend.example.org:20042 instead of numbers. We've seen it with a name on a home network, but not yet with an internet name. | To be seen. |
+| Crashes | We fixed the ones we could repeat. From 0.8.0 on, every interface size has these fixes. A few weak spots in the old program are left. | Being built. |
+| The game's own video button | It can't record. In 0.8.0, it tells you which keys to press instead, such as Win+G on Windows. | To be seen. |
+| Backup before an update | New in 0.8.0. The launcher makes one before every update and keeps the last five. We've seen going back to one, but not yet the backup during a real update. | To be seen. |
 | Sandbox on Mac and Linux | There isn't one, so only join servers run by people you trust. | We're finding out if it can be done. |
 
 ### Things only people can tell us
@@ -58,7 +64,7 @@ There are no dates here, because we don't want to promise something we can't kee
 | What | Today | What's next |
 |---|---|---|
 | Playing with real people | AI agents and test programs did most of our testing. Groups, trades and card duels need real evenings with real friends. | Needs players. |
-| Windows | We've only tried test builds made shortly before 0.7 was finished. As far as we know, nobody has entered the world on Windows with a finished 0.7 version yet. | We'll test 0.7.4 there. Reports help, too. |
+| Windows | A test program played 0.7.4 on one PC, in an installation that was already there. For 0.8.0, we only had a short look at the last test build there, without the new launcher. We haven't tried the installer or a fresh installation of a finished version there. | Needs players. |
 | Linux | Experimental. We haven't heard from anyone who's played on it. | Needs players. |
 | Macs with an Intel chip | We don't have one, so we don't know if it works. | Needs players. |
 | Rented servers | We've only tried hosting on computers at home, not with any of the companies in our guide. | Needs someone who rents one. |
@@ -67,27 +73,25 @@ There are no dates here, because we don't want to promise something we can't kee
 
 ### The quests that are off
 
-101 of the 1,296 quests are off. Here's why:
+44 of the 1,398 quests are off. Here's why:
 
 | How many | Why | What's next |
 |---|---|---|
-| 21 | We hadn't connected their steps yet. The game still has the words. | Being built. |
-| 26 | They belong to the Pet Trainer job. | Planned: they come back with the job. |
 | 13 | They're from an older opening. Ours replaces them. | They stay off. |
-| 13 | They're old introductions to jobs. We hadn't found their goals. | We're checking them again. |
-| 9 | We only had a title. We've now found the full text of four. The other five were never quests of their own: three are names of derby arenas, and two are old copies of race quests that already work. | Four are being built. We'll take the other five off the list. |
-| 4 | Lucky Chance McXander's coin hunt for Saint Patrick's. We've now found all of its text, and a fan wiki lists the 16 hiding places. | Being built. |
-| 15 | Something else is missing, such as the person who gives the quest, the place or the words. | We look at each one. Some can't come back. |
+| 12 | They're old introductions to jobs, and we haven't found their goals. | They stay off unless we find them. |
+| 5 | They were never quests of their own: three are names of derby arenas, and two are old copies of race quests that already work. | We'll take them off the list. |
+| 1 | It belongs to the Pet Trainer job, and the game has no words for it. | It stays off. |
+| 13 | Something else is missing, such as the person who gives the quest, the place or the words. | We look at each one. Some can't come back. |
 
 ## What works, area by area
 
 ### Quests and the world
 
-87 of the 1,195 quests only show up during a season or an event. The quests run from the opening story to the job quests, and none of them waits for one that's off. There are 137 travel points in ten regions, and everyone you can click has something to say. Many of those lines are new and written by us (R).
+93 of the 1,354 quests only show up during a season or an event. The quests run from the opening story to the job quests, and none of them waits for one that's off. There are 137 travel points in ten regions, and everyone you can click has something to say. Many of those lines are new and written by us (R).
 
 ### Combat, dungeons and jobs
 
-All six combat jobs work: Brawler, Archer, Medic, Ninja, Warrior and Wizard. There are 131 entrances to battles and dungeons. A test player that can't be hurt has won them all, so we know they can be finished, but not whether they're fair. When you win, an exit door opens near you. We've seen that three times out of three in the first battle.
+All six combat jobs work: Brawler, Archer, Medic, Ninja, Warrior and Wizard. There are 148 entrances to battles and dungeons. A test player that can't be hurt has won the 131 that were in 0.7.4, so we know they can be finished, but not whether they're fair. The other 17 are new in 0.8.0 and belong to the new stories and quests. When you win, an exit door opens near you. We've seen that three times out of three in the first battle.
 
 Leveling a combat job gets slow once you've done its quests.
 
@@ -124,6 +128,7 @@ Events follow the real calendar and come back every year (R):
 | Summer Camp | June 4 to September 6 |
 | World Cup | June 11 to July 11 |
 | Seaside Summer Splash | July 3 to 15 |
+| 8-Bit Month | September 1 to October 7 |
 | Super Spooktacular | October 1 to November 12 |
 | Turkey Dance | November 22 to 29 |
 | Snow Days | December 1 to January 14 |

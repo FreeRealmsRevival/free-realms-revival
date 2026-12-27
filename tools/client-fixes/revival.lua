@@ -12,6 +12,7 @@
 -- 11. A quest offered right after another was handed in keeps its "No! I decline." button.
 -- 12. "Buy More Seeds" on the farm opens the seeds of the Coin Shop.
 -- 13. A shopkeeper's goods no longer look on sale because they cannot be sold back.
+-- 14. A kart race or derby has its exit bar at the top of the window.
 local CASH, closing = "realm sc 5000", 0
 
 -- "Buy" and "Add Station Cash" enter the same state, so the pointer tells them apart.
@@ -302,6 +303,14 @@ for window, name in pairs({ [VehicleGarage] = "Start", [MinigameStartScreen] = "
     if ExitPanel.mIsUp then ExitPanel:Hide() end
     return before(self, ...)
   end
+end
+
+-- The bar of the character window still counts as shown in the world, so the countdown's Show did nothing
+-- and a race had no way out. The other games put the bar away first too (HUD:showMinigame).
+local countdown = Countdown.Show
+function Countdown.Show(self, ...)
+  MinigameTitleBar:Hide()
+  return countdown(self, ...)
 end
 
 -- An offer that comes while the last quest window still slides out waits for it. The client then shows

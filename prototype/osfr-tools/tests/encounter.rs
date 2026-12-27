@@ -921,3 +921,70 @@ fn native_results_close_and_terminal_packets_match_compiled_community_writers() 
         );
     }
 }
+
+/// The opening cave's video (3caQP-As968): the boss speaks as the scene opens, the guide calls the
+/// player by name five seconds later, and the goal counts the three small ones, not the boss.
+#[test]
+fn the_cave_opens_with_its_lines_and_counts_without_the_boss() {
+    const NAMES_THE_PLAYER: usize = 23;
+    let f = Fixture::new();
+    let path = f.0.join("encounters.json");
+    let mut content: serde_json::Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    let enemies = content["dungeons"][0]["enemies"].as_array_mut().unwrap();
+    for guid in [202, 203, 204] {
+        let mut small = enemies[0].clone();
+        small["guid"] = json!(guid);
+        small["boss"] = json!(false);
+        small["damage"] = json!(0);
+        enemies.push(small);
+    }
+    enemies[0]["damage"] = json!(0);
+    fs::write(&path, serde_json::to_vec(&content).unwrap()).unwrap();
+
+    let lines = |out: &osfr_tools::encounter::EncounterOutcome| -> Vec<(u64, i32, i32, u64)> {
+        out.replies
+            .iter()
+            .filter(|p| p.starts_with(&[15, 0, 4, 0]))
+            .map(|p| {
+                let long = |at: usize| u64::from_le_bytes(p[at..at + 8].try_into().unwrap());
+                let int = |at: usize| i32::from_le_bytes(p[at..at + 4].try_into().unwrap());
+                (long(4), int(12), int(19), long(NAMES_THE_PLAYER))
+            })
+            .collect()
+    };
+    let counted = |out: &osfr_tools::encounter::EncounterOutcome| {
+        out.replies
+            .iter()
+            .filter(|p| p.starts_with(&[47, 0, 2]))
+            .map(|p| i32::from_le_bytes(p[7..11].try_into().unwrap()))
+            .collect::<Vec<_>>()
+    };
+    let mut e = f.load();
+    e.set_player_guid(77);
+    e.begin(411, location(), 43).unwrap();
+    let opened = e.on_zone_ready(43, 0).unwrap();
+    assert_eq!(lines(&opened), [(201, 4419671, 1, 0), (201, 4419672, 1, 0)]);
+    let row = opened.replies.iter().find(|p| p.starts_with(&[47, 0, 1])).unwrap();
+    assert_eq!(row[row.len() - 4..], 3_i32.to_le_bytes());
+    assert_eq!(counted(&opened), [0]);
+    assert!(lines(&e.tick([0.0; 3], 43, 4_900).unwrap()).is_empty());
+    assert_eq!(lines(&e.tick([0.0; 3], 43, 5_000).unwrap()), [(200, 4419674, 2, 77)]);
+    assert!(lines(&e.tick([0.0; 3], 43, 5_200).unwrap()).is_empty());
+    let mut reloaded = EncounterEngine::load(&f.0, Some(e.state().clone())).unwrap();
+    assert!(lines(&reloaded.on_zone_ready(43, 6_000).unwrap()).is_empty(), "a reload repeats nothing");
+
+    let mut now = 10_000;
+    let mut kill = |guid: u64| loop {
+        now += 700;
+        let hit = e.attack(guid, [0.0; 3], 43, 0, now).unwrap();
+        let state = e.state().active.as_ref().unwrap();
+        if state.enemies.iter().any(|enemy| enemy.guid == guid && enemy.health == 0) {
+            return (counted(&hit), state.phase.clone());
+        }
+        assert!(now < 60_000, "enemy {guid} did not die");
+    };
+    assert_eq!(kill(202), (vec![1], EncounterPhase::Fighting));
+    assert_eq!(kill(203), (vec![2], EncounterPhase::Fighting));
+    assert_eq!(kill(204), (vec![3], EncounterPhase::Fighting), "the boss still has to fall");
+    assert_eq!(kill(201), (vec![3], EncounterPhase::Won));
+}

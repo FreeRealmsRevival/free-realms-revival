@@ -998,6 +998,13 @@ impl Bot {
                 self.down = None;
                 self.log("fight: on their feet again");
             }
+            // What the client logs in to the card game with: a script that plays the card window reads it here.
+            [39, 0, 40, ..] => {
+                if let (Some(low), Some(high)) = (word(15), word(19)) {
+                    let ticket = u64::from(u32::from_le_bytes(high)) << 32 | u64::from(u32::from_le_bytes(low));
+                    self.log(&format!("card ticket {ticket}"));
+                }
+            }
             [38, 0, 12, 0, ..] if self.in_world => {
                 let axis = |i: usize| word(4 + 4 * i).map(f32::from_le_bytes);
                 if let (Some(x), Some(y), Some(z)) = (axis(0), axis(1), axis(2)) {

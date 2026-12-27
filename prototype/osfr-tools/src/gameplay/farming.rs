@@ -30,16 +30,21 @@ impl Gameplay {
         let now = current_unix_seconds();
         let result = match (click, request) {
             (Some(click), _) => {
-                let done = session.service.click_bed(character.guid, click.target, now, &mut inventory);
+                let (actor, target) = (character.guid, click.target);
+                let done = (session.service.click_shed(actor, target))
+                    .or_else(|| session.service.click_plant(actor, target, now, &mut inventory))
+                    .or_else(|| session.service.click_bed(actor, target, now, &mut inventory));
                 let Some(result) = done else { return Ok(None) };
                 result
             }
             (_, Some(Request::Plant { seed_item, bed })) => {
                 session.service.plant(character.guid, seed_item, bed, now, &mut inventory)
             }
+            (_, Some(Request::Tools)) => session.service.list_tools(character.guid),
+            (_, Some(Request::Hold { tool })) => session.service.hold_tool(character.guid, tool),
             _ => return Ok(Some(Outcome::default())),
         };
-        let FarmDone { outcome: done, text, deed, browser } = match result {
+        let FarmDone { outcome: done, text, deed, coins, window } = match result {
             Ok(done) => done,
             Err(error) => {
                 return Ok(Some(Outcome {
@@ -54,16 +59,25 @@ impl Gameplay {
             changed: done.changed,
             ..Outcome::default()
         };
-        if let Some(browser) = browser {
-            out.replies.extend(self.inventory.definitions_of(&browser.seeds));
-            out.replies.push(browser.packet);
+        if let Some(window) = window {
+            out.replies.extend(self.inventory.definitions_of(&window.seeds));
+            out.replies.push(window.packet);
         }
         if !text.is_empty() {
             out.replies.push(chat::system(&text));
         }
+        if coins > 0 {
+            if !inventory.can_grant_coins(coins) {
+                out = Outcome::default();
+                out.replies.push(chat::system("You can't carry any more coins."));
+                return Ok(Some(out));
+            }
+            inventory.grant_coins(coins)?;
+        }
         if inventory.state() != self.inventory.state() {
             out.replies.extend(self.inventory.adopt_state(inventory.state().clone())?);
         }
+        self.inventory.note_earned_coins(coins);
         self.housing = Some(session);
         if let Some(deed) = deed {
             self.npc_quest_event(QuestEvent::FarmWork(deed), &mut out)?;

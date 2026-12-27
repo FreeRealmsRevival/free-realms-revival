@@ -587,6 +587,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) Order and trainers follow the wiki's list in Build Guides/Content/Jobs/Pet Trainer.md. The junior trainers shared these quests; Majorie gives them, because text 141151 names her."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 90029: Roscoe's welcome closes the quest. Guide row: notes/Build Guides/Content/Jobs/Pet Trainer.md line 89."
         }
       ],
       "description_string_id": 90028,
@@ -902,6 +906,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) Stays disabled: the wiki's 'Achieve Level 10' has no title or text in the client. The next quest, 3120010, asks for level 10 instead."
+        },
+        {
+          "kind": "client",
+          "evidence": "Checked for 1.0 on 2026-12-27: stays off. The client has no title and no text for it, and 3120010 'Pet Trainer: Mosey On Up' does its work: it asks for level 10."
         }
       ],
       "enabled": false
@@ -1700,6 +1708,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) Order and trainers follow the wiki's list in Build Guides/Content/Jobs/Pet Trainer.md. Level 15 is where the wiki lets the player move on to the next trainer."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 90061: Verill Shiverwings's welcome closes the quest. Guide row: notes/Build Guides/Content/Jobs/Pet Trainer.md line 109."
         }
       ],
       "description_string_id": 90060,
@@ -2411,6 +2423,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) Order and trainers follow the wiki's list in Build Guides/Content/Jobs/Pet Trainer.md. Level 20 is where the wiki lets the player move on to the next trainer."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 90094: Moanna's welcome closes the quest. Guide row: notes/Build Guides/Content/Jobs/Pet Trainer.md line 120."
         }
       ],
       "description_string_id": 90093,
@@ -2610,6 +2626,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) Order and trainers follow the wiki's list in Build Guides/Content/Jobs/Pet Trainer.md."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 90104: Kirill Moonrunner's welcome closes the quest. Guide row: notes/Build Guides/Content/Jobs/Pet Trainer.md line 127."
         }
       ],
       "description_string_id": 90103,

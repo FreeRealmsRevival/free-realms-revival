@@ -6,7 +6,7 @@ use osfr_tools::{
     character_store::CharacterState,
     encounter::{
         EncounterEngine,
-        director::fight::{GoalState, Side},
+        director::{Life, fight::{GoalKind, GoalState, Side}},
         sim_team::{Skill, TeamClear, TeamRig},
         wire,
     },
@@ -162,8 +162,10 @@ fn nobody_keeps_the_ducks_from_the_kettles_by_standing_there() {
     let kettles: Vec<_> = run.definition().roster.iter().filter(|slot| slot.key.starts_with("kettle_")).map(|slot| slot.spot).collect();
     assert_eq!(kettles.len(), 3);
     let mut reached = [false; 3];
-    for _ in 0..240 {
-        rig.wait(1_000).unwrap();
+    let mut told = Vec::new();
+    for _ in 0..2_400 {
+        rig.step(100).unwrap();
+        told.extend(rig.seats[0].replies.iter().filter_map(|p| osfr_tools::chat::broadcast_text(p)));
         for (kettle, reached) in kettles.iter().zip(&mut reached) {
             *reached |= rig.arena.enemies().iter().any(|e| {
                 e.health > 0 && !e.dormant && (e.position[0] - kettle[0]).hypot(e.position[2] - kettle[2]) < 4.0
@@ -176,6 +178,8 @@ fn nobody_keeps_the_ducks_from_the_kettles_by_standing_there() {
     println!("kettles reached {reached:?} after {} ms", rig.now);
     assert_eq!(reached, [true; 3]);
     assert!(rig.run().is_none_or(|run| run.team_restarts() > 0), "a broken kettle starts the room again");
+    assert!(told.iter().any(|line| line.starts_with("This room is lost.")), "{told:?}");
+    assert!(!told.iter().any(|line| line.contains("knocked out")), "nobody lay on the ground: {told:?}");
 }
 
 /// Which part of its script the run is in.
@@ -285,11 +289,136 @@ fn who_is_left_alone_in_the_soup_can_go_on() {
     one_of_five_stays("plus-dungeon-soup", 3_540_011, 4);
 }
 
+/// Where the last movement packet among `replies` puts `guid`.
+fn moved(replies: &[Vec<u8>], guid: u64) -> Option<[f32; 3]> {
+    let packet = replies.iter().rfind(|p| p.len() >= 22 && p.starts_with(&[125, 0]) && p[2..10] == guid.to_le_bytes())?;
+    Some(std::array::from_fn(|i| f32::from_le_bytes(packet[10 + 4 * i..14 + 4 * i].try_into().unwrap())))
+}
+
+/// Guard Reli walks her own way down. She stands until somebody asks her, however many ask she sets off
+/// once, she waits when everybody is far away, and nobody who left, came late or fell holds her up.
+#[test]
+fn guard_reli_walks_her_way_when_she_is_asked() {
+    let world = world("plus-dungeon-remembers");
+    let jobs = jobs(&world, 10, 18);
+    let bars: Vec<_> = jobs.iter().map(|job| bar(&world.abilities, *job)).collect();
+    let mut rig = TeamRig::enter(&world.engine, 3_540_001, &home(), &jobs).unwrap();
+    // Long steps up to the Seal Stones: every `play` waits two seconds anew before anybody goes to them.
+    for (goal, step) in [("posts", 5_000), ("clerk", 100)] {
+        while rig.run().unwrap().goal(goal).unwrap().0 != GoalState::Done {
+            assert!(!rig.play(&bars, &Skill::GOOD, step).unwrap().won && rig.now < 3_600_000, "{goal} is never done");
+        }
+    }
+    let def = rig.run().unwrap().definition().clone();
+    let slot = def.roster.iter().position(|slot| slot.key == "pim").unwrap();
+    let (guid, start) = (def.guid(Some(slot)), def.roster[slot].spot);
+    let way = &def.points["way_down"];
+    let far = [start[0] - 200.0, start[1], start[2]];
+    let stand = |rig: &mut TeamRig, at: [f32; 3]| rig.seats.iter_mut().for_each(|seat| seat.at = at);
+    // Steps of a tenth of a second; the last place she was sent to, and how often she says that she comes.
+    let walk = |rig: &mut TeamRig, ms: u64| {
+        let (mut at, mut said) = (None, 0);
+        for _ in 0..ms / 100 {
+            rig.step(100).unwrap();
+            at = moved(&rig.seats[9].replies, guid).or(at);
+            said += rig.seats[9].replies.iter().filter(|p| p.windows(4).any(|w| w == 7_500_031_u32.to_le_bytes())).count();
+        }
+        (at, said)
+    };
+
+    // Nobody has asked: she stands, also with everybody beside her.
+    stand(&mut rig, start);
+    assert_eq!(walk(&mut rig, 10_000), (None, 0), "she went before anybody asked");
+
+    // All ten ask. She says so once and goes once.
+    (0..10).for_each(|i| rig.click(i, guid, start).unwrap());
+    let (at, said) = walk(&mut rig, 3_000);
+    let first = at.expect("she never set off");
+    assert_eq!(said, 1);
+    (0..10).for_each(|i| rig.click(i, guid, first).unwrap());
+
+    // Whoever comes late sees her where she is now.
+    let scene = redrawn(&rig, 4);
+    let drawn = scene.iter().find(|p| p.starts_with(&[35, 0, 2, 0]) && p[4..12] == guid.to_le_bytes()).unwrap();
+    let place: Vec<u8> = first.iter().flat_map(|v| v.to_le_bytes()).collect();
+    assert!(drawn.windows(12).any(|w| w == place), "a late player sees her somewhere else than {first:?}");
+
+    // Everyone falls until the room starts over: she stands at its beginning and can be asked again.
+    let mut again = rig.clone();
+    for _ in 0..600 {
+        if again.run().unwrap().team_restarts() > rig.run().unwrap().team_restarts() {
+            break;
+        }
+        (0..10).for_each(|i| again.act(i, |engine, now| Ok(engine.receive_arena_damage(u32::MAX, now))).unwrap());
+        again.step(100).unwrap();
+    }
+    assert!(again.run().unwrap().team_restarts() > rig.run().unwrap().team_restarts(), "the room never started over");
+    walk(&mut again, 15_000);
+    stand(&mut again, start);
+    assert_eq!(walk(&mut again, 5_000), (None, 0), "after a new start she went before anybody asked");
+    again.click(3, guid, start).unwrap();
+    let (at, said) = walk(&mut again, 3_000);
+    assert!(at.is_some() && said == 1, "after a new start nobody could ask her: {at:?}, said {said}");
+
+    // Everybody far away: she waits where she is. One of them comes back: she goes on.
+    stand(&mut rig, far);
+    let (stopped, said) = walk(&mut rig, 5_000);
+    assert_eq!((stopped, said), (None, 0), "she went on alone");
+    assert_eq!(rig.run().unwrap().goal("pim").unwrap().0, GoalState::Active);
+    // The one who comes back is not the one who drives the run, who has gone.
+    rig.drop_member(0);
+    let mut here = first;
+    let mut last = 0;
+    for _ in 0..600 {
+        if rig.run().unwrap().goal("pim").unwrap().0 == GoalState::Done {
+            break;
+        }
+        rig.seats[9].at = here;
+        if let (Some(at), _) = walk(&mut rig, 100) {
+            here = at;
+            // Never back, and always on her way.
+            let near = |i: usize| (0..3).map(|a| (way[i][a] - here[a]).powi(2)).sum::<f32>();
+            let leg = (0..way.len()).min_by(|a, b| near(*a).total_cmp(&near(*b))).unwrap();
+            assert!(leg >= last, "she turned round at {here:?}");
+            last = leg;
+        }
+    }
+    assert_eq!(rig.run().unwrap().goal("pim").unwrap().0, GoalState::Done, "she stopped at {here:?}");
+    assert_eq!(last, way.len() - 1);
+
+    // The group ran past the fights: with her arrival the last of them leave, and no later ones come.
+    let walkers = |rig: &TeamRig| {
+        let run = rig.run().unwrap();
+        def.roster.iter().enumerate()
+            .filter(|(i, slot)| slot.tags.iter().any(|tag| tag.starts_with("wave:walk_")) && run.life(def.guid(Some(*i))) == Some(Life::Alive))
+            .count()
+    };
+    walk(&mut rig, 15_000);
+    assert_eq!(walkers(&rig), 0, "enemies of the way down after she has arrived");
+}
+
 /// What member `who` is sent when their client asks for the whole scene again.
 fn redrawn(rig: &TeamRig, who: usize) -> Vec<Vec<u8>> {
     let mut rig = rig.clone();
     rig.seats[who].replies.clear();
     let profile = rig.seats[who].profile;
+    rig.act(who, |engine, now| engine.on_zone_ready(profile, now)).unwrap();
+    std::mem::take(&mut rig.seats[who].replies)
+}
+
+/// What a player is sent who comes into the running battle.
+fn joined(rig: &TeamRig, world: &World, id: u32) -> Vec<Vec<u8>> {
+    let mut rig = rig.clone();
+    let mut seat = rig.seats[0].clone();
+    seat.guid = 99;
+    seat.engine = world.engine.clone();
+    seat.engine.set_player_guid(seat.guid);
+    seat.engine.set_player_job(seat.profile, 20);
+    seat.engine.begin(id, CharacterState { guid: seat.guid, ..home() }, seat.profile).unwrap();
+    seat.replies.clear();
+    rig.arena.members.insert(seat.guid);
+    rig.seats.push(seat);
+    let (who, profile) = (rig.seats.len() - 1, rig.seats[0].profile);
     rig.act(who, |engine, now| engine.on_zone_ready(profile, now)).unwrap();
     std::mem::take(&mut rig.seats[who].replies)
 }
@@ -313,13 +442,36 @@ fn every_mark_of_the_team_dungeons_has_its_light() {
             .collect();
         assert!(!marks.is_empty(), "{pack} has no lit marks");
         let drawn = |replies: &[Vec<u8>], guid: u64| replies.iter().position(|p| p.starts_with(&[35, 0, 2, 0]) && p[4..12] == guid.to_le_bytes());
-        let (mut seen, mut used) = (BTreeSet::new(), BTreeSet::new());
+        // Whether the goal at this place is done.
+        let done = |rig: &TeamRig, spot: [f32; 3]| def.objectives.iter().any(|goal| {
+            goal.kind == GoalKind::Hold && def.points[&def.holds[goal.target.point.as_ref().unwrap()].points].contains(&spot)
+                && rig.run().is_some_and(|run| run.goal(&goal.id).unwrap().0 == GoalState::Done)
+        });
+        let (mut seen, mut used, mut held) = (BTreeSet::new(), BTreeSet::new(), false);
         loop {
+            // Together at the places of a goal: when it is done, its lights go out for everybody.
+            let goal = def.objectives.iter().find(|goal| goal.kind == GoalKind::Hold);
+            if let Some(goal) = goal.filter(|goal| !held && rig.run().is_some_and(|run| run.goal(&goal.id).unwrap().0 == GoalState::Active)) {
+                let mut team = rig.clone();
+                let places = &def.points[&def.holds[goal.target.point.as_ref().unwrap()].points];
+                team.seats.iter_mut().enumerate().for_each(|(i, seat)| seat.at = places[i % places.len()]);
+                let mut sent = vec![Vec::new(); 5];
+                for _ in 0..100 {
+                    team.step(100).unwrap();
+                    team.seats.iter().zip(&mut sent).for_each(|(seat, sent)| sent.extend(seat.replies.iter().cloned()));
+                }
+                assert_eq!(team.run().unwrap().goal(&goal.id).unwrap().0, GoalState::Done, "{pack}: {}", goal.id);
+                for (_, slot, guid, _) in marks.iter().filter(|mark| places.contains(&mark.1.spot)) {
+                    let out = wire::detach(*guid, wire::OVERHEAD_TAG);
+                    assert!(sent.iter().all(|sent| sent.iter().filter(|p| **p == out).count() == 1), "{pack}: the light of {}", slot.key);
+                }
+                held = true;
+            }
             // As the marks appear in the running game.
             for (who, seat) in rig.seats.iter().enumerate() {
                 for (_, slot, guid, light) in &marks {
                     if let Some(at) = drawn(&seat.replies, *guid) {
-                        assert!(seat.replies[at..].contains(light), "{pack}: player {who} sees {} without its light", slot.key);
+                        assert!(seat.replies[at..].contains(light) || done(&rig, slot.spot), "{pack}: player {who} sees {} without its light", slot.key);
                     }
                 }
             }
@@ -330,9 +482,16 @@ fn every_mark_of_the_team_dungeons_has_its_light() {
             let scene = redrawn(&rig, 4);
             for (i, slot, guid, light) in &marks {
                 if now.contains(i) && let Some(at) = drawn(&scene, *guid) {
-                    assert!(scene[at..].contains(light), "{pack}: {} comes back without its light", slot.key);
+                    assert_eq!(scene[at..].contains(light), !done(&rig, slot.spot), "{pack}: the light of {} for who comes back", slot.key);
                     seen.insert(*i);
                 }
+            }
+            // Whoever joins gets each of them once.
+            let scene = joined(&rig, &world, id);
+            for (i, slot, guid, light) in marks.iter().filter(|mark| now.contains(&mark.0) && !done(&rig, mark.1.spot)) {
+                let spawns = scene.iter().filter(|p| p.starts_with(&[35, 0, 2, 0]) && p[4..12] == guid.to_le_bytes()).count();
+                let lights = scene.iter().filter(|p| *p == light).count();
+                assert_eq!((spawns, lights), (1, 1), "{pack}: {} (mark {i}) for who joins", slot.key);
             }
             // The first of each kind that is clicked goes and stays away.
             for (i, slot, guid, light) in &marks {
@@ -364,6 +523,7 @@ fn every_mark_of_the_team_dungeons_has_its_light() {
         assert_eq!(stood, kinds, "{pack}: the kinds that stood there in {} s", rig.now / 1_000);
         let clicks: BTreeSet<_> = marks.iter().filter(|(i, ..)| def.interact(*i).is_some()).map(|(_, slot, ..)| slot.kind.clone()).collect();
         assert_eq!(clicks, used, "{pack}: the kinds that were clicked");
+        assert!(held, "{pack}: nobody held its places");
         println!("{pack}: {} marks with a light, used up: {used:?}", marks.len());
     }
 }

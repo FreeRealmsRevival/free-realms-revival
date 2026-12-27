@@ -1167,9 +1167,19 @@ impl DerbyGateway {
         Some(scene)
     }
 
-    /// L931: the held start records once the arena has loaded; a second load resends nothing.
-    pub fn arena_loaded(&mut self) -> Option<Vec<Vec<u8>>> {
-        Some(std::mem::take(&mut self.arena.as_mut()?.pending))
+    /// L931: the held start records once the arena has loaded; a second load resends nothing. A
+    /// driver whose seat went during the load, or goes in a moment, gets none
+    /// (`minigame::OFFER_MARGIN_MS` says why), and a solo offer's time counts from here, not from
+    /// before the load.
+    pub fn arena_loaded(&mut self, now_ms: u64) -> Option<Vec<Vec<u8>>> {
+        let pending = std::mem::take(&mut self.arena.as_mut()?.pending);
+        if pending.is_empty() || self.start_lost_in_load(now_ms) {
+            return Some(Vec::new());
+        }
+        if let Some(service) = self.service.as_mut() {
+            service.set_lobby_deadline(now_ms);
+        }
+        Some(pending)
     }
 
     /// L931: the arena scene while a visit lasts.

@@ -67,6 +67,7 @@ use std::{
 mod wire;
 
 pub mod creative;
+mod farm_tools;
 mod farming;
 pub use farming::FarmDone;
 mod surfaces;
@@ -143,6 +144,9 @@ const RECONSTRUCTED_HOUSE_UNUSED: i32 = 10;
 const HOUSE_HEAD_SIZE_TENTHS: i32 = 10;
 /// `Housing::mint_fixture_guid` always leaves this bit clear; set, it names the fixture's actor.
 const FIXTURE_ACTOR_BIT: u64 = 1 << 55;
+/// The open doors of all houses count up from here. A fixture's guid has more bits above, and the tool
+/// shed has the number 0.
+pub(crate) const OPEN_DOORS: u64 = FIXTURE_ACTOR_BIT;
 
 /// The guid of the NPC that draws a fixture (T806). The client keeps a fixture record and draws
 /// nothing from it: in the community-preserved `p2.pcap` capture the server sends each fixture's
@@ -152,6 +156,17 @@ const FIXTURE_ACTOR_BIT: u64 = 1 << 55;
 /// fixture guid, so a saved lot needs no second id.
 pub fn fixture_actor_guid(fixture_guid: u64) -> u64 {
     fixture_guid | FIXTURE_ACTOR_BIT
+}
+
+/// A placed checkpoint of a house race (`gameplay/house_race.rs`).
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Checkpoint {
+    pub(crate) fixture: u64,
+    /// The piece's item id: rising in the order in which pieces left their stacks.
+    pub(crate) order: u32,
+    pub(crate) circular: bool,
+    pub(crate) position: [f32; 3],
+    pub(crate) scale: f32,
 }
 
 /// The 35/3 removals for every fixture the lot holds. The actor guid is derived from the fixture
@@ -1520,10 +1535,19 @@ pub struct HousingService {
     creative_catalog: bool,
     /// Pictures that are hung upright when they are put on a wall (`creative::upright`). Content.
     upright_models: Staged<BTreeSet<i32>>,
+    click_animations: Staged<BTreeMap<i32, u8>>,
+    click_loops: Staged<BTreeMap<i32, Vec<i32>>>,
+    doors: Staged<BTreeMap<i32, i32>>,
+    finales: Staged<BTreeMap<i32, i32>>,
+    dominos: Staged<BTreeMap<i32, creative::Domino>>,
+    launch_pads: Staged<BTreeMap<i32, creative::LaunchPad>>,
+    edges: Staged<BTreeMap<i32, creative::Edge>>,
     /// `creative::piece_limit`; content too.
     piece_limit: usize,
     /// The farm table; content too. `None` without `farm.json`.
     farm: Option<Arc<crate::farm::FarmContent>>,
+    /// The farm tool each actor holds. The client keeps it from one lot to the next too.
+    tools: BTreeMap<u64, u32>,
 }
 
 impl HousingService {
@@ -1540,8 +1564,16 @@ impl HousingService {
             foreign: BTreeMap::new(),
             creative_catalog: false,
             upright_models: Staged::default(),
+            click_animations: Staged::default(),
+            click_loops: Staged::default(),
+            doors: Staged::default(),
+            finales: Staged::default(),
+            dominos: Staged::default(),
+            launch_pads: Staged::default(),
+            edges: Staged::default(),
             piece_limit: creative::PIECE_LIMIT,
             farm: None,
+            tools: BTreeMap::new(),
         }
     }
 
@@ -1567,6 +1599,155 @@ impl HousingService {
     pub fn with_upright_models(mut self, models: BTreeSet<i32>) -> Self {
         self.upright_models = models.into();
         self
+    }
+
+    /// The models that play an animation when somebody clicks them, with how many they have.
+    pub fn with_click_animations(mut self, counts: BTreeMap<i32, u8>) -> Self {
+        self.click_animations = counts.into();
+        self
+    }
+
+    /// The models that go through their loops when somebody clicks them; the last loop is rest.
+    pub fn with_click_loops(mut self, loops: BTreeMap<i32, Vec<i32>>) -> Self {
+        self.click_loops = loops.into();
+        self
+    }
+
+    /// The doors, by the model that is shut, with the model that is open.
+    pub fn with_doors(mut self, doors: BTreeMap<i32, i32>) -> Self {
+        self.doors = doors.into();
+        self
+    }
+
+    /// The items that go off with a composite effect of the client, and that effect.
+    pub fn with_finales(mut self, finales: BTreeMap<i32, i32>) -> Self {
+        self.finales = finales.into();
+        self
+    }
+
+    pub(crate) fn finale(&self, item: i32) -> Option<i32> {
+        self.finales.get(&item).copied()
+    }
+
+    /// The items that fall with a click and knock over the next one.
+    pub fn with_dominos(mut self, dominos: BTreeMap<i32, creative::Domino>) -> Self {
+        self.dominos = dominos.into();
+        self
+    }
+
+    pub(crate) fn domino(&self, item: i32) -> Option<creative::Domino> {
+        self.dominos.get(&item).copied()
+    }
+
+    /// The door that this fixture actor of the lot is, shut, and its open model.
+    pub(crate) fn door(&self, house: u64, actor: u64) -> Option<(Box<NpcSpawn>, i32)> {
+        if self.doors.is_empty() {
+            return None;
+        }
+        let lot = self.lot(house).ok()?;
+        let saved = lot.fixtures.iter().find(|f| fixture_actor_guid(f.fixture_guid) == actor)?;
+        let drawn = self.fixture_actor(&placed_from_saved(saved), saved.fixture_definition_id).ok()?;
+        let FixtureActor::Spawn(npc) = drawn else { return None };
+        let open_model = *self.doors.get(&npc.model_id)?;
+        Some((npc, open_model))
+    }
+
+    pub fn click_loops(&self, model: i32) -> &[i32] {
+        self.click_loops.get(&model).map_or(&[], Vec::as_slice)
+    }
+
+    pub fn with_launch_pads(mut self, pads: BTreeMap<i32, creative::LaunchPad>) -> Self {
+        self.launch_pads = pads.into();
+        self
+    }
+
+    pub fn with_edges(mut self, edges: BTreeMap<i32, creative::Edge>) -> Self {
+        self.edges = edges.into();
+        self
+    }
+
+    /// Where somebody in this lot goes back to who has gone past its edge.
+    pub(crate) fn past_edge(&self, actor: u64, house: u64, at: [f32; 3]) -> Option<[f32; 3]> {
+        if self.edges.is_empty() {
+            return None;
+        }
+        let (_, property) = self.housing.visit_fixtures(actor, house)?;
+        let edge = self.edges.get(&property.property_id)?;
+        (!edge.holds(at)).then_some(edge.to)
+    }
+
+    /// The checkpoints that make one course with the piece behind `target`, in their order. `None`
+    /// when that piece is no checkpoint, and for a visitor who is decorating.
+    pub(crate) fn course(&self, actor: u64, house: u64, target: u64) -> Option<Vec<Checkpoint>> {
+        if self.edit_mode.contains_key(&actor) {
+            return None;
+        }
+        let (fixtures, _) = self.housing.visit_fixtures(actor, house)?;
+        let definition = |item| Some(self.config.row_for_item_definition(item).ok()?.fixture_definition_id);
+        let kinds = [(definition(9118), false), (definition(10398), false), (definition(10357), true)];
+        let read = |fixture: &SavedFixture| {
+            let (_, circular) = kinds.iter().find(|(id, _)| *id == Some(fixture.fixture_definition_id))?;
+            Some(Checkpoint {
+                fixture: fixture.fixture_guid,
+                order: fixture.item_instance_id,
+                circular: *circular,
+                position: fixture.transform.position,
+                scale: fixture.transform.scale,
+            })
+        };
+        let clicked = fixtures.values().find(|f| fixture_actor_guid(f.fixture_guid) == target)?;
+        let circular = read(clicked)?.circular;
+        let mut course: Vec<_> =
+            fixtures.values().filter_map(read).filter(|arch| arch.circular == circular).collect();
+        course.sort_by_key(|arch| arch.order);
+        Some(course)
+    }
+
+    /// Whether every checkpoint of a race still stands where it stood at the start.
+    pub(crate) fn course_stands(&self, actor: u64, house: u64, course: &[Checkpoint]) -> bool {
+        self.housing.visit_fixtures(actor, house).is_some_and(|(fixtures, _)| {
+            course.iter().all(|arch| {
+                fixtures.get(&arch.fixture).is_some_and(|now| {
+                    now.transform.position == arch.position && now.transform.scale == arch.scale
+                })
+            })
+        })
+    }
+
+    /// Where the piece behind an actor stands in the lot; `None` when it was taken away.
+    pub(crate) fn place_of(&self, house: u64, actor: u64) -> Option<([f32; 3], f32)> {
+        self.housing.fixture_place(house, actor & !FIXTURE_ACTOR_BIT)
+    }
+
+    /// The launch pad under `position` for a visitor who is not decorating: where it lies, and its
+    /// radius and height as placed. Its tilt does not turn the jump (R): the client's jump goes up.
+    pub(crate) fn launch_pad(
+        &self,
+        actor: u64,
+        house: u64,
+        position: [f32; 3],
+    ) -> Option<([f32; 3], creative::LaunchPad)> {
+        if self.launch_pads.is_empty() || self.edit_mode.contains_key(&actor) {
+            return None;
+        }
+        let widest = self.launch_pads.values().map(|pad| pad.radius).fold(0.0, f32::max);
+        let (fixtures, _) = self.housing.visit_fixtures(actor, house)?;
+        fixtures.values().find_map(|fixture| {
+            let ([x, y, z], scale) = (fixture.transform.position, fixture.transform.scale);
+            let flat = (position[0] - x).hypot(position[2] - z);
+            // (R) The pads are 0.6 to 1.1 m high; nobody who flies over one is launched.
+            if flat > widest * scale || !(-1.0..=1.5 * scale + 0.5).contains(&(position[1] - y)) {
+                return None;
+            }
+            let row = self.config.row_for_fixture_definition(fixture.fixture_definition_id).ok()?;
+            let pad = self.launch_pads.get(&row.model_id)?;
+            let radius = pad.radius * scale;
+            (flat <= radius).then_some(([x, y, z], creative::LaunchPad { radius, ..*pad }))
+        })
+    }
+
+    pub fn click_animations(&self, model: i32) -> u8 {
+        self.click_animations.get(&model).copied().unwrap_or(0)
     }
 
     pub fn with_piece_limit(mut self, pieces: usize) -> Self {
@@ -1630,6 +1811,12 @@ impl HousingService {
         self.house_definitions
             .insert(definition.property_id, definition);
         Ok(())
+    }
+
+    /// The shipped content alone names no items, so its bag refuses the starter kit.
+    #[cfg(test)]
+    pub(crate) fn without_starter_kit(&mut self) {
+        self.starter_kit = None;
     }
 
     /// RECONSTRUCTED policy: give each character the same one starter property type, idempotently.
@@ -2244,6 +2431,7 @@ impl HousingService {
             actors.push(self.fixture_actor(&placed, saved.fixture_definition_id)?);
         }
         surfaces::replay(&mut actors, &scene.name, &lot, true)?;
+        actors.extend(self.tool_shed(&shown));
         actors.extend(self.farm_info(&shown));
         let (spawn_position, spawn_rotation) =
             (definition.arrival_position(), definition.spawn_rotation);
@@ -2407,6 +2595,7 @@ impl HousingService {
         {
             surfaces::replay(&mut actors, &scene.name, &lot, false)?;
         }
+        actors.extend(self.tool_shed(&lot).map(|_| FixtureActor::Remove(farm_tools::SHED)));
         self.end_visit(actor_guid);
         Ok(ServiceOutcome {
             zone_change: Some(HousingZoneChange::ReturnToPreviousZone {
@@ -2586,6 +2775,9 @@ impl HousingService {
         let house_guid = self.house_of(actor_guid)?;
         self.housing.can_enter(actor_guid, house_guid)?;
         self.require_edit_mode(actor_guid)?;
+        if self.is_plant(house_guid, fixture_guid) {
+            return Err(ServiceError::Refused("You can move a Jackpot Plant, but you can't put it back in your bag."));
+        }
         let lot = self.housing.saved_fixtures(house_guid)?;
         let mut staged = self.housing.clone();
         let mut ledger = self.derive_ledger(&lot, stock);
@@ -2639,8 +2831,9 @@ impl HousingService {
 
         let mut staged = self.housing.clone();
         let mut ledger = self.derive_ledger(&lot, stock);
-        // What the player cannot see stays where it is.
-        let shown = self.shown(&lot);
+        // What the player cannot see stays where it is, and so does a Jackpot Plant.
+        let mut shown = self.shown(&lot);
+        shown.fixtures.retain(|fixture| !self.is_plant(house_guid, fixture.fixture_guid));
         let mut returns = Vec::with_capacity(shown.fixtures.len());
         let mut removed = Vec::with_capacity(shown.fixtures.len());
         let mut actors = fixture_removals(&shown);

@@ -1,5 +1,7 @@
 //! Same-lot pad routing (R). The shipped fixture rows identify the blue, red and purple items;
-//! pairing by fixture GUID, trigger distances and the half-unit lift are reconstructed policy.
+//! trigger distances and the half-unit lift are reconstructed policy. Pads pair in the order in
+//! which they were put down ("from the first to the second", item 10362). Until 0.8.1 they paired by
+//! fixture GUID, a hash; the pads from then keep that order and come first, so none turns round.
 //! Resolve against the live placements, not a persisted link or a visitor's inventory.
 
 use super::{FixtureConfig, HousingService, SavedFixture, fixture_actor_guid};
@@ -20,6 +22,22 @@ pub(crate) struct Teleporters {
 }
 
 impl Teleporters {
+    /// The pads in `house` that `before` didn't have are the last ones put down.
+    pub(crate) fn note_new(&self, before: &HousingService, now: &mut HousingService, actor: u64, house: u64) {
+        let Some((fixtures, _)) = now.housing.visit_fixtures(actor, house) else { return };
+        let old = before.housing.visit_fixtures(actor, house).map(|(fixtures, _)| fixtures);
+        let is_pad = |id: i32| self.definitions.iter().any(|(pad, _)| *pad == Some(id));
+        let new: Vec<u64> = (fixtures.iter())
+            .filter(|(guid, pad)| {
+                is_pad(pad.fixture_definition_id) && old.is_none_or(|old| !old.contains_key(guid))
+            })
+            .map(|(guid, _)| *guid)
+            .collect();
+        for guid in new {
+            now.housing.note_pad(house, guid);
+        }
+    }
+
     pub(crate) fn new(config: &FixtureConfig) -> Self {
         // Item IDs are stable; the corresponding fixture IDs are configuration keys.
         let definition = |item| {
@@ -82,7 +100,10 @@ impl Teleporters {
         let peers = fixtures.values().filter(|pad| {
             pad.house_guid == house && pad.fixture_definition_id == source.fixture_definition_id
         });
-        let destination = destination(peers, source.fixture_guid, route, random_index)?;
+        let placed = service.housing.farm(house).map_or(&[][..], |farm| &farm.pads);
+        let peers = in_order(peers, placed);
+        let destination =
+            destination(peers.iter().copied(), source.fixture_guid, route, random_index)?;
         let mut arrival = destination.transform.position;
         arrival[1] += 0.5;
         if !property.contains(destination.transform.position) || !property.contains(arrival) {
@@ -97,7 +118,17 @@ impl Teleporters {
     }
 }
 
-/// The lot's BTreeMap already orders these by GUID. An odd trailing pad has no partner.
+/// `pads` come by GUID, as the lot's BTreeMap has them. Those in `placed` go last, in its order.
+fn in_order<'a>(
+    pads: impl Iterator<Item = &'a SavedFixture>,
+    placed: &[u64],
+) -> Vec<&'a SavedFixture> {
+    let mut pads: Vec<_> = pads.collect();
+    pads.sort_by_key(|pad| placed.iter().position(|guid| *guid == pad.fixture_guid));
+    pads
+}
+
+/// An odd trailing pad has no partner.
 fn destination<'a>(
     mut peers: impl Iterator<Item = &'a SavedFixture> + Clone,
     source: u64,
@@ -141,6 +172,27 @@ fn random_index(count: usize) -> Option<usize> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn new_pads_pair_in_the_order_of_placing_and_old_ones_stay_as_they_were() {
+        let pads = [1, 2, 3, 4, 5, 6].map(|fixture_guid| SavedFixture {
+            fixture_guid,
+            house_guid: 7,
+            item_instance_id: fixture_guid as u32,
+            fixture_definition_id: 10362,
+            transform: Default::default(),
+            placed_by: 11,
+        });
+        let to = |placed: &[u64], source| {
+            let peers = in_order(pads.iter(), placed);
+            destination(peers.iter().copied(), source, Route::OneWay, |_| None)
+                .map(|pad| pad.fixture_guid)
+        };
+        assert_eq!([1, 2, 3, 4, 5, 6].map(|pad| to(&[], pad)), [Some(2), None, Some(4), None, Some(6), None]);
+        // 5, 1, 6 and 3 are new: the old pair is 2 and 4.
+        let placed = [5, 1, 6, 3];
+        assert_eq!([2, 4, 5, 1, 6, 3].map(|pad| to(&placed, pad)), [Some(4), None, Some(1), None, Some(3), None]);
+    }
 
     #[test]
     fn random_routes_exclude_the_source_at_every_position() {

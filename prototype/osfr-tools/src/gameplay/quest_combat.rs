@@ -110,13 +110,15 @@ impl Gameplay {
                         encounter_id: fight,
                     });
                     self.apply_achievement_events(events, out);
-                }
-                FightFact::GroupCleared { fight } => {
-                    let dungeon = self.achievement_bindings.dungeon_for_fight(fight);
-                    if let Some(key) = dungeon.map(|name| format!("group_clear:{name}")) {
-                        self.achievement_event(&key, 1, out);
+                    if self.game_rules.policy.solo_achievements {
+                        self.credit_group_clear(fight, out);
                     }
                 }
+                // Always comes with its Cleared, which counted it already where any clear does.
+                FightFact::GroupCleared { fight } if !self.game_rules.policy.solo_achievements => {
+                    self.credit_group_clear(fight, out);
+                }
+                FightFact::GroupCleared { .. } => {}
                 FightFact::Won { fight } => {
                     self.npc_quest_event(
                         QuestEvent::CompleteDungeon {
@@ -131,6 +133,14 @@ impl Gameplay {
             }
         }
         Ok(())
+    }
+
+    /// The "Group:" achievement of the fight's dungeon.
+    fn credit_group_clear(&mut self, fight: u32, out: &mut Outcome) {
+        if let Some(name) = self.achievement_bindings.dungeon_for_fight(fight) {
+            let key = format!("group_clear:{name}");
+            self.achievement_event(&key, 1, out);
+        }
     }
 
     /// One credited kill. `record_kill` never reports kind 0.
