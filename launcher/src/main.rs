@@ -56,6 +56,15 @@ use std::{
 
 const AUTH_BROKER_PORT: u16 = 20043;
 
+/// For the title bar and the taskbar. On a Mac an empty one: the app's own icon stays in the Dock, where eframe would put
+/// this one, or without any its own "e".
+fn window_icon() -> egui::IconData {
+    if cfg!(target_os = "macos") {
+        return egui::IconData::default();
+    }
+    eframe::icon_data::from_png_bytes(include_bytes!("../../packaging/icon/icon-256.png")).unwrap_or_default()
+}
+
 fn load_banner(ctx: &egui::Context) -> Result<egui::TextureHandle, String> {
     // (R) Fit bundled art to the current limit, including before the first frame.
     let limit = ctx.input(|input| input.max_texture_side) as u32;
@@ -3084,6 +3093,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             // A screenshot run must not take the keyboard from whoever is at the PC.
             .with_active(screenshot.is_none())
             .with_title("Free Realms Revival")
+            .with_icon(window_icon())
             .with_app_id("free-realms-revival"), // the name of the Linux menu entry
         renderer: eframe::Renderer::Glow,
         ..Default::default()
