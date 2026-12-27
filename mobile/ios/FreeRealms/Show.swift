@@ -88,9 +88,9 @@ final class Show: UIView {
 
         name.font = Look.font(.largeTitle, 38)
         name.textColor = Self.gold
-        line.font = .preferredFont(forTextStyle: .title3)
+        line.font = Look.text(.title3)
         line.textColor = .white
-        tip.font = .preferredFont(forTextStyle: .footnote)
+        tip.font = Look.text(.footnote)
         tip.textColor = UIColor(white: 1, alpha: 0.95)
         for label in [name, line, tip] {
             label.numberOfLines = 0

@@ -56,7 +56,7 @@ final class Download {
         fr_fetch_go_back(fetch).map { URL(fileURLWithPath: String(cString: $0), isDirectory: true) }
     }
 
-    private func folder(older: Bool) -> URL? {
+    fileprivate func folder(older: Bool) -> URL? {
         fr_fetch_folder(fetch, older).map { URL(fileURLWithPath: String(cString: $0), isDirectory: true) }
     }
 }
@@ -156,17 +156,18 @@ final class DownloadController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         overrideUserInterfaceStyle = .dark
+        Look.read(download.folder(older: true))
         view.backgroundColor = back
         pictures.frame = view.bounds
         pictures.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(pictures)
         heading.font = Look.font(.title1, 26)
         heading.textColor = Look.gold
-        detail.font = .preferredFont(forTextStyle: .body)
+        detail.font = Look.text(.body)
         detail.textColor = Look.words
         amount.font = UIFontMetrics(forTextStyle: .callout).scaledFont(for: .monospacedDigitSystemFont(ofSize: 16, weight: .regular))
         reached.font = Look.font(.headline, 17)
-        hint.font = .preferredFont(forTextStyle: .footnote)
+        hint.font = Look.text(.footnote)
         hint.textColor = UIColor(white: 1, alpha: 0.85)
         for label in [heading, detail, reached, amount, hint] {
             label.numberOfLines = 0

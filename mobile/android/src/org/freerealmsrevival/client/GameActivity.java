@@ -99,6 +99,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         focus = new Focus(getApplicationContext());
         fetch = Fetch.of(this);
         fetch.settle();
+        fetch.letters();
+        Look.read(ownFolder());
         ways = new LinearLayout(this);
         check = way(R.string.check_files, this::checkFiles);
         // The menu is out of reach then, and with it the PC's and the earlier worlds.
@@ -317,6 +319,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     @Override
     public void world(boolean first) {
         runOnUiThread(() -> {
+            fetch.letters();
             if (panel == null && !isDestroyed()) open(new WorldView(this, game, first));
         });
     }

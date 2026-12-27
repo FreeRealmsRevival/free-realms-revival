@@ -389,7 +389,7 @@ impl Trade {
             return self.leave(game);
         }
         foot.left(GAP);
-        if ui.button(foot.left(150.0), "Add from my bag") {
+        if ui.button(foot.left(176.0), "Add from my bag") {
             self.adding = true;
         }
         let label = if ready { "Not ready" } else { "Ready" };

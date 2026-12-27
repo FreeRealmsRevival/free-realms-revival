@@ -107,7 +107,9 @@ final class GameController: UIViewController, UIDocumentPickerDelegate, UITextFi
             let save = saveFolder().path
             leaveOutGameFiles()
             fr_arrive(save, DeviceMark.read(), UIDevice.current.model)
-            client = fr_start(layer, whole(gameFolder()).path, save, width, height)
+            let game = whole(gameFolder())
+            Look.read(game)
+            client = fr_start(layer, game.path, save, width, height)
             if client == nil { return fail() }
             if motion.isDeviceMotionAvailable { fr_can_tilt(client) }
             tellCalm()
@@ -401,6 +403,7 @@ final class GameController: UIViewController, UIDocumentPickerDelegate, UITextFi
     @discardableResult
     private func open(_ client: OpaquePointer, _ folder: String?) -> Bool {
         let found = fr_open(client, folder)
+        Look.read(folder.map { URL(fileURLWithPath: $0, isDirectory: true) })
         showRescue()
         return found
     }

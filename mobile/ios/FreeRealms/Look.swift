@@ -11,8 +11,29 @@ enum Look {
     static let rim = UIColor(red: 0.52, green: 0.67, blue: 0.86, alpha: 1)
     static let row = UIColor(red: 0.09, green: 0.19, blue: 0.35, alpha: 1)
 
-    /// Thick round letters, as large as the player wants them and a small phone has room for.
+    /// The game's own letters, once its files are on the device.
+    private static var letters: UIFontDescriptor?
+
+    /// Look for them in a folder with the game's files, if there is one.
+    static func read(_ game: URL?) {
+        guard letters == nil, let file = game?.appendingPathComponent("client/UI/Resource/Fonts/FreeRealms.ttf"),
+            // All of it: the files may be replaced while its letters are still on the screen.
+            let data = try? Data(contentsOf: file) else { return }
+        letters = CTFontManagerCreateFontDescriptorFromData(data as CFData).map { $0 as UIFontDescriptor }
+    }
+
+    /// For what is read rather than looked at, as large as the player wants it.
+    static func text(_ style: UIFont.TextStyle) -> UIFont {
+        guard let letters else { return .preferredFont(forTextStyle: style) }
+        let usual = UIFont.preferredFont(forTextStyle: style, compatibleWith: .init(preferredContentSizeCategory: .large))
+        return UIFontMetrics(forTextStyle: style).scaledFont(for: UIFont(descriptor: letters, size: usual.pointSize))
+    }
+
+    /// Thick letters, as large as the player wants them and a small phone has room for.
     static func font(_ style: UIFont.TextStyle, _ size: CGFloat) -> UIFont {
+        if let letters {
+            return UIFontMetrics(forTextStyle: style).scaledFont(for: UIFont(descriptor: letters, size: size), maximumPointSize: size * 1.6)
+        }
         let plain = UIFont.systemFont(ofSize: size, weight: .heavy)
         let round = plain.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: size) } ?? plain
         return UIFontMetrics(forTextStyle: style).scaledFont(for: round, maximumPointSize: size * 1.6)
@@ -25,6 +46,9 @@ enum Look {
         look.contentInsets = .init(top: 11, leading: 10, bottom: 13, trailing: 10)
         look.background.customView = Plate(main ? .main : .quiet)
         look.background.backgroundColor = .clear
+        // As square as the game's own; it would be rounder with larger letters.
+        look.cornerStyle = .fixed
+        look.background.cornerRadius = 10
         let ink = main ? UIColor.white : UIColor(red: 0.24, green: 0.15, blue: 0.07, alpha: 1)
         look.baseForegroundColor = ink
         look.titleTextAttributesTransformer = .init { attributes in

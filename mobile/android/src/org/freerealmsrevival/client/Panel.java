@@ -1,7 +1,6 @@
 package org.freerealmsrevival.client;
 
 import android.content.Context;
-import android.graphics.Typeface;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -27,7 +26,7 @@ abstract class Panel extends FrameLayout {
         // No finger reaches the game below.
         setClickable(true);
         heading = text("", 26, Look.GOLD);
-        heading.setTypeface(Typeface.create("sans-serif-black", Typeface.NORMAL));
+        heading.setTypeface(Look.thick());
         heading.setAccessibilityHeading(true);
         detail = text("", 16, Look.WORDS);
         extra = new LinearLayout(context);
@@ -80,6 +79,7 @@ abstract class Panel extends FrameLayout {
     final TextView text(String words, int size, int color) {
         TextView text = new TextView(getContext());
         text.setText(words);
+        text.setTypeface(Look.plain());
         text.setTextSize(size);
         text.setTextColor(color);
         text.setGravity(Gravity.CENTER);

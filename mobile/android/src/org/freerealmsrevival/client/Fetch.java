@@ -77,6 +77,12 @@ final class Fetch {
         return current() == null && folder(true) != null;
     }
 
+    /** The game's own letters for the screens before it, from this version's files or an earlier one's. */
+    void letters() {
+        File game = current();
+        Look.read(game != null ? game : folder(true));
+    }
+
     /** Whether they do for playing all the same, because only the patch number of their release differs. */
     boolean olderPlays() {
         return works() && olderPlays(fetch);

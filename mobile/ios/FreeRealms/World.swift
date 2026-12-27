@@ -64,7 +64,7 @@ final class WorldController: UIViewController {
         Look.ground(view)
         heading.font = Look.font(.title1, 26)
         heading.textColor = Look.gold
-        detail.font = .preferredFont(forTextStyle: .body)
+        detail.font = Look.text(.body)
         detail.textColor = Look.words
         for label in [heading, detail] {
             label.numberOfLines = 0
@@ -345,7 +345,7 @@ final class WorldController: UIViewController {
     private func text(_ lines: [String]) -> UIView {
         let text = UITextView()
         text.text = lines.joined(separator: "\n")
-        text.font = .preferredFont(forTextStyle: .callout)
+        text.font = Look.text(.callout)
         text.adjustsFontForContentSizeCategory = true
         text.textAlignment = .center
         text.backgroundColor = .clear
@@ -432,7 +432,7 @@ final class WorldController: UIViewController {
     private func side(_ title: String, _ text: String) -> UIView {
         let (top, below) = (UILabel(), UILabel())
         (top.font, top.textColor) = (Look.font(.headline, 17), Look.gold)
-        below.font = .preferredFont(forTextStyle: .callout)
+        below.font = Look.text(.callout)
         (top.text, below.text) = (title, text)
         for label in [top, below] {
             label.textAlignment = .center
@@ -535,7 +535,7 @@ final class WorldController: UIViewController {
     private func row(_ world: TransferStatus.Earlier) -> UIView {
         let label = UILabel()
         label.numberOfLines = 0
-        label.font = .preferredFont(forTextStyle: .callout)
+        label.font = Look.text(.callout)
         let date = Date(timeIntervalSince1970: world.kept).formatted(date: .abbreviated, time: .shortened)
         let size = ByteCountFormatter.string(fromByteCount: world.size, countStyle: .file)
         let what = world.characters.isEmpty ? "A world that can't be read" : world.characters.joined(separator: "\n")
