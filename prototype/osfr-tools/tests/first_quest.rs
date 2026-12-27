@@ -336,24 +336,51 @@ fn the_giver_replaces_what_the_open_goal_needs() {
     }
 }
 
-/// Nobody sends the player to themselves: these three offers show the quest's description.
+/// The one before sends the player on, in the original's words. Whoever goes to the giver without
+/// a yes is asked there, with the quest's description.
 #[test]
-fn the_farnums_do_not_offer_as_somebody_else() {
+fn the_farnums_send_the_player_to_each_other() {
+    const AT_PAPPY: [f32; 3] = [-2182.0, -31.5, 328.0];
+    const AT_MAE: [f32; 3] = [-2112.8, -56.5, 208.5];
+    const AT_CLEETUS: [f32; 3] = [-2078.4, -55.6, 200.8];
     let content: Value =
         serde_json::from_slice(&fs::read(release().join("opening.json")).unwrap()).unwrap();
     let rows = content["stages"].as_array().unwrap();
-    for (quest, giver, position) in [
-        (910_004, MAE, [-2112.8, -56.5, 208.5]),
-        (910_005, CLEETUS, [-2078.4, -55.6, 200.8]),
-        (910_008, PAPPY, [-2182.0, -31.5, 328.0]),
+    let text = |window: &Packets| {
+        let packet = window.iter().find(|p| p.starts_with(&[49, 0, 1, 0])).expect("an offer");
+        u64::from(u32::from_le_bytes(packet[10..14].try_into().unwrap()))
+    };
+    let marked = |packets: &Packets, guid: u64| {
+        let guid = guid.to_le_bytes();
+        packets.iter().any(|p| p.starts_with(&[35, 0, 10, 0]) && p.windows(8).any(|w| w == guid))
+    };
+    for (quest, (sender, from), (giver, to)) in [
+        (910_004, (PAPPY, AT_PAPPY), (MAE, AT_MAE)),
+        (910_005, (MAE, AT_MAE), (CLEETUS, AT_CLEETUS)),
+        (910_008, (CLEETUS, AT_CLEETUS), (PAPPY, AT_PAPPY)),
     ] {
-        let mut player = Player::before(quest, position);
-        let window = player.talk(player.farnum(giver));
-        assert_eq!(offer(&window), Some(quest));
-        let packet = window.iter().find(|p| p.starts_with(&[49, 0, 1, 0])).unwrap();
         let row = rows.iter().find(|row| row["id"] == quest).unwrap();
-        let text = u32::from_le_bytes(packet[10..14].try_into().unwrap());
-        assert_eq!(u64::from(text), row["description_id"].as_u64().unwrap());
+        let mut player = Player::before(quest, from);
+        let window = player.talk(player.farnum(sender));
+        assert_eq!(offer(&window), Some(quest));
+        assert_eq!(text(&window), row["title_id"].as_u64().unwrap() - 1);
+        let accepted = player.answer(quest, true);
+        assert!(accepted.iter().any(|p| p.starts_with(&[49, 0, 3, 0])), "quest {quest} is taken");
+        assert_eq!(player.counts(quest)[0], 0, "the walk is still to do");
+        let giver_guid = player.farnum(giver);
+        assert_eq!(pin(&accepted), Some((quest, giver_guid)));
+        assert!(marked(&accepted, giver_guid), "a mark over the giver");
+
+        let mut save = player.gateway.snapshot();
+        save.character.position = to;
+        let mut there = Player::load(save.character, save.gameplay);
+        there.talk(there.farnum(giver));
+        assert_eq!(there.counts(quest)[0], 1, "quest {quest}: the giver was reached");
+
+        let mut early = Player::before(quest, to);
+        let window = early.talk(early.farnum(giver));
+        assert_eq!(offer(&window), Some(quest));
+        assert_eq!(text(&window), row["description_id"].as_u64().unwrap());
     }
 }
 
