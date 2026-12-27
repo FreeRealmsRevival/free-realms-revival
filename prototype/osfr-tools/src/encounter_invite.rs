@@ -27,10 +27,13 @@
 
 use std::collections::BTreeMap;
 
-/// (R) How long an invite stays answerable. The client countdown below is the same number.
-pub const TTL_MS: u64 = 30_000;
-/// (R) Unit unverified (the swf `SetEncounterStartTimer`); the server deadline is authoritative.
-pub const COUNTDOWN: i32 = (TTL_MS / 1000) as i32;
+/// (R) Seconds the client counts down. Unit unverified (the swf `SetEncounterStartTimer`); the
+/// server deadline is authoritative.
+pub const COUNTDOWN: i32 = 30;
+/// (R) The answer to the end of that countdown still has to travel: the server waits so much longer.
+pub const LATE_MS: u64 = 3_000;
+/// (R) How long an invite stays answerable.
+pub const TTL_MS: u64 = COUNTDOWN as u64 * 1_000 + LATE_MS;
 const INVITE_LEN: usize = 28;
 const REPLY_LEN: usize = 21;
 

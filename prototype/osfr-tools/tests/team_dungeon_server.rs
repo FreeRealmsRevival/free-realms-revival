@@ -14,7 +14,7 @@ mod group_battle_rig;
 #[path = "common/group_invite_wire.rs"]
 mod group_invite_wire;
 use group_battle_rig::{A, B, BATTLE, C, Rig};
-use osfr_tools::encounter_invite::Reply;
+use osfr_tools::encounter_invite::{self as invite, LATE_MS, Reply, TTL_MS};
 use serde_json::{Value, json};
 use std::{collections::BTreeSet, time::Duration};
 
@@ -37,6 +37,11 @@ fn dungeon(most: u32, keep_s: u32) -> Value {
 
 fn yes(who: u64) -> Reply {
     Reply { encounter: 0, run: 0, character: who, accept: true }
+}
+
+/// A question that was asked only now, not the one before it.
+fn new_question(rig: &Rig, who: u64) -> bool {
+    rig.host(move |s| s.test_invite_left(who)).is_some_and(|left| left > TTL_MS / 2)
 }
 
 fn members(rig: &Rig, run: i32) -> Option<BTreeSet<u64>> {
@@ -177,8 +182,8 @@ fn who_missed_the_way_back_is_asked_again_and_who_said_no_is_not() {
     rig.until("A alone", |rig| members(rig, run) == Some(BTreeSet::from([A])));
     rig.reconnect(B);
     rig.until("the invitation back", |rig| rig.has_invite(B));
-    rig.host(|s| s.test_advance_clock(31_000));
-    rig.until("the old one gone and a new one there", |rig| rig.has_invite(B));
+    rig.host(|s| s.test_advance_clock(TTL_MS + 1_000));
+    rig.until("the old one gone and a new one there", |rig| new_question(rig, B));
     rig.answers(B, Reply { accept: false, ..yes(B) });
     rig.until("the answer", |rig| !rig.has_invite(B));
     rig.pump(Duration::from_millis(600));
@@ -196,16 +201,19 @@ fn a_no_at_the_last_moment_is_no_answer_and_the_questions_have_an_end() {
     rig.until("A alone", |rig| members(rig, run) == Some(BTreeSet::from([A])));
     rig.reconnect(B);
     rig.until("the first question", |rig| rig.has_invite(B));
-    rig.host(|s| s.test_advance_clock(29_000));
-    rig.answers(B, Reply { accept: false, ..yes(B) });
-    rig.pump(Duration::from_millis(600));
-    rig.host(|s| s.test_advance_clock(5_000));
-    rig.pump(Duration::from_millis(300));
-    assert!(rig.has_invite(B), "the second question");
-    rig.host(|s| s.test_advance_clock(31_000));
-    rig.until("the third question", |rig| rig.has_invite(B));
-    rig.host(|s| s.test_advance_clock(31_000));
-    rig.pump(Duration::from_millis(600));
+    // The client's countdown is just over, and its own no is late.
+    rig.settle();
+    rig.host(|s| {
+        let left = s.test_invite_left(B).unwrap();
+        s.test_advance_clock(left.saturating_sub(LATE_MS));
+    });
+    let no = invite::encode_reply(&Reply { accept: false, ..yes(B) });
+    rig.bot(B).send_message(&bot::wrap(&no), "41/103").unwrap();
+    rig.until("the second question", |rig| new_question(rig, B));
+    rig.host(|s| s.test_advance_clock(TTL_MS + 1_000));
+    rig.until("the third question", |rig| new_question(rig, B));
+    rig.host(|s| s.test_advance_clock(TTL_MS + 1_000));
+    rig.settle();
     assert!(!rig.has_invite(B), "no fourth one");
 }
 

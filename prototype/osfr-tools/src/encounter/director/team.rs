@@ -137,8 +137,9 @@ pub struct Holding {
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 struct Part {
     acted: Option<u64>,
-    /// Their last sign of life: a blow, a click, a step, a turn, a hit taken. Only standing where the
-    /// team needs somebody is none, though it counts for the pay.
+    /// Their last sign of life: a blow, a click, a step, a turn. Standing where the team needs
+    /// somebody is none, though it counts for the pay, and neither is a hit taken: weak enemies
+    /// can beat a player who isn't there for minutes.
     awake: Option<u64>,
     fought_ms: u64,
 }
@@ -389,7 +390,7 @@ impl EncounterEngine {
         }
     }
 
-    pub(in crate::encounter) fn woke(&mut self, now_ms: u64) {
+    fn woke(&mut self, now_ms: u64) {
         let me = self.my_guid();
         if let Some(run) = self.run.run.as_mut().filter(|run| run.team().is_some()) {
             run.bind.team.woke(me, now_ms);
