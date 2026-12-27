@@ -177,7 +177,7 @@ impl Launch {
             identity,
             account_store,
             gateway_ticket,
-            handoff_key,
+            handoff_key: osfr_tools::playing::ticket_key(handoff_key, copy.unwrap_or(1)),
             seconds,
             dev_tools,
             studio_port,
@@ -204,7 +204,11 @@ impl Launch {
         let Some(content) = self.options.content.clone().filter(|_| !self.mods.is_empty()) else {
             return Ok(());
         };
-        let out = content.with_file_name("modded-content");
+        // Another copy of this world may be reading its own at this moment.
+        let out = content.with_file_name(match self.copy {
+            None | Some(1) => "modded-content".to_owned(),
+            Some(copy) => format!("modded-content-{copy}"),
+        });
         for done in osfr_tools::mods::build(&content, &self.mods, &out)? {
             let (id, version) = (done.manifest.id, done.manifest.version);
             event(json!({"event":"mod_loaded","id":id,"version":version,"files":done.files}));

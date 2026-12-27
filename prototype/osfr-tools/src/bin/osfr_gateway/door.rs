@@ -159,18 +159,21 @@ pub(super) fn tick(server: &mut Server) {
     if door.memory.too_small() {
         event(json!({"event": "server_has_little_memory", "players": playing}));
     }
+    let shared = osfr_tools::playing::shared();
     let report = Report {
         at: door.report.at,
         places: server.world.places,
         busy: door.load.busy() || door.memory.short,
         here: here(&server.world, &server.sessions),
+        characters: if shared { server.world.active_sessions.keys().copied().collect() } else { BTreeSet::new() },
+        holds: osfr_tools::playing::kept(),
     };
     if report == door.report && door.written.is_some_and(|at| now.duration_since(at) < REPORT_EVERY) {
         return;
     }
     door.report = Report { at: osfr_tools::client_areas::unix_now_ms() / 1_000, ..report };
     door.written = Some(now);
-    let failed = door.report.write(accounts).is_err();
+    let failed = door.report.write(accounts, osfr_tools::playing::number()).is_err();
     if failed && !door.unwritable {
         event(json!({"event": "places_file_failed"}));
     }

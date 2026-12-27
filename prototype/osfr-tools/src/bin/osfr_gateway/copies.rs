@@ -1,14 +1,23 @@
 //! Several game servers on one world (`osfr_tools::playing`): what a copy does before it touches a character's
 //! files and after it is done with them. A server that is alone passes through here and nothing happens.
 use super::*;
+use osfr_tools::places::Report;
 use osfr_tools::playing::{self, Entered};
+use std::time::SystemTime;
 
 pub(super) const ELSEWHERE: &str = "that character is in another copy of this world; try again when they have left";
-/// (R) How often a copy tries again to write what it could not write when a player left. Until then the player
-/// cannot go to another copy.
-const RETRY: Duration = Duration::from_secs(10);
+/// (R) How often a copy looks who plays in the others and whether the clubs have changed, and tries again to write what
+/// it could not write when a player left. Until that is done the player cannot go to another copy.
+const EVERY: Duration = Duration::from_secs(5);
 /// (R) A journal is written in milliseconds. An older half of one is from a server that was killed.
 const WRITING: Duration = Duration::from_secs(60);
+
+#[derive(Default)]
+pub(super) struct Round {
+    last: Option<Instant>,
+    /// The clubs' file as it was read last.
+    clubs: Option<SystemTime>,
+}
 
 /// This process is copy `number`: the shared lease of the folder, and from now on the locks of characters.
 pub(super) fn join(options: &Options, number: u32) -> Result<Vec<fs::File>, Box<dyn std::error::Error>> {
@@ -114,10 +123,11 @@ pub(super) fn tick(server: &mut Server) {
         server.world.social.forget(guid);
         drop(entered);
     }
-    if server.copy_retried.elapsed() < RETRY {
+    if server.copy.last.is_some_and(|last| last.elapsed() < EVERY) {
         return;
     }
-    server.copy_retried = Instant::now();
+    server.copy.last = Some(Instant::now());
+    look_around(server);
     let world = &mut server.world;
     if !world.pending_placements.is_empty() {
         world.pending_placements.retain(|path, pose| {
@@ -134,12 +144,39 @@ pub(super) fn tick(server: &mut Server) {
     }
 }
 
+/// Friends in the other copies are shown as online, and the clubs are those that the first copy has saved.
+fn look_around(server: &mut Server) {
+    let world = &mut server.world;
+    let mut news = Vec::new();
+    if world.guilds.read_again(&mut server.copy.clubs) {
+        news.extend(world.sync_guild_tags());
+    }
+    if let Some(accounts) = &server.options.account_store {
+        let now = osfr_tools::moderation::unix_now();
+        let others = Report::others(accounts, playing::number(), now);
+        let characters = others.into_iter().flat_map(|(_, report)| report.characters).collect();
+        let told = world.social.set_elsewhere(characters).unwrap_or_default();
+        news.extend(told.into_iter().filter_map(|message| world.social_delivery(message)));
+    }
+    for delivery in news {
+        let session = world.session_keys.get(&delivery.recipient).and_then(|key| server.sessions.get_mut(key));
+        if let Some(session) = session
+            && let Err(error) = session.queue(&delivery.bytes)
+        {
+            session.fail(save_failure::keepable(error));
+        }
+    }
+}
+
 /// After `friends_routing` has looked for the character's list and could not borrow it.
 pub(super) fn is_elsewhere(world: &SharedWorld, target: &SocialIdentity) -> bool {
     world.social.profile(target.character_guid).is_none()
 }
 
-pub(super) fn elsewhere(recipient: SessionId, target: &SocialIdentity) -> Vec<Delivery> {
-    let line = format!("{} is playing in another world right now. Try again later.", target.name.display());
+pub(super) fn elsewhere(world: &SharedWorld, recipient: SessionId, target: &SocialIdentity) -> Vec<Delivery> {
+    let others = world.friend_store.as_ref().map(|store| Report::others(store.accounts(), playing::number(), osfr_tools::moderation::unix_now()));
+    let there = others.unwrap_or_default().into_iter().find(|(_, report)| report.characters.contains(&target.character_guid));
+    let place = there.map_or_else(|| "another world".into(), |(copy, _)| format!("world {copy}"));
+    let line = format!("{} is in {place} of this server right now. Try again later, or when you are in the same one.", target.name.display());
     vec![Delivery { recipient, bytes: wrap_application(&osfr_tools::chat::system(&line)) }]
 }

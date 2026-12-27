@@ -245,6 +245,8 @@ pub(super) fn open(options: &Options, players: usize, with_port: bool) -> io::Re
     if !with_port {
         return Ok(Some(CardListener { lobby, sales, ..CardListener::new(None, String::new(), 0) }));
     }
+    // Each copy of a world has its own: the client asks its game server for the number.
+    let port = port.saturating_add(osfr_tools::playing::number() as u16 - 1);
     Ok(match CardListener::bind(options.bind.ip(), port) {
         Ok(mut card) => {
             println!("{}", json!({"event":"card_listening","port":card.port}));

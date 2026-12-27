@@ -327,6 +327,8 @@ struct PendingGroupInvite {
 pub struct SocialService {
     profiles: BTreeMap<u64, SocialLists>,
     online: BTreeSet<u64>,
+    /// In other copies of this world (`playing`): shown as online, but not here.
+    elsewhere: BTreeSet<u64>,
     max_group_members: usize,
     /// Host policy copied with the service; never persisted and not part of the saved profile.
     group_invite_ttl_ms: u64,
@@ -366,6 +368,7 @@ impl SocialService {
         }
         Ok(Self {
             profiles: BTreeMap::new(),
+            elsewhere: BTreeSet::new(),
             online: BTreeSet::new(),
             max_group_members,
             group_invite_ttl_ms: DEFAULT_GROUP_INVITE_TTL_MS,
@@ -419,6 +422,20 @@ impl SocialService {
         }
     }
 
+    /// Who plays in the other copies of this world now. Answers what their friends here must be told.
+    pub fn set_elsewhere(&mut self, now: BTreeSet<u64>) -> Result<Vec<SocialMessage>, SocialError> {
+        let before = std::mem::replace(&mut self.elsewhere, now);
+        let mut out = Vec::new();
+        for guid in before.symmetric_difference(&self.elsewhere).filter(|guid| !self.online.contains(guid)) {
+            for (&friend, profile) in self.profiles.iter().filter(|(friend, _)| self.online.contains(friend)) {
+                let Some(name) = profile.friends.get(guid) else { continue };
+                let there = self.elsewhere.contains(guid);
+                out.push(message(friend, if there { encode_friend_online(*guid, name)? } else { encode_friend_offline(*guid) }));
+            }
+        }
+        Ok(out)
+    }
+
     pub fn is_online(&self, guid: u64) -> bool {
         self.online.contains(&guid)
     }
@@ -436,7 +453,7 @@ impl SocialService {
         let friends = profile.friends.clone();
         let ignores = profile.ignored.clone();
         let mut out = vec![
-            message(guid, encode_friend_list(&friends, &self.online)?),
+            message(guid, encode_friend_list(&friends, &(&self.online | &self.elsewhere))?),
             message(guid, encode_ignore_list(&ignores)?),
         ];
         for friend_guid in friends.keys().filter(|friend| self.online.contains(friend)) {

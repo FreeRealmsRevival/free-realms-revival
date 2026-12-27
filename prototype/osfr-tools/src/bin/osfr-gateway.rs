@@ -3028,7 +3028,7 @@ pub struct Server {
     next_ban_check_ms: u64,
     /// Only in a server that `run` started.
     door: Option<door::Door>,
-    copy_retried: Instant,
+    copy: copies::Round,
     pace: loop_pace::LoopPace,
     retired_handshakes: BTreeMap<SessionKey, Instant>,
     socket: UdpSocket,
@@ -3144,7 +3144,7 @@ impl Server {
             next_tick_ms: 0,
             next_ban_check_ms: 0,
             door: None,
-            copy_retried: Instant::now(),
+            copy: copies::Round::default(),
             pace: loop_pace::LoopPace::new(),
             retired_handshakes: BTreeMap::new(),
             world,
@@ -3218,7 +3218,7 @@ impl Server {
         }
         self.flush_security();
         if let (Some(_), Some(accounts)) = (&self.door, &self.options.account_store) {
-            osfr_tools::places::Report::remove(accounts);
+            osfr_tools::places::Report::remove(accounts, osfr_tools::playing::number());
         }
         if let Some(totals) = self.tick_stats.sessions.take() {
             event(totals.report());

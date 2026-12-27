@@ -51,6 +51,7 @@ struct Locks {
     /// Characters who left, but whose last save or trade is not written yet.
     kept: Mutex<BTreeMap<u64, Entered>>,
     gifts: File,
+    number: u32,
     /// Two servers cannot be the same copy.
     _number: File,
 }
@@ -66,7 +67,7 @@ impl Locks {
         fs::create_dir_all(&folder)?;
         let own = Self::file(&folder, &format!("copy-{number}"))?;
         own.try_lock().map_err(|_| io::Error::new(io::ErrorKind::WouldBlock, format!("copy {number} runs already")))?;
-        Ok(Self { gifts: Self::file(&folder, "gifts")?, held: Mutex::default(), lent: Mutex::default(), kept: Mutex::default(), _number: own, folder })
+        Ok(Self { gifts: Self::file(&folder, "gifts")?, held: Mutex::default(), lent: Mutex::default(), kept: Mutex::default(), number, _number: own, folder })
     }
 
     fn file(folder: &Path, name: &str) -> io::Result<File> {
@@ -134,6 +135,40 @@ pub fn share(state: &Path, number: u32) -> io::Result<()> {
 /// Whether other game servers may be using this world.
 pub fn shared() -> bool {
     LOCKS.get().is_some()
+}
+
+/// The first copy, and a server that is alone, keep what the world has once and nobody else may write: clubs, and the
+/// goals and events of the realm.
+pub fn is_first() -> bool {
+    number() <= 1
+}
+
+/// Which copy this is; 1 for a server that is alone.
+pub fn number() -> u32 {
+    LOCKS.get().map_or(1, |locks| locks.number)
+}
+
+/// A file that copies read, change and write whole: hold this meanwhile. Waits, as every holder has it for
+/// milliseconds. The caller lets only one thread of this process ask for `name` at a time.
+pub fn alone(name: &str) -> io::Result<Option<File>> {
+    let Some(locks) = LOCKS.get() else { return Ok(None) };
+    let file = Locks::file(&locks.folder, name)?;
+    file.lock()?;
+    Ok(Some(file))
+}
+
+/// A ticket is good for the copy that the login server chose: each remembers only the tickets it has seen itself.
+pub fn ticket_key(key: Vec<u8>, copy: u32) -> Vec<u8> {
+    use sha2::{Digest, Sha256};
+    if copy <= 1 {
+        return key;
+    }
+    Sha256::new().chain_update(b"copy").chain_update(copy.to_le_bytes()).chain_update(key).finalize().to_vec()
+}
+
+/// Characters who left, but can only come back to this copy ([`keep`]).
+pub fn kept() -> std::collections::BTreeSet<u64> {
+    LOCKS.get().map_or_else(Default::default, |locks| lock(&locks.kept).keys().copied().collect())
 }
 
 /// For somebody who comes in to play: nobody of this account is in any other copy meanwhile.

@@ -312,6 +312,7 @@ impl Book {
     /// most a third of the days a report is kept. A clock that jumps ahead therefore deletes nothing at once. The
     /// time of the last look is in a file, for servers that never run for an hour.
     fn forget(&self, now: u64) -> io::Result<()> {
+        let _copies = crate::playing::alone("reports")?;
         let mark = self.file.with_file_name("last-look");
         let last = fs::read_to_string(&mark).ok().and_then(|text| text.trim().parse::<u64>().ok());
         let ago = last.and_then(|last| now.checked_sub(last));
@@ -326,6 +327,7 @@ impl Book {
 
     /// Behind the others while there is room, so the game does not wait for a large file to be read and written.
     fn add(&self, report: &Report) -> io::Result<()> {
+        let _copies = crate::playing::alone("reports")?;
         let row = serde_json::to_vec(report)?;
         let mut file = fs::OpenOptions::new().read(true).append(true).create(true).open(&self.file)?;
         let long = file.metadata()?.len();

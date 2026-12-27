@@ -370,6 +370,8 @@ pub(super) fn route(
         starred = [*name, *description, *keywords].map(osfr_tools::name_filter::star);
         [*name, *description, *keywords] = starred.each_ref().map(String::as_str);
     }
+    // Copies of this world change the same file.
+    let _copies = osfr_tools::playing::alone("houses")?;
     let mut directory = match load(&options.state) {
         Ok(directory) => directory,
         Err(error) => {
