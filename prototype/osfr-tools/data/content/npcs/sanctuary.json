@@ -36704,7 +36704,19 @@
       "quests_given_text": [
         "Pet Trainer: Nearly Departed; Pet Trainer: Show Off! (Pet Trainer)"
       ],
-      "quests_accepted": [],
+      "quests_accepted": [
+        {
+          "quest_id": 3120024,
+          "title": "Pet Trainer: Seek the Master",
+          "title_string_id": 90102,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90103 'Find Kirill Moonrunner the Master Pet Trainer in Sanctuary.': the quest ends with this trainer."
+            }
+          ]
+        }
+      ],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
@@ -49717,7 +49729,19 @@
       "quests_given_text": [
         "Pet Trainer: Sit Up and Take Notice; Pet Trainer: Jump High!; Pet Trainer: Mosey On Up; Pet Trainer: Spread the Word; Pet Trainer: Rousing Rex; Pet Trainer: Problems at the Pet Park; Pet Trainer: Adoption Audition (Pet Trainer)"
       ],
-      "quests_accepted": [],
+      "quests_accepted": [
+        {
+          "quest_id": 3120006,
+          "title": "Pet Trainer: To Sanctuary!",
+          "title_string_id": 90027,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90028 'Find Roscoe the Pet Trainer in Sanctuary.': the quest ends with this trainer."
+            }
+          ]
+        }
+      ],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",

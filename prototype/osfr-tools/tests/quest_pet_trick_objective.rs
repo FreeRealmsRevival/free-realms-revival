@@ -6,8 +6,8 @@
 //! `Pet.PerformTrick` `00c06890` -> `DispatchPetActionRecord` `00b5fb30` ->
 //! `UnlockPetTricksAfterGesture` `00cc7420` -> `sub_B5FF50`) and `Gameplay::pet_tick` runs the
 //! trick's session. The pet roster comes from `adopt_pets`; the quest catalogue is the shipped
-//! split content, copied into the fixture and with the Pet Trainer quest under test enabled (the
-//! record ships disabled: its reward is unrecovered). No pet trick packet byte changes.
+//! split content, copied into the fixture; the Pet Trainer quest under test asks there for one
+//! trick only, for every job. No pet trick packet byte changes.
 //!
 //! The objective credits the *accepted* request only. The client-computed grade never reaches the
 //! server, so a refused 53/7 (unknown trick, no summoned pet, a blocked pet) and a late 53/8 credit
@@ -27,8 +27,8 @@ mod pet_wire;
 use npc_quest_chain::{
     ADVENTURER, CHARACTER, Fixture, accept, character_at_for, content_dir,
     content_position, counts, finish_quest, gateway_send, gateway_talk,
-    has_family, offer, pending_turnin, quest_reply, quest_status, read_json, release_end_screen,
-    saved, send, talk,
+    has_family, offer, pending_turnin, profile_xp, quest_reply, quest_status, read_json, release_end_screen,
+    saved, seed_active_profile, send, talk,
 };
 use osfr_tools::{
     character_store::CharacterState,
@@ -40,7 +40,7 @@ use pet_wire::{perform_trick, summon};
 use serde_json::json;
 use std::fs;
 
-/// The disabled Pet Trainer record under test: Roscoe's dog trick "Sit Up".
+/// The Pet Trainer record under test: Roscoe's dog trick "Sit Up".
 const QUEST: u32 = 3_120_007;
 /// Roscoe in `data/content/npcs/sanctuary.json`; his extra spawn keeps the same runtime guid
 /// (`npc_spawns_extra.json` `spawn_guid`) and the same position, so the shared
@@ -60,11 +60,8 @@ const CHESS_ROW: u32 = 515;
 /// A moment well after every pet's adoption, so needs and care clocks are live.
 const START: u64 = 6_000_000;
 
-/// A fixture whose copied split catalogue has the Pet Trainer record under test enabled.
-///
-/// The shipped record stays `enabled: false` because its reward rows are unrecovered; enabling it
-/// here is the smallest way to drive the production loader and the real dispatch. `count` rewrites
-/// the one `perform_pet_trick` step's required count (the duplicate/complete tests need 2 and 1).
+/// A fixture whose copied split catalogue offers the Pet Trainer record under test to every job, at
+/// once, with the one dog trick as its goal and no reward. `count` is how often it must be done.
 fn fixture(count: Option<u32>) -> Fixture {
     let fixture = Fixture::new();
     fixture.overlay_content(&content_dir());
@@ -83,21 +80,13 @@ fn fixture(count: Option<u32>) -> Fixture {
         .iter_mut()
         .find(|record| record["id"].as_u64() == Some(u64::from(QUEST)))
         .expect("the shipped Pet Trainer record exists");
-    record["enabled"] = json!(true);
-    // L926: the stub now carries 226 Pet Trainer (profile 121) wiki stars, but that job was removed
-    // and the opening profile content ships no profile 121, so the reward can never be paid. This
-    // objective test drops the reward row; the turn-in then pays nothing, as it always did here.
+    record.as_object_mut().unwrap().remove("job");
+    record["prerequisite_quest_ids"] = json!([]);
     record["rewards"] = json!([]);
-    if let Some(count) = count {
-        for goal in record["objectives"]
-            .as_array_mut()
-            .expect("the record has objectives")
-        {
-            if goal["kind"].as_str() == Some("perform_pet_trick") {
-                goal["count"] = json!(count);
-            }
-        }
-    }
+    record["objectives"] = json!([{
+        "kind": "perform_pet_trick", "id": 1, "trick_id": TRICK, "count": count.unwrap_or(1),
+        "source": [{"kind": "reconstructed", "evidence": "(R) fixture"}],
+    }]);
     fs::write(
         &path,
         serde_json::to_vec_pretty(&document).expect("quest JSON"),
@@ -486,4 +475,51 @@ fn reload_between_trick_and_turnin_keeps_progress() {
     );
 
     turn_in(&mut game, &who, START + 40_000);
+}
+
+/// Tricks pay Pet Trainer XP only in that job, and ending one early with a 53/8 pays no second one
+/// before the first one's full time is over.
+#[test]
+fn a_trick_pays_the_pet_trainer_once_per_trick_time() {
+    const PET_TRAINER: i32 = 121;
+    let (fixture, game, who, pet) = armed(None);
+    let play = |active: i32| {
+        let mut state = game.state();
+        seed_active_profile(&mut state, active, &[]);
+        let mut game = fixture.game(Some(state));
+        game.adopt_pets(care::dog().0.document_value()).unwrap();
+        send(&mut game, &who, &summon(pet), START + 20);
+        perform(&mut game, &who, TRICK, START + 100);
+        let once = profile_xp(&game, PET_TRAINER);
+        let early = START + 101 + u64::from(care::trick_row(TRICK).start_delay_ms);
+        send(&mut game, &who, &pet_wire::trick_result(TRICK), early);
+        assert!(accepted(&perform(&mut game, &who, TRICK, early + 1).replies));
+        assert_eq!(profile_xp(&game, PET_TRAINER), once, "the early second trick pays nothing");
+        once
+    };
+    assert_eq!(play(ADVENTURER), 0);
+    assert!(play(PET_TRAINER) > 0);
+}
+
+/// The original lent players a dog or a cat. Here every trick goal must be one that a player with
+/// only a dog, and a player with only a cat, can do.
+#[test]
+fn a_dog_or_a_cat_alone_can_finish_the_whole_line() {
+    let line = read_json(&content_dir().join("quests/pet_trainer.json"));
+    let pets = care::pets_json();
+    let known = |model: i64| -> Vec<u64> {
+        let model = (pets["models"].as_array().unwrap().iter()).find(|row| row["model_id"] == model);
+        (model.unwrap()["tricks"].as_array().unwrap().iter()).map(|row| row["id"].as_u64().unwrap()).collect()
+    };
+    for (pet, tricks) in [("dog", known(169)), ("cat", known(50))] {
+        for quest in line["records"].as_array().unwrap() {
+            for goal in quest["objectives"].as_array().unwrap() {
+                let wanted: Vec<u64> = (goal["alternatives"].as_array().into_iter().flatten())
+                    .filter_map(|leaf| leaf["trick_id"].as_u64())
+                    .collect();
+                assert_ne!(goal["kind"], "perform_pet_trick", "{}: one kind of pet only", quest["id"]);
+                assert!(wanted.is_empty() || wanted.iter().any(|id| tricks.contains(id)), "{pet}: {}", quest["id"]);
+            }
+        }
+    }
 }

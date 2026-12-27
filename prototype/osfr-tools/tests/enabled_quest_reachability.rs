@@ -314,6 +314,7 @@ impl Catalogue {
             "use_item",
             "any_of",
             "farm_work",
+            "pet_care",
         ];
         self.enabled()
             .flat_map(|quest| quest.objectives.iter())

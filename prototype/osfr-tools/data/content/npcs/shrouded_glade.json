@@ -36285,7 +36285,19 @@
       "quests_given_text": [
         "Pet Trainer: Mosey On Up (row 8; Roscoe sends the player), Pet Trainer: Peek-A-Who? (9), Pet Trainer: A Rolling Good Time (10), Pet Trainer: Go with the Punches (11), Pet Trainer: Making a Champ (12), the level 15 gate and Pet Trainer: All Aboard to Highroad Junction (13)."
       ],
-      "quests_accepted": [],
+      "quests_accepted": [
+        {
+          "quest_id": 3120010,
+          "title": "Pet Trainer: Mosey On Up",
+          "title_string_id": 90039,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90040 'Find Vidor Stormshroud the Pet Trainer in Shrouded Glade.': the quest ends with this trainer."
+            }
+          ]
+        }
+      ],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",

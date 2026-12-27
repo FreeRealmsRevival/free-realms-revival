@@ -270,6 +270,7 @@ pub(crate) enum AnyOfFamily {
     Defeat,
     CompleteDungeon,
     FinishMinigame,
+    PerformPetTrick,
 }
 
 /// One leaf of a [`ContentGoal::AnyOf`]. The leaf names only the id the event carries;
@@ -286,6 +287,7 @@ pub enum AnyOfTarget {
     /// One terminal battle win, under the same id as the plain goal.
     CompleteDungeon { encounter_id: u32 },
     FinishMinigame { minigame_id: u32 },
+    PerformPetTrick { trick_id: u32 },
 }
 
 impl AnyOfTarget {
@@ -297,6 +299,7 @@ impl AnyOfTarget {
             Self::Defeat { .. } => AnyOfFamily::Defeat,
             Self::CompleteDungeon { .. } => AnyOfFamily::CompleteDungeon,
             Self::FinishMinigame { .. } => AnyOfFamily::FinishMinigame,
+            Self::PerformPetTrick { .. } => AnyOfFamily::PerformPetTrick,
         }
     }
 
@@ -308,6 +311,7 @@ impl AnyOfTarget {
             Self::CompleteDungeon { encounter_id } => {
                 (*encounter_id != 0).then_some(u64::from(*encounter_id))
             }
+            Self::PerformPetTrick { trick_id } => (*trick_id != 0).then_some(u64::from(*trick_id)),
             Self::TalkToNpc { npc_id } => (*npc_id != 0).then_some(*npc_id),
             Self::CollectItem { item_id } => u64::try_from(*item_id).ok().filter(|id| *id > 0),
             Self::GatherResource { resource_id } => {
@@ -634,6 +638,17 @@ pub enum ContentGoal {
         count: u32,
         source: Vec<SourceTag>,
     },
+    /// Care for the summoned pet: one kind of it or, without `work`, any. `mood` is the happiness
+    /// (0 to 100) the pet must have after it.
+    PetCare {
+        id: u32,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        work: Option<crate::pets::CareWork>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        mood: Option<u32>,
+        count: u32,
+        source: Vec<SourceTag>,
+    },
     EquipItem {
         id: u32,
         definition_id: i32,
@@ -746,6 +761,7 @@ impl ContentGoal {
             | Self::CraftRecipe { id, .. }
             | Self::FinishMinigame { id, .. }
             | Self::PerformPetTrick { id, .. }
+            | Self::PetCare { id, .. }
             | Self::EquipItem { id, .. }
             | Self::VisitPosition { id, .. }
             | Self::TrickOrTreat { id, .. }
@@ -1487,6 +1503,7 @@ fn check_goal_sources(owner: &str, goal: &ContentGoal) -> Result<(), ContentErro
         | ContentGoal::CraftRecipe { id, source, .. }
         | ContentGoal::FinishMinigame { id, source, .. }
         | ContentGoal::PerformPetTrick { id, source, .. }
+        | ContentGoal::PetCare { id, source, .. }
         | ContentGoal::EquipItem { id, source, .. }
         | ContentGoal::VisitPosition { id, source, .. }
         | ContentGoal::TrickOrTreat { id, source, .. }
@@ -1675,6 +1692,12 @@ fn validate_goal(
         }
         // T788: the trick id must be a real row; the enabled-quest reachability gate
         // resolves it in pets.json (the quest engine does not load pet content).
+        ContentGoal::PetCare { mood, count, .. } => {
+            if mood.is_some_and(|mood| !(1..=100).contains(&mood)) {
+                return Err(shape("pet_care mood must be 1..=100"));
+            }
+            use_goal_count(owner, count)
+        }
         ContentGoal::PerformPetTrick {
             trick_id, count, ..
         } => {
@@ -1751,6 +1774,7 @@ fn validate_goal(
                     AnyOfTarget::GatherResource { .. }
                     | AnyOfTarget::Defeat { .. }
                     | AnyOfTarget::FinishMinigame { .. }
+                    | AnyOfTarget::PerformPetTrick { .. }
                     | AnyOfTarget::CompleteDungeon { .. } => {}
                 }
             }

@@ -412,6 +412,11 @@ pub enum ObjectiveKind {
     PetTrick {
         trick_id: u32,
     },
+    /// Care for the summoned pet, with the happiness it must have afterwards.
+    PetCare {
+        work: Option<crate::pets::CareWork>,
+        mood: Option<u32>,
+    },
     UseItem {
         item_id: i32,
     },
@@ -591,6 +596,7 @@ fn any_of_family(kind: &ObjectiveKind) -> Option<crate::content::AnyOfFamily> {
         ObjectiveKind::KillActorKind { .. } => Some(crate::content::AnyOfFamily::Defeat),
         ObjectiveKind::CompleteDungeon { .. } => Some(crate::content::AnyOfFamily::CompleteDungeon),
         ObjectiveKind::FinishMinigame { .. } => Some(crate::content::AnyOfFamily::FinishMinigame),
+        ObjectiveKind::PetTrick { .. } => Some(crate::content::AnyOfFamily::PerformPetTrick),
         _ => None,
     }
 }
@@ -613,6 +619,7 @@ impl From<&crate::content::AnyOfTarget> for ObjectiveKind {
             crate::content::AnyOfTarget::CompleteDungeon { encounter_id } => Self::CompleteDungeon {
                 encounter_id: *encounter_id,
             },
+            crate::content::AnyOfTarget::PerformPetTrick { trick_id } => Self::PetTrick { trick_id: *trick_id },
             crate::content::AnyOfTarget::FinishMinigame { minigame_id } => Self::FinishMinigame {
                 minigame_id: *minigame_id,
             },
@@ -1167,6 +1174,11 @@ pub enum QuestEvent {
     /// T788: one accepted 53/7 for this trick on the owner's summoned pet.
     PetTrick {
         trick_id: u32,
+    },
+    /// The owner did this for the summoned pet, which now has this happiness (0 to 100).
+    PetCare {
+        work: crate::pets::CareWork,
+        mood: u32,
     },
     UseItem {
         item_id: i32,
@@ -3494,6 +3506,14 @@ fn definition_from_content(
                     ));
                 }
             }
+            ContentGoal::PetCare { mood, count, source, .. } => {
+                if mood.is_some_and(|mood| !(1..=100).contains(&mood))
+                    || !(1..=MAX_COUNT).contains(count)
+                    || source.is_empty()
+                {
+                    return Err(invalid("pet_care objective requires mood 1..=100, count 1..=MAX_COUNT and provenance"));
+                }
+            }
             ContentGoal::PerformPetTrick {
                 trick_id,
                 count,
@@ -3729,6 +3749,12 @@ fn definition_from_content(
                 required: *count,
                 description: format!("Objective {}", id),
                 kind: minigame_kind(*minigame_id, *require, *artifact_count, *min_movie_score, *perfect_smash),
+            },
+            ContentGoal::PetCare { id, work, mood, count, .. } => QuestObjective {
+                id: *id,
+                required: *count,
+                description: format!("Objective {id}"),
+                kind: ObjectiveKind::PetCare { work: *work, mood: *mood },
             },
             ContentGoal::PerformPetTrick {
                 id,
@@ -4334,6 +4360,7 @@ fn valid_objective_kind(kind: &ObjectiveKind) -> bool {
             require,
         } => *minigame_id != 0 && require.valid(),
         ObjectiveKind::PetTrick { trick_id } => *trick_id != 0,
+        ObjectiveKind::PetCare { .. } => true,
         ObjectiveKind::GatherResource { resource_id } => *resource_id != 0,
         ObjectiveKind::CollectNode { node_type } => crate::content::valid_node_type(node_type),
         ObjectiveKind::CraftRecipe { recipe_id } => *recipe_id != 0,
@@ -4439,6 +4466,7 @@ fn validate_event(event: &QuestEvent) -> io::Result<()> {
         }
         QuestEvent::PetTrick { trick_id } => *trick_id != 0,
         QuestEvent::FarmWork(_) => true,
+        QuestEvent::PetCare { .. } => true,
         QuestEvent::GatherResource { resource_id, quantity, .. } => {
             *resource_id != 0 && (1..=MAX_COUNT).contains(quantity)
         }
@@ -4586,6 +4614,11 @@ fn event_matches(kind: &ObjectiveKind, event: &QuestEvent) -> u32 {
         ) if a == b && result.meets(require) => 1,
         (ObjectiveKind::FarmWork { work, seed_item }, QuestEvent::FarmWork(deed))
             if *work == deed.work && seed_item.is_none_or(|seed| seed == deed.seed_item) =>
+        {
+            1
+        }
+        (ObjectiveKind::PetCare { work, mood }, QuestEvent::PetCare { work: done, mood: now })
+            if work.is_none_or(|work| work == *done) && mood.is_none_or(|mood| *now >= mood) =>
         {
             1
         }
