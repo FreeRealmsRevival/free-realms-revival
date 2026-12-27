@@ -21,13 +21,11 @@ import shutil
 import struct
 import subprocess
 import time
-import urllib.error
-import urllib.request
 from pathlib import Path
 
 import rush
 import scale
-from copies import Hosted, World
+from copies import Hosted, World, text
 
 # The lines that the release notes tell a host to delete from server.conf before going back.
 NOTES_SAY = ("listed", "team_dungeons", "team_size", "duels", "leaderboards")
@@ -35,10 +33,6 @@ PLAYERS, LATER, FIRST = 8, 7, 1001
 ADA, HOME, PET, QUESTS, GUILD, MATE, MAIL, BANNED = range(FIRST, FIRST + PLAYERS)
 THINGS, TALES, DONE, TRAINER, NOBODY, WOKEN, SLEPT = range(FIRST + PLAYERS, FIRST + PLAYERS + LATER)
 ALL = range(FIRST, FIRST + PLAYERS + LATER)
-
-
-def text(words: str) -> bytes:
-    return struct.pack("<I", len(words)) + words.encode()
 
 
 class Realm:
@@ -90,16 +84,7 @@ class Realm:
                 self.run.kill()
         return self.run.wait() if self.run else 0
 
-    def ask(self, path: str, body: object = None) -> object:
-        """The admin service, as the panel uses it."""
-        key = json.loads((self.data / "run/session.json").read_text())
-        head = {"Authorization": f"Bearer {key['token']}", "X-CSRF-Token": key["csrf"], "Content-Type": "application/json"}
-        data = None if body is None else json.dumps(body).encode()
-        try:
-            with urllib.request.urlopen(urllib.request.Request(f"http://{key['address']}/admin/api{path}", data, head), timeout=40) as reply:
-                return json.loads(reply.read())
-        except urllib.error.HTTPError as error:
-            return {"refused": error.code, "why": error.read().decode("utf-8", "replace")[:300]}
+    ask = Hosted.ask
 
     def play(self, guid: int, *steps: object) -> str:
         """One character comes in, does this and leaves."""
@@ -213,7 +198,7 @@ def make(realm: Realm) -> None:
     for name, content in (("client/locale/en_us_data.dat", b"1\tucdt\tBriarwood\n"), ("keys/client-login-key.bin", bytes(16))):
         (realm.data / name).parent.mkdir(exist_ok=True)
         (realm.data / name).write_bytes(content)
-    realm.port, login, accounts, _ = Hosted.ports()
+    realm.port, login, accounts, *_ = Hosted.ports()
     realm.turn = "1-old"
     code, said = realm.host("setup", "--yes", "--name", "Test Realm", "--private", "--cheats", "on", "--game-port", realm.port, "--login-port",
                             login, "--account-port", accounts, "--content", realm.old / "content")
