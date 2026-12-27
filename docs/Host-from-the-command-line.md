@@ -229,47 +229,51 @@ can change their own server and its files.
 
 ## Several worlds
 
-**Most servers do not need this, and a small computer gains nothing from it.** One game server uses one processor core. If that is not
-enough for your players, a computer with more cores can run several game servers beside each other, all with the same players, characters and
-friends. Each is a world of its own: players see and meet only those in the same one.
+**Most servers don't need this.** Know three things before you turn it on:
 
-Each world needs a **full processor core** and about **830 MB of memory, plus 6 MB for each player**. Keep one more core for the rest. With 2
-processors and 2 GB you would only split your players up and make the server slower, so `setup` and `doctor` refuse it. First look whether one world is
-really full: `freerealms-server status`.
+1. **What it does.** One game server uses one processor core. With `worlds = 2`, your computer runs two of them side by side, each with room for
+   `max_players`. Everyone keeps the same account, characters, items and friends list. A character can only be in one world at a time.
+2. **What doesn't cross worlds.** Players in different worlds can't see each other. They can't chat, send private messages, join a group, trade, fight
+   together or send friend requests. To meet, one of them leaves the game and presses PLAY again.
+3. **When it gains nothing.** On a small computer, and as long as one world isn't full. Each world needs a processor core of its own and about 830 MB of
+   memory, plus 6 MB for each player, and one more core has to stay free. With 2 processors and 2 GB, you would only split up your players
+   and slow the server down. `setup` and `doctor` refuse it.
 
-> **New, and tried only with simulated players on one Mac.** Nobody has played on a server with several worlds yet, and none ran on a rented computer.
+> **New, and only tested with simulated players on one Mac.** Nobody has played on a server with several worlds yet, and it has never run on a rented
+> computer.
 
-Stop the server, then:
+**Turn it on.** Check `freerealms-server status` first: is your one world really full? Then stop the server and type:
 
 ```sh
 freerealms-server setup --yes --worlds 2
 ```
 
-This writes two lines into `server.conf`. `max_players` now counts for each world:
+This adds two lines to `server.conf`:
 
 ```
 worlds = 2
 worlds_port = 20051
 ```
 
-Open more ports, in your firewall and at your provider: **UDP 20051** for world 2, 20052 for world 3 and so on, and for the card game **TCP 17783**, 17784
-and so on.
+Open more ports in your firewall and at your provider: **UDP 20051** for world 2, 20052 for world 3, and so on. The card game also needs **TCP 17783**
+for world 2, 17784 for world 3, and so on.
 
-**Where a player lands** is decided when they press PLAY: first the world they have just been in, if their line broke; then the one with most of their
-friends and club members; then the fullest one that still has room to spare. To change worlds, a player leaves the game and presses PLAY again. If all are full, the
-launcher says so.
+**Which world a player gets** is decided when they press PLAY. After a lost connection, they go back to the world they were in. Otherwise they go to the
+world with most of their friends and club members, and if none are playing, to the fullest world that still has plenty of room. When every world is
+full, the launcher says so.
 
-| The same in all worlds | Only within one world | Only in world 1 |
-|---|---|---|
-| characters, coins, items, houses, mail | seeing each other, groups, trades, duels, battles | changing a club: all others show it |
-| friends list, with those in other worlds shown as online | private messages and public chat | community goals and events |
-| shop stock, marketplace, codes, bans, mutes, kicks | friend requests | the players shown in the admin panel |
+| Works in every world | Only in world 1 |
+|---|---|
+| characters, items, coins, houses and mail | creating or changing a club (every world shows it) |
+| friends list, with friends in other worlds shown as online | community goals and events |
+| shops, the marketplace and gift codes | the admin panel's list of who is online, its announcements and its warnings |
+| bans, mutes and kicks | |
 
-If one world crashes, its players can go to another one at once, and it starts again by itself. They lose what they would lose with one world: a few
-seconds of their place.
+If one world crashes, the others keep running, and its players can press PLAY to join one of them right away. They lose no more than in a crash with one world.
+The crashed world starts again by itself.
 
-**To go back to one world,** stop the server and use `--worlds 1`. Your world stays as it is. **Do that before you go back to version 0.8.0 or
-older:** those versions do not know the two lines and do not start with them.
+**Going back to one world:** stop the server and type `freerealms-server setup --yes --worlds 1`. Your players and their things stay as they are. **Do this before you
+go back to version 0.8.0 or older.** Those versions don't know the two lines and won't start with them.
 
 ## Rude words
 
