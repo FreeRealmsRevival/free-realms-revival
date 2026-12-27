@@ -729,6 +729,7 @@
   {"npc_id": 9500000292, "name": "Burps", "town": "greenwood", "string_ids": [388003, 6301758]},
   {"npc_id": 9500000293, "name": "Carson", "town": "greenwood", "string_ids": [6301759, 6301760]},
   {"npc_id": 9500000294, "name": "Chatty", "town": "greenwood", "string_ids": [6301761, 6301762]},
+  {"npc_id": 9500000295, "name": "Counselor Amira", "town": "greenwood", "string_ids": [6303770]},
   {"npc_id": 9500000296, "name": "Counselor Cammy", "town": "greenwood", "string_ids": [6301763, 6301764]},
   {"npc_id": 9500000299, "name": "Counselor Jake", "town": "greenwood", "string_ids": [6301765, 6301766]},
   {"npc_id": 9500000300, "name": "Counselor Jenny", "town": "greenwood", "string_ids": [6301767, 6301768]},
@@ -3119,6 +3120,7 @@
   "6303766": "They call me the Phoenix. I've burned a lot of dinners to earn it.",
   "6303767": "Every scroll has a secret. Most of the time it's mice.",
   "6303768": "This boulder makes a fine lookout. Nobody ever counts the rock.",
-  "6303769": "Shh. If the bandits can't hear you, they can't find you."
+  "6303769": "Shh. If the bandits can't hear you, they can't find you.",
+  "6303770": "Swimming at nine, crafts at ten, and by eleven somebody's stuck in a tree."
  }
 }
