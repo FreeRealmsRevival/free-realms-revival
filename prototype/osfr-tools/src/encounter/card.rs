@@ -100,7 +100,7 @@ impl EncounterEngine {
     /// The card of the encounter now running (a zone-ready refresh when `launch`).
     pub(super) fn details(&self, d: &Dungeon, a: &ActiveEncounter, launch: bool) -> Vec<u8> {
         let goals = match d.guide {
-            Some(_) => vec![own_goal(d, d.enemies.len() as i32)],
+            Some(_) => vec![own_goal(d, cave::shown_progress(d, a).1)],
             None => self.card_goals(
                 d.id,
                 d.objective_id,

@@ -244,7 +244,7 @@ impl EncounterEngine {
         } else if let (Some(active), Some(d)) = (&self.state.active, self.dungeon()) {
             let (count, goal) = goal_progress(d, active);
             if !directed && !d.completion_only {
-                out.replies.extend(card::goal_counted(d.objective_id, count));
+                out.replies.extend(card::goal_counted(d.objective_id, cave::shown_progress(d, active).0));
             }
             if !directed && count >= goal && !self.next_round(now_ms) {
                 self.win_run(now_ms, out);

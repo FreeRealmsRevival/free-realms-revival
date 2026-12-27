@@ -299,7 +299,7 @@ impl EncounterEngine {
             return out;
         };
         if self.fight_run().is_none() && !d.completion_only {
-            let (count, _) = goal_progress(d, active);
+            let (count, _) = cave::shown_progress(d, active);
             out.replies.extend(card::goal_counted(d.objective_id, count));
         }
         out.changed = true;
