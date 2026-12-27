@@ -47,7 +47,12 @@ pub fn put_string(out: &mut Vec<u8>, value: &str) {
 
 /// The class header for every level of a command: `(id, version)` three times.
 pub fn put_headers(out: &mut Vec<u8>, id: i32, version: i32) {
-    for _ in 0..HEADER_LEVELS {
+    put_levels(out, HEADER_LEVELS, id, version);
+}
+
+/// The class headers of a command whose family has its own number of levels.
+pub fn put_levels(out: &mut Vec<u8>, levels: usize, id: i32, version: i32) {
+    for _ in 0..levels {
         put_int(out, id);
         put_int(out, version);
     }
@@ -112,8 +117,13 @@ impl<'a> Reader<'a> {
     /// The headers of every class level (`1019def0`); returns the first (most-derived)
     /// version, the one versioned readers branch on.
     pub fn headers(&mut self, id: i32) -> io::Result<i32> {
+        self.levels(HEADER_LEVELS, id)
+    }
+
+    /// The headers of a command whose family has its own number of levels.
+    pub fn levels(&mut self, levels: usize, id: i32) -> io::Result<i32> {
         let mut first = None;
-        for _ in 0..HEADER_LEVELS {
+        for _ in 0..levels {
             if self.int()? != id {
                 return Err(invalid("card command has the wrong class id"));
             }

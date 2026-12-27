@@ -1,5 +1,5 @@
 use super::*;
-use crate::card_service::{Reader, put_int, sync_command};
+use crate::card_service::Reader;
 
 const ANNA: i32 = 11;
 const BEN: i32 = 22;
@@ -46,11 +46,7 @@ fn play(events: &mut Events, now: i64, id: i32, players: [i32; 2], winner: i32, 
 }
 
 fn ask(id: i32, values: &[i32]) -> Vec<u8> {
-    let mut body = sync_command(id, 1, [0]);
-    for value in values {
-        put_int(&mut body, *value);
-    }
-    body
+    wire::event_command(id, 1, [0].into_iter().chain(values.iter().copied()))
 }
 
 #[test]
@@ -291,12 +287,56 @@ fn the_screen_gets_an_answer_to_each_question() {
         let said = events.drain();
         assert_eq!(said.len(), 1, "{question}");
         assert_eq!((said[0].0, class_id(&said[0].1).unwrap()), (ANNA, answer));
+        let mut reader = Reader::new(&said[0].1);
+        reader.levels(wire::LEVELS, answer).unwrap();
+        assert_eq!(reader.int().unwrap(), ANNA, "{answer}: the account follows the second header");
     }
     // A stranger, a damaged command and an event of no day are answered by silence.
     events.command(MORNING, 99, &ask(532, &[]));
     events.command(MORNING, ANNA, &ask(515, &[]));
     events.command(MORNING, ANNA, &ask(516, &[-1]));
     assert!(events.drain().is_empty());
+}
+
+fn bytes(hex: &str) -> Vec<u8> {
+    let digits = hex.split_whitespace();
+    digits.map(|byte| u8::from_str_radix(byte, 16).unwrap()).collect()
+}
+
+/// What the original window sent on 2026-12-27, without the frame around it. Not made with our own
+/// writer: a wrong number of headers must not agree with itself. It never sent 517.
+#[test]
+fn the_original_windows_own_bytes_are_understood() {
+    use wire::Request;
+    for (sent, meant) in [
+        ("2f 1d 01 2f 1d 01 02 00", Request::Ready(false)),
+        ("2f 1d 01 2f 1d 01 02 01", Request::Ready(true)),
+        ("23 20 01 23 20 01 06 01", Request::Board(wire::THIS_EVENT)),
+        ("23 20 01 23 20 01 02 03", Request::Board(wire::TOP_DUELISTS)),
+        ("24 20 01 24 20 01 06 45 92 23", Request::Session(145_701)),
+        ("2f 20 00 2f 20 00 06", Request::Duelist),
+        ("24 21 00 24 21 00 06", Request::Current),
+        ("26 21 00 26 21 00 06 2a 7e 0c 2b 01", Request::Day([2026, 12, 27])),
+    ] {
+        assert_eq!(wire::request(&bytes(sent)).unwrap(), meant, "{sent}");
+    }
+    assert_eq!(class_id(&bytes("2a 20 01 2a 20 01 02")).unwrap(), wire::DONT_PLAY);
+}
+
+/// These bodies, with other accounts, were seen to work in the original window.
+#[test]
+fn the_answers_have_the_bytes_the_original_window_takes() {
+    let state = wire::State { session: 145_701, players: 2, games: 0, runs: true };
+    for (body, taken) in [
+        (wire::ready_status(6, true), "21 21 01 21 21 01 06 01"),
+        (wire::state(6, &state), "25 21 00 25 21 00 06 45 92 23 02 00 01 01"),
+        (wire::duelist(6, 3), "20 21 01 20 21 01 06 00 03 00 00 00"),
+        (wire::does_not_play(6), "2a 20 01 2a 20 01 06"),
+        (wire::sessions_on(6, [2026, 12, 27], &[145_701]), "27 21 00 27 21 00 06 2a 7e 0c 2b 01 01 45 92 23"),
+        (wire::request_deck(2, 60, 995, "Kim"), "29 20 01 29 20 01 02 2c 03 23 3e 03 4b 69 6d 00"),
+    ] {
+        assert_eq!(body, bytes(taken), "{taken}");
+    }
 }
 
 /// 518 as the client's reader takes it: the kind, a list, the names, ten empty fields, and for each
@@ -307,7 +347,7 @@ fn a_board_names_its_columns_by_number() {
     play(&mut events, MORNING, 1_000, [ANNA, BEN], ANNA, [0; 2]);
     let body = wire::board(ANNA, wire::THIS_EVENT, &events.standings());
     let mut reader = Reader::new(&body);
-    assert_eq!(reader.headers(518).unwrap(), 4);
+    assert_eq!(reader.levels(wire::LEVELS, 518).unwrap(), 4);
     let ints = |reader: &mut Reader<'_>, count: usize| -> Vec<i32> {
         (0..count).map(|_| reader.int().unwrap()).collect()
     };
