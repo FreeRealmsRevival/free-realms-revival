@@ -35,6 +35,8 @@ const LOG_LIMIT: u64 = 32 * 1024 * 1024;
 /// (R) See `end_silent`.
 const SILENCE: Duration = Duration::from_secs(30);
 const PLAYERS_EVERY: Duration = Duration::from_secs(5);
+/// (R) Meanwhile nobody hears a stop request or sees a crash, so a game server that hangs gets no more than this.
+const PLAYERS_LIMIT: Duration = Duration::from_secs(2);
 
 const GAME: usize = 0;
 const LOGIN: usize = 1;
@@ -640,10 +642,12 @@ impl Players {
             return;
         }
         self.next = Some(Instant::now() + PLAYERS_EVERY);
+        let until = Some(Instant::now() + PLAYERS_LIMIT);
         if self.session.as_ref().is_none_or(|(at, _)| *at != address) {
-            self.session = Session::open(world, address).ok().map(|session| (address, session));
+            self.session = Session::open_until(world, address, until).ok().map(|session| (address, session));
         }
-        let Some((_, session)) = &self.session else { return };
+        let Some((_, session)) = &mut self.session else { return };
+        session.until = until;
         let Ok(rows) = session.get("/players/online") else {
             self.session = None;
             return;

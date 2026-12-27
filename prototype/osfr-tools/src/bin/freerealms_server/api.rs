@@ -19,29 +19,36 @@ pub struct Session {
     address: SocketAddr,
     token: String,
     csrf: String,
+    /// For whoever has other work: no answer is waited for after this.
+    #[serde(skip)]
+    pub until: Option<Instant>,
 }
 
 impl Session {
     /// The kept session while the gateway still takes it, else a new one.
     pub fn open(world: &World, address: SocketAddr) -> Result<Self, String> {
+        Self::open_until(world, address, None)
+    }
+
+    pub fn open_until(world: &World, address: SocketAddr, until: Option<Instant>) -> Result<Self, String> {
         let kept = std::fs::read(world.session()).ok().and_then(|bytes| serde_json::from_slice::<Self>(&bytes).ok());
-        if let Some(kept) = kept.filter(|kept| kept.address == address && address.ip().is_loopback())
+        if let Some(kept) = kept.map(|kept| Self { until, ..kept }).filter(|kept| kept.address == address && address.ip().is_loopback())
             && kept.get("/me").is_ok()
         {
             return Ok(kept);
         }
         let console = world.console().ok_or("The console key is missing. Stop the server and start it again.")?;
-        let session = Self::sign_in(address, &console)?;
+        let session = Self::sign_in(address, &console, until)?;
         write_private(&world.session(), json!(session).to_string().as_bytes())?;
         Ok(session)
     }
 
-    fn sign_in(address: SocketAddr, console: &Console) -> Result<Self, String> {
+    fn sign_in(address: SocketAddr, console: &Console, until: Option<Instant>) -> Result<Self, String> {
         if !address.ip().is_loopback() || address.port() == 0 {
             return Err("The admin service must be on this computer.".into());
         }
         let ask = json!({"account": console.handle});
-        let challenge = request(address, None, "/login/challenge", Some(&ask))?;
+        let challenge = request(address, None, "/login/challenge", Some(&ask), until)?;
         let field = |name: &str| challenge[name].as_str().and_then(unhex32).ok_or(INVALID);
         let (server, nonce) = (field("server_id")?, field("nonce")?);
         // Never sign a game login for whoever answers on this port: the panel has its own id.
@@ -57,7 +64,7 @@ impl Session {
             "public_key": hex(key.verifying_key().as_bytes()),
             "signature": hex(&key.sign(&message).to_bytes()),
         });
-        let login = request(address, None, "/login", Some(&proof))?;
+        let login = request(address, None, "/login", Some(&proof), until)?;
         let secret = |name: &str, length: usize| {
             login[name]
                 .as_str()
@@ -65,15 +72,15 @@ impl Session {
                 .map(str::to_owned)
                 .ok_or(INVALID)
         };
-        Ok(Self { address, token: secret("token", 64)?, csrf: secret("csrf", 32)? })
+        Ok(Self { address, token: secret("token", 64)?, csrf: secret("csrf", 32)?, until })
     }
 
     pub fn get(&self, path: &str) -> Result<Value, String> {
-        request(self.address, Some(self), path, None)
+        request(self.address, Some(self), path, None, self.until)
     }
 
     pub fn post(&self, path: &str, body: &Value) -> Result<Value, String> {
-        request(self.address, Some(self), path, Some(body))
+        request(self.address, Some(self), path, Some(body), self.until)
     }
 }
 
@@ -112,8 +119,14 @@ pub fn query(text: &str) -> String {
 /// The gateway's own words when its world was too busy to answer (`admin_http.rs` `world_within`).
 const BUSY: &str = "the world loop did not answer in time";
 
-fn request(address: SocketAddr, session: Option<&Session>, path: &str, body: Option<&Value>) -> Result<Value, String> {
-    patiently(body.is_none(), Duration::from_secs(20), || exchange(address, session, path, body))
+fn request(address: SocketAddr, session: Option<&Session>, path: &str, body: Option<&Value>, until: Option<Instant>) -> Result<Value, String> {
+    let left = |usual: u64| {
+        let usual = Duration::from_secs(usual);
+        until.map_or(usual, |until| until.saturating_duration_since(Instant::now()).min(usual))
+    };
+    // The gateway gives a world edit 30 s. An edit is never sent twice: a timeout does not mean
+    // that it was not made.
+    patiently(body.is_none(), left(20), || exchange(address, session, path, body, left(2), left(35)))
 }
 
 /// Asking again is safe only when the question changes nothing.
@@ -133,7 +146,9 @@ fn patiently(only_reads: bool, patience: Duration, mut ask: impl FnMut() -> Resu
     }
 }
 
-fn exchange(address: SocketAddr, session: Option<&Session>, path: &str, body: Option<&Value>) -> Result<Value, String> {
+fn exchange(
+    address: SocketAddr, session: Option<&Session>, path: &str, body: Option<&Value>, connect: Duration, answer: Duration,
+) -> Result<Value, String> {
     let network = |error: std::io::Error| match error.kind() {
         std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock => {
             "The game server took too long to answer. Check what happened before you try again.".to_owned()
@@ -155,10 +170,9 @@ fn exchange(address: SocketAddr, session: Option<&Session>, path: &str, body: Op
     }
     wire += "\r\n";
     wire += &body;
-    // The gateway gives a world edit 30 s. An edit is never sent twice: a timeout does not mean
-    // that it was not made.
-    let deadline = Instant::now() + Duration::from_secs(35);
-    let mut socket = TcpStream::connect_timeout(&address, Duration::from_secs(2)).map_err(network)?;
+    let deadline = Instant::now() + answer;
+    // No time left is an error of its own there.
+    let mut socket = TcpStream::connect_timeout(&address, connect).map_err(network)?;
     socket.set_write_timeout(Some(Duration::from_secs(5))).map_err(network)?;
     socket.write_all(wire.as_bytes()).map_err(network)?;
     let (mut reply, mut chunk) = (Vec::new(), [0u8; 8192]);
@@ -208,8 +222,20 @@ mod tests {
     fn only_loopback_is_ever_signed_in_to() {
         let console = Console { account: 1, handle: "console-1".into(), seed: [7; 32] };
         for address in ["192.0.2.1:1", "0.0.0.0:1", "127.0.0.1:0"] {
-            assert!(Session::sign_in(address.parse().unwrap(), &console).is_err());
+            assert!(Session::sign_in(address.parse().unwrap(), &console, None).is_err());
         }
+    }
+
+    #[test]
+    fn a_server_that_hangs_is_waited_for_no_longer_than_asked() {
+        // It takes the connection, as the system does for a program that hangs, and never answers.
+        let hangs = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let began = Instant::now();
+        let until = Some(began + Duration::from_millis(300));
+        let session = Session { address: hangs.local_addr().unwrap(), token: String::new(), csrf: String::new(), until };
+        assert!(session.get("/players/online").is_err());
+        assert!(session.get("/me").is_err(), "nor asked again afterwards");
+        assert!(began.elapsed() < Duration::from_secs(10), "{:?}", began.elapsed());
     }
 
     #[test]
