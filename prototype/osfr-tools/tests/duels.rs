@@ -273,7 +273,9 @@ fn has_quest(saved: &mut Snapshot, quest: u32, duels: u32) {
 /// whether there is a note of the day.
 fn credit(rig: &Rig, quest: u32) -> ([u32; 3], u32, bool) {
     let game = rig.host(|s| s.test_gateway(A).unwrap().snapshot()).gameplay.unwrap();
-    let counters = game.progression_extras.unwrap().achievements.counters;
+    let extras = serde_json::to_value(game.progression_extras.unwrap()).unwrap();
+    let counters: std::collections::BTreeMap<String, u32> =
+        serde_json::from_value(extras["achievements"]["counters"].clone()).unwrap();
     let wins = ["178:duelist", "315:gleam-hero", "317:epic-dueler"]
         .map(|key| counters.get(&format!("wiki:achievement:{key}")).copied().unwrap_or(0));
     (wins, game.npc_quests.unwrap().quests[&quest].counts[0], counters.contains_key("hero_day"))
