@@ -23,7 +23,7 @@ Most quests and battles were tested by programs and never played to the end by a
 | "Tides of Change" (Seaside) and "A Brewing Darkness" (Wugachug) | planned for a later version |
 | Card tournaments, and watching other people's card matches | not built |
 | The game's own video button | shows an error; on Windows, press Win+G to record |
-| About 50 of the 331 achievements | nothing in the game can count them yet |
+| 26 of the 331 achievements | nothing in the game can count them yet |
 
 ## What works, area by area
 

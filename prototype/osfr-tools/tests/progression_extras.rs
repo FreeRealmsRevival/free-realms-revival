@@ -812,12 +812,6 @@ const WAITING: &[(&str, &str)] = &[
     ("pvp_duel_won_with_gleam", "no PvP duel and no Gleam Strength buff"),
     ("pvp_duel_won_with_gloam", "no PvP duel and no Gloam Power buff"),
     ("pvp_duel_won_with_buff", "no PvP duel and no Gleam/Gloam buff"),
-    ("tcg_cards_played", "the card DLL plays the game; the server sees only win/loss and time"),
-    ("tcg_cards_played_type", "the card DLL plays the game; the server sees only win/loss and time"),
-    ("tcg_battle_margin", "the card DLL plays the game; the server sees only win/loss and time"),
-    ("tcg_game_turns", "the card DLL plays the game; the server sees only win/loss and time"),
-    ("tcg_cards_destroyed", "the card DLL plays the game; the server sees only win/loss and time"),
-    ("tcg_point_margin", "the card DLL plays the game; the server sees only win/loss and time"),
     ("spooktacular_three_of_three", "the One/Two/Three of Three fight is not built"),
     ("spooktacular_great_scare", "The Great Scare quest is not built"),
     ("eight_bit_meep_summoned", "the 8-Bit Meep pet is not built"),
@@ -1018,7 +1012,8 @@ fn every_achievement_has_a_trigger_or_a_stated_reason() {
                 }
             }
             "quest_completed_count" | "pet_trick" | "consumable_use" | "tcg_win"
-            | "tcg_win_under" | "join_dance_team" | "job_rank_max" | "opening_complete"
+            | "tcg_win_under" | "tcg_cards_played" | "tcg_cards_played_type" | "tcg_cards_destroyed"
+            | "tcg_battle_margin" | "tcg_game_turns" | "tcg_point_margin" | "join_dance_team" | "job_rank_max" | "opening_complete"
             | "pets_owned" | "mounts_owned" | "recipes_all" | "style_card_equipped"
             | "coins_rewarded" | "marketplace_visited" | "costume_shop_visited" | "cow_tipped"
             | "rocket_launched" | "house_visited" | "house_customized" | "house_items_max" => {}

@@ -18,6 +18,7 @@
 //! * events: `npc_quest_event` is the one funnel every kill, dungeon win, minigame result, pet
 //!   trick and item use already passes through, so `achievement_events_for` turns the same
 //!   event into counter increments there;
+//!   A card match between two players counts the best of its games (`card_match_over`).
 //!   Coins, the store screen, cows and rockets have their own hooks (`achievement_events`);
 //! * `waiting:<event>`: raised by a game or hook that does not exist yet; nothing fires them.
 use super::*;
@@ -57,6 +58,11 @@ fn trophy_effect(trophy: u32) -> Option<i32> {
         4 | 8 | 9 => Some(15898),
         _ => None,
     }
+}
+
+/// Whether a counter asks for so much in a single card game, not in all of them together.
+fn in_one_game(key: &str) -> bool {
+    ["tcg_cards_", "tcg_battle_margin", "tcg_game_turns", "tcg_point_margin"].iter().any(|part| key.starts_with(part))
 }
 
 /// The achievement number inside a key (`wiki:achievement:097:music-student` -> 97).
@@ -421,7 +427,11 @@ impl Gameplay {
         let mut packets = Vec::new();
         let mut completed = Vec::new();
         for (key, amount) in events {
-            let transition = achievements.on_event(&key, amount, &rewards)?;
+            let transition = if in_one_game(&key) {
+                achievements.best(&key, amount, &rewards)?
+            } else {
+                achievements.on_event(&key, amount, &rewards)?
+            };
             packets.extend(transition.packets);
             if !transition.newly_completed.is_empty() {
                 packets.extend(transition.reward_packets);

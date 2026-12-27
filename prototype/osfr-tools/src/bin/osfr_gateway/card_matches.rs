@@ -129,6 +129,12 @@ impl Server {
                     "broken":over.broken
                 })
             );
+            for (account, feats) in over.players.into_iter().zip(&over.feats).filter(|_| !over.broken) {
+                if let Some(window) = card.matches.here.get(&account).copied() {
+                    let won = over.winner == Some(account) && over.loss.is_none();
+                    self.settle_card(window, |game| Ok(game.card_match_over(feats, won)));
+                }
+            }
         }
     }
 
