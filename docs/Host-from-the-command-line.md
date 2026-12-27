@@ -346,7 +346,7 @@ If you keep your present world, this is different for your players until the ser
 - Crops on the farm are out of sight. The topsoil stays, and the plants are back in 0.8.0.
 - New seeds and items stay in the bag, but the seeds can't be planted.
 - Players keep the Pet Trainer job and its stars, but not its new activities.
-- There are no player duels, High Scores, card tournaments or team dungeons.
+- There are no player duels, High Scores or team dungeons.
 
 Ask your players to change to a job other than Pet Trainer before you go back. We haven't tried it with Pet Trainer as the active job.
 
