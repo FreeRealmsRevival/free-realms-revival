@@ -52192,6 +52192,127 @@
         }
       ],
       "enabled": true
+    },
+    {
+      "id": 3958750,
+      "title_string_id": 74294,
+      "intro_text_string_id": 74293,
+      "description_string_id": 74295,
+      "end_text_string_id": 74296,
+      "giver_npc_id": 9500000432,
+      "prerequisite_quest_ids": [
+        3958198
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 115675,
+          "model_id": 1414401,
+          "count": 3,
+          "in_fight": 14144,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 115675."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 115677,
+          "model_id": 1414402,
+          "count": 1,
+          "in_fight": 14144,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 115677."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 3,
+          "text_string_id": 115679,
+          "model_id": 1414403,
+          "count": 1,
+          "in_fight": 14144,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 115679."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 4,
+          "text_string_id": 115682,
+          "model_id": 1414404,
+          "count": 1,
+          "in_fight": 14144,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 115682."
+            }
+          ]
+        },
+        {
+          "kind": "complete_dungeon",
+          "id": 5,
+          "text_string_id": 115685,
+          "encounter_id": 14144,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 115685."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 6,
+          "text_string_id": 115687,
+          "npc_id": 9500000432,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 115687."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 30,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 30 coins, as the two quests before it; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 74293-74298: offer, title, summary, ending and goal."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Wugunbump and Mayor McFairy: he gives the quest after Where is Lugunwump?, and the Mayor is an enemy in the Den of Secrets during it."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Three shamblers; the client gives no number."
+        }
+      ],
+      "enabled": true
     }
   ]
 }

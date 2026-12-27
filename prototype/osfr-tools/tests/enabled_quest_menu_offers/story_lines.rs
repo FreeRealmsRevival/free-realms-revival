@@ -53,6 +53,7 @@ pub(super) const ROUTES: &[(u32, &[u32])] = &[
     (3_958_746, &[1_414_201, 1_414_202, 1_414_203]),
     (3_958_747, &[14142]),
     (3_958_748, &[14143]),
+    (3_958_750, &[14144, 14144, 14144, 14144, 14144]),
 ];
 /// Enemies that open a fight of their own where they stand: the quest-gated ones of the invaded
 /// Glade, the unmasked one of Seaside, the ninjawugs, and the camps two lines hunt.
@@ -235,6 +236,14 @@ fn the_wugachug_line_runs_from_the_gate_to_the_captain() {
             set_xp(&fixture, &mut client, own + paid);
         }
     }
+}
+
+/// The goals inside the Den go to one battle that Yuriah opens; a new player can win it.
+#[test]
+fn the_rainbow_ends_in_the_den_of_secrets() {
+    let fixture = world(battles::battle_fixture());
+    let mut client = hero(&fixture, 3_958_750, 1);
+    play(&fixture, &mut client, 3_958_750, &[]);
 }
 
 /// House Cleaning: until the gladiators are down, touching the traps does nothing.

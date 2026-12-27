@@ -32404,11 +32404,28 @@
               "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
             }
           ]
+        },
+        {
+          "quest_id": 3958750,
+          "title": "At the End of the Rainbow",
+          "title_string_id": 74294,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 74293-74298: this quest."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Free Realms Wiki, Wugunbump: quest list."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
         3000371,
-        3958198
+        3958198,
+        3958750
       ],
       "quests_given_text": [
         "Suspicious Serenity (wiki giver; \"Wugunbump thinks that something strange is going on around Merry Vale ... talk to the family members of the missing children\", 1729137906, 1472403084); Where is Lugunwump? (wiki giver; search the three bridges, 3112934980, 3841763330); At the End of the Rainbow (wiki giver); The Party Pooper (wiki: he appears; \"Try cheering Wugunbump up with the famous Merry Vale cotton candy!\", 1500338333)."
