@@ -245,8 +245,12 @@ impl Book {
         }
         remove_leftovers(file)?;
         let heard = Heard::new(&limits);
-        let book = Self { file: file.into(), limits, heard, sent: HashMap::new(), looked: now };
-        book.forget(now)?;
+        let mut book = Self { file: file.into(), limits, heard, sent: HashMap::new(), looked: now };
+        match book.forget(now) {
+            // Another world has the file just now: `tick` looks again at once.
+            Err(error) if error.kind() == io::ErrorKind::WouldBlock => book.looked = 0,
+            looked => looked?,
+        }
         // Before anybody is told that this server takes reports.
         book.store(None, |_| true)?;
         Ok(book)
