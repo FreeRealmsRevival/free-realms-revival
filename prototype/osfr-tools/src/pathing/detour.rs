@@ -17,8 +17,6 @@ const CELL: f32 = 2.0;
 const NEAR_M: f32 = 3.5;
 /// Half a walker's width; the middle and both sides of a step must be free.
 const HALF_WIDTH_M: f32 = 0.5;
-/// (R) The same for the first step: whoever stands at a fence already must get away from it.
-const START_HALF_WIDTH_M: f32 = 0.25;
 /// (R) What a player steps over. The client's own height (`00b006d0`) comes from the actor's data
 /// and is not known. The fence beside Jones stops a player, and its low end is 0.45 m high.
 /// Where that leaves no way, the higher step (the enemies' chase uses it) is tried.
@@ -45,7 +43,6 @@ struct Ground<'a> {
     zone: u32,
     work: &'a mut Work,
     step_up: f32,
-    from: Point,
 }
 
 impl Ground<'_> {
@@ -63,8 +60,7 @@ impl Ground<'_> {
         if length <= f32::EPSILON {
             return true;
         }
-        let half = if flat(a, self.from) < 0.1 { START_HALF_WIDTH_M } else { HALF_WIDTH_M };
-        let (x, z) = ((b[2] - a[2]) / length * half, (a[0] - b[0]) / length * half);
+        let (x, z) = ((b[2] - a[2]) / length * HALF_WIDTH_M, (a[0] - b[0]) / length * HALF_WIDTH_M);
         [0.0, 1.0, -1.0].into_iter().all(|side| {
             let beside = |p: Point| [p[0] + x * side, p[1], p[2] + z * side];
             let hit = self.terrain.obstacles()
@@ -105,7 +101,7 @@ pub(super) fn around(terrain: &Terrain, zone: u32, from: Point, to: Point, work:
         return Way::Straight;
     }
     for step_up in STEPS_UP_M {
-        let mut ground = Ground { terrain, zone, work: &mut *work, step_up, from };
+        let mut ground = Ground { terrain, zone, work: &mut *work, step_up };
         if ground.clear(from, to, NEAR_M) {
             return Way::Straight;
         }

@@ -561,9 +561,9 @@ fn path_request_is_answered_from_the_terrain() {
     let replies = path_replies(&out);
     assert_eq!(replies.len(), 1, "one 98/2 reply");
     let reply = replies[0];
-    // kind 1, aux 0, then 23 points (90 m: every metre for the first 4 m, then every 5 m); interior points sit on the ground.
+    // kind 1, aux 0, then 19 points (90 m every 5 m); interior points sit on the ground.
     assert_eq!(&reply[3..11], &[1, 0, 0, 0, 0, 0, 0, 0]);
-    assert_eq!(&reply[11..15], &23i32.to_le_bytes());
+    assert_eq!(&reply[11..15], &19i32.to_le_bytes());
     let y = |i: usize| f32::from_le_bytes(reply[19 + i * 16..23 + i * 16].try_into().unwrap());
     assert!((y(5) - 42.0).abs() < 0.1, "{}", y(5));
 }

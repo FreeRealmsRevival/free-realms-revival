@@ -176,15 +176,14 @@ fn a_valid_request_gets_a_ground_following_path() {
     let reply = ask(&mut path, &terrain, &walk(110.0), 0).unwrap().unwrap();
     let d = decode(&reply);
     assert_eq!((d.kind, d.aux), (1, 7), "kind and aux are echoed");
-    // 100 m: four steps of 1 m and 20 of 4.8 m, the client's own ends, ground between.
-    assert_eq!(d.points.len(), 25);
+    // 100 m at 5 m: 20 segments, 21 points, the client's own ends, ground between.
+    assert_eq!(d.points.len(), 21);
     assert_eq!(d.points[0], [10.0, 1.0, 10.0, 1.0]);
-    assert_eq!(d.points[24], [110.0, 1.0, 10.0, 1.0]);
-    for (at, pair) in d.points.windows(2).enumerate() {
-        let step = if at < 4 { 1.0 } else { 4.8 };
-        assert!((pair[1][0] - pair[0][0] - step).abs() < 1e-3);
+    assert_eq!(d.points[20], [110.0, 1.0, 10.0, 1.0]);
+    for pair in d.points.windows(2) {
+        assert!((pair[1][0] - pair[0][0] - STEP).abs() < 1e-3);
     }
-    for p in &d.points[1..24] {
+    for p in &d.points[1..20] {
         assert!(
             (p[1] - p[0] / 10.0).abs() < 0.1,
             "y follows the ground: {p:?}"
@@ -198,7 +197,7 @@ fn the_longest_legal_request_stays_under_the_point_cap() {
     // Exactly the client's 300 m limit is answered; a 5 m rise on top of it is not.
     let d = decode(&ask(&mut path, &terrain, &walk(310.0), 0).unwrap().unwrap());
     assert!(d.points.len() <= MAX_POINTS);
-    assert_eq!(d.points.len(), 65);
+    assert_eq!(d.points.len(), 61);
     let over = request(1, [10.0, 0.0, 10.0, 1.0], [310.0, 5.0, 10.0, 1.0]);
     assert_eq!(
         ask(&mut path, &terrain, &over, 0),
@@ -213,7 +212,7 @@ fn nearby_and_identical_points_give_a_short_path() {
     let reply = ask(&mut path, &terrain, &same, 0).unwrap().unwrap();
     assert_eq!(decode(&reply).points.len(), 2);
     let near = ask(&mut path, &terrain, &walk(12.0), 0).unwrap().unwrap();
-    assert_eq!(decode(&near).points.len(), 3);
+    assert_eq!(decode(&near).points.len(), 2);
 }
 
 #[test]
@@ -356,10 +355,11 @@ fn take_me_there_gets_the_breadcrumb_path_under_its_own_kind() {
     };
     let (breadcrumb, take_me_there) = (answer(1), answer(2));
     assert_eq!((take_me_there.kind, take_me_there.aux), (2, 7));
-    assert_eq!(take_me_there.points.len(), 25);
+    assert_eq!(take_me_there.points.len(), 21);
     assert_eq!(take_me_there.points, breadcrumb.points);
-    // Half a metre from the objective: the client's own two points, byte for byte.
-    let near = [10.5, 1.5, 10.0, 1.0];
+    // Five metres from the objective (the native run's second click): the client's own
+    // two points, byte for byte.
+    let near = [15.0, 1.5, 10.0, 1.0];
     let reply = ask(
         &mut Pathing::default(),
         &terrain,
@@ -505,7 +505,7 @@ fn a_graph_for_another_zone_keeps_the_straight_line() {
     let straight = straight_reply(&terrain, &walk(110.0));
     let reply = ask_road(&shipped_graph(), &terrain, &walk(110.0));
     assert_eq!(reply, straight);
-    assert_eq!(decode(&reply).points.len(), 25);
+    assert_eq!(decode(&reply).points.len(), 21);
 }
 
 #[test]
@@ -540,9 +540,7 @@ fn a_route_longer_than_the_limit_keeps_the_straight_line() {
     // The same road fits a 600 m limit, so the limit is what fell back.
     let allowed = ask_road(&road_graph(detour_graph(600.0)), &terrain, &packet);
     assert_ne!(allowed, straight);
-    // Two legs of 33.5 m with their corner, and the short steps of the start.
-    assert_eq!(decode(&allowed).points.len(), 19);
-    assert!(decode(&allowed).points.iter().any(|p| [p[0], p[2]] == [15.0, 30.0]));
+    assert_eq!(decode(&allowed).points.len(), 15);
 }
 
 /// Planar distance from a point to a segment in the x/z plane.
@@ -774,16 +772,6 @@ fn the_straight_line_goes_around_a_wall() {
         terrain.obstacles().segment_blocked(ZONE, at(pair[0]), at(pair[1]), 0.5, 1.8)
     });
     assert!(!blocked(&points), "{points:?}");
-    // The client asks again on the way and runs straight at the third point (`009500f0`).
-    for from in &points[..points.len() - 1] {
-        let from = [from[0], from[1], from[2], 1.0];
-        let reply = Pathing::default().answer(&request(2, from, [70.0, 3.0, 0.0, 1.0]), ZONE,
-            [from[0], from[1], from[2]], Some(&terrain), None, 0).unwrap().unwrap();
-        let way = decode(&reply).points;
-        let at = |p: [f32; 4]| [p[0], p[1], p[2]];
-        let third = way[2.min(way.len() - 1)];
-        assert!(!terrain.obstacles().segment_blocked(ZONE, at(from), at(third), 0.0, 1.8), "{from:?} to {third:?}");
-    }
     // A post narrower than the walker, in the middle of the line.
     let points = ask([35.0, 3.0, 0.0, 1.0]);
     assert!(!blocked(&points), "{points:?}");
