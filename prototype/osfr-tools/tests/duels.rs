@@ -1,0 +1,174 @@
+//! Duels between two players over two real sockets: the question and its answers, the fight in
+//! one shared arena, and every way out of it. Nobody may lose or earn anything.
+#[path = "../src/bin/osfr-bot.rs"]
+#[allow(dead_code)]
+mod bot;
+#[path = "common/field_battle_fixture.rs"]
+mod field_battle_fixture;
+#[path = "../src/bin/osfr-gateway.rs"]
+#[allow(dead_code)]
+mod gateway_runner;
+#[path = "common/group_battle_rig.rs"]
+mod group_battle_rig;
+#[path = "common/group_invite_wire.rs"]
+mod group_invite_wire;
+use group_battle_rig::{A, B, Rig, is_sub};
+use osfr_tools::{duel, encounter::EncounterPhase, player_radial::DUEL_ENTRY_ID};
+use std::time::Duration;
+
+const ARENA: u32 = 256_670;
+
+/// A clicks B's Duel entry.
+fn challenge(rig: &mut Rig) {
+    rig.take(0);
+    rig.take(1);
+    let select = [&[26, 0, 19, 0][..], &A.to_le_bytes(), &B.to_le_bytes()].concat();
+    let choose = [&[26, 0, 10, 0][..], &B.to_le_bytes(), &DUEL_ENTRY_ID.to_le_bytes()].concat();
+    for inner in [select, choose] {
+        rig.bot(A).send_message(&bot::wrap(&inner), "wheel").unwrap();
+    }
+    rig.pump(Duration::from_millis(500));
+}
+
+fn asked(rig: &mut Rig) -> bool {
+    rig.take(1).contains(&duel::encode_question(A, B))
+}
+
+fn answers(rig: &mut Rig, yes: bool) {
+    rig.bot(B).send_message(&bot::wrap(&duel::encode_answer(A, yes)), "41/105").unwrap();
+    rig.pump(Duration::from_millis(500));
+}
+
+fn phase(rig: &Rig, guid: u64) -> Option<EncounterPhase> {
+    rig.host(move |s| s.test_gateway(guid).and_then(|gateway| gateway.run_phase()))
+}
+
+fn health(rig: &Rig, guid: u64) -> u32 {
+    rig.host(move |s| s.test_gateway(guid).unwrap().duelist(String::new()).unwrap().health)
+}
+
+/// Everything a player owns, without the run counter.
+fn owns(rig: &Rig, guid: u64) -> serde_json::Value {
+    let mut saved = serde_json::to_value(rig.host(move |s| s.test_gateway(guid).unwrap().snapshot())).unwrap();
+    if let Some(run) = saved.pointer_mut("/gameplay/encounter/next_instance_id") {
+        *run = 0.into();
+    }
+    saved
+}
+
+/// Challenge, yes, both loaded, countdown over.
+fn begin(rig: &mut Rig) {
+    challenge(rig);
+    assert!(asked(rig), "B gets the question");
+    answers(rig, true);
+    for guid in [A, B] {
+        assert_eq!(rig.host(move |s| s.test_location(guid).unwrap().0.zone_id), ARENA);
+        rig.ready(guid);
+    }
+    let run = |rig: &Rig, guid: u64| rig.host(move |s| s.test_location(guid).unwrap().1);
+    assert_eq!(run(rig, A), run(rig, B), "one arena for both");
+    rig.host(|s| s.test_advance_clock(100));
+    rig.pump(Duration::from_millis(300));
+    rig.host(|s| s.test_advance_clock(3_000));
+    rig.pump(Duration::from_millis(300));
+}
+
+/// `one` walks up to `other` and hits until that one is down or `most` hits have landed.
+fn beats(rig: &mut Rig, one: u64, other: u64, most: usize) {
+    let at = rig.host(move |s| s.test_gateway(other).unwrap().state().position);
+    rig.walk(one, [at[0] - 1.5, at[1], at[2]]);
+    let mut landed = 0;
+    for _ in 0..600 {
+        let before = health(rig, other);
+        rig.hit(one, other);
+        rig.host(|s| s.test_advance_clock(1_500));
+        rig.pump(Duration::from_millis(120));
+        landed += usize::from(health(rig, other) < before);
+        if landed >= most || phase(rig, other) != Some(EncounterPhase::Fighting) {
+            return;
+        }
+    }
+    panic!("{landed} hits landed");
+}
+
+fn at_home(rig: &mut Rig, guid: u64) {
+    rig.until("the player back in the world", |rig| {
+        rig.host(move |s| s.test_location(guid).is_some_and(|row| row.0.zone_id == 0))
+    });
+    rig.ready(guid);
+}
+
+#[test]
+fn a_question_is_answered_once_and_a_no_pauses_the_next() {
+    let mut rig = Rig::new(false);
+    challenge(&mut rig);
+    assert!(asked(&mut rig));
+    answers(&mut rig, false);
+    assert!(rig.take(0).contains(&duel::encode_answer(A, false)), "A reads that B declined");
+    answers(&mut rig, true);
+    assert_eq!(phase(&rig, A), None, "a second answer does nothing");
+    challenge(&mut rig);
+    assert!(!asked(&mut rig));
+    assert!(rig.take(0).contains(&duel::text::line(duel::text::ASKED_TOO_SOON)));
+    rig.host(|s| s.test_advance_clock(60_000));
+    challenge(&mut rig);
+    assert!(asked(&mut rig));
+    rig.host(|s| s.test_advance_clock(45_000));
+    rig.pump(Duration::from_millis(500));
+    assert!(rig.take(0).contains(&duel::text::line(duel::text::NO_ANSWER)));
+    answers(&mut rig, true);
+    assert_eq!(phase(&rig, A), None, "too late");
+}
+
+#[test]
+fn a_duel_is_fought_to_its_end_and_costs_and_pays_nothing() {
+    let mut rig = Rig::new(false);
+    let before = [owns(&rig, A), owns(&rig, B)];
+    begin(&mut rig);
+    beats(&mut rig, A, B, usize::MAX);
+    rig.pump(Duration::from_millis(300));
+    assert_eq!((phase(&rig, A), phase(&rig, B)), (Some(EncounterPhase::Won), Some(EncounterPhase::Lost)));
+    for (seat, guid) in [(0, A), (1, B)] {
+        assert!(rig.take(seat).iter().any(|m| is_sub(m, 39, 47) || m.starts_with(&[39, 0, 47])), "{guid} has results");
+        rig.bot(guid).send_message(&bot::wrap(&[26, 0, 42, 0]), "close").unwrap();
+    }
+    for guid in [A, B] {
+        at_home(&mut rig, guid);
+    }
+    assert_eq!([owns(&rig, A), owns(&rig, B)], before);
+}
+
+#[test]
+fn a_win_in_a_fight_counts_for_the_winner_only() {
+    let mut rig = Rig::new(false);
+    let before = [owns(&rig, A), owns(&rig, B)];
+    begin(&mut rig);
+    beats(&mut rig, B, A, 1);
+    beats(&mut rig, A, B, usize::MAX);
+    rig.pump(Duration::from_millis(300));
+    assert_eq!(phase(&rig, A), Some(EncounterPhase::Won));
+    let after = owns(&rig, A);
+    assert_ne!(after, before[0]);
+    assert!(after.to_string().contains("wiki:achievement:178:duelist"), "A is a Duelist now");
+    assert!(!owns(&rig, B).to_string().contains("wiki:achievement:178:duelist"));
+}
+
+#[test]
+fn leaving_counts_as_a_defeat_only_after_the_first_hit() {
+    let mut rig = Rig::new(false);
+    let before = [owns(&rig, A), owns(&rig, B)];
+    begin(&mut rig);
+    rig.disconnect(B);
+    at_home(&mut rig, A);
+    assert_eq!(owns(&rig, A), before[0]);
+    rig.reconnect(B);
+    assert_eq!(owns(&rig, B), before[1], "a lost connection costs nothing");
+
+    begin(&mut rig);
+    beats(&mut rig, A, B, 1);
+    rig.disconnect(B);
+    rig.pump(Duration::from_millis(300));
+    assert_eq!(phase(&rig, A), Some(EncounterPhase::Won));
+    rig.reconnect(B);
+    assert_eq!(owns(&rig, B), before[1]);
+}

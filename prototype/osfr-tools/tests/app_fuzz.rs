@@ -968,6 +968,8 @@ fn seeds() -> Vec<(&'static str, Vec<u8>)> {
         "encounter_invite",
         [words(41, 103, &[0, 0, 0, 0]), vec![1]].concat(),
     ));
+    // The answer to a duel question has the same form.
+    result.push(("duel", [words(41, 105, &[0, 0, 0, 0]), vec![1]].concat()));
     result.push(("activity_portal", vec![167, 0, 1, 4]));
     result.push((
         "activity_portal",

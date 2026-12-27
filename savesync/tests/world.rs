@@ -2,7 +2,7 @@
 mod common;
 use common::*;
 use osfr_tools::{account_store::AccountStoreLock, game_store, profiles};
-use savesync::{Device, Error, Replace, Snapshot, Version, World};
+use savesync::{Device, Error, Replace, Sealed, Snapshot, Version, World};
 use std::{
     fs,
     path::{Path, PathBuf},
@@ -63,6 +63,32 @@ fn a_world_goes_to_the_phone_and_back() {
     assert_eq!(fs::read(pc_root.join("state/whitelist.txt")).unwrap(), b"friend\n", "who may join stays the PC's");
     assert_eq!(fs::read(pc_root.join("keys/server.id")).unwrap(), [7; 32]);
     assert_eq!(coins_in(&done.backup.unwrap()) + 50, coins(&pc_root));
+}
+
+/// They name the other players of a server. A damaged one, which the server sets aside, stops nothing either.
+#[test]
+fn leaderboards_stay_on_their_device_also_after_a_restore() {
+    let scratch = Scratch::new();
+    let (pc, phone) = pc_and_phone(&scratch);
+    let (pc_root, phone_root, folder) = (scratch.join("pc"), scratch.join("phone"), scratch.join("backup"));
+    let boards = pc_root.join("state/leaderboards");
+    fs::create_dir_all(&boards).unwrap();
+    fs::create_dir_all(&folder).unwrap();
+    fs::write(boards.join("91.json"), r#"{"1":{"name":"Ann","score":400}}"#).unwrap();
+    fs::write(boards.join("93.damaged"), "{").unwrap();
+    let before = everything(&boards);
+
+    Sealed::new(&folder).put(&pc.look().unwrap().unwrap()).unwrap();
+    let sent = snapshot(&pc);
+    assert!(!serde_json::to_string(sent.header()).unwrap().contains("leaderboards"));
+    phone.import(&sent, Replace::IfNewer).unwrap();
+    assert!(!phone_root.join("state/leaderboards").exists());
+
+    play(&phone_root, 50);
+    let backup = pc.import(&snapshot(&phone), Replace::IfNewer).unwrap().backup.unwrap();
+    assert!(everything(&boards) == before && everything(&backup).iter().all(|(path, _)| !path.starts_with(backup.join("leaderboards"))));
+    pc.restore(backup.file_name().unwrap().to_str().unwrap()).unwrap();
+    assert!(everything(&boards) == before);
 }
 
 #[test]

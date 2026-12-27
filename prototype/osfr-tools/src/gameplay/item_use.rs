@@ -305,6 +305,9 @@ impl Gameplay {
             None => use_wire::decode_immediate_activation(inner).map(|(_, id)| id),
         };
         let definition = instance.and_then(|id| self.bound_definition(id));
+        if definition.is_some() && let Some(refused) = self.refuse_items_in_duel() {
+            return Ok(Some(refused));
+        }
         // Text 3021: a recipe ingredient, despite the activation word and the identically
         // named drink (2265). Never charge it, start a cooldown or open a use confirmation.
         if definition == Some(2894) {

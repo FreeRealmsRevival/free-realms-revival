@@ -1544,6 +1544,9 @@ impl EncounterEngine {
             return 0;
         }
         self.arena_upkeep(now_ms, out);
+        if self.duel_foe().is_some() {
+            return 0; // The other player moves and strikes by themselves.
+        }
         let mitigation = self.skills.mitigation();
         let ground = self.ground();
         let (max_attackers, attack_ms) = (self.max_attackers(), self.paced_attack_ms());

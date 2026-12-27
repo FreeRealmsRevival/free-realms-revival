@@ -25,6 +25,8 @@ mod arena;
 mod arena_ai;
 mod battle_drops;
 mod battle_items;
+mod duel;
+pub use duel::{DuelArena, Duelist};
 mod card;
 mod behaviour;
 pub mod brain;

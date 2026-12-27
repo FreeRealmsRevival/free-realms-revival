@@ -133,6 +133,9 @@ impl EncounterEngine {
     /// its prize wheel. The win was paid when it happened, so nothing is paid or lost here.
     /// The first tick that sees the card up starts the clock; a later one ends the wait.
     pub(super) fn unclosed_results_exit(&mut self, now_ms: u64) -> Option<io::Result<EncounterOutcome>> {
+        if self.duel_is_off() {
+            return Some(self.exit_to_world(true));
+        }
         let wait = match self.state.active.as_ref()?.phase {
             EncounterPhase::Lost => self.rules.revive.lost_exit_ms,
             EncounterPhase::Won => self.rules.revive.won_exit_ms,

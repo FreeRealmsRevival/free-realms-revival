@@ -807,10 +807,9 @@ const WAITING: &[(&str, &str)] = &[
     ("quest_title", "the wiki questline's last quest has no record in the quest files"),
     ("enemy_missing", "no enemy of that name exists in the enemy or fight files"),
     ("questline", "the client holds only the achievement's own text (Global.Text 441609 to 441612)"),
-    ("pvp_duel_won", "there is no player-versus-player duel"),
-    ("pvp_duel_won_with_gleam", "no PvP duel and no Gleam Strength buff"),
-    ("pvp_duel_won_with_gloam", "no PvP duel and no Gloam Power buff"),
-    ("pvp_duel_won_with_buff", "no PvP duel and no Gleam/Gloam buff"),
+    ("pvp_duel_won_with_gleam", "the Gleam Strength buff is not in the game"),
+    ("pvp_duel_won_with_gloam", "the Gloam Power buff is not in the game"),
+    ("pvp_duel_won_with_buff", "neither the Gleam Strength nor the Gloam Power buff is in the game"),
     ("spooktacular_three_of_three", "the One/Two/Three of Three fight is not built"),
     ("spooktacular_great_scare", "The Great Scare quest is not built"),
     ("love_arrows_hit_stone_heart", "the Stone Heart arrow game is not built"),
@@ -1016,7 +1015,7 @@ fn every_achievement_has_a_trigger_or_a_stated_reason() {
             | "tcg_battle_margin" | "tcg_game_turns" | "tcg_point_margin" | "join_dance_team" | "job_rank_max" | "opening_complete"
             | "pets_owned" | "mounts_owned" | "recipes_all" | "style_card_equipped"
             | "coins_rewarded" | "marketplace_visited" | "costume_shop_visited" | "cow_tipped"
-            | "rocket_launched" | "house_visited" | "house_customized" | "house_items_max" => {}
+            | "rocket_launched" | "pvp_duel_won" | "house_visited" | "house_customized" | "house_items_max" => {}
             other => problems.push(format!("{name}: unknown counter kind {other}")),
         }
         if threshold.is_none_or(|t| t == 0) {

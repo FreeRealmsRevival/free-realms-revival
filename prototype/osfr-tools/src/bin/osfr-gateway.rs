@@ -64,6 +64,8 @@ mod slow_saves;
 use slow_saves::timed;
 #[path = "osfr_gateway/direct_packets.rs"]
 mod direct_packets;
+#[path = "osfr_gateway/duels.rs"]
+mod duels;
 #[path = "osfr_gateway/encounter_invites.rs"]
 mod encounter_invites;
 #[path = "osfr_gateway/friends_routing.rs"]
@@ -90,6 +92,8 @@ mod cake_routing;
 pub mod card_line;
 #[path = "osfr_gateway/card_listener.rs"]
 mod card_listener;
+#[path = "osfr_gateway/leaderboard_http.rs"]
+mod leaderboard_http;
 #[path = "osfr_gateway/card_matches.rs"]
 mod card_matches;
 #[path = "osfr_gateway/portrait_http.rs"]
@@ -589,6 +593,7 @@ struct SharedWorld {
     boomboxes: Staged<osfr_tools::boombox::Boomboxes>,
     /// T557: the placed cakes; session-only.
     cakes: Staged<cake_routing::Cakes>,
+    duels: Staged<duels::World>,
     /// L071: the uploaded portraits folder (`portrait_http.rs`); 156/2 answers with its images.
     portraits: Option<Arc<Path>>,
     gm: Staged<osfr_tools::gm_powers::GmPowers>, // G5: staff powers, never inside a commit.
@@ -713,6 +718,7 @@ impl SharedWorld {
             pirate_queue: Default::default(),
             boomboxes: Staged::default(),
             cakes: Staged::default(),
+            duels: Staged::default(),
             portraits: None,
             gm: Staged::default(),
         }
@@ -1877,6 +1883,7 @@ impl Session {
         let mut staged_gateway = self.gateway.clone();
         let mut held =
             group_arena::Held::enter(&mut staged_gateway, membership, self.character_guid);
+        let mut dueled = duels::Held::enter(&mut staged_gateway, sessions, world);
         let sat = room_routing::lend(&mut staged_gateway, world);
         house_visits::admit(&mut staged_gateway, sessions, world, message, options);
         travel_routing::lend(&mut staged_gateway, sessions, world, membership, message);
@@ -1913,6 +1920,7 @@ impl Session {
             }
         };
         held.leave(&mut staged_gateway, &outcome, combat);
+        dueled.leave(&mut staged_gateway, &outcome);
         let chess_table = room_routing::reclaim(&mut staged_gateway, sat);
         house_visits::settle(&mut staged_gateway);
         housing_directory::project(self, options, world, sessions, &mut outcome.replies)?;
@@ -1936,6 +1944,7 @@ impl Session {
         // only after the commit, like the notice above.
         let jump = staged_gateway.take_jump_relay();
         let invites = encounter_invites::Staged::new(&self.gateway, &outcome);
+        let duel = duels::Staged::new(&outcome);
         let committed = self.commit_outcome(
             staged_gateway,
             previous,
@@ -1947,6 +1956,7 @@ impl Session {
         )?;
         if committed {
             held.publish(self, sessions, world, membership, now_ms);
+            dueled.publish(sessions, world);
             room_routing::publish(self, sessions, world, chess_table, now_ms);
             delivery::post_commit(self, sessions, world, broadcast, jump)?;
             if let Some(definition) = boombox {
@@ -1964,6 +1974,7 @@ impl Session {
             moderation::run_staged(self, sessions, world, options, staged)?;
             gm_menu_routing::run(self, options, sessions, world, membership, now_ms, message)?;
             encounter_invites::run(self, sessions, world, membership, now_ms, invites)?;
+            duels::run(self, sessions, world, membership, now_ms, duel);
         }
         Ok(())
     }
@@ -2546,9 +2557,11 @@ impl Session {
         let mut staged_gateway = self.gateway.clone();
         let mut held =
             group_arena::Held::enter(&mut staged_gateway, membership, self.character_guid);
+        let mut dueled = duels::Held::enter(&mut staged_gateway, sessions, world);
         let sat = room_routing::lend(&mut staged_gateway, world);
         let outcome = staged_gateway.tick_at(now_ms)?;
         held.leave(&mut staged_gateway, &outcome, true);
+        dueled.leave(&mut staged_gateway, &outcome);
         let table = room_routing::reclaim(&mut staged_gateway, sat);
         let committed = self.commit_outcome(
             staged_gateway,
@@ -2560,6 +2573,7 @@ impl Session {
             now_ms,
         )?;
         committed.then(|| held.publish(self, sessions, world, membership, now_ms));
+        committed.then(|| dueled.publish(sessions, world));
         committed.then(|| room_routing::publish(self, sessions, world, table, now_ms));
         gm_powers_routing::tick(self, sessions, world, membership, now_ms)?;
         self.flush_position(now_ms)
@@ -3132,6 +3146,7 @@ impl Server {
         world_event_routing::schedule(&mut world, &options);
         world.boomboxes = boombox_routing::load(&options)?.into();
         world.cakes = cake_routing::load(&options)?.into();
+        world.duels = duels::load(&options)?.into();
         if let Some(path) = &options.security_log {
             // Logging is best effort: an unusable file disables it, never the server.
             match SecurityLog::open(path) {
@@ -3394,6 +3409,7 @@ impl Server {
             slow_saves::tell_slow_position();
             self.tick_shared_fields(now_ms);
             group_arena::tick(self, now_ms);
+            duels::tick(self, now_ms);
             room_routing::tick(self, now_ms);
             party_routing::tick(self, now_ms);
             let unix_ms = osfr_tools::client_areas::unix_now_ms();

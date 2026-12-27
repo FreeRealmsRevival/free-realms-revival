@@ -27,6 +27,7 @@ use super::card_line::{CardLine, Stream};
 use super::*;
 use osfr_tools::card_events::wire::GROUP as EVENTS_GROUP;
 use osfr_tools::card_service::{self, CardWindow};
+use osfr_tools::leaderboards::Leaderboards;
 use serde_json::Value;
 use std::collections::VecDeque;
 use std::io::{ErrorKind, Read, Write};
@@ -114,6 +115,9 @@ pub(super) struct CardListener {
     lobby: Option<osfr_tools::card_game::Lobby>,
     /// The matches between two players (`Server::poll_card_matches`).
     pub(super) matches: super::card_matches::CardMatches,
+    /// The High Scores pages, asked for over this port too (`leaderboard_http.rs`).
+    pub(super) boards: Leaderboards,
+    pub(super) people: leaderboard_http::People,
 }
 
 /// T825: where a connection's collection sync stands; each client Update advances it.
@@ -272,6 +276,7 @@ pub(super) fn open(options: &Options, players: usize, with_port: bool) -> io::Re
         card.matches = super::card_matches::CardMatches::new(lobby, &options.state);
     }
     card.lobby = lobby;
+    card.boards = Leaderboards::open(options.state.with_file_name("leaderboards"));
     Ok(Some(card))
 }
 
@@ -303,7 +308,7 @@ impl CardListener {
         self.taken.is_some()
     }
 
-    fn new(listener: Option<TcpListener>, host: String, port: u16) -> Self {
+    pub(super) fn new(listener: Option<TcpListener>, host: String, port: u16) -> Self {
         Self {
             listener,
             taken: None,
@@ -319,6 +324,8 @@ impl CardListener {
             sales: Vec::new(),
             lobby: None,
             matches: Default::default(),
+            boards: Leaderboards::default(),
+            people: Default::default(),
         }
     }
 
@@ -393,7 +400,7 @@ impl CardListener {
 
     /// Accept and answer what has arrived. `redeem(ticket, character_id)` names the character a
     /// login's launch ticket was minted for, once, else the refusal word.
-    fn poll(
+    pub(super) fn poll(
         &mut self,
         now_ms: u64,
         mut redeem: impl FnMut(&str, &str) -> Redeemed,
@@ -418,6 +425,32 @@ impl CardListener {
                 return true;
             };
             events.push(c.closed(reason));
+            false
+        });
+    }
+
+    /// Answer and close the connections that asked for a High Scores page, a few in each step.
+    pub(super) fn answer_questions(&mut self, mut answer: impl FnMut(IpAddr, &[u8], &Leaderboards) -> Vec<u8>) {
+        let (events, boards) = (&mut self.events, &self.boards);
+        let (mut open, mut answered) = (BTreeMap::new(), 0);
+        self.connections.retain_mut(|c| {
+            if !c.asks_for_scores() {
+                return true;
+            }
+            let of_address = open.entry(c.peer.ip()).or_insert(0);
+            *of_address += 1;
+            if *of_address > leaderboard_http::PER_ADDRESS && !c.peer.ip().is_loopback() {
+                events.push(c.closed("too_many_questions"));
+                return false;
+            }
+            let Some(request) = leaderboard_http::request(&c.inbox) else { return true };
+            if answered == leaderboard_http::PER_STEP {
+                return true;
+            }
+            answered += 1;
+            let page = answer(c.peer.ip(), request, boards);
+            let _ = c.stream.write_all(&page);
+            events.push(c.closed("leaderboard"));
             false
         });
     }
@@ -497,6 +530,10 @@ impl CardListener {
 }
 
 impl Connection {
+    fn asks_for_scores(&self) -> bool {
+        self.window.is_none() && self.inbox.starts_with(leaderboard_http::ASKS)
+    }
+
     fn is_app(&self) -> bool {
         matches!(self.stream.stream, Stream::App(_))
     }
@@ -566,6 +603,14 @@ impl Connection {
                 Err(error) if error.kind() == ErrorKind::WouldBlock => break,
                 Err(_) => return Some("read_failed"),
             }
+        }
+        if self.asks_for_scores() {
+            // A whole question only waits for its turn.
+            let whole = leaderboard_http::request(&self.inbox).is_some();
+            if !whole && now_ms.saturating_sub(self.opened_ms) > leaderboard_http::DEADLINE_MS {
+                return Some("deadline");
+            }
+            return (self.inbox.len() > leaderboard_http::MAX_REQUEST).then_some("bad_request");
         }
         loop {
             if self.is_full() {
@@ -1054,6 +1099,7 @@ impl Server {
             }
         }
         self.poll_card_matches(card, now_ms);
+        self.serve_leaderboards(card, now_ms);
     }
 
     /// Match the particular login, not just a character (or an unbound template guid).
@@ -1247,6 +1293,76 @@ pub(super) mod tests {
     use super::*;
     use std::net::TcpStream;
     use std::time::Duration;
+
+    /// A High Scores question gets its page and nothing of the card game; one that never ends is closed.
+    #[test]
+    fn a_question_for_the_high_scores_is_answered_and_closed() {
+        let mut card = CardListener::bind(Ipv4Addr::LOCALHOST.into(), 0).unwrap();
+        card.boards.record(91, 7, "Ann", Some(400), None).unwrap();
+        let at = (Ipv4Addr::LOCALHOST, card.port);
+        let mut asking = TcpStream::connect(at).unwrap();
+        asking.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+        let mut endless = TcpStream::connect(at).unwrap();
+        endless.write_all(&[b"GET /", vec![b'a'; leaderboard_http::MAX_REQUEST].as_slice()].concat()).unwrap();
+        for part in ["GET /leaderboard?leaderboardId=91", "&page=1 HTTP/1.1\r\nHost: x\r\n\r\n"] {
+            asking.write_all(part.as_bytes()).unwrap();
+            for now in 1..50 {
+                card.poll(now, refuse);
+                card.answer_questions(|_, request, boards| {
+                    let question = osfr_tools::leaderboards::Question::parse(request).unwrap();
+                    boards.page(&question, &[7], |_, name| Some(name.to_owned())).into_bytes()
+                });
+                std::thread::sleep(Duration::from_millis(2));
+            }
+        }
+        let mut page = String::new();
+        asking.read_to_string(&mut page).unwrap();
+        assert!(page.contains("name=\"Ann\""), "{page}");
+        assert!(card.connections.is_empty());
+        let mut reasons = closed(&card);
+        reasons.sort();
+        assert_eq!(reasons, ["bad_request", "leaderboard"]);
+    }
+
+    /// Nobody can hold up the card service with questions: only a GET is one, an address has two
+    /// open at once, and an unfinished one ends soon.
+    #[test]
+    fn questions_for_the_high_scores_are_kept_few_and_short() {
+        let mut card = CardListener::new(None, String::new(), 0);
+        let mut lines = Vec::new();
+        for (ip, text) in [(5, "POST /leaderboard?"), (5, "GET /a"), (5, "GET /b"), (5, "GET /c"), (6, "GET /d")] {
+            let (mut app, server) = card_line::line();
+            app.write_all(text.as_bytes()).unwrap();
+            card.admit(Stream::App(server), (Ipv4Addr::new(203, 0, 113, ip), 1).into(), 1);
+            lines.push(app);
+        }
+        let mut step = |now| {
+            card.poll(now, refuse);
+            card.answer_questions(|_, _, _| panic!("no question is complete"));
+            closed(&card)
+        };
+        assert_eq!(step(2), ["bad_frame", "too_many_questions"]);
+        assert_eq!(step(leaderboard_http::DEADLINE_MS).len(), 2);
+        assert_eq!(step(leaderboard_http::DEADLINE_MS + 2)[2..], ["deadline"; 3]);
+    }
+
+    /// Many questions at once are answered a few in each step, and those that wait are not lost.
+    #[test]
+    fn a_step_answers_a_few_questions_and_the_others_wait() {
+        let mut card = CardListener::new(None, String::new(), 0);
+        let mut lines = Vec::new();
+        for ip in 1..=6 {
+            let (mut app, server) = card_line::line();
+            app.write_all(b"GET /leaderboard? HTTP/1.1\r\n\r\n").unwrap();
+            card.admit(Stream::App(server), (Ipv4Addr::new(203, 0, 113, ip), 1).into(), 1);
+            lines.push(app);
+        }
+        for (now, answered) in [(2, 4), (leaderboard_http::DEADLINE_MS + 2, 6)] {
+            card.poll(now, refuse);
+            card.answer_questions(|_, _, _| b"page".to_vec());
+            assert_eq!(closed(&card), vec!["leaderboard"; answered]);
+        }
+    }
 
     /// A phone's app plays over a line of its own: no port is open, and either end sees the other
     /// one leave.

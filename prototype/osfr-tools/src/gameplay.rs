@@ -72,6 +72,8 @@ mod dance_off;
 mod derby_rows;
 mod derby_room;
 mod derby_session;
+mod duel;
+pub use duel::NoDuel;
 mod encounter_rewards;
 mod field_battle;
 mod fishing_scene;
@@ -434,6 +436,8 @@ pub struct Gameplay {
     achievement_bindings: Arc<crate::progression_extras::AchievementBindings>,
     /// The last overworld region the player stood in (`gameplay/progression.rs`); never saved.
     achievement_session: Box<progression::AchievementSession>,
+    /// Won runs with the server's own facts, for the leaderboards; never saved.
+    minigame_results: Vec<(u32, crate::quest_engine::MinigameResult)>,
     /// The paid name-change window was opened, and nothing else was ordered since; never saved.
     name_window: bool,
     /// T450 exploration coins and their catalogue; `None` unless both files exist.
@@ -1276,6 +1280,7 @@ impl Gameplay {
             gift_settlement: None,
             achievement_bindings,
             achievement_session: Box::default(),
+            minigame_results: Vec::new(),
             name_window: false,
             collections,
             housing,

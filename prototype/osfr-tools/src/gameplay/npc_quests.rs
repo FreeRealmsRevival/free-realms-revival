@@ -650,6 +650,7 @@ impl Gameplay {
         let Some(id) = game_over_game_id(packet) else {
             return Ok(());
         };
+        self.note_minigame_result(id, game_over_result(packet));
         self.npc_quest_event(
             crate::quest_engine::QuestEvent::MinigameResult {
                 minigame_id: id,

@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "source": {
+    "question_ms": "(R) The client's own pop-up was seen to stay 40 seconds and then says no by itself; the server waits a little longer.",
+    "pause_after_no_ms": "(R) The client has the line 'recently declined' (392160); the length is not known.",
+    "arena": "The Rumbledome: scene, sky and geometry of entrances.json; title 440028, description 440029, goal 382960 'Win the duel!'. (R) encounter_id is our own number; (R) the two spots are the arrival point of fights/13078.json and its reflection through the cage's center.",
+    "load_ms": "(R)",
+    "countdown_ms": "(R) The client text 439978 says that both were held still until both were ready; the length is not known.",
+    "limit_ms": "(R) No limit is known.",
+    "damage_percent": "(R) Share of every hit in a duel. Level matching was not seen in the original; the host's rule 'even' adds it.",
+    "hold_ms": "(R) Stuns worked in the filmed duels; the cap and the pause are ours."
+  },
+  "question_ms": 45000,
+  "pause_after_no_ms": 60000,
+  "load_ms": 60000,
+  "countdown_ms": 3000,
+  "limit_ms": 300000,
+  "arena": {
+    "encounter_id": 13900,
+    "title_id": 440028,
+    "description_id": 440029,
+    "goal_id": 382960,
+    "zone": {
+      "zone_id": 256670,
+      "name": "gw_rumbledome",
+      "sky": "sky_sunstone_valley24.xml",
+      "geometry_id": 214,
+      "position": [144.5, 71.8, 322.7],
+      "rotation": [1.0, 0.0, 0.0],
+      "tutorial": false
+    },
+    "spots": [
+      [144.5, 71.8, 322.7],
+      [164.3, 71.8, 322.44]
+    ],
+    "damage_percent": 100,
+    "hold_ms": 3000,
+    "hold_pause_ms": 8000
+  }
+}

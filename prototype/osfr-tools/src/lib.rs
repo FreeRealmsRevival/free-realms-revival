@@ -59,6 +59,7 @@ pub mod dev_teleport;
 #[cfg(feature = "embedded")]
 pub mod embedded;
 pub mod encounter;
+pub mod duel;
 pub mod encounter_invite;
 mod endless_effects;
 pub mod enemies;
@@ -113,6 +114,7 @@ pub mod kart_service;
 pub mod kart_tracks;
 pub mod kart_weapons;
 pub mod le;
+pub mod leaderboards;
 pub mod linked_identity;
 pub mod lobby_wire;
 pub mod login;

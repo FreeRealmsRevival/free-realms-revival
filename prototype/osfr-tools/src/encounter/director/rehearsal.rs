@@ -6,14 +6,16 @@ use super::*;
 #[derive(Clone, Debug)]
 pub(in crate::encounter) struct Rehearsal {
     pub(in crate::encounter) dungeon: Arc<Dungeon>,
-    fights: Arc<BTreeMap<u32, Arc<Fight>>>,
-    behaviours: Arc<BTreeMap<u64, Behaviour>>,
-    brain: Arc<behaviour::BrainData>,
-    held: Option<String>,
-    checkpoint_boss: Option<String>,
-    health: u32,
-    energy: i32,
-    cooldowns: BTreeMap<i32, u64>,
+    pub(in crate::encounter) fights: Arc<BTreeMap<u32, Arc<Fight>>>,
+    pub(in crate::encounter) behaviours: Arc<BTreeMap<u64, Behaviour>>,
+    pub(in crate::encounter) brain: Arc<behaviour::BrainData>,
+    pub(in crate::encounter) held: Option<String>,
+    pub(in crate::encounter) checkpoint_boss: Option<String>,
+    pub(in crate::encounter) health: u32,
+    pub(in crate::encounter) energy: i32,
+    pub(in crate::encounter) cooldowns: BTreeMap<i32, u64>,
+    /// A duel between two players uses the same private run.
+    pub(in crate::encounter) duel: Option<crate::encounter::duel::Duel>,
 }
 
 // No terrain query is available for every private scene. Reject remote coordinates, but
@@ -200,6 +202,7 @@ impl EncounterEngine {
             health: self.state.player_health,
             energy: self.energy,
             cooldowns: std::mem::take(&mut self.ability_ready),
+            duel: None,
         });
         Arc::make_mut(&mut self.fight_state.fights).insert(id, Arc::new(fight));
         let mut result = self.begin(id, home, profile)?;

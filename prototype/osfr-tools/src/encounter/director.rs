@@ -16,6 +16,7 @@ pub mod entrances;
 pub mod fight;
 pub(crate) mod grexan;
 mod rehearsal;
+pub(in crate::encounter) use rehearsal::Rehearsal;
 pub mod run;
 pub mod team;
 

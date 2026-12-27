@@ -33,6 +33,7 @@ The solo world is `server/` in the launcher's folder (`%LOCALAPPDATA%\FreeRealms
 |---|---|---|
 | `state/**/*.json` and `*.json.last-good`: accounts, characters, chat, friends, gifts, mail, guilds, codes | about 0.1 MB for one new character | yes, all of it |
 | `state/whitelist.txt`, `whitelist-off.txt` | tiny | **no, stays**: without its list a hosted world is open to anyone, see [Who may join](#who-may-join) |
+| `state/leaderboards/` | tiny | no, stays: the best runs of everybody on this server, with their names |
 | `state/admin-audit/`, `admin-backups/`, `savestates/`, `*.corrupt-*` | varies | no, stays: records and copies of this device |
 | locks and `.tmp` files, `state.lock` beside `state/` | 0 | no |
 | `content/`, `terrain/`, `bin/` | 80 MB, 541 MB | no: every install has them |
