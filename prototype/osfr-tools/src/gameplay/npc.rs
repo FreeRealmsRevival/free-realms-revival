@@ -785,6 +785,13 @@ impl Gameplay {
             } else {
                 engine.decline(quest_id)
             };
+            // The client forgets its offer with the accept (`00a97d70`): a refused one kept here
+            // would hide every other '!' until the next talk. No save: a session starts without it.
+            if self.direct_quests && accept && result.denial.is_some()
+                && engine.state().pending_offer == Some(quest_id)
+            {
+                engine.drop_open_offer();
+            }
             // T418: an accept of a closed live event withdraws the offer
             // (changed, with a denial); it is not an accept.
             let accepted = accept && result.changed && result.denial.is_none();
