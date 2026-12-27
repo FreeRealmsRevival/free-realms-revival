@@ -447,7 +447,7 @@ impl Items {
         (self.coins, self.gender) = (me.inventory.coins, me.gender as i32);
         self.body = me.identity.model as i32;
         self.member = me.account.membership_status != 0;
-        play_as(format!("{} {}", me.name.first, me.name.last).trim().into(), me.gender == 2);
+        play_as(format!("{} {}", me.name.first, me.name.last).trim(), me.gender == 2);
         Some(())
     }
 

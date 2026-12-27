@@ -101,8 +101,16 @@ pub fn marked(id: i32) -> Option<(String, Vec<Range<usize>>)> {
 static PLAYER: RwLock<Option<(String, bool)>> = RwLock::new(None);
 
 /// The texts speak of this player from now on.
-pub(crate) fn play_as(name: String, female: bool) {
+pub(crate) fn play_as(name: &str, female: bool) {
+    let name = called(name);
     *PLAYER.write().unwrap_or_else(PoisonError::into_inner) = Some((name, female));
+}
+
+/// A name as the texts take it. It comes from a server, which could send one as long as a packet or with signs that
+/// the texts read as their own.
+fn called(name: &str) -> String {
+    const LONGEST: usize = 64;
+    name.chars().filter(|sign| !sign.is_control() && !matches!(sign, '<' | '{')).take(LONGEST).collect()
 }
 
 fn own_text(id: i32) -> Option<String> {
@@ -673,6 +681,8 @@ mod tests {
         let said = "[*player*], hi! #Cap(#he([*player*])) lost #his([*player*]) hat. #He([*player*]) saw [*target*].";
         assert_eq!(named(said, "Ann Lee", true), "Ann Lee, hi! She lost her hat. She saw [*target*].");
         assert_eq!(named("#Cap([*Player*]) hurt #himself([*player*]).", "Bob", false), "Bob hurt himself.");
+        assert_eq!(called("Ann {<\nLee"), "Ann Lee");
+        assert_eq!(called(&"é".repeat(60_000)).chars().count(), 64);
     }
 
     #[test]
