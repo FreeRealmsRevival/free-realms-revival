@@ -303,8 +303,11 @@ fn guard_reli_walks_her_way_when_she_is_asked() {
     let jobs = jobs(&world, 10, 18);
     let bars: Vec<_> = jobs.iter().map(|job| bar(&world.abilities, *job)).collect();
     let mut rig = TeamRig::enter(&world.engine, 3_540_001, &home(), &jobs).unwrap();
-    while rig.run().unwrap().goal("clerk").unwrap().0 != GoalState::Done {
-        assert!(!rig.play(&bars, &Skill::GOOD, 100).unwrap().won && rig.now < 3_600_000);
+    // Long steps up to the Seal Stones: every `play` waits two seconds anew before anybody goes to them.
+    for (goal, step) in [("posts", 5_000), ("clerk", 100)] {
+        while rig.run().unwrap().goal(goal).unwrap().0 != GoalState::Done {
+            assert!(!rig.play(&bars, &Skill::GOOD, step).unwrap().won && rig.now < 3_600_000, "{goal} is never done");
+        }
     }
     let def = rig.run().unwrap().definition().clone();
     let slot = def.roster.iter().position(|slot| slot.key == "pim").unwrap();
