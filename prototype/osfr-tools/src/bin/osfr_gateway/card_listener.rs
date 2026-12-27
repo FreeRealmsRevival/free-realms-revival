@@ -969,6 +969,7 @@ impl Server {
 
     /// T770: serve the card service once per step.
     pub(super) fn poll_card(&mut self, now_ms: u64) {
+        self.poll_card_people(now_ms);
         let Some(mut card) = self.card.take() else {
             return;
         };

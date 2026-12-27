@@ -3,7 +3,8 @@
 //! their name, decks, friends and ignores and whether the account is a child's all come from the
 //! server, never from the window.
 use super::{
-    Server, SessionId, card_listener::CardListener, friends_routing::OfflineIndex, save, wrap_application,
+    Server, SessionId, card_listener::CardListener, friends_routing::{OfflineIndex, OfflineStore}, save,
+    wrap_application,
 };
 use osfr_tools::{
     card_events::{self, Events, wire as events},
@@ -28,8 +29,8 @@ const WORK: Duration = Duration::from_millis(10);
 const SHARE_MS: u64 = 50;
 /// (R) Seconds between two looks for players whose prize waits, and tries to write the events' book.
 const PRIZES_EVERY: i64 = 5;
-/// (R) Seconds until a new name, a ban or a deletion reaches the events' boards.
-const PEOPLE_EVERY: i64 = 60;
+/// (R) How soon a new name, a ban or a deletion reaches the events' book.
+const PEOPLE_EVERY_MS: u64 = 60_000;
 /// (R) Prizes tried in one look, each with a character save; the rest follows a second later.
 const PRIZES_AT_ONCE: usize = 3;
 /// The events' book, beside the character save.
@@ -53,7 +54,6 @@ pub(super) struct CardMatches {
     next_prizes: i64,
     /// The last account a prize was tried for; the next look goes on after it.
     last_prize: i32,
-    next_people: i64,
 }
 
 impl CardMatches {
@@ -138,6 +138,28 @@ pub(super) fn people(index: &OfflineIndex, now: u64) -> BTreeMap<i32, Option<Str
     index.identities.keys().map(|guid| (account_id(*guid), index.name_on_a_board(*guid, "", now))).collect()
 }
 
+/// Brings the events' book in line with the accounts. Without `events` (no timetable, no card game, or a
+/// book that could not be read at the start) only deleted characters are taken out of the file.
+pub(super) fn follow_accounts(
+    events: Option<&mut Events>,
+    book: &Path,
+    accounts: Option<&mut OfflineStore>,
+) -> std::io::Result<()> {
+    if events.is_none() && !book.exists() {
+        return Ok(());
+    }
+    // Accounts that can't be read now leave the book as it was.
+    let Some(index) = accounts.and_then(OfflineStore::index) else {
+        return Ok(());
+    };
+    let people = people(&index, osfr_tools::moderation::unix_now());
+    match events {
+        Some(events) => events.follow(&people),
+        None => card_events::forget(book, &people)?,
+    }
+    Ok(())
+}
+
 fn unix_seconds() -> i64 {
     let since = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default();
     i64::try_from(since.as_secs()).unwrap_or(0)
@@ -162,6 +184,22 @@ fn rules(folder: Option<&Path>) -> Option<Arc<dyn Rules>> {
 }
 
 impl Server {
+    /// Once a minute, whether or not this server has a card game now.
+    pub(super) fn poll_card_people(&mut self, now_ms: u64) {
+        if self.card_people_ms.is_some_and(|at| now_ms.saturating_sub(at) < PEOPLE_EVERY_MS) {
+            return;
+        }
+        let first = self.card_people_ms.replace(now_ms).is_none();
+        let events = self.card.as_mut().and_then(|card| card.matches.events.as_mut()).map(|(events, _)| events);
+        let book = self.options.state.with_file_name(BOOK);
+        // A file that stays unreadable is named once, not every minute.
+        if let Err(error) = follow_accounts(events, &book, self.world.friend_store.as_mut())
+            && first
+        {
+            println!("{}", json!({"event":"card_events_not_cleaned","reason":error.to_string()}));
+        }
+    }
+
     pub(super) fn poll_card_matches(&mut self, card: &mut CardListener, now_ms: u64) {
         let mut open = BTreeMap::new();
         for window in card.windows() {
@@ -231,15 +269,6 @@ impl Server {
         }
         card.matches.worked = before + began.elapsed();
         card.matches.matches.tick(now_ms);
-        if now >= card.matches.next_people
-            && let Some((events, _)) = &mut card.matches.events
-        {
-            card.matches.next_people = now + PEOPLE_EVERY;
-            // Accounts that can't be read now leave the boards as they were.
-            if let Some(index) = self.world.friend_store.as_mut().and_then(|store| store.index()) {
-                events.follow(&people(&index, osfr_tools::moderation::unix_now()));
-            }
-        }
         card.matches.run_events(now, now_ms);
         let unwelcome = card.matches.matches.unwelcome();
         let (said, finished) = card.matches.matches.drain();

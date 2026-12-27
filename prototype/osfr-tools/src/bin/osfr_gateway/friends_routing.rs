@@ -934,11 +934,40 @@ mod tests {
         change(&|store| {
             osfr_tools::account::delete_character(store, gamma.1, gamma.0);
         });
-        let index = OfflineStore::new(accounts.clone(), rig.scratch.state()).index().unwrap();
+        let mut offline = OfflineStore::new(accounts.clone(), rig.scratch.state());
+        let index = offline.index().unwrap();
         let known = card_matches::people(&index, 1_000);
         let account = |guid| osfr_tools::card_service::account_id(guid);
         assert_eq!(known.get(&account(alpha.0)), Some(&Some("Alpha Fixture".to_owned())));
         assert_eq!(known.get(&account(beta.0)), Some(&None));
         assert!(!known.contains_key(&account(gamma.0)));
+
+        // Without a timetable the file is cleaned too, and nothing else in it changes.
+        let book = rig.scratch.path().join("card_events.json");
+        let mut clean = || card_matches::follow_accounts(None, &book, Some(&mut offline));
+        clean().unwrap();
+        assert!(!book.exists());
+        let [one, two, three] = [alpha, beta, gamma].map(|(guid, _)| account(guid));
+        let prize = json!([{"session": 7, "place": 1, "coins": 500, "pack": 0}]);
+        let written = |three_too: bool| {
+            let met = if three_too { json!([two, three]) } else { json!([two]) };
+            let score = |met: &serde_json::Value| {
+                json!({"name": "Old Name", "points": 1, "wins": 1, "games": 2, "streak": 0, "met": met, "beaten": met})
+            };
+            let mut scores = json!({one.to_string(): score(&met), two.to_string(): score(&json!([one]))});
+            let mut owed = json!({one.to_string(): prize, two.to_string(): prize});
+            if three_too {
+                scores[three.to_string()] = score(&json!([one]));
+                owed[three.to_string()] = prize.clone();
+            }
+            json!({"session": 7, "scores": scores, "closed": false, "season": 1, "ratings": {}, "owed": owed})
+        };
+        fs::write(&book, written(true).to_string()).unwrap();
+        clean().unwrap();
+        let saved: serde_json::Value = serde_json::from_slice(&fs::read(&book).unwrap()).unwrap();
+        assert_eq!(saved, written(false));
+        fs::write(&book, "{").unwrap();
+        assert!(clean().is_err());
+        assert_eq!(fs::read(&book).unwrap(), b"{", "a file that can't be read is left alone");
     }
 }

@@ -257,6 +257,34 @@ struct Book {
     owed: BTreeMap<i32, Vec<Prize>>,
 }
 
+impl Book {
+    /// Of a character who is not in `people` nothing stays, a prize that waits included.
+    fn forget(&mut self, people: &BTreeMap<i32, Option<String>>) {
+        self.scores.retain(|account, _| people.contains_key(account));
+        self.ratings.retain(|account, _| people.contains_key(account));
+        self.owed.retain(|account, _| people.contains_key(account));
+        for score in self.scores.values_mut() {
+            score.met.retain(|other| people.contains_key(other));
+            score.beaten.retain(|other| people.contains_key(other));
+        }
+    }
+}
+
+/// Takes deleted characters out of a book that no timetable uses now, and changes nothing else.
+pub fn forget(path: &Path, people: &BTreeMap<i32, Option<String>>) -> io::Result<()> {
+    let old: Book = match std::fs::read(path) {
+        Ok(text) => serde_json::from_slice(&text)?,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
+        Err(error) => return Err(error),
+    };
+    let mut book = old.clone();
+    book.forget(people);
+    if book != old {
+        crate::character_store::replace_bytes(path, &serde_json::to_vec(&book)?)?;
+    }
+    Ok(())
+}
+
 struct Guest {
     name: String,
     ready: bool,
@@ -329,18 +357,13 @@ impl Events {
     /// none for a banned player's. Of a deleted character nothing stays, a prize that waits included.
     pub fn follow(&mut self, people: &BTreeMap<i32, Option<String>>) {
         let before = self.book.clone();
-        let Book { scores, ratings, owed, .. } = &mut self.book;
-        scores.retain(|account, _| people.contains_key(account));
-        ratings.retain(|account, _| people.contains_key(account));
-        owed.retain(|account, _| people.contains_key(account));
-        for (account, score) in scores.iter_mut() {
-            score.met.retain(|other| people.contains_key(other));
-            score.beaten.retain(|other| people.contains_key(other));
+        self.book.forget(people);
+        for (account, score) in &mut self.book.scores {
             if let Some(Some(name)) = people.get(account) {
                 score.name.clone_from(name);
             }
         }
-        for (account, rating) in ratings.iter_mut() {
+        for (account, rating) in &mut self.book.ratings {
             if let Some(Some(name)) = people.get(account) {
                 rating.name.clone_from(name);
             }
