@@ -97,11 +97,13 @@ pub(super) const ROUTES: &[(u32, &[u32])] = &[
 /// Glade, the unmasked one of Seaside, the ninjawugs, and the camps two lines hunt.
 pub(super) const PACKS: &[u32] = &[1_414_001, 1_414_002, 1_414_003, 1_414_004, 1_414_005, 1_414_006,
     1_414_007, 1_414_008, 1_414_009, 1_414_010, 1_414_011, 1_414_201, 1_414_202, 1_414_203,
-    CRAY, FLOREN];
+    CRAY, FLOREN, VINEWOLF];
 const SEASIDE: std::ops::RangeInclusive<u32> = 3_958_727..=3_958_737;
 const WUGACHUG: std::ops::RangeInclusive<u32> = 3_958_738..=3_958_749;
 const CRAY: u32 = 930_008;
 const FLOREN: u32 = 930_058;
+/// Eddie's wolves of Thistlerow.
+pub(super) const VINEWOLF: u32 = 2872;
 pub(super) const HUNTER: u32 = 930_017;
 pub(super) const THUG: u32 = 1_307_660;
 

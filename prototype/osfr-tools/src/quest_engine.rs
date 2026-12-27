@@ -676,7 +676,7 @@ impl QuestDefinition {
             let mut end = first + 1;
             // Contract trackers list independent hunts, including multi-species
             // targets and different fights. The report still waits for all hunts.
-            if matches!(self.id, 3_010_010 | 3_010_031 | 3_030_022 | 3_030_036 | 3_030_042 | 3_110_008 | 3_110_014 | 3_110_019
+            if matches!(self.id, 3_010_010 | 3_010_018 | 3_010_025 | 3_010_031 | 3_030_022 | 3_030_036 | 3_030_042 | 3_110_008 | 3_110_014 | 3_110_019
                 | 3_150_006 | 3_150_011
                 | 3_150_023 | 3_160_018 | 3_160_025)
                 && matches!(goals[first].kind, ObjectiveKind::Kill { .. } | ObjectiveKind::KillActorKind { .. })

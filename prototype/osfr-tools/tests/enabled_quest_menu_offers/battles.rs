@@ -322,6 +322,8 @@ pub(super) fn route(id: u32) -> Option<&'static [u32]> {
         3030040 => return Some(&[14008]),
         3030042 => return Some(&[14008, 14008, 14008, 14052]),
         3010010 => return Some(&[14017, 13003, 13003, 13003]),
+        3010018 => return Some(&[14077, 14001]),
+        3010025 => return Some(&[story_lines::VINEWOLF, 14042, 14042]),
         3010026 => return Some(&[14050]),
         3010027 => return Some(&[14011]),
         3010028 => return Some(&[14012, 14012]),
@@ -753,13 +755,15 @@ fn ree_contracts_open_during_training_and_count_the_right_enemies_across_visits(
 }
 
 #[test]
-fn eddie_offers_the_club_and_smuggler_contracts_while_training() {
+fn eddie_offers_his_four_contracts_while_training() {
     let fixture = battle_fixture().with_bulk_quests();
     add_battles(&fixture);
     add_combat_kits(&fixture);
     let book = shipped();
     let curves = osfr_tools::profiles::load_curves(fixture.path()).unwrap();
-    for (gate, contract, level) in [(3010009, 3010010, 4), (3010030, 3010031, 15)] {
+    for (gate, contract, level) in [
+        (3010009, 3010010, 4), (3010017, 3010018, 5), (3010024, 3010025, 10), (3010030, 3010031, 15),
+    ] {
         let (mut state, _) = book.eligible(&fixture.game(None).state(), &[gate]);
         seed_active_profile(&mut state, 35, &[]);
         quest_loadout::equip_weapon(&mut state, 35);
