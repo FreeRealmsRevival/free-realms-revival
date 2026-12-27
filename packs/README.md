@@ -45,8 +45,8 @@ The home pack's own pictures and shapes are small, so they are in Git (`packs/to
 Pictures for other packs: 3505023 glowing jar, 3505024 and 3505025 torn note (left, right),
 3505026 hand-drawn duck.
 
-After a change to a pack with quests, foes or furniture run its check, best with `--client` and a client folder:
-`scripts/story_pack_check.py`, `scripts/foes_pack_check.py`, `scripts/home_pack_check.py`.
+After a change to a pack run its check, best with `--client` and a client folder: `scripts/foes_pack_check.py` for every pack
+with battles (it checks their quests too), `scripts/story_pack_check.py` for quests alone, `scripts/home_pack_check.py` for furniture.
 
 ## Painting and zipping them
 
