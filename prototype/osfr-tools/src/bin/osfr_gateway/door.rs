@@ -24,6 +24,49 @@ const ROOM_AGAIN: f64 = 0.15;
 const CLOSES_AFTER: u32 = 5;
 const OPENS_AFTER: u32 = 10;
 
+/// (R) Below this share of the memory that the service may use nobody new comes in: a player takes about 6 MB, and at the
+/// limit the system ends the server for everybody.
+const SHORT_OF_MEMORY: f64 = 0.1;
+const MEMORY_AGAIN: f64 = 0.15;
+
+/// The share of its memory limit that this service has left, on a Linux that sets one (systemd's `MemoryMax`, a
+/// container). Files that the system only keeps for later do not count as used.
+fn memory_left(groups: &Path, own: &str) -> Option<f64> {
+    let own = own.lines().find_map(|line| line.strip_prefix("0::/"))?;
+    let read = |folder: &Path, name: &str| fs::read_to_string(folder.join(name)).ok();
+    let number = |text: String| text.trim().parse::<f64>().ok();
+    let left = |folder: &Path| {
+        let limit = number(read(folder, "memory.max")?).filter(|limit| *limit > 0.0)?;
+        let used = number(read(folder, "memory.current")?)?;
+        let stat = read(folder, "memory.stat")?;
+        let kept = stat.lines().find_map(|line| line.strip_prefix("inactive_file ")).and_then(|n| n.parse::<f64>().ok())?;
+        Some(1.0 - (used - kept) / limit)
+    };
+    // In a container the path may lead out of what can be seen; then the top is the container's own group.
+    groups.join(own).ancestors().take_while(|folder| folder.starts_with(groups)).filter_map(left).reduce(f64::min)
+}
+
+#[derive(Default)]
+struct Memory {
+    /// How many played when it became short. Memory that players leave behind is used again for the next ones but still
+    /// counts as used, so with fewer players the door is open.
+    short_at: Option<usize>,
+    short: bool,
+}
+
+impl Memory {
+    /// True when the state has changed.
+    fn note(&mut self, left: Option<f64>, players: usize) -> bool {
+        match left {
+            Some(left) if left < SHORT_OF_MEMORY => self.short_at = self.short_at.or(Some(players)),
+            Some(left) if left < MEMORY_AGAIN => {}
+            _ => self.short_at = None,
+        }
+        let short = self.short_at.is_some_and(|at| players >= at);
+        std::mem::replace(&mut self.short, short) != short
+    }
+}
+
 #[derive(Default)]
 pub(super) struct Load {
     busy: bool,
@@ -56,6 +99,7 @@ impl Load {
 
 pub(super) struct Door {
     pub(super) load: Load,
+    memory: Memory,
     looked: Instant,
     written: Option<Instant>,
     report: Report,
@@ -64,7 +108,7 @@ pub(super) struct Door {
 
 impl Door {
     pub(super) fn new() -> Self {
-        Self { load: Load::default(), looked: Instant::now(), written: None, report: Report::default(), unwritable: false }
+        Self { load: Load::default(), memory: Memory::default(), looked: Instant::now(), written: None, report: Report::default(), unwritable: false }
     }
 }
 
@@ -85,10 +129,14 @@ pub(super) fn tick(server: &mut Server) {
     if door.load.note(rested, playing) {
         event(json!({"event": if door.load.busy() { "server_busy" } else { "server_busy_over" }, "players": playing}));
     }
+    let left = fs::read_to_string("/proc/self/cgroup").ok().and_then(|own| memory_left(Path::new("/sys/fs/cgroup"), &own));
+    if door.memory.note(left, playing) {
+        event(json!({"event": if door.memory.short { "server_short_of_memory" } else { "server_has_memory_again" }, "players": playing}));
+    }
     let report = Report {
         at: door.report.at,
         places: server.world.places,
-        busy: door.load.busy(),
+        busy: door.load.busy() || door.memory.short,
         here: here(&server.world, &server.sessions),
     };
     if report == door.report && door.written.is_some_and(|at| now.duration_since(at) < REPORT_EVERY) {
@@ -162,6 +210,35 @@ mod tests {
         assert_eq!(refuse_full(&world, &sessions, 3, false), Ok(()));
         sessions.extend([session(3, false)]);
         assert_eq!(refuse_full(&world, &sessions, 8, true), Ok(()), "staff come in on a full server");
+    }
+
+    #[test]
+    fn a_service_short_of_memory_takes_nobody_new() {
+        let root = std::env::temp_dir().join(format!("osfr-cgroup-{}", std::process::id()));
+        let service = root.join("system.slice/realm.service");
+        fs::create_dir_all(&service).unwrap();
+        let used = |mb: u64, files: u64| {
+            for (name, text) in [
+                ("memory.max", "1000000000\n".into()),
+                ("memory.current", format!("{}\n", (mb + files) * 1_000_000)),
+                ("memory.stat", format!("anon 5\ninactive_file {}\n", files * 1_000_000)),
+            ] {
+                fs::write(service.join(name), text).unwrap();
+            }
+            memory_left(&root, "0::/system.slice/realm.service\n")
+        };
+        assert!((used(950, 40).unwrap() - 0.05).abs() < 1e-9);
+        fs::write(service.join("memory.max"), "max\n").unwrap();
+        assert_eq!(memory_left(&root, "0::/system.slice/realm.service\n"), None, "no limit");
+        let mut memory = Memory::default();
+        let mut short = |left, players| {
+            memory.note(left, players);
+            memory.short
+        };
+        assert!(!short(None, 500) && !short(Some(0.12), 60) && short(Some(0.09), 70) && short(Some(0.12), 71));
+        assert!(!short(Some(0.05), 60), "their memory is used again by the next ones");
+        assert!(short(Some(0.05), 70) && !short(Some(0.2), 70));
+        fs::remove_dir_all(root).unwrap();
     }
 
     #[test]
