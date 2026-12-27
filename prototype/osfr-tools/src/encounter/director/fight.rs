@@ -17,7 +17,7 @@ pub const MAX_FIGHTS: usize = 512;
 pub const MAX_ACTORS: usize = u8::MAX as usize;
 pub const MAX_WAVES: usize = 32;
 pub const MAX_OBJECTIVES: usize = 16;
-pub const MAX_RULES: usize = 32;
+pub const MAX_RULES: usize = 64;
 pub const MAX_ACTIONS: usize = 8;
 pub const MIN_TIMER_MS: u64 = 250;
 /// Every one of them looks at all its places and all players on each step.
