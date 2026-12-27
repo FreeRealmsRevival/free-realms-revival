@@ -5369,6 +5369,216 @@
           "evidence": "(R) Spots, number and fighting values are chosen after the Roughriders."
         }
       ]
+    },
+    {
+      "guid": 100003200053,
+      "definition_id": 1414010,
+      "model_id": 4201,
+      "name_id": 5101588,
+      "name": "Gloamling",
+      "texture_alias": "",
+      "position": [
+        -931,
+        -42.9,
+        -1158
+      ],
+      "heading": 0.9,
+      "max_health": 120,
+      "damage": 4,
+      "boss": false,
+      "level": 4,
+      "quest_ids": [
+        3958734
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": true,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5101541, 5101588."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Spots, number and fighting values are chosen after the Corrupted Wolves."
+        }
+      ]
+    },
+    {
+      "guid": 100003200054,
+      "definition_id": 1414010,
+      "model_id": 4201,
+      "name_id": 5101588,
+      "name": "Gloamling",
+      "texture_alias": "",
+      "position": [
+        -926,
+        -41.95,
+        -1152
+      ],
+      "heading": 1.8,
+      "max_health": 120,
+      "damage": 4,
+      "boss": false,
+      "level": 4,
+      "quest_ids": [
+        3958734
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": true,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5101541, 5101588."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Spots, number and fighting values are chosen after the Corrupted Wolves."
+        }
+      ]
+    },
+    {
+      "guid": 100003200055,
+      "definition_id": 1414010,
+      "model_id": 4201,
+      "name_id": 5101588,
+      "name": "Gloamling",
+      "texture_alias": "",
+      "position": [
+        -934,
+        -40.85,
+        -1124
+      ],
+      "heading": 2.7,
+      "max_health": 120,
+      "damage": 4,
+      "boss": false,
+      "level": 4,
+      "quest_ids": [
+        3958734
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": true,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5101541, 5101588."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Spots, number and fighting values are chosen after the Corrupted Wolves."
+        }
+      ]
+    },
+    {
+      "guid": 100003200056,
+      "definition_id": 1414010,
+      "model_id": 4201,
+      "name_id": 5101588,
+      "name": "Gloamling",
+      "texture_alias": "",
+      "position": [
+        -940,
+        -41.85,
+        -1130
+      ],
+      "heading": 3.6,
+      "max_health": 120,
+      "damage": 4,
+      "boss": false,
+      "level": 4,
+      "quest_ids": [
+        3958734
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": true,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5101541, 5101588."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Spots, number and fighting values are chosen after the Corrupted Wolves."
+        }
+      ]
+    },
+    {
+      "guid": 100003200057,
+      "definition_id": 1414010,
+      "model_id": 4201,
+      "name_id": 5101588,
+      "name": "Gloamling",
+      "texture_alias": "",
+      "position": [
+        -922,
+        -40.15,
+        -1120
+      ],
+      "heading": 4.5,
+      "max_health": 120,
+      "damage": 4,
+      "boss": false,
+      "level": 4,
+      "quest_ids": [
+        3958734
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": true,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5101541, 5101588."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Spots, number and fighting values are chosen after the Corrupted Wolves."
+        }
+      ]
+    },
+    {
+      "guid": 100003200058,
+      "definition_id": 1414010,
+      "model_id": 4201,
+      "name_id": 5101588,
+      "name": "Gloamling",
+      "texture_alias": "",
+      "position": [
+        -927,
+        -41.35,
+        -1128
+      ],
+      "heading": 5.4,
+      "max_health": 120,
+      "damage": 4,
+      "boss": false,
+      "level": 4,
+      "quest_ids": [
+        3958734
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": true,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5101541, 5101588."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Spots, number and fighting values are chosen after the Corrupted Wolves."
+        }
+      ]
     }
   ]
 }

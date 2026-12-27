@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "id": 14139,
+  "kind": "battle",
+  "title_id": 5101811,
+  "description_id": 5100946,
+  "icon_id": 11409,
+  "difficulty": 3,
+  "entry": {"starter": {"definition": "orchid", "at": [-1063, 16.3, -1222], "roam": 0}, "quest_ids": [3958735], "min_combat_level": 5},
+  "place": {"zone": 1291, "arena": "ss_nekark_cave", "arrive": [226, 12.41, 171], "heading": [0.2, 0, 1], "exit_door": [224.5, 12.6, 172]},
+  "rules": {
+    "knockouts": 5,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {"per_enemy": 300, "per_knockout_left": 25000, "knockout_penalty": 5000, "quick_value": 100000, "quick_loss_per_s": 500}
+  },
+  "kinds": {
+    "orchid": {
+      "definition_id": 1413901,
+      "name": "Orchid Eventide",
+      "name_id": 5101587,
+      "model_id": 4447,
+      "rank": "object",
+      "side": "ally",
+      "nameplate": "normal"
+    },
+    "gloamling": {
+      "definition_id": 1413902,
+      "name": "Gloamling",
+      "name_id": 5101588,
+      "model_id": 4201,
+      "rank": "normal",
+      "nameplate": "normal",
+      "behaviour": {"notice": 30, "chase_limit": 60, "move_speed": 4.5, "stance": {"move": "chase", "attack": "melee"}}
+    },
+    "cutlass": {
+      "definition_id": 1413903,
+      "name": "Nekark's Tentacle",
+      "name_id": 0,
+      "model_id": 4430,
+      "rank": "tough",
+      "nameplate": "hidden",
+      "tags": ["tentacle"],
+      "target_radius": 2.5,
+      "behaviour": {"notice": 20, "chase_limit": 60, "move_speed": 1, "stance": {"move": "hold", "attack": "tentacle_slam"}}
+    },
+    "hook": {
+      "definition_id": 1413904,
+      "name": "Nekark's Tentacle",
+      "name_id": 0,
+      "model_id": 4432,
+      "rank": "tough",
+      "nameplate": "hidden",
+      "tags": ["tentacle"],
+      "target_radius": 2.5,
+      "behaviour": {"notice": 20, "chase_limit": 60, "move_speed": 1, "stance": {"move": "hold", "attack": "tentacle_slam"}}
+    },
+    "pearl": {
+      "definition_id": 1413905,
+      "name": "Gloam Pearl",
+      "name_id": 5101798,
+      "model_id": 4435,
+      "rank": "object",
+      "scale": 1.6,
+      "nameplate": "normal",
+      "max_health": 900,
+      "overhead_effect_id": 15523
+    },
+    "overlord": {
+      "definition_id": 1413906,
+      "name": "Gloam Overlord",
+      "name_id": 5101505,
+      "model_id": 3956,
+      "rank": "boss",
+      "boss": true,
+      "nameplate": "normal",
+      "behaviour": {
+        "notice": 30,
+        "chase_limit": 60,
+        "move_speed": 4,
+        "stance": {"move": "chase", "attack": "melee"},
+        "rules": [
+          {
+            "id": "burst",
+            "when": {"every": {"ms": 10000, "first_ms": 4000}},
+            "if": [{"target_within": 8}],
+            "do": [{"attack": {"id": "geoffrey_dark_burst"}}]
+          },
+          {
+            "id": "orb",
+            "when": {"every": {"ms": 13000, "first_ms": 8000}},
+            "if": [{"target_within": 14}],
+            "do": [{"attack": {"id": "gloam_orb_pulse"}}]
+          }
+        ]
+      }
+    }
+  },
+  "actors": {
+    "ledge_1": {"definition": "gloamling", "at": [237, 14.66, 255], "heading": 3.1, "tags": ["ledge"]},
+    "ledge_2": {"definition": "gloamling", "at": [235, 14.1, 259], "heading": 3.1, "tags": ["ledge"]},
+    "ledge_3": {"definition": "gloamling", "at": [230, 12.61, 264], "heading": 3.1, "tags": ["ledge"]},
+    "ledge_4": {"definition": "gloamling", "at": [224, 12.3, 266], "heading": 3.1, "tags": ["ledge"]},
+    "ledge_5": {"definition": "gloamling", "at": [218, 12.23, 266], "heading": 3.1, "tags": ["ledge"]},
+    "arm_1": {"definition": "cutlass", "at": [214, 7.3, 250], "heading": 0.8},
+    "arm_2": {"definition": "hook", "at": [222, 7.3, 242], "heading": 0.8},
+    "lake_1": {"definition": "gloamling", "at": [208, 6.85, 240], "heading": 0.5},
+    "lake_2": {"definition": "gloamling", "at": [205, 7.03, 250], "heading": 0.5},
+    "orchid": {"definition": "orchid", "at": [283, 14.59, 234], "heading": -1.571},
+    "pearl_1": {"definition": "pearl", "at": [268, 14.95, 223], "heading": 0, "tags": ["pearls"]},
+    "pearl_2": {"definition": "pearl", "at": [283, 14.79, 226], "heading": 0, "tags": ["pearls"]},
+    "pearl_3": {"definition": "pearl", "at": [283, 14.9, 241], "heading": 0, "tags": ["pearls"]},
+    "pearl_4": {"definition": "pearl", "at": [270, 14.67, 243], "heading": 0, "tags": ["pearls"]},
+    "boss": {"definition": "overlord", "at": [276, 14.44, 223], "heading": -2.2, "boss": true, "dormant": true}
+  },
+  "points": {"chamber": [[266, 14.9, 233]], "gloam": [[268, 14.93, 240], [276, 14.44, 223]]},
+  "waves": [{"id": "help", "when": {"health_below": {"tag": "actor:boss", "pct": 50}}, "spawn": [{"definition": "gloamling", "count": 3, "at": "gloam"}]}],
+  "objectives": [
+    {"id": "ledge", "kind": "defeat", "text_id": 5101541, "target": {"tag": "ledge"}, "primary": true},
+    {"id": "arms", "kind": "defeat", "text_id": 5100988, "target": {"definition": "cutlass", "actor": "arm_2"}, "count": 2, "primary": true},
+    {"id": "find", "kind": "reach", "text_id": 5101800, "target": {"point": "chamber"}, "count": 1, "radius": 7, "primary": true},
+    {"id": "pearls", "kind": "destroy", "text_id": 5101802, "target": {"definition": "pearl"}, "count": 4, "primary": true},
+    {"id": "overlord", "kind": "defeat", "text_id": 5101804, "target": {"actor": "boss"}, "delay_ms": 7000, "primary": true}
+  ],
+  "script": [
+    {
+      "id": "found",
+      "when": {"objective_done": {"id": "find"}},
+      "once": true,
+      "do": [{"on": "actor:orchid", "say": {"text_id": 5101850, "how": "white"}}]
+    },
+    {
+      "id": "rise",
+      "when": {"objective_done": {"id": "pearls"}},
+      "once": true,
+      "do": [{"wake": {"tag": "actor:boss"}}, {"on": "actor:boss", "effect": {"id": 15626}}]
+    },
+    {
+      "id": "free",
+      "when": {"objective_done": {"id": "overlord"}},
+      "once": true,
+      "do": [
+        {"on": "actor:orchid", "say": {"text_id": 5101851, "how": "white"}},
+        {"on": "actor:orchid", "say": {"text_id": 5101852, "how": "white"}, "wait_ms": 2500},
+        {"on": "actor:orchid", "leave": {"ms": 500}, "wait_ms": 3500}
+      ]
+    }
+  ],
+  "rewards": {"coins": 25, "job_xp": 50, "wheel": [], "drops": []},
+  "source": [
+    {"kind": "client", "evidence": "Global.Text 5100944-5100947, 5101505, 5101588, 5101798, 5101800, 5101802, 5101804, 5101850-5101852."},
+    {
+      "kind": "video",
+      "evidence": "QJEHVYJWq1Y (80 s): Gloamlings on the ledge, two arms in the lake, the passage, pearls under beams of light round the chamber, the overlord in a purple cloud, Orchid comes to and leaves."
+    },
+    {
+      "kind": "client",
+      "evidence": "ss_nekark_cave.gzne; Models.txt 3956 gloam_m_boss.adr, 4201, 4430, 4432, 4435, 4447. Heights from the collision of cave_dojo_kraken_01."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Pearl and arm places are read off the frames; numbers, ranks, level 5 and rewards are chosen. The rows for the ledge and the arms reuse the two nearest client goals."
+    }
+  ]
+}

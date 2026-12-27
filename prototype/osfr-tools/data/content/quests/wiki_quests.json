@@ -50247,6 +50247,883 @@
       ],
       "enabled": true,
       "members_only": true
+    },
+    {
+      "id": 3958727,
+      "title_string_id": 5100913,
+      "intro_text_string_id": 5100912,
+      "description_string_id": 5100914,
+      "end_text_string_id": 5100915,
+      "giver_npc_id": 9500000565,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 5100954,
+          "npc_id": 9500000598,
+          "dialogue_string_id": 5101019,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100954, spoken 5101019."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5101021,
+          "npc_id": 9500000576,
+          "dialogue_string_id": 5101031,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101021, spoken 5101031."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 5101023,
+          "npc_id": 9500000548,
+          "dialogue_string_id": 5101033,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101023, spoken 5101033."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 5101025,
+          "npc_id": 9500000600,
+          "dialogue_string_id": 5101035,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101025, spoken 5101035."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 5,
+          "text_string_id": 5101027,
+          "npc_id": 9500000623,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101027."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100912, 5100913, 5100914, 5100915: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: The Seaside Gloam Invasion: first quest; Captain Sunspark sends the player to Mayor Gilly."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958728,
+      "title_string_id": 5100917,
+      "intro_text_string_id": 5100916,
+      "description_string_id": 5100918,
+      "end_text_string_id": 5100919,
+      "giver_npc_id": 9500000623,
+      "prerequisite_quest_ids": [
+        3958727
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 5100958,
+          "kinds": [
+            930008,
+            930038
+          ],
+          "count": 8,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100958, 5101049, 5101050."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The journal shows no number; the count is chosen."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The Cray that already roam the shore count."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5101052,
+          "npc_id": 9500000623,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101052."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded. The Cray pay their own coins."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100916, 5100917, 5100918, 5100919: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: The Seaside Gloam Invasion: second quest."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958729,
+      "title_string_id": 5100921,
+      "intro_text_string_id": 5100920,
+      "description_string_id": 5100922,
+      "end_text_string_id": 5100923,
+      "giver_npc_id": 9500000623,
+      "prerequisite_quest_ids": [
+        3958728
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 5101054,
+          "npc_id": 9000000070,
+          "dialogue_string_id": 5101062,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101054, spoken 5101062."
+            }
+          ]
+        },
+        {
+          "kind": "gather_resource",
+          "id": 2,
+          "text_string_id": 5101056,
+          "resource_id": 2884,
+          "quantity": 3,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101056."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The journal shows no number; the count is chosen."
+            }
+          ]
+        },
+        {
+          "kind": "gather_resource",
+          "id": 3,
+          "text_string_id": 5101108,
+          "resource_id": 2880,
+          "quantity": 3,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101108."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The journal shows no number; the count is chosen."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 5101110,
+          "npc_id": 9000000070,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101110."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 5,
+          "text_string_id": 5101058,
+          "npc_id": 9500000568,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101058."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100920, 5100921, 5100922, 5100923: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: The Seaside Gloam Invasion: third quest."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958730,
+      "title_string_id": 5100925,
+      "intro_text_string_id": 5100924,
+      "description_string_id": 5100926,
+      "end_text_string_id": 5100927,
+      "giver_npc_id": 9500000568,
+      "prerequisite_quest_ids": [
+        3958729
+      ],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 5100968,
+          "node_type": "quest-seaside-cray-pearl",
+          "quantity": 5,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100968, 5101418."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The journal shows no number; the count is chosen."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5101410,
+          "npc_id": 9500000568,
+          "dialogue_string_id": 5101416,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101410, spoken 5101416."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 3,
+          "text_string_id": 5101412,
+          "node_type": "quest-seaside-tainted-pearl",
+          "quantity": 5,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101412, 5101407."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The journal shows no number; the count is chosen."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 5101414,
+          "npc_id": 9500000568,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101414."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100924, 5100925, 5100926, 5100927: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: The Seaside Gloam Invasion: fourth quest."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958731,
+      "title_string_id": 5100929,
+      "intro_text_string_id": 5100928,
+      "description_string_id": 5100930,
+      "end_text_string_id": 5100931,
+      "giver_npc_id": 9500000568,
+      "prerequisite_quest_ids": [
+        3958730
+      ],
+      "objectives": [
+        {
+          "kind": "complete_dungeon",
+          "id": 1,
+          "text_string_id": 5100972,
+          "encounter_id": 14137,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100972."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5101568,
+          "npc_id": 9500000568,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101568."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded. The battle pays its own prizes."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100928, 5100929, 5100930, 5100931: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: The Seaside Gloam Invasion: fifth quest."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958732,
+      "title_string_id": 5100933,
+      "intro_text_string_id": 5100932,
+      "description_string_id": 5100934,
+      "end_text_string_id": 5100935,
+      "giver_npc_id": 9500000568,
+      "prerequisite_quest_ids": [
+        3958731
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 5100976,
+          "npc_id": 9500000634,
+          "dialogue_string_id": 5101566,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100976, spoken 5101566."
+            }
+          ]
+        },
+        {
+          "kind": "complete_dungeon",
+          "id": 2,
+          "text_string_id": 5101533,
+          "encounter_id": 14138,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101533."
+            },
+            {
+              "kind": "video",
+              "evidence": "1ps4QFcmi0Q."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 5101543,
+          "npc_id": 9500000634,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101543."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded. The battle pays its own prizes."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100932, 5100933, 5100934, 5100935: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: The Seaside Gloam Invasion: sixth quest."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958733,
+      "title_string_id": 5100937,
+      "intro_text_string_id": 5100936,
+      "description_string_id": 5100938,
+      "end_text_string_id": 5100939,
+      "giver_npc_id": 9500000592,
+      "prerequisite_quest_ids": [
+        3958732
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 5100980,
+          "kinds": [
+            930021,
+            4218,
+            4228
+          ],
+          "count": 10,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100980; 5101577 asks for ten."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The ghosts that already roam the dojo carry definition 930021."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5101537,
+          "npc_id": 9500000592,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101537."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded. The ghosts pay their own coins."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100936, 5100937, 5100938, 5100939: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: The Seaside Gloam Invasion: seventh quest."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958734,
+      "title_string_id": 5100941,
+      "intro_text_string_id": 5100940,
+      "description_string_id": 5100942,
+      "end_text_string_id": 5100943,
+      "giver_npc_id": 9500000592,
+      "prerequisite_quest_ids": [
+        3958733
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 5100984,
+          "npc_id": 9500000634,
+          "dialogue_string_id": 5101580,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100984, spoken 5101580."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 2,
+          "text_string_id": 5101539,
+          "node_type": "quest-seaside-false-ghost",
+          "quantity": 3,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101539, 5101580."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The journal shows no number; the count is chosen."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Koodini's stone was an ability; here the ghost itself is touched."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 3,
+          "text_string_id": 5101541,
+          "model_id": 1414010,
+          "count": 5,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101541, 5101588."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The journal shows no number; the count is chosen."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 5101543,
+          "npc_id": 9500000634,
+          "dialogue_string_id": 5101582,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101543, spoken 5101582."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 5,
+          "text_string_id": 5101545,
+          "npc_id": 9500000592,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101545."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 25,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 25 coins: the level 1-4 field rate of 5 coins for the five Gloamlings the quest asks for, paid once here because they pay nothing themselves."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100940, 5100941, 5100942, 5100943: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: The Seaside Gloam Invasion: eighth quest."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958735,
+      "title_string_id": 5100945,
+      "intro_text_string_id": 5100944,
+      "description_string_id": 5100946,
+      "end_text_string_id": 5100947,
+      "giver_npc_id": 9500000592,
+      "prerequisite_quest_ids": [
+        3958734
+      ],
+      "objectives": [
+        {
+          "kind": "complete_dungeon",
+          "id": 1,
+          "text_string_id": 5100988,
+          "encounter_id": 14139,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100988."
+            },
+            {
+              "kind": "video",
+              "evidence": "QJEHVYJWq1Y."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5101547,
+          "npc_id": 9500000592,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101547."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded. The battle pays its own prizes."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100944, 5100945, 5100946, 5100947: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: The Seaside Gloam Invasion: ninth quest; the way in is on the south side of the dojo."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958736,
+      "title_string_id": 5100949,
+      "intro_text_string_id": 5100948,
+      "description_string_id": 5100950,
+      "end_text_string_id": 5100951,
+      "giver_npc_id": 9500000592,
+      "prerequisite_quest_ids": [
+        3958735
+      ],
+      "objectives": [
+        {
+          "kind": "complete_dungeon",
+          "id": 1,
+          "text_string_id": 5100992,
+          "encounter_id": 14140,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100992."
+            },
+            {
+              "kind": "video",
+              "evidence": "ulQgc4FLiYI, wgbVWGO6UMA."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5101549,
+          "npc_id": 9500000592,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101549."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded. The battle pays its own prizes."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100948, 5100949, 5100950, 5100951: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: The Seaside Gloam Invasion: tenth quest."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958737,
+      "title_string_id": 5101719,
+      "intro_text_string_id": 5101718,
+      "description_string_id": 5101720,
+      "end_text_string_id": 5101721,
+      "giver_npc_id": 9500000592,
+      "prerequisite_quest_ids": [
+        3958736
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 5101724,
+          "npc_id": 9500000565,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101724."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 50,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 50 coins stand in for the ancient pair of pants (Global.Text 5101409, 5101420-5101423), which has no item row."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5101718, 5101719, 5101720, 5101721: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: The Seaside Gloam Invasion: eleventh and last quest."
+        }
+      ],
+      "enabled": true
     }
   ]
 }

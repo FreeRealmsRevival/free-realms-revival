@@ -1,8 +1,9 @@
 //! The Gloam invasion of Shrouded Glade, both sides and the last battle, then the Skullz line
-//! of Sunstone Valley from Dorn's first request to the rescue. Each is played in order.
+//! of Sunstone Valley from Dorn's first request to the rescue, then the Seaside line from the
+//! Captain's first errand to the report on the Kraken. Each is played in order.
 use super::*;
 use npc_quest_chain::{counts, send};
-use osfr_tools::encounter::{EncounterPhase, director::{self, entrances::Table, fight::{Fight, Side}}};
+use osfr_tools::encounter::{EncounterPhase, director::{self, entrances::Table, fight::{Fight, GoalKind, Side}}};
 use std::sync::LazyLock;
 
 static DOORS: LazyLock<Table> = LazyLock::new(|| Table::load(&content_dir()).unwrap().unwrap());
@@ -40,11 +41,31 @@ pub(super) const ROUTES: &[(u32, &[u32])] = &[
     (3_958_706, &[1_414_004, 1_414_005, 1_414_006]),
     (3_958_707, &[14132]),
     (3_958_709, &[14133]),
+    (3_958_728, &[CRAY]),
+    (3_958_731, &[14137]),
+    (3_958_732, &[14138]),
+    (3_958_733, &[GHOST]),
+    (3_958_734, &[1_414_010]),
+    (3_958_735, &[14139]),
+    (3_958_736, &[14140]),
 ];
-/// Quest-gated enemies of the invaded Glade.
-pub(super) const GLOAMED: std::ops::RangeInclusive<u32> = 1_414_001..=1_414_009;
+/// Enemies that open a fight of their own where they stand: the quest-gated ones of the invaded
+/// Glade, the unmasked one of Seaside, and the two Seaside camps.
+pub(super) const PACKS: &[u32] = &[1_414_001, 1_414_002, 1_414_003, 1_414_004, 1_414_005, 1_414_006,
+    1_414_007, 1_414_008, 1_414_009, 1_414_010, CRAY, GHOST];
+const SEASIDE: std::ops::RangeInclusive<u32> = 3_958_727..=3_958_737;
+const CRAY: u32 = 930_008;
+const GHOST: u32 = 930_021;
 pub(super) const HUNTER: u32 = 930_017;
 pub(super) const THUG: u32 = 1_307_660;
+
+/// The first body of a Seaside camp.
+pub(super) fn camp_member(kind: u32) -> u64 {
+    let name = if kind == CRAY { "w58_cray_snapper_l5_enemy" } else { "w58_stealthy_despoiler_l9_enemy" };
+    let camps = read_json(&content_dir().join("field_camps.json"));
+    let camp = camps["camps"].as_array().unwrap().iter().find(|c| c["definition"] == name).unwrap();
+    camp["members"][0].as_u64().unwrap()
+}
 
 /// A level 20 Brawler who has done everything before `first`.
 fn hero(fixture: &Fixture, first: u32) -> Client {
@@ -58,8 +79,8 @@ fn hero(fixture: &Fixture, first: u32) -> Client {
     Client::new(fixture.game(Some(state)), at)
 }
 
-fn world() -> Fixture {
-    let fixture = battles::battle_fixture().with_bulk_quests();
+fn world(base: Fixture) -> Fixture {
+    let fixture = base.with_bulk_quests();
     quest_battle::add_battles(&fixture);
     battles::add_combat_kits(&fixture);
     for name in ["quest_nodes.json", "field_kill_rewards.json"] {
@@ -89,7 +110,7 @@ fn play(fixture: &Fixture, client: &mut Client, id: u32, cast: &[u64]) -> Vec<bo
 fn the_glade_invasion_runs_through_both_sides_to_the_last_battle() {
     const MERK: u64 = 9_500_006_008;
     const GUS: u64 = 9_500_000_687;
-    let fixture = world();
+    let fixture = world(battles::battle_fixture());
     let mut client = hero(&fixture, *GLADE.start());
     for id in GLADE {
         let last = id == *GLADE.end();
@@ -100,7 +121,7 @@ fn the_glade_invasion_runs_through_both_sides_to_the_last_battle() {
 
 #[test]
 fn the_skullz_line_runs_from_dorn_to_the_rescue() {
-    let fixture = world();
+    let fixture = world(battles::battle_fixture());
     let mut client = hero(&fixture, FIRST);
     for id in FIRST..=LAST {
         // Golmie is a captive from the duel to the rescue; Dorn does not stand up again.
@@ -109,11 +130,24 @@ fn the_skullz_line_runs_from_dorn_to_the_rescue() {
     }
 }
 
+#[test]
+fn the_seaside_line_runs_from_the_first_errand_to_the_report() {
+    let fixture = world(gathering::fixture());
+    let mut client = hero(&fixture, *SEASIDE.start());
+    // Diggy's leaves grow on a Chef's farm.
+    let mut state = client.game.state();
+    gathering::train(&mut state, SEASIDE.map(|id| &shipped().records[&id]), &fixture);
+    client.game = fixture.game(Some(state));
+    for id in SEASIDE {
+        play(&fixture, &mut client, id, &[]);
+    }
+}
+
 /// House Cleaning: until the gladiators are down, touching the traps does nothing.
 #[test]
 fn the_rumbledome_traps_open_after_the_gladiators() {
     const HOUSE_CLEANING: u32 = 3_958_678;
-    let fixture = world();
+    let fixture = world(battles::battle_fixture());
     let mut client = hero(&fixture, HOUSE_CLEANING);
     let mut state = client.game.state();
     state.npc_quests.as_mut().unwrap().quests.insert(HOUSE_CLEANING,
@@ -171,11 +205,13 @@ impl Client {
     fn fight_to_the_door(&mut self, arena: &mut CharacterState, fight: &Fight) {
         let far = |a: [f32; 3], b: [f32; 3]| (a[0] - b[0]).hypot(a[2] - b[2]);
         let slot = |guid: u64| fight.roster.iter().enumerate().find(|(n, _)| fight.guid(Some(*n)) == guid).unwrap().1;
-        let mut charge = fight.roster.iter().enumerate().find(|(_, a)| a.key == "dorn")
+        let mut charge = fight.roster.iter().enumerate().find(|(_, a)| matches!(a.key.as_str(), "dorn" | "kai"))
             .map(|(n, a)| (fight.guid(Some(n)), a.spot));
         let door = fight.guid(None);
         let things: Vec<_> = fight.roster.iter().enumerate()
             .filter(|(_, a)| a.interact.as_ref().is_some_and(|i| i.single_use)).collect();
+        let places: Vec<_> = fight.objectives.iter().filter(|o| o.kind == GoalKind::Reach)
+            .filter_map(|o| fight.points.get(o.target.point.as_ref()?)?.first().copied()).collect();
         let mut target = None;
         for round in 0..1500 {
             let run = self.game.state().encounter.unwrap().active.unwrap();
@@ -198,6 +234,8 @@ impl Client {
                     target = Some(e.guid);
                 }
                 out.push(send(&mut self.game, arena, &npc_select(e.guid, 103), self.now));
+            } else if !places.is_empty() {
+                arena.position = places[round % places.len()];
             } else if !things.is_empty() {
                 let (n, thing) = things[round % things.len()];
                 arena.position = thing.spot;

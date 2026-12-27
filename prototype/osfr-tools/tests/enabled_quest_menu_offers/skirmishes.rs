@@ -29,14 +29,25 @@ impl Client {
         let id = quest.id;
         let goal = &quest.objectives[i];
         let needed = goal["count"].as_u64().unwrap() as u32;
-        let actor = FIELD["enemies"].as_array().unwrap().iter().find(|row| {
-            row["definition_id"] == goal["model_id"] && row["instance"].is_null()
+        let kind = if goal["model_id"].is_null() { &goal["kinds"][0] } else { &goal["model_id"] };
+        let row = FIELD["enemies"].as_array().unwrap().iter().find(|row| {
+            row["definition_id"] == *kind && row["instance"].is_null()
                 && row["quest_ids"].as_array().is_none_or(|ids| {
                     ids.is_empty() || ids.iter().any(|q| *q == id)
                 })
-        }).unwrap_or_else(|| panic!("quest {id}: no accessible selector for {}", goal["model_id"]));
-        let guid = actor["guid"].as_u64().unwrap();
-        self.at = character_at_for(CHARACTER, 0, serde_json::from_value(actor["position"].clone()).unwrap());
+        });
+        let guid = row.map_or_else(
+            || story_lines::camp_member(kind.as_u64().unwrap() as u32),
+            |row| row["guid"].as_u64().unwrap(),
+        );
+        self.at.zone_id = 0;
+        self.now += 100;
+        self.game.tick(&self.at, self.now).unwrap();
+        let position = row.map(|row| serde_json::from_value(row["position"].clone()).unwrap())
+            .unwrap_or_else(|| {
+                self.game.known_actors(&self.at).iter().find(|a| a.guid == guid).unwrap().position
+            });
+        self.at = character_at_for(CHARACTER, 0, position);
         let mut kills = 0;
         while kills < needed {
             self.now += 100;

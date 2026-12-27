@@ -1381,11 +1381,11 @@ impl Client {
         let id = quest.id;
         if story_lines::ROUTES.iter().any(|r| r.0 == id)
             && !matches!(battle, story_lines::HUNTER | story_lines::THUG)
-            && !story_lines::GLOAMED.contains(&battle)
+            && !story_lines::PACKS.contains(&battle)
         {
             return self.story_battle(quest, i, battle);
         }
-        if story_lines::GLOAMED.contains(&battle) {
+        if story_lines::PACKS.contains(&battle) {
             return self.fight_pack(quest, i);
         }
         if world_hunts::ROUTES.iter().chain(story_lines::ROUTES).any(|r| r.0 == id) {

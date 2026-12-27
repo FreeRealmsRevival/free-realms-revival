@@ -358,6 +358,10 @@
       "animation": 1001,
       "effect": 5622,
       "riders": [{"status": "stun", "ms": 2500}]
-    }
+    },
+    "tentacle_slam": {"kind": "melee", "reach": 8, "hit": 1, "interval_ms": 3200, "animation": 1001, "windup_ms": 900, "note": "nekark_tentacle_*.adr com_h2h_attack_01; ulQgc4FLiYI: an arm lashes at whoever stands in its ink. (R) Reach and timing."},
+    "nekark_sweep": {"kind": "burst", "at": "self", "radius": 13, "hit": 1, "interval_ms": 9000, "windup_ms": 1100, "animation": 1002, "riders": [{"status": "knock_down", "ms": 1500}], "note": "Global.Text 5101604 Nekark R to L 180; nekark_m.adr com_h2h_attack_02 with its own splash. (R) Radius, hit and timing."},
+    "nekark_ink": {"kind": "lob", "range": 30, "radius": 4, "hit": 1, "interval_ms": 7000, "windup_ms": 900, "travel_ms": 900, "animation": 1003, "land_effect": 16300, "riders": [{"status": "slow", "ms": 3000}], "note": "Global.Text 5101606 Nekark Throw; ulQgc4FLiYI: white jets and ink where the player stood. (R) Splash 16300 as for Oceana; range, radius and hit."},
+    "cray_sand": {"kind": "burst", "at": "self", "radius": 6, "hit": 0.6, "interval_ms": 11000, "windup_ms": 700, "animation": 1002, "effect": 5447, "riders": [{"status": "slow", "ms": 4000}], "note": "Global.Text 5101488-5101489 Cray Sand Throw: sand hurts and weakens. (R) A slow stands for the weaker blows; clip, radius and timing."}
   }
 }

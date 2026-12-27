@@ -8748,8 +8748,23 @@
       "location_evidence": [
         "Sanctuary; \"Report back to Captain Sunspark, so the queen may learn of what has happened in Seaside\" (181704207)"
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 3958727,
+          "title": "Tides of Change",
+          "title_string_id": 5100913,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100912, 5100913: this NPC's offer."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958727
+      ],
       "quests_given_text": [
         "Troubled Waters (title 2309051198) opens the chapter [inferred from the Heroes Journal wiki text and the client title]; Seaside Report (title 1179595277) closes it. The NPCs - Sanctuary page lists a wiki-only \"Troubling Waters\"; the client title is \"Troubled Waters\""
       ],
@@ -10036,8 +10051,49 @@
       "location_evidence": [
         "\"Underneath the boardwalk\" (wiki; client 2938376763: \"a Cray unaffected by this sickness who lives under the boardwalk\")"
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 3958730,
+          "title": "Cleansing the Pearls",
+          "title_string_id": 5100925,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100924, 5100925: this NPC's offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958731,
+          "title": "Stemming the Tide",
+          "title_string_id": 5100929,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100928, 5100929: this NPC's offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958732,
+          "title": "History of the Dojo",
+          "title_string_id": 5100933,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100932, 5100933: this NPC's offer."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958730,
+        3958731,
+        3958732
+      ],
       "quests_given_text": [
         "Meet Crabcake (title 1008545897); Cleansing Pearls (wiki title; client title is \"Cleansing the Pearls\", 1395822378); Stemming the Tide (title 2477341132); History of the Dojo (title 2224934098 ug / 2519333430 uc, wiki lists it as his). Client: needs a gift to trust the player (\"Give Crabcake the Treat\", 3784280860), then \"Crabcake believes the Gloam must have corrupted the King of Low Tide ... Defeat him to free the Cray!\" (3399516797) and \"Speak to the Great Koodini\" (2952273857)"
       ],
@@ -23838,8 +23894,75 @@
       "location_evidence": [
         "His hut \"on the shores of Seaside\" beside the old dojo (820708987, 686974377); video shows him in the History of the Dojo instance"
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 3958733,
+          "title": "Ghosts of the Past",
+          "title_string_id": 5100937,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100936, 5100937: this NPC's offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958734,
+          "title": "Not the Ghosts You're Looking For",
+          "title_string_id": 5100941,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100940, 5100941: this NPC's offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958735,
+          "title": "Unwanted Guests",
+          "title_string_id": 5100945,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100944, 5100945: this NPC's offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958736,
+          "title": "Defeat the Kraken",
+          "title_string_id": 5100949,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100948, 5100949: this NPC's offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958737,
+          "title": "Seaside Report",
+          "title_string_id": 5101719,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101718, 5101719: this NPC's offer."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958733,
+        3958734,
+        3958735,
+        3958736,
+        3958737
+      ],
       "quests_given_text": [
         "Ghosts of the Past (title 2759117580); Not the Ghosts You're Looking For (title 3282489757); Unwanted Guests (title 1977161524); Defeat the Kraken (title 2022662996). Ninja story hooks: \"Talk to Kai in Seaside. Rokuro was headed to see him\" (574533272) and \"Head to Seaside to get Master Kai's blessing to wield Arumune\" (1515102830); a seasonal card challenge for a Duelist Machine Cap, 16 December to 13 January (712680355). See Ninja"
       ],
@@ -39037,10 +39160,36 @@
               "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
             }
           ]
+        },
+        {
+          "quest_id": 3958728,
+          "title": "Know your Enemy",
+          "title_string_id": 5100917,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100916, 5100917: this NPC's offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958729,
+          "title": "Meet Crabcake",
+          "title_string_id": 5100921,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100920, 5100921: this NPC's offer."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
-        3957935
+        3957935,
+        3958728,
+        3958729
       ],
       "quests_given_text": [
         "Know Your Enemy (title 1126268857; client: \"Seaspray suspects Orchid Eventide is secretly pushing them into a frenzy. Learn more about the Cray by defeating them in combat\", 3294890624, and the Cray-under-the-boardwalk hint 987130004); Craving Something Tasty (title 811105456, wiki \"Chef: Craving Something Tasty\"); appears in The Oldest Building, Hasty Food Delivery (Diggy's new dish, 3153561848) and Tides of Change"
