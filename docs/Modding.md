@@ -296,6 +296,8 @@ These need version 0.7.0 or newer of the launcher and the server. A mod that has
 - a [place](#places) (`server/areas/`);
 - a realm event (`server/realm_events.json`);
 - an enemy that speaks (`"how": "speak"` in a `say`);
+- a quest that pays job XP to whatever job is being played (`"job_xp": {"0": 60}` in its `rewards`). The first servers
+  with format 3 do not know job 0 yet and refuse the quest, so this one needs a newer server too;
 - [new clothes](#new-clothes) with a model of their own (`models` in `client/clothing.json`);
 - a model with sounds of its own (`sounds` in a recipe for `tools/fr-models`);
 - a model with several materials, when one of them that is not the last has more than one group of triangles. The

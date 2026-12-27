@@ -473,6 +473,23 @@ fn a_zeroed_table_with_a_ride_sends_no_empty_reward_bundle() {
     );
 }
 
+/// `job_xp` key 0 is the server's own: the packets and the saved state are those of a grant that
+/// names the job being played.
+#[test]
+fn job_zero_becomes_the_job_being_played_before_anything_is_sent_or_kept() {
+    let state = reward_state(Wallet::default(), 1_000);
+    let job = state.profiles.active;
+    let [ours, named] = [0, job].map(|key| {
+        let grant = RewardGrant { job_xp: [(key, 60)].into(), ..sc_grant(0) };
+        apply_grant(&state, &grant, "job-zero").unwrap()
+    });
+    assert_eq!(ours.1, named.1);
+    assert_eq!(ours.0.profiles.experience, named.0.profiles.experience);
+    let had = state.profiles.experience.get(&job).copied().unwrap_or(0);
+    assert_eq!(ours.0.profiles.experience[&job], had + 60);
+    assert!(!ours.0.profiles.experience.contains_key(&0));
+}
+
 #[test]
 fn station_cash_grant_pays_once_through_the_one_applier() {
     let state = reward_state(Wallet::default(), 1_000);
