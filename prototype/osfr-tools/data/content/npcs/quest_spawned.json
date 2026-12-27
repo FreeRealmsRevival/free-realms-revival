@@ -58865,6 +58865,10 @@
         ],
         "position": [
           {
+            "kind": "client",
+            "evidence": "Global.Text 439670 'No! I'm too late... we have to find the Baron...': she stands where Baron von Darkcheat was, in Snowhill. The place, not the spot."
+          },
+          {
             "kind": "reconstructed",
             "evidence": "(R) Behind Baron von Darkcheat in Snowhill, 4.4 m from him and from the collection spot (579.3, 49.1, 486.6), at the height between the two. She faces where he stands. Spot, facing and the span of quests are inferred; look owed."
           }
