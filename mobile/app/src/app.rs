@@ -1646,12 +1646,16 @@ impl App {
     /// Where the rows start that were said, and the rows with how clearly they still show. Where not all
     /// fit, the newest.
     fn said(&self, hud: &Hud) -> Option<(Vec2, Vec<(String, f32)>)> {
-        /// Rows for one line: some of the server's fill the screen.
-        const ROWS: usize = 2;
+        /// Rows for one line: some of the server's fill the screen, but what a person says must be read to its end.
+        const ROWS: usize = 4;
         let room = self.said_room()?;
         let parts = |(line, seconds): &(String, f32)| {
-            let parts = hud.wrap(Face::Body, SAID, line, room.size().x).into_iter().take(ROWS);
-            parts.map(|part| (part, seconds.min(1.0))).collect::<Vec<_>>()
+            let mut parts = hud.wrap(Face::Body, SAID, line, room.size().x);
+            if parts.len() > ROWS {
+                parts.truncate(ROWS);
+                parts[ROWS - 1].push_str("...");
+            }
+            parts.into_iter().map(|part| (part, seconds.min(1.0))).collect::<Vec<_>>()
         };
         let mut rows: Vec<_> = self.desk.lines.iter().flat_map(parts).collect();
         /// More than this at once lies over the world.
