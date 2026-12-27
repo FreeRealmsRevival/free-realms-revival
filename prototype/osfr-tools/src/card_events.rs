@@ -152,14 +152,15 @@ impl Kind {
     }
 
     fn rules(self) -> String {
-        match self {
+        let points = match self {
             Self::HotStreak => "Win as many games in a row as you can.".to_owned(),
             Self::Wins => "Win as many games as you can. Each win is worth 1 point.".to_owned(),
             Self::Sphere(sphere) => format!(
                 "Each win is worth 1 point, or {SPHERE_WIN} points if more than half of your deck is {} cards.",
                 sphere_name(sphere)
             ),
-        }
+        };
+        format!("{points} If you lose the connection and your opponent leaves, you lose that game.")
     }
 }
 
