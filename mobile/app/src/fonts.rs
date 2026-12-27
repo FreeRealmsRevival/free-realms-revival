@@ -13,9 +13,11 @@ pub enum Face {
     Bold,
 }
 
-/// Where the client keeps them, by [`Face`].
-pub const FILES: [&str; 3] =
-    ["UI/Resource/Fonts/FreeRealms.ttf", "UI/Resource/Fonts/Vera.ttf", "UI/Resource/Fonts/VeraBd.ttf"];
+/// Where the client keeps them, by [`Face`], and the one for letters that those lack. All windows of the original
+/// write everything in the one font of its `gfxfontlib.gfx`, FreeRealmsDemiBold, which is the first file here.
+pub const FILES: [&str; 4] = [OWN, OWN, OWN, "UI/Resource/Fonts/Vera.ttf"];
+const OWN: &str = "UI/Resource/Fonts/FreeRealms.ttf";
+const SPARE: usize = 3;
 
 /// The texture at first, and the largest it grows to when a screen with many pixels fills it.
 const FIRST: (u32, u32) = (2048, 1024);
@@ -35,7 +37,7 @@ pub struct Glyph {
 pub struct Fonts {
     gpu: Arc<Gpu>,
     layouts: Arc<Layouts>,
-    faces: [Option<FontVec>; 3],
+    faces: [Option<FontVec>; 4],
     texture: wgpu::Texture,
     size: (u32, u32),
     pub group: wgpu::BindGroup,
@@ -66,7 +68,7 @@ fn sheet(gpu: &Gpu, layouts: &Layouts, (width, height): (u32, u32)) -> (wgpu::Te
 impl Fonts {
     pub fn new(gpu: Arc<Gpu>, layouts: &Arc<Layouts>) -> Self {
         let (texture, group) = sheet(&gpu, layouts, FIRST);
-        let (layouts, faces, glyphs) = (layouts.clone(), [None, None, None], HashMap::new());
+        let (layouts, faces, glyphs) = (layouts.clone(), [None, None, None, None], HashMap::new());
         Self { gpu, layouts, faces, texture, size: FIRST, group, glyphs, pen: (0, 0, 0), full: false }
     }
 
@@ -102,8 +104,8 @@ impl Fonts {
 
     /// The face itself, or another one of the client's that has the letter.
     fn face(&self, face: Face, letter: char) -> Option<(&FontVec, GlyphId)> {
-        [face, Face::Body, Face::Bold].into_iter().find_map(|face| {
-            let font = self.faces[face as usize].as_ref()?;
+        [face as usize, SPARE].into_iter().find_map(|face| {
+            let font = self.faces[face].as_ref()?;
             let id = font.glyph_id(letter);
             (id.0 != 0).then_some((font, id))
         })
