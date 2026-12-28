@@ -2,7 +2,11 @@
 
 use osfr_tools::housing_service::joined::{Joined, MOST_BYTES};
 use osfr_tools::soe::{Ack, CUMULATIVE_ACK, Codec, ReliableReceiver, variable_length};
-use osfr_tools::soe_send::{ReliableSender, SenderConfig};
+use osfr_tools::soe_send::{ReliableSender, SendError, SenderConfig};
+
+const QUEUE: usize = 1 << 19;
+/// The actor of a wall (`housing_service/surfaces.rs`).
+const WALLPAPER: u64 = 0x7e80_0000_4f05_1b52;
 
 fn wrapped(inner: &[u8]) -> Vec<u8> {
     [&[5, 0, 1][..], &(inner.len() as u32).to_le_bytes(), inner].concat()
@@ -13,14 +17,17 @@ fn wrapped(inner: &[u8]) -> Vec<u8> {
 fn house() -> Vec<Vec<u8>> {
     let piece = |head: [u8; 4], n: u32, size: usize| {
         let mut inner = [&head[..], &n.to_le_bytes()].concat();
-        inner.resize(size, n as u8);
+        inner.resize(size, (n % 100) as u8);
         wrapped(&inner)
     };
     let mut all = vec![wrapped(&[127, 0, 28, 0, 1]), wrapped(&[127, 0, 44, 0])];
     all.extend((0..400).map(|n| piece([127, 0, 40, 0], n, 227)));
     all.push(wrapped(&[127, 0, 43, 0]));
     all.extend((0..400).map(|n| piece([35, 0, 2, 0], n, if n == 7 { MOST_BYTES } else { 346 })));
-    all.extend([wrapped(&[35, 0, 46, 0]), piece([35, 0, 2, 0], 900, 346), wrapped(&[129, 0, 32])]);
+    // A wallpaper's object and its colour, an open door, and something else.
+    let wallpaper = |sub| wrapped(&[&[35, 0, sub, 0][..], &WALLPAPER.to_le_bytes(), &[1; 40]].concat());
+    all.extend([wallpaper(2), wallpaper(46), piece([35, 0, 2, 0], 900, 346)]);
+    all.extend([piece([35, 0, 8, 0], 900, 21), piece([127, 0, 51, 0], 7, 44), wrapped(&[129, 0, 32])]);
     all
 }
 
@@ -33,7 +40,7 @@ impl Line {
             datagram_limit: 512,
             window: 32,
             max_message: 1 << 20,
-            max_queued_bytes: 1 << 22,
+            max_queued_bytes: QUEUE,
             retry_ms: 250,
             max_retries: 2,
         };
@@ -95,7 +102,7 @@ fn a_joined_house_arrives_as_the_same_messages_in_the_same_order() {
 }
 
 #[test]
-fn leaving_drops_furniture_that_waits_and_nothing_else() {
+fn leaving_drops_furniture_that_waits_and_what_is_about_it() {
     let house = house();
     let mut line = Line::joined(&house);
     let mut arrived = line.window();
@@ -110,8 +117,22 @@ fn leaving_drops_furniture_that_waits_and_nothing_else() {
     let mut left = arrived.iter().peekable();
     for message in &house {
         if left.next_if_eq(&message).is_none() {
-            assert!(matches!(message[7..], [127, 0, 40, 0, ..] | [35, 0, 2, 0, ..]));
+            let dropped = matches!(message[7..], [127, 0, 40 | 51, 0, ..] | [35, 0, 2 | 8, 0, ..]);
+            assert!(dropped && message.get(11..19) != Some(&WALLPAPER.to_le_bytes()[..]));
         }
     }
     assert!(left.next().is_none());
+}
+
+#[test]
+fn leaving_gives_the_whole_queue_back() {
+    // The longest message an empty queue takes.
+    let mut empty = Line::new();
+    let most = (1..QUEUE).rev().find(|&size| empty.0.queue_message(&vec![0; size]).is_ok()).unwrap();
+    let mut line = Line::joined(&house());
+    line.window();
+    line.0.forget_place();
+    line.arrives();
+    assert_eq!(line.0.queue_message(&vec![0; most + 1]), Err(SendError::QueueFull));
+    assert_eq!(line.0.queue_message(&vec![0; most]), Ok(()));
 }

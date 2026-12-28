@@ -6,7 +6,8 @@
 //! packet travels in fragments like any long message (`0x010e6460`). `osfr-bot` and the phones since
 //! 0.8.0 read up to 4,096 messages in one group.
 
-use crate::soe;
+use super::surfaces;
+use crate::{le, soe};
 use crate::soe_send::{ReliableSender, SendError};
 
 /// (R) The longest group, about 17 packets: the pieces still show up little by little.
@@ -20,10 +21,20 @@ pub fn is_house(message: &[u8]) -> bool {
 }
 
 /// The record of a piece (127/40) or its object (35/2). Only meant for what follows a house's record.
+/// The objects of a wallpaper or floor travel alone and are never dropped: leaving takes the colour off
+/// them again (`surfaces::update`).
 fn is_furniture(message: &[u8]) -> bool {
-    message
-        .get(WRAPPER..)
-        .is_some_and(|inner| inner.starts_with(&[127, 0, 40, 0]) || inner.starts_with(&[35, 0, 2, 0]))
+    match message.get(WRAPPER..) {
+        Some([127, 0, 40, 0, ..]) => true,
+        Some([35, 0, 2, 0, guid @ ..]) => !le::u64(guid, 0).is_some_and(surfaces::is_surface),
+        _ => false,
+    }
+}
+
+/// What an object of the house does (35/8: a song, an open door, a fallen domino) or where it is
+/// (127/51): of no use without the object.
+fn is_about_furniture(message: &[u8]) -> bool {
+    matches!(message.get(WRAPPER..), Some([35, 0, 8, 0, ..] | [127, 0, 51, 0, ..]))
 }
 
 /// The furniture that waits for its group to be full.
@@ -41,6 +52,9 @@ impl Joined {
         let joins = is_furniture(message) && size <= MOST_BYTES;
         if !joins || self.bytes + size > MOST_BYTES {
             self.finish(sender)?;
+        }
+        if is_about_furniture(message) {
+            return sender.queue_for_place(message);
         }
         if !joins {
             return sender.queue_message(message);

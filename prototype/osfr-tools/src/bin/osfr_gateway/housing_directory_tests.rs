@@ -1,5 +1,7 @@
 use super::super::tests::test_support::{self, Scratch, Table};
 use super::*;
+use osfr_tools::housing::{SavedFixture, Surface, SurfaceFinish};
+use osfr_tools::housing_service::{FixtureConfig, HousingContent, HousingService};
 
 const HOST: Viewer = Viewer { character: 1, account: 101, visiting: Some(41) };
 const GUEST: Viewer = Viewer { character: 2, account: 102, visiting: Some(41) };
@@ -302,4 +304,94 @@ fn housing_directory_gateway_visits_get_the_vote_panel_and_old_links_stop_workin
     assert!(!candidate(&table.send(0, &request(7), 1500)).has_rating);
     let refused = table.exchange_complete(1, &enter, 1600);
     assert!(refused.iter().any(|p| p.starts_with(&[127, 0, 46, 0])));
+}
+
+/// Leaving a full house that is still loading, through the gateway's own path: the zone change does
+/// not wait for the furniture, and a wallpaper gets its object and colour before both are taken away.
+#[test]
+fn housing_leave_overtakes_the_furniture_that_still_waits() {
+    if !test_support::bin_test_target("housing_leave") || !round70_content::source().is_dir() {
+        return;
+    }
+    const PIECES: u32 = 600;
+    let scratch = Scratch::new("housing-leave");
+    let content = test_support::repo_and_runtime_content(&scratch, &round70_content::source());
+    let mut character = Gateway::reference_state(&round70_content::reference()).unwrap();
+    (character.guid, character.zone_id) = (1, 0);
+    let mut gameplay = Gameplay::load(&content, None).unwrap();
+    gameplay.initialize_world(&character, 0).unwrap();
+    let mut state = gameplay.state();
+    let houses = HousingContent::load(&content.join("houses.json")).unwrap();
+    let mut service = HousingService::with_content(FixtureConfig::capture_defaults(), houses).unwrap();
+    let house = service.grant_starter_lot(1).unwrap();
+    let mut housing = service.state();
+    let lot = &mut housing.lots[0];
+    let definition = service.config().rows[0].fixture_definition_id;
+    lot.fixtures = (1..=PIECES)
+        .map(|id| SavedFixture {
+            fixture_guid: u64::from(id) << 8,
+            house_guid: house,
+            item_instance_id: 1_000_000 + id, // not in the bag
+            fixture_definition_id: definition,
+            transform: Default::default(),
+            placed_by: 1,
+        })
+        .collect();
+    lot.count = PIECES;
+    lot.surfaces.insert(Surface::Wall, SurfaceFinish { definition_id: 76795, tint_id: 243 });
+    state.housing = Some(housing);
+    let Some(mut table) = Table::new(scratch, &content, &round70_content::reference(), &[(character, state)]) else {
+        return;
+    };
+    let enter = [&[127, 0, 19, 0][..], &house.to_le_bytes(), &[0; 5]].concat();
+    assert!(table.exchange_complete(0, &enter, 1000).iter().any(|p| p.starts_with(&[31, 0])));
+    table.exchange_complete(0, &[13, 0], 1010);
+    table.dispatch(0, &wrap_application(&[10, 0]), 1020);
+
+    // One window arrives, then the player leaves.
+    let mut line = None;
+    let (mut loaded, _) = window(&mut table, &mut line);
+    table.dispatch(0, &wrap_application(&[127, 0, 10, 0]), 1020);
+    let mut packets = 0;
+    while !loaded.iter().any(|p| p.starts_with(&[31, 0])) {
+        let (more, count) = window(&mut table, &mut line);
+        assert!(count > 0, "no zone change");
+        loaded.extend(more);
+        packets += count;
+    }
+    assert!(packets <= 64, "{packets} packets up to the zone change");
+    let count = |head: [u8; 4]| loaded.iter().filter(|p| p.starts_with(&head)).count();
+    assert!(count([127, 0, 40, 0]) < PIECES as usize / 2);
+    let surfaces = loaded.iter().filter(|p| p.starts_with(&[35, 0, 2, 0]) && p.get(11) == Some(&0x7e)).count();
+    assert!(surfaces > 0);
+    assert_eq!([46, 48, 3].map(|sub| count([35, 0, sub, 0])), [surfaces; 3]);
+}
+
+/// The next packets of the first player, as their game reads them, and how many they were.
+fn window(table: &mut Table, line: &mut Option<ReliableReceiver>) -> (Vec<Vec<u8>>, usize) {
+    let session = table.server.sessions.get_mut(&table.keys[0]).unwrap();
+    let (mut messages, mut count) = (Vec::new(), 0);
+    for wire in session.sender.poll(1020).unwrap() {
+        let packet = session.codec.decode(&wire).unwrap();
+        let sequence = [packet.payload[0], packet.payload[1]];
+        let line = line.get_or_insert_with(|| {
+            ReliableReceiver::new(u16::from_be_bytes(sequence), 512, MAX_MESSAGE, MAX_MESSAGE * 2).unwrap()
+        });
+        for message in line.receive(&packet).unwrap().messages {
+            if !message.starts_with(&[0, 25]) {
+                messages.push(message[7..].to_vec());
+                continue;
+            }
+            let mut rest = &message[2..];
+            while !rest.is_empty() {
+                let (size, head) = osfr_tools::soe::variable_length(rest).unwrap();
+                messages.push(rest[head + 7..head + size].to_vec());
+                rest = &rest[head + size..];
+            }
+        }
+        let ack = osfr_tools::soe::Packet { opcode: CUMULATIVE_ACK, payload: sequence.to_vec() };
+        session.sender.acknowledge(&ack).unwrap();
+        count += 1;
+    }
+    (messages, count)
 }
