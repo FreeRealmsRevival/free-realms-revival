@@ -1279,8 +1279,8 @@ impl App {
             let (sin, cos) = self.desk.follow.yaw.sin_cos();
             let (forward, right) = (Vec2::new(cos, sin), Vec2::new(-sin, cos));
             let wish = Wish { walk: forward * walk.y + right * walk.x, jump, act };
-            let furniture = self.solids.beside(&self.player, &wish, dt);
-            let around: Vec<_> = grounds.iter().copied().chain([&furniture]).collect();
+            let furniture = self.desk.housed.then(|| self.solids.beside(&self.player, &wish, dt));
+            let around: Vec<_> = grounds.iter().copied().chain(&furniture).collect();
             self.player.step(wish, &around, dt);
             self.solids.stepped(self.player.feet);
         }

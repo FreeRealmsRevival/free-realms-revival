@@ -427,8 +427,9 @@ const GRAVITY: f32 = 20.0;
 /// The original's, by which it finds the speed of a throw (00bf9430). The server follows the same arc.
 const THROW_GRAVITY: f32 = 17.0;
 
-/// Where a step ends that the walls let through. Who fell between two pieces closer together than a body is wide
-/// is pushed from one into the other: there they go as if they were slim, until they fit again.
+/// Where a step ends that the walls let through. In a house nobody's middle ever goes through a wall, of the house
+/// or of furniture: they stay where they are instead. Who fell between two that are closer together than a body is
+/// wide is pushed from one into the other: there they go as if they were slim, until they fit again.
 fn pushed(grounds: &[&Ground], from: Vec3, to: Vec3) -> Vec3 {
     let grounds = || grounds.iter().copied();
     let away = ground::push_out(grounds(), to);

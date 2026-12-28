@@ -220,12 +220,17 @@ pub fn fits<'a>(grounds: impl Iterator<Item = &'a Ground> + Clone, feet: Vec3) -
         let away = |height| closest(t, feet + Vec3::Y * height).distance(feet + Vec3::Y * height);
         !carries(t) && (away(STEP + PLAYER_RADIUS) < r || away(1.5) < r)
     };
-    let mut around = [(-r, -r), (-r, r), (r, -r), (r, r)].into_iter().map(|(dx, dz)| feet + Vec3::new(dx, 0.0, dz));
-    !around.any(|at| grounds.clone().flat_map(|g| g.near(at)).any(touches))
+    let mut looked = Vec::with_capacity(4);
+    ![(-r, -r), (-r, r), (r, -r), (r, r)].into_iter().any(|(dx, dz)| {
+        let at = feet + Vec3::new(dx, 0.0, dz);
+        let cell = (cell(at.x), cell(at.z));
+        let new = !looked.contains(&cell);
+        looked.push(cell);
+        new && grounds.clone().flat_map(|g| g.near(at)).any(touches)
+    })
 }
 
-/// Whether the middle of a body goes through the wall of a piece of furniture on the way from one place to
-/// another.
+/// Whether the middle of a body goes through a wall on the way from one place to another.
 pub fn breaks_in<'a>(grounds: impl Iterator<Item = &'a Ground> + Clone, from: Vec3, to: Vec3) -> bool {
     /// Just over what is climbed, and where [`push_out`] looks.
     const HEIGHTS: [f32; 3] = [STEP + 0.05, STEP + PLAYER_RADIUS, 1.5];
@@ -236,7 +241,7 @@ pub fn breaks_in<'a>(grounds: impl Iterator<Item = &'a Ground> + Clone, from: Ve
         let cell = (cell(at.x), cell(at.z));
         let new = !looked.contains(&cell);
         looked.push(cell);
-        new && grounds.clone().filter(|g| g.has_pieces()).flat_map(|g| g.near(at)).any(|t| !carries(t) && through(t))
+        new && grounds.clone().flat_map(|g| g.near(at)).any(|t| !carries(t) && through(t))
     })
 }
 

@@ -318,6 +318,7 @@ mod tests {
         solids: Solids,
         pieces: Vec<Piece>,
         player: Player,
+        housed: bool,
     }
 
     impl House {
@@ -328,7 +329,14 @@ mod tests {
             land.add([corner(50.0, 50.0), corner(50.0, -50.0), corner(-50.0, 50.0)]);
             let mut player = Player::new(Vec3::ZERO, 0.0);
             player.settle(&[&land]);
-            Self { land, solids: Solids::default(), pieces, player }
+            Self { land, solids: Solids::default(), pieces, player, housed: true }
+        }
+
+        /// A wall of the land, three metres high.
+        fn wall(&mut self, a: Vec2, b: Vec2) {
+            let [a, b] = [a, b].map(|at| Vec3::new(at.x, 0.0, at.y));
+            self.land.add([a, b, a + Vec3::Y * 3.0]);
+            self.land.add([b + Vec3::Y * 3.0, b, a + Vec3::Y * 3.0]);
         }
 
         fn walk(&mut self, way: Vec2, frames: u32) -> Vec3 {
@@ -347,8 +355,9 @@ mod tests {
             };
             let wish = Wish { walk: way, ..Wish::default() };
             self.solids.look(self.player.feet, self.pieces.iter().copied(), load);
-            let furniture = self.solids.beside(&self.player, &wish, dt);
-            self.player.step(wish, &[&self.land, &furniture], dt);
+            let furniture = self.housed.then(|| self.solids.beside(&self.player, &wish, dt));
+            let around: Vec<_> = [&self.land].into_iter().chain(&furniture).collect();
+            self.player.step(wish, &around, dt);
             self.solids.stepped(self.player.feet);
             self.player.feet
         }
@@ -412,6 +421,43 @@ mod tests {
             }
             let out = house.walk(Vec2::Y, 60);
             assert!(out.z.abs() > 1.8 || out.x.abs() > away + 1.8, "{gap} {way}: still there at {out}");
+        }
+    }
+
+    /// The same between a block and a wall of the house, through which nobody gets out.
+    #[test]
+    fn a_narrow_gap_beside_a_wall_leads_along_it() {
+        let gaps = [0.45, 0.55, 0.65].into_iter().flat_map(|gap| [(gap, 60.0), (gap, 40.0)]);
+        for ((gap, rate), i) in gaps.flat_map(|run| (0..32).map(move |i| (run, i))) {
+            let mut house = House::new(vec![piece(1, TALL, Vec3::X * (1.5 + gap))]);
+            house.wall(Vec2::new(0.0, -20.0), Vec2::new(0.0, 20.0));
+            house.player = Player::new(Vec3::new(gap / 2.0, 2.2, 0.0), 0.0);
+            house.solids.stepped(house.player.feet);
+            house.solids.beside = house.pieces.iter().map(|piece| (piece.guid, *piece)).collect();
+            let way = Vec2::from_angle(i as f32 * std::f32::consts::TAU / 32.0);
+            for _ in 0..90 {
+                let at = house.frame(way, 1.0 / rate);
+                assert!(at.x > 0.0, "{gap} {way}: through the wall at {at}");
+            }
+            let out = house.walk(Vec2::Y, 60);
+            assert!(out.x > 0.0 && (out.z.abs() > 1.8 || out.x > gap + 3.3), "{gap} {way}: still there at {out}");
+        }
+    }
+
+    /// Outside a house nobody gets slim: a sharp corner of two walls holds.
+    #[test]
+    fn a_sharp_corner_outside_holds() {
+        for (rate, i) in [60.0, 40.0].into_iter().flat_map(|rate| (0..32).map(move |i| (rate, i))) {
+            let mut house = House::new(Vec::new());
+            house.housed = false;
+            let sides = [15f32, -15.0].map(|side| Vec2::from_angle(side.to_radians()));
+            sides.into_iter().for_each(|side| house.wall(Vec2::ZERO, side * 30.0));
+            house.player = Player::new(Vec3::X * 4.0, 0.0);
+            let way = Vec2::from_angle(i as f32 * std::f32::consts::TAU / 32.0);
+            for _ in 0..90 {
+                let at = house.frame(way, 1.0 / rate);
+                assert!(at.x > 0.0 && at.z.abs() < at.x * 15f32.to_radians().tan(), "{way}: through the wall at {at}");
+            }
         }
     }
 
