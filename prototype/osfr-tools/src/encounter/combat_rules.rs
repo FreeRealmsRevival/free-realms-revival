@@ -228,7 +228,7 @@ impl CombatRules {
             || !(5.0..=100.0).contains(&rules.follow.jump_m)
             || rules.follow.jump_m <= rules.follow.point_m
             || !(5.0..=200.0).contains(&rules.follow.late_m)
-            || !(500..=minute).contains(&rules.follow.late_ms)
+            || !(1_000..=minute).contains(&rules.follow.late_ms)
             || rules.alone_attackers.iter().any(|&n| n > 16)
             || [&rules.exit.won_text, &rules.exit.far_text].iter().any(|t| t.is_empty() || t.len() > 200)
             || u64::from(rules.death_delay_ms.field.max(rules.death_delay_ms.battle)) > minute
