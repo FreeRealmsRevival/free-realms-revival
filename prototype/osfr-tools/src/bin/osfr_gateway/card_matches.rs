@@ -265,11 +265,12 @@ impl Server {
             }
         }
         if now_ms.saturating_sub(card.matches.share_ms) >= SHARE_MS {
-            (card.matches.share_ms, card.matches.worked) = (now_ms, Duration::ZERO);
+            let passed_ms = now_ms.saturating_sub(card.matches.share_ms);
+            (card.matches.share_ms, card.matches.worked) = (now_ms, still_owed(card.matches.worked, passed_ms));
         }
         let now = unix_seconds();
         let (began, before) = (Instant::now(), card.matches.worked);
-        // At least one in each share, however slow this computer is. The rest waits for the next.
+        // One command is never cut short; what it took too long is taken from the next shares.
         while before + began.elapsed() < WORK
             && let Some((window, body)) = card.next_match_command()
         {
@@ -428,6 +429,12 @@ impl Server {
     }
 }
 
+/// What of `worked` is more than the shares of the time that `passed_ms` gave.
+fn still_owed(worked: Duration, passed_ms: u64) -> Duration {
+    let shares = u32::try_from(passed_ms / SHARE_MS).unwrap_or(u32::MAX);
+    worked.saturating_sub(WORK.saturating_mul(shares))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -493,5 +500,21 @@ mod tests {
             std::fs::write(folder.join(file), if file.ends_with("ndex.dat") { &[0; 2][..] } else { &[] }).unwrap();
         }
         assert!(rules(Some(&folder)).is_some());
+    }
+
+    #[test]
+    fn long_commands_take_no_more_than_the_matches_share_of_the_time() {
+        let long = Duration::from_millis(25);
+        let (mut worked, mut all) = (Duration::ZERO, Duration::ZERO);
+        for _ in 0..200 {
+            worked = still_owed(worked, SHARE_MS);
+            while worked < WORK {
+                worked += long;
+                all += long;
+            }
+        }
+        assert!(all <= WORK * 200 + long, "{all:?}");
+        assert_eq!(still_owed(long, 0), long);
+        assert_eq!(still_owed(long, u64::MAX), Duration::ZERO);
     }
 }
