@@ -335,7 +335,7 @@
    "id": "met",
    "when": {
     "fight_started": {
-     "after_ms": 3500
+     "after_ms": 6200
     }
    },
    "once": true,

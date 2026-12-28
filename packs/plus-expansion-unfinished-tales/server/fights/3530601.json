@@ -370,7 +370,7 @@
       "text_id": 7489808,
       "how": "bubble"
      },
-     "wait_ms": 2500
+     "wait_ms": 3300
     }
    ]
   },
@@ -426,7 +426,7 @@
       "text_id": 7489811,
       "how": "bubble"
      },
-     "wait_ms": 4000
+     "wait_ms": 4300
     },
     {
      "on": "actor:listener",
@@ -440,7 +440,7 @@
      "credit": {
       "id": "answer"
      },
-     "wait_ms": 4000
+     "wait_ms": 3700
     }
    ]
   }
