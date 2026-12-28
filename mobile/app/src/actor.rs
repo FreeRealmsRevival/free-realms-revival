@@ -392,6 +392,18 @@ const GRAVITY: f32 = 20.0;
 /// The original's, by which it finds the speed of a throw (00bf9430). The server follows the same arc.
 const THROW_GRAVITY: f32 = 17.0;
 
+/// Where a step ends that the walls let through. Who fell between two pieces closer together than a body is wide
+/// is pushed from one into the other: there they go as if they were slim, until they fit again.
+fn pushed(grounds: &[&Ground], from: Vec3, to: Vec3) -> Vec3 {
+    let grounds = || grounds.iter().copied();
+    let away = ground::push_out(grounds(), to);
+    if !grounds().any(Ground::has_pieces) {
+        return away;
+    }
+    let ways = if !ground::fits(grounds(), away) && !ground::fits(grounds(), from) { [to, away] } else { [away, to] };
+    ways.into_iter().find(|to| !ground::breaks_in(grounds(), from, *to)).unwrap_or(from)
+}
+
 impl Player {
     pub fn new(feet: Vec3, yaw: f32) -> Self {
         Self { feet, yaw, fall_speed: 0.0, pull: GRAVITY, thrown: None, standing: false, emoting: false, landing: false, moved: 0.0 }
@@ -401,6 +413,15 @@ impl Player {
     pub fn settle(&mut self, grounds: &[&Ground]) -> bool {
         // They may have stood on steep ground, with the next floor far under it.
         let near = ground::floor(grounds.iter().copied(), self.feet, ground::STEP);
+        /// (R) A teleporter in a house is so far above its floor at the most.
+        const BELOW: f32 = 1.0;
+        // The roof of a low room is within reach of the wider search below.
+        let housed = grounds.iter().any(|g| g.has_pieces());
+        if let Some(y) = near.filter(|y| housed && self.feet.y - y <= BELOW) {
+            self.feet.y = y;
+            self.standing = true;
+            return true;
+        }
         let steep = ground::slope(grounds.iter().copied(), self.feet, near).filter(|(y, _)| (y - self.feet.y).abs() < ground::STEP);
         if let Some((y, _)) = steep {
             self.feet.y = y;
@@ -467,7 +488,7 @@ impl Player {
         }
         let walk = wish.walk.clamp_length_max(1.0) * SPEED * dt;
         let from = self.feet;
-        let mut to = ground::push_out(grounds.iter().copied(), from + Vec3::new(walk.x, 0.0, walk.y));
+        let mut to = pushed(grounds, from, from + Vec3::new(walk.x, 0.0, walk.y));
         // The edge of the loaded world holds the player like a wall, in the air too, and where a
         // bridge or a rock sticks out over it.
         let covered = |at: Vec3| grounds.iter().any(|g| g.covers(at));
@@ -512,7 +533,7 @@ impl Player {
             self.feet.y = y;
             self.fall_speed = 0.0;
             let down = way * SPEED * dt;
-            let next = ground::push_out(grounds.iter().copied(), self.feet + Vec3::new(down.x, 0.0, down.y));
+            let next = pushed(grounds, self.feet, self.feet + Vec3::new(down.x, 0.0, down.y));
             let (floor, slope) = under(next);
             let lower = floor.into_iter().chain(slope.map(|(y, _)| y)).reduce(f32::max).filter(|lower| *lower < y - 1e-3 && covered(next));
             match lower {

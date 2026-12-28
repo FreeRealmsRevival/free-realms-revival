@@ -619,12 +619,12 @@ impl Cast {
         placed.map(|(guid, p)| Piece { guid: *guid, model: p.actor.model, feet: p.feet, yaw: p.yaw, scale: p.actor.scale })
     }
 
-    /// The collision mesh of a model, if it has one.
-    pub fn collision(&self, model: i32) -> Option<Collision> {
-        let actor = self.library.actor(Some(self.file(model)).filter(|file| !file.is_empty())?).ok()?;
-        let file = actor.collision?;
+    /// The collision mesh of a model, if it has one; `Err` when there is no such model.
+    pub fn collision(&self, model: i32) -> Result<Option<Collision>, ()> {
+        let file = &self.tables.models.get(&model).ok_or(())?.file;
+        let Some(file) = self.library.actor(file).ok().and_then(|actor| actor.collision) else { return Ok(None) };
         let mesh = self.library.read(&file).and_then(|bytes| cdt::parse_collision(&bytes));
-        mesh.inspect_err(|error| self.library.failed(&file, error)).ok()
+        Ok(mesh.inspect_err(|error| self.library.failed(&file, error)).ok())
     }
 
     pub fn len(&self) -> usize {

@@ -1,7 +1,8 @@
 //! What a house's furniture stops and carries, by the collision meshes of its models. The original
 //! makes every placed actor with a mesh solid (group 2 at 0078c2e9, which the player's sweep at
 //! 00bf8291 asks for); only a mesh of material 8 is water, asked for its level alone (00bf83db).
-//! An open door is a model of its own with a way through.
+//! An open door is a model of its own with a way through. Known: a jump goes up through a ceiling, as it does
+//! through the floors of the world.
 use crate::{
     actor::{Player, SPEED, Wish, stand},
     ground::{self, Ground, PLAYER_RADIUS, STEP},
@@ -21,6 +22,8 @@ const MOST: usize = 8000;
 const PUT_M: f32 = 0.05;
 /// (R) A body is wider than a crack between two pieces: it stands so far beside an edge, too.
 const LEDGE_M: f32 = 0.2;
+/// (R) Meshes read in one frame, those nearest to the feet first.
+const READS: usize = 8;
 /// How high the body is wide, as in `ground::push_out`.
 const CHEST: [f32; 2] = [STEP + PLAYER_RADIUS, 1.5];
 
@@ -65,6 +68,8 @@ pub struct Solids {
     meshes: HashMap<i32, Option<Mesh>>,
     /// The pieces that the player or the camera can reach.
     near: Vec<Piece>,
+    /// Whether the meshes of all those are read.
+    ready: bool,
     /// Those beside the player in the last step, by guid.
     beside: HashMap<u64, Piece>,
     /// Pieces that the player is caught in. Their walls stop nobody until the player has left them: also
@@ -76,19 +81,48 @@ pub struct Solids {
 }
 
 impl Solids {
-    /// Which pieces there are now. `load` reads the mesh of a model that is new here.
-    pub fn look(&mut self, at: Vec3, pieces: impl Iterator<Item = Piece>, load: impl Fn(i32) -> Option<Collision>) {
+    /// Which pieces there are now. `load` reads the mesh of a model that is new here, if it has one; `Err` for
+    /// a number that is no model, of which a server can invent any number.
+    pub fn look(&mut self, at: Vec3, pieces: impl Iterator<Item = Piece>, load: impl Fn(i32) -> Result<Option<Collision>, ()>) {
         self.near.clear();
+        let mut unread: HashMap<i32, (f32, Vec<Piece>)> = HashMap::new();
         for piece in pieces.filter(|piece| piece.scale > 0.0 && piece.feet.is_finite()) {
-            let mesh = self.meshes.entry(piece.model).or_insert_with(|| Mesh::new(&load(piece.model)?));
-            if mesh.as_ref().is_some_and(|mesh| piece.feet.distance(at) < REACH + mesh.radius * piece.scale) {
-                self.near.push(piece);
+            let away = piece.feet.distance(at);
+            match self.meshes.get(&piece.model) {
+                Some(Some(mesh)) if away < REACH + mesh.radius * piece.scale => self.near.push(piece),
+                Some(_) => {}
+                None => {
+                    let (least, those) = unread.entry(piece.model).or_insert((away, Vec::new()));
+                    *least = least.min(away);
+                    those.push(piece);
+                }
             }
         }
+        let mut unread: Vec<_> = unread.into_iter().collect();
+        unread.sort_by(|a, b| a.1.0.total_cmp(&b.1.0));
+        let (mut reads, mut unread) = (0, unread.into_iter());
+        for (model, (_, those)) in unread.by_ref() {
+            let Ok(collision) = load(model) else { continue };
+            let mesh = self.meshes.entry(model).or_insert(collision.and_then(|collision| Mesh::new(&collision)));
+            if let Some(mesh) = mesh {
+                self.near.extend(those.into_iter().filter(|p| p.feet.distance(at) < REACH + mesh.radius * p.scale));
+            }
+            reads += 1;
+            if reads == READS {
+                break;
+            }
+        }
+        self.ready = unread.next().is_none();
+    }
+
+    /// Whether everything that can carry the player is known: until then nobody is put on a floor.
+    pub fn ready(&self) -> bool {
+        self.ready
     }
 
     /// Not in a house.
     pub fn clear(&mut self) {
+        self.ready = true;
         self.near.clear();
         self.beside.clear();
         self.free.clear();
@@ -117,8 +151,21 @@ impl Solids {
             (min.cmple(mesh.max).all() && max.cmpge(mesh.min).all()).then_some((away, *piece, place, min, max))
         }).collect();
         beside.sort_by(|a, b| a.0.total_cmp(&b.0));
+        // Of all that the player is in the box of, what they stand on comes first.
+        let (boxed, mut count) = (beside.partition_point(|(away, ..)| *away <= 0.0), 0);
+        let mut carries = |piece: &Piece, place: &Mat4| {
+            let Some(mesh) = self.mesh(piece).filter(|_| count < MOST) else { return false };
+            count += mesh.triangles.len();
+            let own = place.inverse().transform_point3(feet);
+            let under = |t: &Triangle| ground::height_in(t, own).is_some_and(|y| (y - own.y).abs() * piece.scale < STEP);
+            mesh.triangles.iter().any(|t| under(t) && ground::carries(t))
+        };
+        if boxed > 1 {
+            beside[..boxed].sort_by_cached_key(|(_, piece, place, ..)| !carries(piece, place));
+        }
         let put = feet.distance(self.left) > PUT_M;
-        let (mut free, mut count) = (HashMap::new(), 0);
+        let mut free = HashMap::new();
+        count = 0;
         for (_, piece, place, min, max) in &beside {
             let Some(mesh) = self.mesh(piece) else { continue };
             // What did not change could only be walked against.
@@ -127,7 +174,7 @@ impl Solids {
             let around = held == Some(true) || new && !put;
             let caught = match held {
                 Some(_) if still => true,
-                None if !new => false,
+                None if !new => inside(mesh, place, feet),
                 _ => around && in_box(mesh, place, feet) || stuck(mesh, place, feet),
             };
             if caught {
@@ -212,6 +259,20 @@ fn in_box(mesh: &Mesh, place: &Mat4, feet: Vec3) -> bool {
     low < mesh.max.y && high > mesh.min.y && away.x.hypot(away.z) < PLAYER_RADIUS / size
 }
 
+/// Whether the feet or the chest are in what is solid of a piece: the sides of these meshes face inwards, so
+/// from there each way ends at a side that faces the body.
+fn inside(mesh: &Mesh, place: &Mat4, feet: Vec3) -> bool {
+    let own = place.inverse();
+    [0.1, CHEST[0]].into_iter().any(|height| {
+        let at = own.transform_point3(feet + Vec3::Y * height);
+        let faces = |way: Vec3| {
+            let met = mesh.triangles.iter().filter_map(|t| Some((ground::hit(t, at, way)?, ground::normal(t).dot(way))));
+            met.min_by(|a, b| a.0.total_cmp(&b.0)).is_some_and(|(_, along)| along < 0.0)
+        };
+        at.cmpge(mesh.min).all() && at.cmple(mesh.max).all() && [Vec3::Y, Vec3::X, -Vec3::X, Vec3::Z, -Vec3::Z].into_iter().all(faces)
+    })
+}
+
 /// Whether a body at `feet` touches the walls of a piece or is inside one.
 fn stuck(mesh: &Mesh, place: &Mat4, feet: Vec3) -> bool {
     let own = place.inverse();
@@ -250,6 +311,7 @@ mod tests {
 
     const DOOR: i32 = 1;
     const STAIR: i32 = 2;
+    const TALL: i32 = 3;
 
     struct House {
         land: Ground,
@@ -270,14 +332,24 @@ mod tests {
         }
 
         fn walk(&mut self, way: Vec2, frames: u32) -> Vec3 {
-            let load = |model| Some(block(if model == DOOR { Vec3::new(3.0, 3.0, 0.5) } else { Vec3::new(2.0, 0.5, 2.0) }));
             for _ in 0..frames {
-                let wish = Wish { walk: way, ..Wish::default() };
-                self.solids.look(self.player.feet, self.pieces.iter().copied(), load);
-                let furniture = self.solids.beside(&self.player, &wish, 1.0 / 60.0);
-                self.player.step(wish, &[&self.land, &furniture], 1.0 / 60.0);
-                self.solids.stepped(self.player.feet);
+                self.frame(way, 1.0 / 60.0);
             }
+            self.player.feet
+        }
+
+        fn frame(&mut self, way: Vec2, dt: f32) -> Vec3 {
+            let load = |model| match model {
+                DOOR => Ok(Some(block(Vec3::new(3.0, 3.0, 0.5)))),
+                STAIR => Ok(Some(block(Vec3::new(2.0, 0.5, 2.0)))),
+                TALL => Ok(Some(block(Vec3::splat(3.0)))),
+                _ => Err(()),
+            };
+            let wish = Wish { walk: way, ..Wish::default() };
+            self.solids.look(self.player.feet, self.pieces.iter().copied(), load);
+            let furniture = self.solids.beside(&self.player, &wish, dt);
+            self.player.step(wish, &[&self.land, &furniture], dt);
+            self.solids.stepped(self.player.feet);
             self.player.feet
         }
     }
@@ -306,14 +378,62 @@ mod tests {
     fn stairs_carry_in_a_packed_house() {
         let stair = |i: u64| piece(i, STAIR, Vec3::new(3.0 + 2.15 * i as f32, 0.5 * i as f32, 0.0));
         let mut pieces: Vec<_> = (0..4).map(stair).collect();
-        let far = |i: u64| Vec3::new((i % 100) as f32 * 0.2 - 10.0, 0.0, 4.0 + (i / 100) as f32 * 0.1);
+        let far = |i: u64| Vec3::new((i % 100) as f32 * 0.02 + 3.0, 0.0, 1.45 + (i / 100) as f32 * 0.001);
         pieces.extend((4..9999).map(|i| piece(i, STAIR, far(i))));
         let mut house = House::new(pieces);
-        let up = house.walk(Vec2::X, 66);
+        house.walk(Vec2::X, 20);
+        assert!(house.solids.beside.len() * 12 > MOST, "{}", house.solids.beside.len());
+        let up = house.walk(Vec2::X, 46);
         assert!((up.y - 2.0).abs() < 1e-3 && up.x > 8.0, "{up}");
         // What is put down on somebody's feet lifts them only when they walk.
         house.pieces.push(piece(10_000, STAIR, up - Vec3::Y * 0.2));
         assert_eq!(house.walk(Vec2::ZERO, 30), up);
         assert!((house.walk(Vec2::X * 0.1, 5).y - 2.3).abs() < 1e-3);
+    }
+
+    /// Two blocks stand closer together than a body is wide. Who drops in between never ends in one of them, and
+    /// gets out along the gap.
+    #[test]
+    fn a_narrow_gap_between_two_blocks_is_no_trap() {
+        // Steps of 13 and of 20 cm.
+        let runs = [(0.45, 60.0), (0.55, 60.0), (0.45, 40.0), (0.55, 40.0)];
+        for ((gap, rate), i) in runs.into_iter().flat_map(|run| (0..32).map(move |i| (run, i))) {
+            let away = (3.0 + gap) / 2.0;
+            let mut house = House::new(vec![piece(1, TALL, Vec3::X * away), piece(2, TALL, -Vec3::X * away)]);
+            house.player = Player::new(Vec3::new(0.01, 2.2, 0.0), 0.0);
+            house.solids.stepped(house.player.feet);
+            // They stood there before.
+            house.solids.beside = house.pieces.iter().map(|piece| (piece.guid, *piece)).collect();
+            let way = Vec2::from_angle(i as f32 * std::f32::consts::TAU / 32.0);
+            for _ in 0..90 {
+                let at = house.frame(way, 1.0 / rate);
+                let mid = Vec2::new(at.x.abs() - away, at.z).abs();
+                assert!(mid.max_element() > 1.5 - 1e-3, "{gap} {way}: in a block at {at}");
+            }
+            let out = house.walk(Vec2::Y, 60);
+            assert!(out.z.abs() > 1.8 || out.x.abs() > away + 1.8, "{gap} {way}: still there at {out}");
+        }
+    }
+
+    /// Who is somehow in a block after all walks out of it.
+    #[test]
+    fn who_is_in_a_block_walks_out() {
+        let mut house = House::new(vec![piece(1, TALL, Vec3::ZERO)]);
+        house.walk(Vec2::ZERO, 2);
+        house.solids.free.clear();
+        assert!(house.walk(Vec2::X, 60).x > 5.0);
+    }
+
+    /// A teleporter in a room with a ceiling 2.2 m up puts nobody on the roof.
+    #[test]
+    fn a_low_ceiling_is_not_the_floor_of_the_room_under_it() {
+        let mut house = House::new(vec![piece(1, STAIR, Vec3::Y * 2.2)]);
+        house.walk(Vec2::ZERO, 1);
+        let furniture = house.solids.around(Vec3::ZERO, false, 0.0, 60.0);
+        for y in [0.0, 0.4] {
+            let mut player = Player::new(Vec3::Y * y, 0.0);
+            assert!(player.settle(&[&house.land, &furniture]));
+            assert_eq!(player.feet.y, 0.0);
+        }
     }
 }

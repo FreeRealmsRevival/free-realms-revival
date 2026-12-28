@@ -48,6 +48,10 @@ impl Ground {
         Self { ledge, ..Self::default() }
     }
 
+    pub fn has_pieces(&self) -> bool {
+        self.ledge > 0.0
+    }
+
     pub fn covers(&self, at: Vec3) -> bool {
         let ([min, max], at) = (self.area, Vec2::new(at.x, at.z));
         at.cmpge(min).all() && at.cmplt(max).all()
@@ -205,6 +209,35 @@ pub fn push_out<'a>(grounds: impl Iterator<Item = &'a Ground> + Clone, mut feet:
         }
     }
     feet
+}
+
+/// Whether a body at `feet` has room between the walls.
+pub fn fits<'a>(grounds: impl Iterator<Item = &'a Ground> + Clone, feet: Vec3) -> bool {
+    /// (R) Less than this is a corner that one push does not quite clear.
+    const SLACK: f32 = 0.03;
+    let r = PLAYER_RADIUS - SLACK;
+    let touches = |t: &[Vec3; 3]| {
+        let away = |height| closest(t, feet + Vec3::Y * height).distance(feet + Vec3::Y * height);
+        !carries(t) && (away(STEP + PLAYER_RADIUS) < r || away(1.5) < r)
+    };
+    let mut around = [(-r, -r), (-r, r), (r, -r), (r, r)].into_iter().map(|(dx, dz)| feet + Vec3::new(dx, 0.0, dz));
+    !around.any(|at| grounds.clone().flat_map(|g| g.near(at)).any(touches))
+}
+
+/// Whether the middle of a body goes through the wall of a piece of furniture on the way from one place to
+/// another.
+pub fn breaks_in<'a>(grounds: impl Iterator<Item = &'a Ground> + Clone, from: Vec3, to: Vec3) -> bool {
+    /// Just over what is climbed, and where [`push_out`] looks.
+    const HEIGHTS: [f32; 3] = [STEP + 0.05, STEP + PLAYER_RADIUS, 1.5];
+    let ray = to - from;
+    let through = |t: &[Vec3; 3]| HEIGHTS.iter().any(|height| hit(t, from + Vec3::Y * *height, ray).is_some_and(|far| far <= 1.0));
+    let mut looked = Vec::with_capacity(2);
+    [from, to].into_iter().any(|at| {
+        let cell = (cell(at.x), cell(at.z));
+        let new = !looked.contains(&cell);
+        looked.push(cell);
+        new && grounds.clone().filter(|g| g.has_pieces()).flat_map(|g| g.near(at)).any(|t| !carries(t) && through(t))
+    })
 }
 
 /// Whether there is land over a point.

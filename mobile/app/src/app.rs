@@ -1211,10 +1211,14 @@ impl App {
             _ => self.solids.clear(),
         }
         if land && !self.settled {
+            if !self.solids.ready() {
+                return complete;
+            }
             /// (R) As deep as a fall from the highest floor of a house.
             const DEEP: f32 = 60.0;
             let furniture = self.solids.around(self.player.feet, false, 0.0, DEEP);
-            let grounds: Vec<_> = world.regions().map(|r| &r.ground).chain([&furniture]).collect();
+            let furniture = self.desk.housed.then_some(&furniture);
+            let grounds: Vec<_> = world.regions().map(|r| &r.ground).chain(furniture).collect();
             self.settled = self.player.settle(&grounds);
         }
         let drives = self.input.mode() == Mode::Drive;
