@@ -55,6 +55,8 @@ const COLLAR_DEF: i32 = 9_107;
 const FEET_DEF: i32 = 9_108;
 /// A chest piece whose catalogue row draws nothing (an empty model).
 const DRAWSLESS_DEF: i32 = 9_109;
+/// A real head piece without files in the players' packs (`unseen_furniture.json`).
+const UNSEEN_DEF: i32 = 27_433;
 
 const HEAD_ITEM: i32 = 41;
 const CHEST_ITEM: i32 = 42;
@@ -65,6 +67,7 @@ const TOY_ITEM: i32 = 46;
 const COLLAR_ITEM: i32 = 47;
 const FEET_ITEM: i32 = 48;
 const DRAWSLESS_ITEM: i32 = 49;
+const UNSEEN_ITEM: i32 = 50;
 /// An instance no fixture bag holds.
 const UNOWNED_ITEM: i32 = 999;
 
@@ -99,6 +102,7 @@ fn wearables() -> Vec<Wearable> {
         ),
         Wearable::new(FEET_DEF, FEET as i32, 31, "pet_dog_small_feet_boots.adr"),
         Wearable::new(DRAWSLESS_DEF, CHEST as i32, 31, ""),
+        Wearable::new(UNSEEN_DEF, HEAD as i32, 31, "pet_dog_small_head_cap.adr"),
     ]
 }
 
@@ -117,6 +121,7 @@ fn dressed() -> InventoryFixture {
             (COLLAR_ITEM, COLLAR_DEF, 1),
             (FEET_ITEM, FEET_DEF, 1),
             (DRAWSLESS_ITEM, DRAWSLESS_DEF, 1),
+            (UNSEEN_ITEM, UNSEEN_DEF, 1),
             (FOOD_ITEM, FOOD, 2),
         ],
         &kit,
@@ -331,6 +336,26 @@ fn a_call_sends_both_worn_pieces_switched_on_and_a_bare_pet_sends_none() {
     let npc = startup_world::parse_add_npc(&spawn_of(&wire)).expect("the AddNpc parses");
     assert_eq!(npc.attachments, vec![head_row(), chest_row()]);
     assert_eq!(npc.has_attachments, 1);
+}
+
+/// The client shows no body for a pet that arrives in a piece whose files are missing: that piece
+/// stays on the pet and in the bag, and only the call leaves it out.
+#[test]
+fn a_called_pet_arrives_without_the_piece_no_player_has_files_for() {
+    let (mut service, mut fixture, pet_id) = summoned();
+    assert!(wear(&mut service, &mut fixture, false, HEAD, UNSEEN_ITEM, 1_000).changed);
+    assert!(wear(&mut service, &mut fixture, false, CHEST, CHEST_ITEM, 1_000).changed);
+    service.dismiss(2).unwrap();
+    let wire = send(&mut service, &mut fixture, &pet_wire::summon(pet_id), 3_000);
+    let npc = startup_world::parse_add_npc(&spawn_of(&wire)).expect("the AddNpc parses");
+    assert_eq!((npc.has_attachments, npc.attachments), (1, vec![chest_row()]));
+    assert_eq!(service.pet(pet_id).unwrap().equipment.head, Some(UNSEEN_ITEM));
+
+    assert!(wear(&mut service, &mut fixture, true, CHEST, 0, 4_000).changed);
+    service.dismiss(5).unwrap();
+    let wire = send(&mut service, &mut fixture, &pet_wire::summon(pet_id), 6_000);
+    let npc = startup_world::parse_add_npc(&spawn_of(&wire)).expect("the AddNpc parses");
+    assert_eq!((npc.has_attachments, npc.attachments.len()), (0, 0));
 }
 
 /// The pet window's list offers the pet that is out too. A remove and an add of its guid at once

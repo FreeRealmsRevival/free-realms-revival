@@ -3840,11 +3840,17 @@ fn fitted_item<'a>(
 /// (head, chest, feet, collar, toy). An instance the bag no longer holds is skipped (the same
 /// stale-save rule as the record's equipped list), and so is a definition that draws nothing: the
 /// client's attachment add (`00b5ce60` case 11 -> `sub_95A1C0`) ignores an empty model.
+/// A piece whose files no player has is left out too: the client shows no body at all for a pet
+/// that arrives in one (seen with items 27433 and 29396). The pet still owns and wears it.
 fn worn_rows(equipment: &PetEquipment, inventory: &Inventory) -> Vec<startup_world::NpcAttachment> {
     WEARABLE_SLOTS
         .iter()
         .filter_map(|&(slot, wire)| {
             let id = equipment.worn(slot)?;
+            let item = inventory.state().items.iter().find(|item| item.id == id)?;
+            if crate::unseen_furniture::bundled().contains(&item.definition_id) {
+                return None;
+            }
             let row = inventory.attachment(id, wire)?;
             (!row.model_name.is_empty()).then_some(row)
         })
