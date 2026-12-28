@@ -8,10 +8,11 @@ use crate::{
     ui::{Edge, FAINT, ROW, Ui},
 };
 use freerealms_net::{
-    text,
+    Event, text,
     wire::{
         Op,
         farm::{self, Seeds, Tool},
+        housing::{self, News},
         items::Items,
     },
 };
@@ -20,7 +21,7 @@ use std::collections::HashMap;
 
 const MAIN: &str = "seeds";
 const SHED: &str = "tools";
-const WANTS: [Op; Items::WANTS.len() + 4] = with([farm::SEEDS, farm::SHED, farm::TOOLS, farm::HOLD]);
+const WANTS: [Op; Items::WANTS.len() + 5] = with([farm::SEEDS, farm::SHED, farm::TOOLS, farm::HOLD, housing::STATE]);
 
 /// What the game's own tables say of a crop.
 #[derive(Clone, Copy, Default, Debug, PartialEq)]
@@ -133,8 +134,20 @@ impl Feature for Farm {
             self.tools = Some(tools);
         } else if let Some(tool) = farm::held(packet) {
             self.held = tool;
+        } else if let Some(News::State { editing, .. }) = housing::read(packet) {
+            // The server puts the tool away and leaves it to the game to know that.
+            if editing {
+                self.held = 0;
+            }
         } else {
             self.items.read(packet);
+        }
+    }
+
+    /// Nobody takes a tool along from one place to the next.
+    fn event(&mut self, _game: &mut Game, event: &Event) {
+        if let Event::Zone(_) = event {
+            self.held = 0;
         }
     }
 
