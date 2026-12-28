@@ -35,7 +35,7 @@ fn names_items(parent: &str, key: &str) -> bool {
         "item", "reward", "prize", "wheel", "output", "pack_contents", "loot", "gift", "kit",
         "ingredient", "definition", "drop",
     ];
-    const OTHERS: [&str; 7] = ["name", "string", "text", "description", "icon", "effect", "model"];
+    const OTHERS: [&str; 8] = ["name", "string", "text", "description", "icon", "effect", "model", "previous_offer"];
     ITEMS.iter().any(|word| key.contains(word) || parent.contains(word))
         && !OTHERS.iter().any(|word| key.contains(word))
 }
