@@ -2309,10 +2309,10 @@ impl Gameplay {
                         .map(|station| station.position)
                 })
         };
-        let enemy = |kind: u32, starter| self.encounter.as_ref()?.field_enemy_site(kind, starter);
+        let enemy = |kind: u32, starter| self.enemy_place(kind, starter);
         let poi = |id: u32| engine.poi_location(id);
         let battle = |id: u32| self.encounter.as_ref()?.battle_marker(id);
-        let battle_enemy = |kind: u32| self.encounter.as_ref()?.battle_marker_for_enemy(kind);
+        let battle_enemy = |kind: u32| self.battle_place_of_enemy(kind);
         let places = crate::quest_journal::Places {
             npc: &npc,
             enemy: &enemy,
