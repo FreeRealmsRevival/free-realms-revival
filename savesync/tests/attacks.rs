@@ -663,6 +663,19 @@ fn a_killed_first_import_leaves_no_empty_world() {
     assert!(!root.join("state").exists());
 }
 
+/// The server names it so while it makes the save's backup (`osfr_tools::character_store`).
+#[test]
+fn a_backup_that_a_stop_left_half_made_does_not_hold_the_world_back() {
+    let scratch = Scratch::new();
+    let (pc, phone) = pc_and_phone(&scratch);
+    let save = save_path(&scratch.join("pc"));
+    let left = format!("{}.last-good.link.tmp", save.file_name().unwrap().to_str().unwrap());
+    fs::hard_link(&save, save.with_file_name(&left)).unwrap();
+    phone.import(&snapshot(&pc), Replace::IfNewer).unwrap();
+    assert_eq!(coins(&scratch.join("phone")), coins(&scratch.join("pc")));
+    assert!(!save_path(&scratch.join("phone")).with_file_name(left).exists(), "it stays behind");
+}
+
 /// Its player decides, and hears that it is not a missing world that would be replaced.
 #[test]
 fn a_pc_whose_world_cannot_be_read_can_take_the_phones() {

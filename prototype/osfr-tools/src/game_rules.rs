@@ -125,6 +125,8 @@ pub struct RulePolicy {
     pub team_dungeons: bool,
     pub team_size: u32,
     /// Whether a dungeon cleared without a full group counts for its "Group:" achievement.
+    /// It also puts computer players at the card tables. Matches against them count for the card
+    /// achievements that need an opponent, but not as wins.
     pub solo_achievements: bool,
 }
 

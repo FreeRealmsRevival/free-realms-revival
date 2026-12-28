@@ -2560,7 +2560,7 @@ dependencies = [
 
 [[package]]
 name = "osfr-launcher"
-version = "0.8.1"
+version = "1.0.0"
 dependencies = [
  "ed25519-dalek",
  "eframe",

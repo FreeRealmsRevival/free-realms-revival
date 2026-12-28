@@ -136,8 +136,15 @@ pub(super) fn targets(scene: &str, slot: Surface) -> &'static [(i32, [f32; 4])] 
 
 // (R) Distinct from player furniture (0x7f); the same terrain object is only
 // visible within its own house instance. Setting bit 55 still names its actor.
+const SURFACE: u64 = 0x7e00_0000_0000_0000;
+
 fn fixture_guid(object: i32) -> u64 {
-    0x7e00_0000_0000_0000 | object as u64
+    SURFACE | object as u64
+}
+
+/// Whether this is the actor of such a terrain object.
+pub(super) fn is_surface(actor: u64) -> bool {
+    actor >> 56 == SURFACE >> 56
 }
 
 // Lua 33783 returns before sending Floor without this structural record. Client

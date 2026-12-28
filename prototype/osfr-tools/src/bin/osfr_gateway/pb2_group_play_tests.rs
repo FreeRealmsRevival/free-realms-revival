@@ -192,6 +192,58 @@ fn pb2_a_credit_reaches_members_in_reach_or_in_the_same_battle_only() {
     let _ = fs::remove_dir_all(scratch);
 }
 
+/// Three kills in one tick were three saves for each member. The server may stop at any moment: a member's
+/// file holds none of them or all, and nobody is told of a share that is not in it.
+#[test]
+fn pb2_a_stop_between_two_saves_loses_no_share() {
+    if !super::test_support::bin_test_target("pb2") {
+        return;
+    }
+    let (mut server, keys, scratch) = server_rig("pb2-shares");
+    // The opening counts kills, and the pets' earn table keeps the count in the save.
+    let (root, content) = (PathBuf::from(env!("CARGO_MANIFEST_DIR")), scratch.join("content"));
+    fs::create_dir_all(&content).unwrap();
+    for file in fs::read_dir(root.join("../../../lab/references/rust-opening-cooking-original-assets")).unwrap() {
+        let file = file.unwrap();
+        fs::copy(file.path(), content.join(file.file_name())).unwrap();
+    }
+    fs::copy(root.join("data/content/pet_rewards.json"), content.join("pet_rewards.json")).unwrap();
+    for (index, key) in keys.iter().enumerate() {
+        let character = server.sessions[key].gateway.state().clone();
+        let state = Gameplay::load(&content, None).unwrap().state();
+        let gateway = Gateway::load_gameplay(&server.options.reference, character, &content, Some(state)).unwrap();
+        let session = server.sessions.get_mut(key).unwrap();
+        session.state_path = scratch.join(format!("share-{index}.json"));
+        save(&session.state_path, &gateway.snapshot()).unwrap();
+        session.gateway = Box::new(gateway);
+    }
+    let kill = |guid| osfr_tools::quest_engine::QuestEvent::Kill {
+        fact: osfr_tools::encounter::KillFact {
+            kind: 1, guid, rank: osfr_tools::encounter::Rank::Normal, tags: Vec::new(), zone: 0, area: None,
+            fight: Some(12_520), solo: false, job: 0, ability: None, item: None,
+        },
+    };
+    let kills = |snapshot: &osfr_tools::game_store::Snapshot| {
+        snapshot.pets.as_ref().and_then(|pets| pets["earn"]["counts"]["kill"].as_u64()).unwrap_or(0)
+    };
+    let live = |server: &Server, index: usize| kills(&server.sessions[&keys[index]].gateway.snapshot());
+    let file = |name: &str| kills(&osfr_tools::game_store::read_snapshot(&scratch.join(name)).unwrap());
+    // The first member's save works, the disk refuses the second's, and the server stops before the third's.
+    server.sessions.get_mut(&keys[1]).unwrap().state_path = scratch.join("share-0.json/none.json");
+    for key in &keys[..2] {
+        queued(&mut server, *key);
+        super::super::group_arena::group_play::give(&mut server, *key, vec![kill(1), kill(2), kill(3)], 0);
+    }
+    assert_eq!((live(&server, 0), file("share-0.json")), (3, 3), "whole");
+    assert_eq!(file("share-0.json.last-good"), 0, "in one save, not in three");
+    assert_eq!((live(&server, 1), file("share-1.json")), (0, 0), "nothing counted that is not saved");
+    assert!(server.sessions[&keys[1]].fault.is_some(), "and that session ends");
+    assert!(queued(&mut server, keys[1]).is_empty(), "untold");
+    assert_eq!((live(&server, 2), file("share-2.json")), (0, 0), "not yet, and nobody said so");
+    drop(server);
+    let _ = fs::remove_dir_all(scratch);
+}
+
 /// The social window's Invite to Group: Lua `Ui.InviteToGroup(name)` -> `SendGroupInvite`
 /// (`00c24d20`) fills only the invitee's name, so the inviter pair arrives empty.
 #[test]

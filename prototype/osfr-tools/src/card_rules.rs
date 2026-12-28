@@ -9,6 +9,7 @@ pub mod play;
 #[cfg(test)]
 mod replay;
 mod moves;
+mod options;
 mod reveal;
 pub mod run;
 mod feats;

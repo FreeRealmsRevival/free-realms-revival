@@ -213,7 +213,7 @@ freerealms-server setup --yes --cheats on --starting-coins 500 --starting-statio
 | `team_size` | `--team-size N` | The most players in one team dungeon, 1 to 10 (the default is 10). A dungeon made for fewer players keeps its own limit. |
 | `duels` | `--duels on`, `off` or `even` | `on` (the default): a player can challenge another one to a duel from the click wheel. Both have to agree, and nothing is won or lost. `off`: nobody can. `even`: they can, and a low level has the same chance as a high one. |
 | `leaderboards` | `--leaderboards on` or `off` | `on` (the default): the High Scores page of a minigame shows the best scores and times of your players. The server shows them to any device that shares an internet address with somebody who is playing on it at that moment, and to nobody else. `off`: the pages are closed and no new runs are kept. What was saved stays in the `leaderboards` folder beside the character saves until you delete it. |
-| `solo_achievements` | `--solo-achievements on` or `off` | `off` (the default): a dungeon's "Group:" achievement needs a full group. `on`: every clear counts, also with fewer players or alone. Achievements that players earn this way stay when you turn it off. |
+| `solo_achievements` | `--solo-achievements on` or `off` | `off` (the default): a dungeon's "Group:" achievement needs a full group. `on`: every clear counts, also with fewer players or alone. It also puts computer players at the card tables. Matches against them count for the card achievements that need an opponent, but not as wins. Achievements that players earn this way stay when you turn it off. |
 
 To clear old leaderboards, stop the server and delete the files in the `leaderboards` folder that end in `.other-world`
 (boards of a world that was here before this one) or `.damaged` (boards the server couldn't read). Deleting a character
@@ -439,6 +439,19 @@ Going back from 0.8.1 to 0.8.0 or older also changes this until the server runs 
 - A character with very full houses may be logged out again and again, because the older version can't save it.
   Nothing is lost: it works again with 0.8.1.
 
+**Going back from 1.0 to an older version:**
+
+Stop the server and make a backup. Then unpack the whole download of the older version into a new, empty folder, not over the newer one.
+Do what the sections above say for that version, too.
+
+A character may now have up to 2,000 pieces of furniture in one house and 9,999 in all. An older version shows only as many of them as
+its save has room for, a few hundred to about 1,200. The others are out of sight, but they stay in the save and stand in their places
+again with 1.0. Pieces that you add where one of them stood will stand there with it.
+
+0.8.0 refuses new pieces while it shows 800 or more. In 0.7.4, don't add more than about 100, and fewer if the player also collects many
+items there: a save that is too full can log the player out until some pieces are picked up again. The setting `save_reserve` only decides
+when new pieces are refused, not how much room an older version finds.
+
 ## Bring your launcher world along (Windows)
 
 Close the game, then import into a new server:
@@ -470,6 +483,10 @@ details in the `logs` folder.
 | Windows | `%LOCALAPPDATA%\FreeRealmsServer` |
 | Mac | `~/Library/Application Support/FreeRealmsServer` |
 | Linux | `/var/lib/free-realms-server` if you made it there, else `~/.local/share/free-realms-server` |
+
+**If a full house doesn't load:** a house with many hundreds of pieces takes some seconds, and longer over a slow connection. The server
+sends its furniture many pieces to a message. If a game program has trouble with that, set `join_furniture` to `false` in
+`content/housing_settings.json` and start the server again. Full houses then load more slowly.
 
 `server.conf` in that folder contains your settings as plain text. **Never send anyone the `keys`, `state` or `reports` folder.**
 

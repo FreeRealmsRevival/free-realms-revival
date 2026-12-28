@@ -6,8 +6,10 @@
 export const EVENTS = [
   ["Festival of Hearts", [2, 1], [3, 31]], ["Saint Patrick's", [3, 14], [3, 20]], ["Spring Eggstravaganza", [3, 28], [4, 7]],
   ["Birthday Bash", [4, 28], [5, 24]], ["Summer Camp", [6, 4], [9, 6]], ["World Cup", [6, 11], [7, 11]],
-  ["Seaside Summer Splash", [7, 3], [7, 15]], ["Super Spooktacular", [10, 1], [11, 12]], ["Turkey Dance", [11, 22], [11, 29]],
+  ["Seaside Summer Splash", [7, 3], [7, 15]], ["8-Bit Month", [9, 1], [10, 7]],
+  ["Super Spooktacular", [10, 1], [11, 12]], ["Lost Treasures Month", [11, 1], [12, 10]], ["Turkey Dance", [11, 22], [11, 29]],
   ["Snow Days", [12, 1], [1, 14]], ["Child's Play Charity Drive", [12, 6], [12, 31], "This is just an event in the game. We don't collect any money."], ["12 Days of Presents", [12, 13], [12, 25]],
+  ["HeroRealms Month", [1, 14], [2, 13]],
 ];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 export const dayName = ([month, day]) => `${MONTHS[month - 1]} ${day}`;
@@ -38,21 +40,21 @@ export function realmHour(ms) {
 }
 
 export const JOBS = [
-  ["adventurer", "Adventurer", "", 615, "Talks to everyone who has something to say. Most of the story is here."],
-  ["archer", "Archer", "fights", 31, "Stays far away and lets the arrows do the walking."],
-  ["blacksmith", "Blacksmith", "makes things", 37, "Smelts ore, then hits it until it's a weapon."],
-  ["brawler", "Brawler", "fights", 45, "Has two fists and one plan."],
-  ["card_duelist", "Card Duelist", "", 69, "Plays the card game against Kai, or against another player."],
-  ["chef", "Chef", "makes things", 33, "Harvests, stirs, and gets the timing right. Mostly."],
-  ["demo_derby_driver", "Demo Derby Driver", "", 41, "Drives into other people on purpose."],
-  ["fisherman", "Fisherman", "", 56, "Knows six places and 47 kinds of fish."],
-  ["kart_driver", "Kart Driver", "", 48, "Turns left, boosts, regrets nothing."],
-  ["medic", "Medic", "fights", 32, "Heals friends, and can hold their own in a fight."],
-  ["miner", "Miner", "makes things", 23, "Matches gems and brings home the ore."],
-  ["ninja", "Ninja", "fights", 47, "You didn't see anything here."],
-  ["postman", "Postman", "", 32, "Sorts the mail and delivers what can't wait."],
-  ["soccer_star", "Soccer Star", "", 26, "Plays with a team of computer players."],
-  ["warrior", "Warrior", "fights", 26, "Stands in front. Someone has to."],
+  ["adventurer", "Adventurer", "", 748, "Talks to everyone who has something to say. Most of the story is here."],
+  ["archer", "Archer", "fights", 34, "Stays far away and lets the arrows do the walking."],
+  ["blacksmith", "Blacksmith", "makes things", 43, "Smelts ore, then hits it until it's a weapon."],
+  ["brawler", "Brawler", "fights", 46, "Has two fists and one plan."],
+  ["card_duelist", "Card Duelist", "", 71, "Plays the card game against Kai, or against another player."],
+  ["chef", "Chef", "makes things", 48, "Harvests, stirs, and gets the timing right. Mostly."],
+  ["demo_derby_driver", "Demo Derby Driver", "", 44, "Drives into other people on purpose."],
+  ["fisherman", "Fisherman", "", 59, "Knows six places and 47 kinds of fish."],
+  ["kart_driver", "Kart Driver", "", 50, "Turns left, boosts, regrets nothing."],
+  ["medic", "Medic", "fights", 35, "Heals friends, and can hold their own in a fight."],
+  ["miner", "Miner", "makes things", 33, "Matches gems and brings home the ore."],
+  ["ninja", "Ninja", "fights", 85, "You didn't see anything here."],
+  ["postman", "Postman", "", 34, "Sorts the mail and delivers what can't wait."],
+  ["soccer_star", "Soccer Star", "", 29, "Plays with a team of computer players."],
+  ["warrior", "Warrior", "fights", 27, "Stands in front. Someone has to."],
   ["wizard", "Wizard", "fights", 34, "Has read the book about fire. Twice."],
 ];
 

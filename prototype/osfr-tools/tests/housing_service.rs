@@ -2470,12 +2470,11 @@ fn enter_sends_zoning_then_exact_45_28_44_and_item_list_bytes() {
     assert_eq!(outcome.replies[3].encode_inner().unwrap(), expected_43);
 }
 
-/// T799 finding 4: the 127/28 payload byte-for-byte with one standing fixture. The client reads a
-/// `u32` key then a bare `FixtureInstance` (`00ab8c50` -> `00ab6f40`) between the caps and the
-/// permission count; a whole 127/40 record would shift the build box. The community-preserved
-/// `p2.pcap` capture carries the same key + instance shape (reliable record seq 12619).
+/// T799 finding 4: the 127/28 payload byte-for-byte with one standing fixture, and the bare
+/// `FixtureInstance` (`00ab6f40`) at the head of that fixture's 127/40. The 127/28 counts the
+/// fixture but does not list it: listed as well, the client keeps the fixture twice.
 #[test]
-fn instance_data_encodes_a_fixture_as_key_and_bare_instance_bytes() {
+fn instance_data_counts_a_fixture_and_its_127_40_carries_the_bare_instance_bytes() {
     let service = service_with_lot();
     let mut state = service.state();
     let fixture_guid = 0x00a0_0000_0000_0001;
@@ -2518,36 +2517,10 @@ fn instance_data_encodes_a_fixture_as_key_and_bare_instance_bytes() {
     expected.extend_from_slice(&0u64.to_le_bytes());
     expected.extend_from_slice(&6_514u32.to_le_bytes());
     append_text(&mut expected, "");
-    for value in [0u32, 4, 2, 1] {
+    // unknown7, the two maxima, then a fixture list with no entry.
+    for value in [0u32, 4, 2, 0] {
         expected.extend_from_slice(&value.to_le_bytes());
     }
-    // The keyed list entry: key, then the bare FixtureInstance the client reads.
-    expected.extend_from_slice(&1u32.to_le_bytes());
-    expected.extend_from_slice(&fixture_guid.to_le_bytes());
-    expected.extend_from_slice(&HOUSE.to_le_bytes());
-    expected.extend_from_slice(&BLOCK_FIXTURE.to_le_bytes());
-    expected.extend_from_slice(&0i32.to_le_bytes());
-    for value in [10.0, 0.0, 20.0, 1.0] {
-        append_float(&mut expected, value);
-    }
-    for value in [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0] {
-        append_float(&mut expected, value);
-    }
-    expected.extend_from_slice(&housing_service::fixture_actor_guid(fixture_guid).to_le_bytes());
-    expected.extend_from_slice(&0i32.to_le_bytes()); // tint
-    expected.extend_from_slice(&0i32.to_le_bytes()); // unknown10
-    expected.extend_from_slice(&0i32.to_le_bytes()); // customization kind
-    append_text(&mut expected, "");
-    append_text(&mut expected, "");
-    expected.extend_from_slice(&0i32.to_le_bytes()); // customization tint
-    append_text(&mut expected, "");
-    append_text(&mut expected, "");
-    append_text(&mut expected, "");
-    expected.extend_from_slice(&0i32.to_le_bytes()); // unknown13
-    append_text(&mut expected, "");
-    append_float(&mut expected, 1.0);
-    expected.push(0);
-    expected.extend_from_slice(&0i32.to_le_bytes()); // unknown17
     // Permissions, flags and counts, then the build box the placement is tested against.
     expected.extend_from_slice(&0u32.to_le_bytes());
     expected.extend_from_slice(&[0, 1]);
@@ -2568,6 +2541,41 @@ fn instance_data_encodes_a_fixture_as_key_and_bare_instance_bytes() {
     append_text(&mut expected, "");
     expected.extend_from_slice(&[0, 0]);
     assert_eq!(outcome.replies[1].encode_inner().unwrap(), expected);
+
+    let mut instance = vec![127, 0, 40, 0];
+    instance.extend_from_slice(&fixture_guid.to_le_bytes());
+    instance.extend_from_slice(&HOUSE.to_le_bytes());
+    instance.extend_from_slice(&BLOCK_FIXTURE.to_le_bytes());
+    instance.extend_from_slice(&0i32.to_le_bytes());
+    for value in [10.0, 0.0, 20.0, 1.0] {
+        append_float(&mut instance, value);
+    }
+    for value in [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0] {
+        append_float(&mut instance, value);
+    }
+    instance.extend_from_slice(&housing_service::fixture_actor_guid(fixture_guid).to_le_bytes());
+    instance.extend_from_slice(&0i32.to_le_bytes()); // tint
+    instance.extend_from_slice(&0i32.to_le_bytes()); // unknown10
+    instance.extend_from_slice(&0i32.to_le_bytes()); // customization kind
+    append_text(&mut instance, "");
+    append_text(&mut instance, "");
+    instance.extend_from_slice(&0i32.to_le_bytes()); // customization tint
+    append_text(&mut instance, "");
+    append_text(&mut instance, "");
+    append_text(&mut instance, "");
+    instance.extend_from_slice(&0i32.to_le_bytes()); // unknown13
+    append_text(&mut instance, "");
+    append_float(&mut instance, 1.0);
+    instance.push(0);
+    instance.extend_from_slice(&0i32.to_le_bytes()); // unknown17
+    let updates: Vec<_> = outcome
+        .replies
+        .iter()
+        .map(|reply| reply.encode_inner().unwrap())
+        .filter(|bytes| bytes.starts_with(&[127, 0, 40, 0]))
+        .collect();
+    assert_eq!(updates.len(), 1);
+    assert!(updates[0].starts_with(&instance));
 }
 
 #[test]
@@ -2599,36 +2607,14 @@ fn leave_clears_session_selection_and_blocks_further_edits() {
 }
 
 #[test]
-fn leaving_removes_every_fixture_actor_the_visit_spawned() {
+fn leaving_sends_no_removals() {
     let mut service = service_with_lot();
     let mut stock = TestStock::new(vec![owned(INSTANCE, BLOCK_ITEM, 1)]);
-    let entry = enter(&mut service, &mut stock);
-    let placed = place(&mut service, &mut stock);
-    // The removal set comes from the actors the visit actually spawned, not from re-deriving the
-    // fixture guids: a lot that spawned nothing would otherwise pass this test too.
-    let mut spawned = Vec::new();
-    for outcome in [&entry, &placed] {
-        for actor in &outcome.actors {
-            match actor {
-                housing_service::FixtureActor::Spawn(npc) => spawned.push(npc.actor_id),
-                other => panic!("entering and placing only spawn actors: {other:?}"),
-            }
-        }
-    }
-    assert!(!spawned.is_empty(), "the placement spawned its actor");
+    enter(&mut service, &mut stock);
+    place(&mut service, &mut stock);
+    // The zone change that follows empties the client's list of objects.
     let outcome = service.handle(OWNER, &leave_frame(), &mut stock).unwrap();
-    let removed: Vec<u64> = outcome
-        .actors
-        .iter()
-        .map(|actor| match actor {
-            housing_service::FixtureActor::Remove(guid) => *guid,
-            other => panic!("leaving only removes actors: {other:?}"),
-        })
-        .collect();
-    assert_eq!(
-        removed, spawned,
-        "one 35/3 per actor the visit spawned, none left in the world"
-    );
+    assert!(outcome.zone_change.is_some() && outcome.actors.is_empty());
 }
 
 #[test]
@@ -3279,7 +3265,7 @@ fn creative_refusals_change_nothing() {
         place_from_catalog(&mut service, &mut stock, BLOCK_ITEM, at(500.0)).unwrap_err(),
         ServiceError::Housing(HousingError::OutsideBuildArea)
     );
-    let placed = housing_service::creative::next_placed_id(&service.state().lots).unwrap();
+    let placed = housing_service::creative::next_placed_id(std::iter::empty()).unwrap();
     assert_eq!(
         service
             .handle(OWNER, &place_request_frame(placed), &mut stock)
@@ -3324,7 +3310,7 @@ fn creative_ids_never_alias_an_item_the_character_owns() {
     assert_eq!(selector(-5), None);
     assert_eq!(selected_item(INSTANCE), None);
     assert_eq!(selected_item(SELECTOR_BASE), None);
-    let first = next_placed_id(&[]).unwrap();
+    let first = next_placed_id(std::iter::empty()).unwrap();
     assert!(is_placed_id(first) && is_reserved_id(first) && selected_item(first).is_none());
     assert!(!is_placed_id(INSTANCE) && !is_reserved_id(INSTANCE));
 

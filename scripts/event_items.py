@@ -356,10 +356,10 @@ SPEC = [
     *make(GC, [], 5103033, 2919, icon=8755, retired=True, for_=GIFT),
     *make(GC, [], 5103009, HAT, icon=8754, retired=True, for_=GIFT),
     *make(GC, [], 9150, WALL, icon=85, tint=0, retired=True, for_=GIFT),
-    *make(GC, [], 147628, 2595, desc=0, icon=4326, set={"ActivatableAbilityId": 0}, retired=True, for_=GIFT,
-          note="illusion consumable; the Cloudy Meatball illusion is an effect (B1)"),
-    *make(GC, [], 147629, 2595, desc=0, icon=4139, set={"ActivatableAbilityId": 0}, retired=True, for_=GIFT,
-          note="illusion consumable; the Meatball illusion is an effect (B1)"),
+    *make(GC, [], 147628, 2595, desc=0, icon=4326, set={"ActivatableAbilityId": 4132}, retired=True, for_=GIFT,
+          note="illusion consumable; the Cloudy Meatball illusion is an effect (B1); ability of the Meatball Costume 60986, so that the item bar offers it (R)"),
+    *make(GC, [], 147629, 2595, desc=0, icon=4139, set={"ActivatableAbilityId": 4132}, retired=True, for_=GIFT,
+          note="illusion consumable; the Meatball illusion is an effect (B1); ability of the Meatball Costume 60986, so that the item bar offers it (R)"),
 ]
 
 

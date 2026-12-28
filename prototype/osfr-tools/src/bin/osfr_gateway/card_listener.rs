@@ -239,7 +239,11 @@ fn launch_settings(options: &Options) -> io::Result<Option<Settings>> {
             .launch()
             .map(|launch| {
                 let sales = cards.pack_sales().into_iter().flat_map(|(_, rows)| rows).collect();
-                (launch.port, launch.lobby.clone(), sales)
+                let mut lobby = launch.lobby.clone();
+                if let Some(lobby) = lobby.as_mut().filter(|_| options.rules.solo_achievements) {
+                    lobby.computers = cards.opponents();
+                }
+                (launch.port, lobby, sales)
             })
     });
     Ok(launch.filter(|(port, ..)| *port != 0))
@@ -1854,6 +1858,7 @@ pub(super) mod tests {
             collection: starter.clone(),
             matches: Default::default(),
             events: None,
+            computers: Vec::new(),
         });
         // Both saved the same list; only the first still owns its fortieth card.
         let deck = BuiltDeck {
@@ -1938,6 +1943,7 @@ pub(super) mod tests {
             collection: cards.clone(),
             matches: Default::default(),
             events: None,
+            computers: Vec::new(),
         };
         card.lobby = Some(lobby);
         let guid = 5041u64;
@@ -2069,6 +2075,7 @@ pub(super) mod tests {
             collection: cards,
             matches: Default::default(),
             events: None,
+            computers: Vec::new(),
         });
         let mut player = client(&card);
         log_in(&mut card, &mut player, "", "78", Ok(5041));
@@ -2228,6 +2235,7 @@ pub(super) mod tests {
             )
             .unwrap();
         };
+        let shipped_launch = cards["launch"].clone();
         cards["launch"] = json!({
             "ticket_ttl_ms": 60_000,
             "port": 17_782,
@@ -2250,9 +2258,20 @@ pub(super) mod tests {
                 collection: Vec::new(),
                 matches: Default::default(),
                 events: None,
+                computers: Vec::new(),
             }),
             "the listener gets the content's lobby, not a default"
         );
+
+        // The computer players of the shipped packs come with the setting alone.
+        let bare = cards["launch"].clone();
+        cards["launch"] = shipped_launch;
+        write(&cards);
+        let offered = |options: &Options| launch_settings(options).unwrap().unwrap().1.unwrap().computers.len();
+        assert_eq!(offered(&options), 0);
+        options.rules.solo_achievements = true;
+        assert_eq!(offered(&options), 5);
+        cards["launch"] = bare;
 
         // Port 0 is the off switch; the lobby stays in the file.
         cards["launch"]["port"] = json!(0);

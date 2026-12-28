@@ -552,6 +552,9 @@ pub struct Lobby {
     /// The tournaments; without them the card window has no Events button.
     #[serde(default)]
     pub events: Option<crate::card_events::Settings>,
+    /// The computer players the server's setting `solo_achievements` brings ([`Content::opponents`]).
+    #[serde(skip)]
+    pub computers: Vec<crate::card_match::Opponent>,
 }
 
 /// T825: one card archetype of the starter collection and how many copies of it the player owns.
@@ -731,7 +734,15 @@ impl Launches {
     /// click is refused until one was sent. T866: an accepted Start renews that ticket's expiry
     /// (same value), so a run panel read past `ticket_ttl_ms` no longer refuses the card login.
     pub fn route(&mut self, packet: &[u8], character: u64, now_ms: u64) -> io::Result<RunOutcome> {
+        let lobby = self.scenario().is_none();
         let mut outcome = self.runs.handle_client(packet)?;
+        // Only a duel launched by its own row can end in "Try again!". The lobby's matches show their
+        // own results in the card window, so a visit to it closes the client's page at once.
+        let score = |reply: &Vec<u8>| reply.starts_with(&[39, 0, 47]);
+        if lobby && outcome.state == Some(RunState::Cancelled) && outcome.replies.iter().any(score) {
+            outcome.replies.retain(|reply| !score(reply));
+            outcome.replies.extend(crate::minigame::unplayed_end_packet());
+        }
         if let Some(request) = outcome.card_ticket {
             let ticket = self.tickets.mint(character, now_ms)?;
             outcome.replies.push(card_start_packet(request, ticket));
@@ -999,6 +1010,18 @@ impl Content {
     /// T765: the launch settings, when Trading Card Game rows may start.
     pub fn launch(&self) -> Option<&Launch> {
         self.launch.as_ref()
+    }
+
+    /// Computer players for the card tables: one for each starter deck, and one whose decks are drawn
+    /// from every card a pack can hold.
+    pub fn opponents(&self) -> Vec<crate::card_match::Opponent> {
+        let Some(packs) = self.launch.as_ref().and_then(|launch| launch.packs.as_ref()) else {
+            return Vec::new();
+        };
+        let decks = packs.starter_decks.iter().map(|deck| (deck.cards.clone(), false));
+        let all = packs.pools.values().flat_map(|pool| [&pool.common, &pool.uncommon, &pool.rare]);
+        let any = (all.flatten().copied().collect(), true);
+        decks.chain([any]).map(|(cards, drawn)| crate::card_match::Opponent { cards, drawn }).collect()
     }
 
     /// The packs each NPC sells, as (item, name line, coins) rows.

@@ -198,6 +198,9 @@ open, both read `FreeRealms.ttf` through the same font, and the original has not
 end there once (`GFxWrap.dll+0x23b0a8`) while a world loaded; a test program that loads letters from two threads crashed in the
 same font code in all ten runs, and in none of ten with the lock. The lock (`../tools/client-fixes/font_lock.h`) is put in only when every
 place in the library is the expected one.
+And it changes what happens to a piece of the ground that is deleted while another thread still unpacks it. The piece was told about
+the finished work all the same, and the game ended there twice on a Mac, both times after a teleport. Now nobody is told, and the
+work is freed as before.
 
 It also puts the same kind of compare right before its jump in four more loops of that shape, which were never seen to fail, and it stops the
 game from writing into a minigame that it has already freed, which could close it when a world challenge ended.

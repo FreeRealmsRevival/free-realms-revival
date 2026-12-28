@@ -1,8 +1,9 @@
 //! Version-seven character, gameplay, housing, pet and recipe snapshots, committed together.
 //! Older envelopes migrate without changing character, gameplay or instance-counter state.
 //! The pet roster rides in `Snapshot` (S17), so one `replace_bytes` carries it with the rest.
-use crate::character_store::{CharacterState, replace_bytes};
+use crate::character_store::{CharacterState, link_over, replace_bytes};
 use crate::gameplay::GameplayState;
+use crate::housing_service::stored;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::Value;
 use std::{
@@ -16,6 +17,9 @@ use std::{
 pub mod position_saves;
 
 pub const MAX_SNAPSHOT_BYTES: usize = 1024 * 1024;
+/// (R) What a save keeps free: pieces are written out only up to here, so that an older release, which
+/// writes them all indented, still has room for what the player does there.
+pub const SAVE_RESERVE: usize = 100 * 1024;
 // (R) Local JSON format version; no original client save schema was recovered.
 pub const BASE_SCHEMA_VERSION: u32 = 5;
 pub const PET_SCHEMA_VERSION: u32 = 6;
@@ -37,6 +41,7 @@ mod noted {
 
     pub fn deserialize<'de, D: Deserializer<'de>>(from: D) -> Result<Option<GameplayState>, D::Error> {
         let mut game = Option::<GameplayState>::deserialize(from)?;
+        game.iter_mut().for_each(crate::housing_service::stored::unpack);
         game.iter_mut().for_each(crate::farm::unstow);
         game.iter_mut().for_each(crate::encounter::director::team::unstow);
         Ok(game)
@@ -58,6 +63,14 @@ pub struct Snapshot {
 }
 
 impl Snapshot {
+    /// The same as a save holds it, with the pieces that don't fit as notes. For the trade journal, so
+    /// that whoever finishes the trade can write it.
+    pub fn fitted(self) -> Self {
+        let mut document = Document::from(self);
+        document.fit();
+        Self { character: document.character, gameplay: document.gameplay, pets: document.pets }
+    }
+
     /// Whether the two differ in how hurt somebody is, and beside that at most in where they stand. Such a change may be
     /// written some seconds later; a death, like everything won, spent or learned, may not, nor may a journey.
     pub fn only_wounds_since(mut self, mut other: Self) -> bool {
@@ -66,6 +79,19 @@ impl Snapshot {
         }
         self.forget_pose_and_wounds();
         other.forget_pose_and_wounds();
+        self == other
+    }
+
+    /// Whether the two differ at most in where the player stands, how hurt somebody is, and the enemies of the
+    /// battle that runs. For a member of a shared battle, whose save only holds a copy of them.
+    pub fn only_battle_enemies_since(mut self, mut other: Self) -> bool {
+        for snapshot in [&mut self, &mut other] {
+            snapshot.forget_pose_and_wounds();
+            let encounter = snapshot.gameplay.as_mut().and_then(|game| game.encounter.as_mut());
+            if let Some(active) = encounter.and_then(|encounter| encounter.active.as_mut()) {
+                active.enemies.clear();
+            }
+        }
         self == other
     }
 
@@ -102,6 +128,70 @@ struct Document {
     housing: Option<Value>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pets: Option<Value>,
+}
+
+impl From<Snapshot> for Document {
+    fn from(snapshot: Snapshot) -> Self {
+        Self {
+            // Keep legacy/housing-only saves on schema 5. Pet state requires schema 6.
+            schema_version: Some(if snapshot.gameplay.is_some() {
+                GAMEPLAY_SCHEMA_VERSION
+            } else if snapshot.pets.is_some() {
+                PET_SCHEMA_VERSION
+            } else {
+                BASE_SCHEMA_VERSION
+            }),
+            version: None,
+            character: snapshot.character,
+            gameplay: snapshot.gameplay,
+            housing: None,
+            pets: snapshot.pets,
+        }
+    }
+}
+
+impl Document {
+    /// Turn pieces into notes until the indented save keeps `SAVE_RESERVE` free. A save that does
+    /// already stays as it is.
+    fn fit(&mut self) {
+        const ROOM: usize = MAX_SNAPSHOT_BYTES - SAVE_RESERVE;
+        let pieces = self.gameplay.as_ref().map_or(0, stored::count);
+        if pieces == 0 || (pieces * stored::LEAST_WRITTEN <= ROOM && self.size() <= ROOM) {
+            return;
+        }
+        let whole = self.gameplay.clone();
+        self.pack(0);
+        let room = ROOM.saturating_sub(self.size());
+        self.gameplay = whole;
+        self.pack(room);
+    }
+
+    fn pack(&mut self, room: usize) {
+        self.gameplay.iter_mut().for_each(|game| stored::pack(game, room));
+    }
+
+    /// The bytes of the indented save.
+    fn size(&self) -> usize {
+        struct Count(usize);
+        impl io::Write for Count {
+            fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+                self.0 += bytes.len();
+                Ok(bytes.len())
+            }
+            fn flush(&mut self) -> io::Result<()> {
+                Ok(())
+            }
+        }
+        let mut count = Count(0);
+        serde_json::to_writer_pretty(&mut count, self).map_or(usize::MAX, |()| count.0)
+    }
+}
+
+/// The bytes of this save with every piece packed; no later one with the same content is smaller.
+pub fn least_size(snapshot: Snapshot) -> usize {
+    let mut document = Document::from(snapshot);
+    document.pack(0);
+    document.size()
 }
 
 fn invalid(message: impl Into<Box<dyn std::error::Error + Send + Sync>>) -> io::Error {
@@ -186,22 +276,9 @@ fn save_now(path: &Path, snapshot: &Snapshot) -> io::Result<()> {
         Err(error) if error.kind() == io::ErrorKind::NotFound => (None, snapshot.pets.clone(), None, None),
         Err(error) => return Err(error),
     };
-    let document = Document {
-        // Keep legacy/housing-only saves on schema 5. Pet state requires schema 6.
-        schema_version: Some(if snapshot.gameplay.is_some() {
-            GAMEPLAY_SCHEMA_VERSION
-        } else if pets.is_some() {
-            PET_SCHEMA_VERSION
-        } else {
-            BASE_SCHEMA_VERSION
-        }),
-        version: None,
-        character: snapshot.character.clone(),
-        gameplay: snapshot.gameplay.clone(),
-        housing,
-        pets,
-    };
-    write_document(path, &document, previous.as_deref())?;
+    let mut document = Document::from(Snapshot { pets, ..snapshot.clone() });
+    document.housing = housing;
+    write_document(path, &mut document, previous.as_deref())?;
     // The sale is already committed. A failed merchandising update must never retry the grant.
     if let Some(wallet) = document.gameplay.as_ref().and_then(|game| game.sc_wallet.as_ref())
         && let Err(error) = crate::shop_stock::publish_sales(previous_wallet.as_ref(), wallet)
@@ -267,7 +344,7 @@ pub fn save_housing_state<T: Serialize>(path: &Path, housing: &T) -> io::Result<
         BASE_SCHEMA_VERSION
     });
     document.version = None;
-    write_document(path, &document, Some(&previous))
+    write_document(path, &mut document, Some(&previous))
 }
 
 fn read_document(path: &Path) -> io::Result<(Document, Vec<u8>)> {
@@ -303,10 +380,11 @@ fn document_from_bytes(bytes: &[u8]) -> io::Result<Document> {
 }
 
 /// `previous`: the bytes now in the file, as they were just read and checked.
-fn write_document(path: &Path, document: &Document, previous: Option<&[u8]>) -> io::Result<()> {
+fn write_document(path: &Path, document: &mut Document, previous: Option<&[u8]>) -> io::Result<()> {
+    document.fit();
     let mut bytes = serde_json::to_vec_pretty(document).map_err(invalid)?;
     if bytes.len() > MAX_SNAPSHOT_BYTES {
-        // More than half of a save with a full house is indentation. Every release reads it without.
+        // Without its indentation, which every release can read.
         bytes = serde_json::to_vec(document).map_err(invalid)?;
     }
     if bytes.len() > MAX_SNAPSHOT_BYTES {
@@ -314,7 +392,11 @@ fn write_document(path: &Path, document: &Document, previous: Option<&[u8]>) -> 
     }
     // A refused snapshot must not rotate away the previous rollback point.
     if let Some(previous) = previous {
-        replace_bytes(&sibling(path, ".last-good"), previous)?;
+        let backup = sibling(path, ".last-good");
+        // The file is on the disk already, so a second name for it is enough, and half the waiting.
+        if link_over(path, &backup).is_err() {
+            replace_bytes(&backup, previous)?;
+        }
     }
     replace_bytes(path, &bytes)
 }
@@ -427,6 +509,27 @@ mod tests {
             encounter.world_enemies[0].health -= 1;
             encounter.world_enemies[0].position = [2.0; 3];
         }));
+        let copy_only = |before: &Snapshot, change: fn(&mut GameplayState)| {
+            let mut after = before.clone();
+            change(after.gameplay.as_mut().unwrap());
+            after.only_battle_enemies_since(before.clone())
+        };
+        let mut fighting = before.clone();
+        fighting.gameplay.as_mut().unwrap().encounter.as_mut().unwrap().active = serde_json::from_value(serde_json::json!({
+            "encounter_id": 7, "instance_id": 1, "phase": "fighting", "enemies": [{"guid": 6, "health": 80, "position": [1.0, 2.0, 3.0]}],
+            "return_location": {"guid": 1, "zone_id": 0, "position": [1.0, 1.0, 1.0], "rotation": [0.0, 0.0, 1.0]},
+        })).unwrap();
+        fn active(state: &mut GameplayState) -> &mut crate::encounter::ActiveEncounter {
+            state.encounter.as_mut().unwrap().active.as_mut().unwrap()
+        }
+        assert!(copy_only(&fighting, |state| active(state).enemies[0].health = 0));
+        assert!(!copy_only(&fighting, |state| {
+            active(state).enemies[0].health = 0;
+            state.inventory.coins += 1;
+        }));
+        assert!(!copy_only(&fighting, |state| active(state).phase = crate::encounter::EncounterPhase::Won));
+        assert!(!copy_only(&fighting, |state| state.encounter.as_mut().unwrap().player_health = 0));
+        assert!(!copy_only(&fighting, |state| state.encounter.as_mut().unwrap().active = None));
         assert!(!after(|_, state| state.encounter.as_mut().unwrap().world_enemies[0].health = 0));
         assert!(!after(|_, state| state.encounter.as_mut().unwrap().player_health = 0));
         assert!(!after(|_, state| state.inventory.coins += 1));

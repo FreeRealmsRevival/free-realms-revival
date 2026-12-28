@@ -84,6 +84,7 @@ fn sync_jobs(server: &mut Server, rules: &GroupPlay) {
 
 fn share_credits(server: &mut Server, rules: &GroupPlay, now_ms: u64) {
     let keys: Vec<SessionKey> = server.sessions.keys().copied().collect();
+    let mut shares: BTreeMap<SessionKey, Vec<QuestEvent>> = BTreeMap::new();
     for key in keys {
         let Some(session) = server.sessions.get_mut(&key) else {
             continue;
@@ -95,10 +96,11 @@ fn share_credits(server: &mut Server, rules: &GroupPlay, now_ms: u64) {
         }
         let (source, from) = (session.character_guid, session.gateway.state().clone());
         for member in eligible(server, rules, source, &from) {
-            for credit in &credits {
-                give(server, member, credit.clone(), now_ms);
-            }
+            shares.entry(member).or_default().extend(credits.iter().cloned());
         }
+    }
+    for (member, credits) in shares {
+        give(server, member, credits, now_ms);
     }
 }
 
@@ -141,33 +143,39 @@ pub(crate) fn eligible(
         .collect()
 }
 
-/// One member's share: counted on a staged copy, saved, then installed. A refusal changes nothing
-/// for that member; a failed save ends that member's session.
-pub(crate) fn give(server: &mut Server, key: SessionKey, credit: QuestEvent, now_ms: u64) {
+/// One member's share of this tick: counted on a staged copy, saved once with everything in it, then
+/// installed and told. A refused credit changes nothing for that member; a failed save ends that
+/// member's session. Every save makes the whole server wait for the disk, so never one for each credit.
+pub(crate) fn give(server: &mut Server, key: SessionKey, credits: Vec<QuestEvent>, now_ms: u64) {
     let Some(session) = server.sessions.get_mut(&key) else {
         return;
     };
-    let mut staged = session.gateway.clone();
-    let Some(game) = staged.gameplay_mut() else {
-        return;
-    };
     let arena = server.membership.arena_of(session.character_guid).map(|(_, arena)| arena);
-    let out = match game.receive_group_credit(credit, arena) {
-        Ok(out) => out,
-        Err(error) => {
-            event(
-                json!({"event":"group_credit_refused","at_ms":now_ms,"reason":error.to_string()}),
-            );
+    let (mut kept, mut replies) = (None, Vec::new());
+    for credit in credits {
+        let mut staged = kept.as_ref().unwrap_or(&session.gateway).clone();
+        let Some(game) = staged.gameplay_mut() else {
             return;
+        };
+        match game.receive_group_credit(credit, arena) {
+            Ok(out) => {
+                replies.extend(out.replies);
+                if out.changed {
+                    kept = Some(staged);
+                }
+            }
+            Err(error) => event(
+                json!({"event":"group_credit_refused","at_ms":now_ms,"reason":error.to_string()}),
+            ),
         }
-    };
-    if out.changed {
+    }
+    if let Some(staged) = kept {
         if let Err(error) = save(&session.state_path, &staged.snapshot()) {
             return session.fail(error);
         }
         session.gateway = staged;
     }
-    for reply in out.replies {
+    for reply in replies {
         let _ = session.queue_shared_message(&wrap_application(&reply));
     }
 }

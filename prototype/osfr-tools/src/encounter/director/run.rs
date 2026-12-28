@@ -154,6 +154,8 @@ pub(in crate::encounter) struct Follower {
     pub at: [f32; 3],
     #[serde(skip)]
     pub moving: bool,
+    #[serde(skip)]
+    pub trail: super::trail::Trail,
 }
 
 impl PartialEq for Saved {

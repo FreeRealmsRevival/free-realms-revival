@@ -455,6 +455,8 @@ struct Session {
     codec: Codec,
     receiver: ReliableReceiver,
     sender: ReliableSender,
+    /// While the replies that bring a house are queued.
+    joining: Option<osfr_tools::housing_service::joined::Joined>,
     gateway: Box<Gateway>, // boxed: sessions move by value (stack_room.rs)
     // (R) Directed shared-field view cache (W106): unchanged inputs retain the
     // known set; publish the view only after a successful delivery.
@@ -1194,6 +1196,7 @@ impl Session {
             codec,
             receiver: ReliableReceiver::new(0, 1024, MAX_MESSAGE, 2 * 1024 * 1024)?,
             sender,
+            joining: None,
             gateway: Box::new(gateway),
             state_path: options.state.clone(),
             recent: std::collections::VecDeque::new(),
@@ -2286,12 +2289,17 @@ impl Session {
                 && self
                     .position_saved_ms
                     .is_some_and(|saved| now_ms < saved.saturating_add(POSITION_SAVE_MS));
+            // A member's copy of a shared battle's enemies changes for all of them in one tick, and holds
+            // nothing of their own: written at once, but nobody waits for it.
+            let copy_only = !pose_only && outcome.gameplay_changed && !outcome.entered_world && !transfer && !bound
+                && membership.arena_of(self.character_guid).is_some()
+                && staged_gateway.snapshot().only_battle_enemies_since(self.gateway.snapshot());
             let gift = staged_gateway.gameplay_mut().and_then(|game| game.take_gift_settlement());
             writing = true;
             if outcome.state_changed && !deferred && gift.is_none() {
                 // S17: the snapshot carries the pet roster, so an adoption's spent item and its
                 // new pet land in this ONE atomic write or not at all.
-                if pose_only {
+                if pose_only || copy_only {
                     position_saves::save_later(&self.state_path, staged_gateway.snapshot())?;
                 } else {
                     save(&self.state_path, &staged_gateway.snapshot())?;
@@ -2358,6 +2366,7 @@ impl Session {
             .iter()
             .map(|detail| json!({"family":detail.family,"subtype":detail.subtype,"handler":detail.handler}))
             .collect();
+        self.begin_replies(&outcome.replies, outcome.began_zoning);
         for reply in outcome.replies {
             if let Some(trace) = &self.trace {
                 trace_application_out(trace, self.id.0, self.peer, &reply, &cause, None)?;
@@ -2368,6 +2377,7 @@ impl Session {
             self.note_heard(&reply);
             self.queue(&reply)?;
         }
+        self.end_replies()?;
         for delivery in deliveries {
             if let Some(trace) = &self.trace {
                 trace_application_out(
@@ -2722,7 +2732,7 @@ fn commit_trade_parties(
     ));
     let entries: Vec<_> = staged.iter().map(|(_, _, path, gateway, _)| TradeJournalEntry {
         path: path.clone(),
-        snapshot: gateway.snapshot(),
+        snapshot: gateway.snapshot().fitted(),
     }).collect();
     if !trade_paths_match(&journal, &entries) {
         return Ok(None);

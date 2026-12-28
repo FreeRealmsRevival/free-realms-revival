@@ -175,7 +175,7 @@ impl Kind {
     }
 }
 
-fn sphere_name(sphere: i32) -> &'static str {
+pub(crate) fn sphere_name(sphere: i32) -> &'static str {
     SPHERES.iter().find(|(id, _)| *id == sphere).map_or("", |(_, name)| name)
 }
 

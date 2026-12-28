@@ -65,6 +65,8 @@ pub struct ServerRules {
     pub leaderboards: bool,
     /// Whether the "Group:" achievements count for a dungeon cleared with fewer players than a full
     /// group. The launcher turns it on for a player's own world that is closed to others.
+    /// It also puts computer players at the card tables. Matches against them count for the card
+    /// achievements that need an opponent, but not as wins.
     pub solo_achievements: bool,
 }
 

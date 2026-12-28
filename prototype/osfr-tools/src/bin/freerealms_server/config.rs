@@ -245,6 +245,8 @@ impl Config {
              # Whether the High Scores pages keep and show the best runs of your players: on or off.\n\
              leaderboards = {leaderboards}\n\
              # on: the \"Group:\" achievements of dungeons count without a full group too, also for one player alone.\n\
+             # It also puts computer players at the card tables. Matches against them count for the card\n\
+             # achievements that need an opponent, but not as wins.\n\
              solo_achievements = {solo}\n\
              \n\
              # Leave the ports alone unless you must: other launchers expect these.\n\
