@@ -1209,8 +1209,9 @@ impl EncounterEngine {
                 if let Some(rescuer) = rescuer {
                     let foot = ground.snapped(rescuer);
                     let open = gap <= rules.direct_m && clear_segment(&ground, follower.at, to);
-                    if !follower.trail.note(foot, follower.at, rules) {
-                        follower.trail = Default::default();
+                    let straight = || clear_segment(&ground, follower.at, foot);
+                    if !follower.trail.note(foot, follower.at, straight, rules) {
+                        follower.trail.restart(foot);
                         next = Some(foot);
                     } else if !open || far && dt > 0 && next.is_none() {
                         let step = (speed * dt as f32 / 1000.0).min((gap - trail).max(0.0));
@@ -1218,10 +1219,11 @@ impl EncounterEngine {
                     } else if !returning {
                         follower.trail.restart(foot);
                     }
-                    let late = gap > rules.late_m || far && dt > 0 && next.is_none();
+                    let late = gap > rules.late_m || far && next.is_none();
                     if follower.trail.overdue(late, now_ms, rules) {
-                        follower.trail = Default::default();
-                        next = Some(ground.snapped(to));
+                        let to = ground.snapped(to);
+                        follower.trail.restart(to);
+                        next = Some(to);
                     }
                 }
                 if let Some(next) = next {

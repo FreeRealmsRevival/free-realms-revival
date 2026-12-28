@@ -12,25 +12,27 @@ pub(in crate::encounter) struct Trail {
 
 impl Trail {
     /// The rescuer is `at` now, the ally at `from`. `false`: they jumped, or are a whole list
-    /// ahead, so there is no way to walk after them.
-    pub fn note(&mut self, at: [f32; 3], from: [f32; 3], rules: &Follow) -> bool {
+    /// ahead, so there is no way to walk after them. An empty list starts only where the ally
+    /// can go straight to them (`open`): nobody knows a way round whatever is between.
+    pub fn note(&mut self, at: [f32; 3], from: [f32; 3], open: impl FnOnce() -> bool, rules: &Follow) -> bool {
         let step = distance(at, self.points.back().copied().unwrap_or(from));
         if step > rules.jump_m || self.points.len() >= rules.points {
             return false;
         }
-        if step >= rules.point_m {
+        if step >= rules.point_m && (!self.points.is_empty() || open()) {
             self.points.push_back(at);
         }
         true
     }
 
-    /// The way to the rescuer is open: what lies before this point is not needed any more.
+    /// The ally can go straight to this point, or stands there: what lies before it is not needed.
     pub fn restart(&mut self, at: [f32; 3]) {
         self.points.clear();
         self.points.push_back(at);
     }
 
-    /// `metres` further along the trail; `None` at its end.
+    /// `metres` further along the trail; `None` at its end. The last point stays, or the next one
+    /// would start a new list.
     pub fn walk(&mut self, from: [f32; 3], mut metres: f32) -> Option<[f32; 3]> {
         let mut at = from;
         while let Some(&point) = self.points.front() {
@@ -40,6 +42,9 @@ impl Trail {
                 break;
             }
             at = point;
+            if self.points.len() == 1 {
+                break;
+            }
             metres -= left;
             self.points.pop_front();
         }
@@ -66,15 +71,18 @@ mod tests {
     fn it_leads_round_the_corner_and_never_grows_past_its_list() {
         let mut trail = Trail::default();
         for at in [[2.0, 0.0, 0.0], [3.0, 0.0, 0.0], [4.0, 0.0, 0.0], [4.0, 0.0, 2.0]] {
-            assert!(trail.note(at, [0.0; 3], &RULES));
+            assert!(trail.note(at, [0.0; 3], || true, &RULES));
         }
         assert_eq!(trail.points.len(), 3, "a point every two metres");
         assert_eq!(trail.walk([0.0; 3], 5.0), Some([4.0, 0.0, 1.0]));
         assert_eq!(trail.walk([4.0, 0.0, 1.0], 5.0), Some([4.0, 0.0, 2.0]));
         assert_eq!(trail.walk([4.0, 0.0, 2.0], 5.0), None);
-        assert!(!trail.note([4.0, 0.0, 18.0], [4.0, 0.0, 2.0], &RULES), "a jump is no walk");
-        let far = (1..100).take_while(|&i| trail.note([4.0, 0.0, 2.0 + 2.0 * i as f32], [4.0, 0.0, 2.0], &RULES)).count();
-        assert_eq!((far, trail.points.len()), (8, 8));
+        assert!(!trail.note([4.0, 0.0, 18.0], [0.0; 3], || true, &RULES), "a jump is no walk");
+        let far = (1..100).take_while(|&i| trail.note([4.0, 0.0, 2.0 + 2.0 * i as f32], [0.0; 3], || false, &RULES)).count();
+        assert_eq!((far, trail.points.len()), (7, 8), "one was left where the ally stands");
+        let mut trail = Trail::default();
+        assert!(trail.note([4.0, 0.0, 0.0], [0.0; 3], || false, &RULES));
+        assert_eq!(trail.walk([0.0; 3], 5.0), None, "a list that starts behind a wall");
     }
 
     #[test]

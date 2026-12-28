@@ -226,6 +226,7 @@ impl CombatRules {
             || !(4..=256).contains(&rules.follow.points)
             || !(0.0..=30.0).contains(&rules.follow.direct_m)
             || !(5.0..=100.0).contains(&rules.follow.jump_m)
+            || rules.follow.jump_m <= rules.follow.point_m
             || !(5.0..=200.0).contains(&rules.follow.late_m)
             || !(500..=minute).contains(&rules.follow.late_ms)
             || rules.alone_attackers.iter().any(|&n| n > 16)

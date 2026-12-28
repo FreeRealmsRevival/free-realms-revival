@@ -5551,13 +5551,13 @@ fn a_cub_walks_round_a_wall_the_way_its_rescuer_went() {
     fs::write(dir.path().join("zone_1218.obs"), mesh.to_bytes()).unwrap();
     engine.set_terrain(Some(std::sync::Arc::new(Terrain::load(dir.path()).unwrap())));
 
-    let mut now = 1200;
-    engine.handle(&click(cub), 77, corner(2., 0.), BRAWLER, now).unwrap();
+    let now = std::cell::Cell::new(1200);
+    engine.handle(&click(cub), 77, corner(2., 0.), BRAWLER, now.get()).unwrap();
     let mut place = [x, y, z];
     // Where the cub stands after a tick, and how far it went in it.
     let mut tick = |engine: &mut EncounterEngine, rescuer| {
-        now += 250;
-        let out = engine.tick(rescuer, BRAWLER, now).unwrap();
+        now.set(now.get() + 250);
+        let out = engine.tick(rescuer, BRAWLER, now.get()).unwrap();
         let from = place;
         for p in out.replies.iter().filter(|p| p.starts_with(&[125, 0]) && p[2..10] == cub.to_le_bytes()) {
             place = std::array::from_fn(|i| f32::from_le_bytes(p[10 + 4 * i..14 + 4 * i].try_into().unwrap()));
@@ -5587,6 +5587,25 @@ fn a_cub_walks_round_a_wall_the_way_its_rescuer_went() {
     }
     let (at, _) = tick(&mut engine, corner(-36., 30.));
     assert!((at[0] - x + 36.).abs() < 5., "the cub stayed behind: {at:?}");
+
+    // One who falls, and stands up with the wall between, has left no trail either: the cub
+    // waits on its side, and after `late_ms` it is beside them.
+    tick(&mut engine, corner(2., -4.));
+    engine.toggle_god();
+    engine.receive_arena_damage(u32::MAX, now.get());
+    assert_eq!(engine.player_health().0, 0);
+    let (before, _) = tick(&mut engine, corner(2., -4.));
+    let stand_up = [&[41, 0, 122, 0][..], &[0; 9]].concat();
+    engine.handle(&stand_up, 77, corner(8., -4.), BRAWLER, now.get()).unwrap();
+    assert!(engine.player_health().0 > 0);
+    engine.toggle_god();
+    for _ in 0..15 {
+        assert_eq!(tick(&mut engine, corner(8., -4.)).0, before, "the cub went at the wall");
+    }
+    for _ in 0..3 {
+        tick(&mut engine, corner(8., -4.));
+    }
+    assert_eq!(tick(&mut engine, corner(8., -4.)).0, corner(8., -4.));
 }
 
 #[path = "common/melee_pose.rs"]
