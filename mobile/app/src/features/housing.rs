@@ -863,6 +863,7 @@ impl Feature for Housing {
         if late && self.revert(game) {
             game.say(NO_ANSWER);
         }
+        game.desk.in_hand = self.chosen().map(|(id, _)| housing::actor(id));
         match self.chosen() {
             Some((_, one)) => {
                 let ring = Shape::Ring(0.7, [GOLD[0], GOLD[1], GOLD[2], 0.9]);

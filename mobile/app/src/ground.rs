@@ -24,6 +24,8 @@ pub struct Ground {
     /// Triangles over so many cells that listing them in each would cost far more than the
     /// triangles do. They are looked at everywhere.
     wide: Vec<u32>,
+    /// So far beyond its edge a floor still carries, in metres.
+    ledge: f32,
 }
 
 /// (R) Of 700,000 real triangles 181 are wider, the largest over 20,000 cells.
@@ -41,13 +43,18 @@ impl Ground {
         Self { area: [min, max], ..Self::default() }
     }
 
+    /// Pieces that stand side by side, whose cracks are no holes.
+    pub fn of_pieces(ledge: f32) -> Self {
+        Self { ledge, ..Self::default() }
+    }
+
     pub fn covers(&self, at: Vec3) -> bool {
         let ([min, max], at) = (self.area, Vec2::new(at.x, at.z));
         at.cmpge(min).all() && at.cmplt(max).all()
     }
 
     pub fn add(&mut self, t: [Vec3; 3]) {
-        let (min, max) = (t[0].min(t[1]).min(t[2]), t[0].max(t[1]).max(t[2]));
+        let (min, max) = (t[0].min(t[1]).min(t[2]) - self.ledge, t[0].max(t[1]).max(t[2]) + self.ledge);
         // A damaged mesh must not fill the whole grid.
         if t.iter().any(|p| !p.is_finite()) || (max - min).length() > 2000.0 {
             return;
@@ -90,12 +97,17 @@ impl Ground {
     }
 }
 
-fn normal(t: &[Vec3; 3]) -> Vec3 {
+pub fn normal(t: &[Vec3; 3]) -> Vec3 {
     (t[1] - t[0]).cross(t[2] - t[0]).normalize_or_zero()
 }
 
+/// Whether it can be stood on.
+pub fn carries(t: &[Vec3; 3]) -> bool {
+    normal(t).y.abs() >= WALKABLE
+}
+
 /// The height of a triangle's plane over a point inside its outline.
-fn height_in(t: &[Vec3; 3], at: Vec3) -> Option<f32> {
+pub fn height_in(t: &[Vec3; 3], at: Vec3) -> Option<f32> {
     let [a, b, c] = t;
     let area = (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z);
     if area.abs() < 1e-6 {
@@ -107,7 +119,22 @@ fn height_in(t: &[Vec3; 3], at: Vec3) -> Option<f32> {
     (u >= -1e-4 && v >= -1e-4 && w >= -1e-4).then_some(u * a.y + v * b.y + w * c.y)
 }
 
-fn closest(t: &[Vec3; 3], p: Vec3) -> Vec3 {
+/// The same, and up to `ledge` metres beside the outline the height of its edge there.
+pub fn height_by(t: &[Vec3; 3], at: Vec3, ledge: f32) -> Option<f32> {
+    let flat = |v: Vec3| Vec2::new(v.x, v.z);
+    let on_edge = |i: usize| {
+        let (a, d) = (t[i], t[(i + 1) % 3] - t[i]);
+        let on = a + d * (flat(at - a).dot(flat(d)) / flat(d).length_squared().max(1e-9)).clamp(0.0, 1.0);
+        (flat(at - on).length(), on.y)
+    };
+    height_in(t, at).or_else(|| {
+        let edges = (ledge > 0.0).then(|| [0, 1, 2].map(on_edge));
+        let (away, y) = edges?.into_iter().min_by(|a, b| a.0.total_cmp(&b.0))?;
+        (away <= ledge).then_some(y)
+    })
+}
+
+pub fn closest(t: &[Vec3; 3], p: Vec3) -> Vec3 {
     let n = normal(t);
     let inside = (0..3).all(|i| (t[(i + 1) % 3] - t[i]).cross(p - t[i]).dot(n) >= 0.0);
     if inside && n != Vec3::ZERO {
@@ -127,9 +154,9 @@ fn closest(t: &[Vec3; 3], p: Vec3) -> Vec3 {
 /// The highest ground to stand on under `feet`, up to one step above it.
 pub fn floor<'a>(grounds: impl Iterator<Item = &'a Ground>, feet: Vec3, up: f32) -> Option<f32> {
     grounds
-        .flat_map(|g| g.near(feet))
-        .filter(|t| normal(t).y.abs() >= WALKABLE)
-        .filter_map(|t| height_in(t, feet))
+        .flat_map(|g| g.near(feet).map(|t| (t, g.ledge)))
+        .filter(|(t, _)| carries(t))
+        .filter_map(|(t, ledge)| height_by(t, feet, ledge))
         .filter(|&y| y <= feet.y + up)
         .max_by(f32::total_cmp)
 }
@@ -164,7 +191,7 @@ pub fn push_out<'a>(grounds: impl Iterator<Item = &'a Ground> + Clone, mut feet:
             }
             looked.push((cell(at.x), cell(at.z)));
             for t in grounds.clone().flat_map(|g| g.near(at)) {
-                if normal(t).y.abs() >= WALKABLE {
+                if carries(t) {
                     continue;
                 }
                 let center = feet + Vec3::Y * height;
@@ -208,6 +235,22 @@ pub fn passed<'a>(grounds: impl Iterator<Item = &'a Ground> + Clone, from: Vec3,
     None
 }
 
+/// How far along a ray a triangle is.
+pub fn hit(t: &[Vec3; 3], from: Vec3, ray: Vec3) -> Option<f32> {
+    let (e1, e2) = (t[1] - t[0], t[2] - t[0]);
+    let p = ray.cross(e2);
+    let det = e1.dot(p);
+    if det.abs() < 1e-8 {
+        return None;
+    }
+    let s = from - t[0];
+    let u = s.dot(p) / det;
+    let q = s.cross(e1);
+    let v = ray.dot(q) / det;
+    let hit = e2.dot(q) / det;
+    (u >= 0.0 && v >= 0.0 && u + v <= 1.0 && hit > 0.0).then_some(hit)
+}
+
 /// How far along `ray` (from `from`, up to `reach`) nothing is in the way.
 pub fn clear<'a>(grounds: impl Iterator<Item = &'a Ground> + Clone, from: Vec3, ray: Vec3, reach: f32) -> f32 {
     let mut nearest = reach;
@@ -220,18 +263,7 @@ pub fn clear<'a>(grounds: impl Iterator<Item = &'a Ground> + Clone, from: Vec3, 
         }
         looked.push((cell(at.x), cell(at.z)));
         for t in grounds.clone().flat_map(|g| g.near(at)) {
-            let (e1, e2) = (t[1] - t[0], t[2] - t[0]);
-            let p = ray.cross(e2);
-            let det = e1.dot(p);
-            if det.abs() < 1e-8 {
-                continue;
-            }
-            let s = from - t[0];
-            let u = s.dot(p) / det;
-            let q = s.cross(e1);
-            let v = ray.dot(q) / det;
-            let hit = e2.dot(q) / det;
-            if u >= 0.0 && v >= 0.0 && u + v <= 1.0 && hit > 0.0 && hit < nearest {
+            if let Some(hit) = hit(t, from, ray).filter(|hit| *hit < nearest) {
                 nearest = hit;
             }
         }

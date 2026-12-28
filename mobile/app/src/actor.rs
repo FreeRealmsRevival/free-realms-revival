@@ -383,7 +383,7 @@ pub struct Player {
 }
 
 /// The on-foot speed the server restores on dismount, `restoration/piece_092.rs`.
-const SPEED: f32 = 8.0;
+pub const SPEED: f32 = 8.0;
 /// (R) Below this speed the walk clip plays, above it the run clip.
 pub const WALK_SPEED: f32 = 3.5;
 /// (R) Neither the jump nor gravity has been measured in the original.

@@ -25,6 +25,7 @@ use crate::{
     session::{Session, State, client_folder, plain, solo_files},
     sight::Sight,
     sky::{self, Sky, Skies},
+    solid::Solids,
     sound::{At, Out, Sound},
     way_out::WayOut,
     ui::{Edge, GAP, Line, Memory, ROW, Ui},
@@ -349,6 +350,8 @@ pub struct App {
     clock: Option<Running>,
     player: Player,
     settled: bool,
+    /// The furniture of the house the player is in.
+    solids: Solids,
     /// The parts of the game, and what they share.
     features: Vec<Box<dyn Feature>>,
     way_out: WayOut,
@@ -441,6 +444,7 @@ impl App {
             play: None,
             clock: None,
             settled: false,
+            solids: Solids::default(),
             input: Input::default(),
             screen: Screen { size: Vec2::ONE, insets: [0.0; 4], scale: 1.0 },
             zoom: 1.0,
@@ -1198,8 +1202,19 @@ impl App {
             Some(Land::Nothing) => false,
             Some(Land::Here(_)) => true,
         };
+        match &self.cast {
+            Ok(cast) if self.desk.housed => {
+                let held = self.desk.in_hand;
+                let pieces = cast.pieces().filter(|piece| Some(piece.guid) != held);
+                self.solids.look(self.player.feet, pieces, |model| cast.collision(model));
+            }
+            _ => self.solids.clear(),
+        }
         if land && !self.settled {
-            let grounds: Vec<_> = world.regions().map(|r| &r.ground).collect();
+            /// (R) As deep as a fall from the highest floor of a house.
+            const DEEP: f32 = 60.0;
+            let furniture = self.solids.around(self.player.feet, false, 0.0, DEEP);
+            let grounds: Vec<_> = world.regions().map(|r| &r.ground).chain([&furniture]).collect();
             self.settled = self.player.settle(&grounds);
         }
         let drives = self.input.mode() == Mode::Drive;
@@ -1259,7 +1274,11 @@ impl App {
             let walk = self.input.walk();
             let (sin, cos) = self.desk.follow.yaw.sin_cos();
             let (forward, right) = (Vec2::new(cos, sin), Vec2::new(-sin, cos));
-            self.player.step(Wish { walk: forward * walk.y + right * walk.x, jump, act }, &grounds, dt);
+            let wish = Wish { walk: forward * walk.y + right * walk.x, jump, act };
+            let furniture = self.solids.beside(&self.player, &wish, dt);
+            let around: Vec<_> = grounds.iter().copied().chain([&furniture]).collect();
+            self.player.step(wish, &around, dt);
+            self.solids.stepped(self.player.feet);
         }
         cast.look(dt, eye, grounds.iter().copied());
         let riding = cast.own_ride().is_some();
@@ -1475,7 +1494,7 @@ impl App {
         let forward = Vec3::new(cos * flat, -up, sin * flat);
         let head = self.player.feet + HEAD;
         let grounds = self.world.iter().flat_map(World::regions).map(|r| &r.ground);
-        let free = ground::clear(grounds, head, -forward, distance + 0.3);
+        let free = self.solids.clear_way(head, -forward, ground::clear(grounds, head, -forward, distance + 0.3));
         Camera { eye: head - forward * (free - 0.3).max(0.2), forward, fov_y: 1.0 }
     }
 

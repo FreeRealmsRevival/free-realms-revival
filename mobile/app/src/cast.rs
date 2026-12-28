@@ -9,10 +9,11 @@ use crate::{
     library::{Library, Look, guarded, nameless},
     limits,
     scene::{Frustum, Skinned, Sphere},
+    solid::Piece,
     sound::{At, Sound},
     stage::On,
 };
-use fr_assets::{adr, xml};
+use fr_assets::{adr, cdt::{self, Collision}, xml};
 use freerealms_net::{Actor, ActorKind};
 use glam::{Mat4, Vec2, Vec3};
 use std::{
@@ -610,6 +611,20 @@ impl Cast {
 
     pub fn people(&self) -> impl Iterator<Item = &Person> {
         self.people.values()
+    }
+
+    /// Everything that stands here, as furniture.
+    pub fn pieces(&self) -> impl Iterator<Item = Piece> {
+        let placed = self.people.iter().filter(|(_, p)| p.actor.kind == ActorKind::Npc && p.ride.is_none());
+        placed.map(|(guid, p)| Piece { guid: *guid, model: p.actor.model, feet: p.feet, yaw: p.yaw, scale: p.actor.scale })
+    }
+
+    /// The collision mesh of a model, if it has one.
+    pub fn collision(&self, model: i32) -> Option<Collision> {
+        let actor = self.library.actor(Some(self.file(model)).filter(|file| !file.is_empty())?).ok()?;
+        let file = actor.collision?;
+        let mesh = self.library.read(&file).and_then(|bytes| cdt::parse_collision(&bytes));
+        mesh.inspect_err(|error| self.library.failed(&file, error)).ok()
     }
 
     pub fn len(&self) -> usize {

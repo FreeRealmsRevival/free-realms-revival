@@ -261,6 +261,8 @@ pub struct Desk {
     pub armed: bool,
     /// The player is in a house or on a farm, their own or somebody else's.
     pub housed: bool,
+    /// The piece of furniture that the player moves now, by its actor.
+    pub in_hand: Option<u64>,
     /// The button of a fight for what is no enemy was pressed: it does what the action button does outside of one.
     pub uses: bool,
     /// How strongly a controller is to shake, 0 to 1.
@@ -300,6 +302,7 @@ impl Desk {
             given_up: None,
             armed: false,
             housed: false,
+            in_hand: None,
             uses: false,
             shake: 0.0,
             testing: false,

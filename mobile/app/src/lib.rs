@@ -41,6 +41,7 @@ mod server_rules;
 mod session;
 mod sight;
 mod sky;
+mod solid;
 pub mod sound;
 #[allow(dead_code)]
 mod stage;
