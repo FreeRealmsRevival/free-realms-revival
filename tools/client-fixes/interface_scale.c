@@ -550,6 +550,17 @@ __attribute__((naked)) static void results_shown(void) {     // 009bf3e8: ecx = 
             " movl %%eax, %%edi\n ret $4" :: "i"(state_left));
 }
 
+/* a piece of the ground that goes while it is still being unpacked */
+
+// Another thread unpacks the pieces of the ground (Chunk), and the main thread hears of each finished job (00fc6820) by a call to the
+// job's receiver at +10, which is the piece. A piece that is deleted (00d4dc20) takes back only the jobs that nobody has begun. One that
+// is being unpacked or is done kept its receiver, and the game ended in the call to a piece that was gone. So a deleted piece leaves its
+// jobs a receiver that does nothing. It is not 0: then the thread that unpacks would throw the job away itself (00fc62a0) and the game's
+// file with it; like this the main thread still frees both, right after the call.
+static void __thiscall unpacked_for_nobody(void *receiver, void *job) { (void)receiver, (void)job; }
+static const struct { const void *calls[2]; } nobody_calls = { { unpacked_for_nobody, unpacked_for_nobody } };
+static const void *const nobody = &nobody_calls;
+
 /* before anything else: real pixels on a large screen, instead of a picture that Windows enlarges */
 
 #ifndef REPAIRS_ONLY
@@ -582,6 +593,17 @@ __attribute__((used, section(".hooks"))) static const struct { int kind, at, was
     { COMPARE, 0x0080503b, 3, (const void *)0x00805064 },    // the dome of the sky (Sky)
     { COMPARE, 0x00d425ca, 3, (const void *)0x00d425e2 },    // 64 sines and cosines for the ground (ChunkCache)
     { COMPARE, 0x0115caa7, 2, (const void *)0x0115cab7 },    // the points where two boxes touch (physics)
+    // Both jobs of a deleted piece of the ground (00d4dc20). The program read the job anew for each of its three settings; now it reads it
+    // once, and in the room that leaves the job also gets its new receiver:
+    // mov [eax+74], ebx; mov [eax+60], ebx; mov [eax+6c], ebx; mov edx, eax; mov dword ptr [eax+10], nobody
+    { BYTES, 0x00d4dc6c, 0x40468b74, (const void *)0x60588974 },
+    { BYTES, 0x00d4dc70, 0x8b605889, (const void *)0x8b6c5889 },
+    { BYTES, 0x00d4dc74, 0x5989404e, (const void *)0x1040c7d0 },
+    { BYTES, 0x00d4dc78, 0x40568b6c, &nobody },
+    { BYTES, 0x00d4dca7, 0x44468b74, (const void *)0x60588974 },
+    { BYTES, 0x00d4dcab, 0x8b605889, (const void *)0x8b6c5889 },
+    { BYTES, 0x00d4dcaf, 0x5989444e, (const void *)0x1040c7d0 },
+    { BYTES, 0x00d4dcb3, 0x44568b6c, &nobody },
 #ifndef REPAIRS_ONLY
     { CALL, 0x00917226, 0x009797a0, resized },
     { CALL, 0x00915fd8, 0x00910880, read_size },
