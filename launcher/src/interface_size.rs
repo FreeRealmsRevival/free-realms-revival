@@ -17,8 +17,8 @@ pub const CHOICE_FILE: &str = "InterfaceSize.ini";
 /// The game's own program.
 const ORIGINAL: &str = "26cc1c522a45e71fb57882da515f65bac45c8c8b8c7e740c0cea81c52a733351";
 /// What the two patches make of it. `tools/client-fixes/interface_scale.py` prints both.
-const SCALED: &str = "a0733ed4dd00a22cf4082b5a989abcc54c829280f84b2adf83d326a4442c05bb";
-const REPAIRED: &str = "4d4d90fc69173212e3ec893fb1eb4bde744f605f0b2f2b27be884403b61e3518";
+const SCALED: &str = "43183900a206f00615a19d2bfba3558b87ffa515b7084fe5134f345cb2d4fd96";
+const REPAIRED: &str = "6410b55a5e809646ba3ccc4a8a7e5b344aaede58b69a689e4dddb18cd8d88e52";
 /// The program with everything: the repairs, and the interface at the player's size.
 const PROGRAM: Fix = Fix {
     path: "FreeRealms.exe",
@@ -49,6 +49,8 @@ const OURS: &[&str] = &[
     "a8b83c5034b1fdd8ff9027055cf88a1892a7a1f8e015a7dc6c348d358b2c6672",
     "a0ab6cb171fb06f9c25da1f054bae48777791a428c2192e1608bc69a84ec839b",
     "5454e75de95a6d935ba993b38323edad1dea6b2296ca6c99e15da3d88017babd",
+    "a0733ed4dd00a22cf4082b5a989abcc54c829280f84b2adf83d326a4442c05bb",
+    "4d4d90fc69173212e3ec893fb1eb4bde744f605f0b2f2b27be884403b61e3518",
 ];
 
 /// Percent of the original size; 0 follows the screen.
@@ -193,6 +195,26 @@ mod tests {
             let place = |function: u32| hook.windows(4).position(|bytes| bytes == function.to_le_bytes()).unwrap();
             let (tried, drawn, released) = (place(0x00fc_45c0), place(0x00b5_0330), place(0x00fc_4610));
             assert!(tried < drawn && drawn < released);
+        }
+    }
+
+    /// A piece of the ground that is deleted (00d4dc20) while its two jobs are on the way leaves them a receiver whose calls
+    /// only return. With the deleted piece as the receiver the game ends; with none the wrong thread frees the job.
+    #[test]
+    fn a_deleted_piece_of_the_ground_leaves_its_jobs_a_receiver_that_does_nothing() {
+        for patch in PATCHES {
+            let edits = edits(patch);
+            let code = edits[&25_067_520];
+            let at = |address: u32| &code[(address - 0x01ce_6000) as usize..];
+            for start in [0x0094_dc6c_u32, 0x0094_dca7] {
+                let new: Vec<u8> = (0..4).flat_map(|i| edits[&(start + 4 * i)]).copied().collect();
+                // The rest of mov [eax+74], ebx; then [eax+60] and [eax+6c]; mov edx, eax; mov dword ptr [eax+10], receiver
+                assert_eq!(new[..12], [0x74, 0x89, 0x58, 0x60, 0x89, 0x58, 0x6c, 0x8b, 0xd0, 0xc7, 0x40, 0x10]);
+                let calls = at(number(at(number(&new, 12)), 0));
+                for call in [0, 4] {
+                    assert!(at(number(calls, call)).starts_with(&[0xc2, 4, 0])); // ret 4
+                }
+            }
         }
     }
 
