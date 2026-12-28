@@ -1491,7 +1491,7 @@ dependencies = [
 
 [[package]]
 name = "fr-app"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "ab_glyph",
  "android_logger",
@@ -1526,14 +1526,14 @@ dependencies = [
 
 [[package]]
 name = "fr-assets"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "miniz_oxide 0.8.9",
 ]
 
 [[package]]
 name = "fr-driving"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "fr-assets",
  "freerealms-net",
@@ -1543,7 +1543,7 @@ dependencies = [
 
 [[package]]
 name = "fr-fetch"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "block2 0.6.2",
  "bytemuck",
@@ -1561,7 +1561,7 @@ dependencies = [
 
 [[package]]
 name = "fr-flash"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "async-channel",
  "fr-assets",
@@ -1577,7 +1577,7 @@ dependencies = [
 
 [[package]]
 name = "fr-sound"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "cpal",
  "fr-assets",

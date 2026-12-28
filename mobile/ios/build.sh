@@ -6,7 +6,7 @@
 #   CARGO_TARGET_DIR   where to build (default: mobile/target); an archive in "archive" there, from nothing
 #   FR_TEAM_ID         Apple team that signs a device build or an archive; without it that is unsigned
 #   FR_BUNDLE_ID       bundle identifier, for a team that cannot use the default one
-#   FR_BUILD_NUMBER    the build's number, higher for each upload (default: 1)
+#   FR_BUILD_NUMBER    the build's number, higher for each upload (default: the project's)
 set -eu
 case "${1:-}" in
     simulator) triple=aarch64-apple-ios-sim sdk=iphonesimulator features=scripts ;;
