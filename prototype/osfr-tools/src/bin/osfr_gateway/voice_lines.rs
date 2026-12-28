@@ -20,8 +20,10 @@ const WALK_AWAY_M: f32 = 12.0;
 const SPARE: Duration = Duration::from_secs(2);
 /// (R) After its length, until a line that may not be cut off makes room for a bubble.
 const PAUSE: Duration = Duration::from_millis(300);
-/// (R) How long a bubble waits for that. Its text is there at once, so not longer.
+/// (R) How much of the sound may be left when a bubble waits for its end. Its text is there at once, so not more.
 const PATIENCE: Duration = Duration::from_secs(2);
+/// (R) A bubble that has not had its turn this long after the line made room is not heard any more.
+const LATE: Duration = Duration::from_millis(500);
 /// (R) How soon the client answers our 26/4 with its own (`00aa0870`, `009f6890`). That one is no
 /// player who closes the window, which may show the next page by now.
 const ECHO: Duration = Duration::from_secs(2);
@@ -191,8 +193,8 @@ impl VoiceLine {
                     return [over, None];
                 }
                 if let Some(free) = busy {
-                    if said == Said::Bubble && voice(text).is_some() && free <= now + PATIENCE {
-                        self.waiting = Some(Waiting { actor, text, until: now + PATIENCE });
+                    if said == Said::Bubble && voice(text).is_some() && free <= now + PATIENCE + PAUSE {
+                        self.waiting = Some(Waiting { actor, text, until: free + LATE });
                     }
                     return [over, None];
                 }
@@ -211,7 +213,7 @@ impl VoiceLine {
     fn turn(&mut self, voice: impl Fn(u32) -> Option<u32>, here: Place, now: Instant) -> [Option<Vec<u8>>; 2] {
         let Some(waiting) = &self.waiting else { return [None, None] };
         let &Waiting { actor, text, until } = waiting;
-        if now > until || !here.battle || self.gone(actor).is_some_and(|gone| now >= gone) {
+        if now > until || !here.battle || self.going.get(&actor).is_some_and(|gone| now >= *gone) {
             self.waiting = None;
         } else if self.playing.as_ref().is_none_or(|line| now >= line.free) {
             return self.next(actor, text, Said::Bubble, voice, here, now);
@@ -479,6 +481,10 @@ mod tests {
         let mut line = warned();
         say(&mut line, 7_000_002, 0, 10_000);
         assert_eq!(turn(&mut line, battle, 20_300), [None, None], "it came too early to wait");
+        say(&mut line, 7_000_002, 0, 17_999);
+        assert!(line.waiting.is_none());
+        say(&mut line, 7_000_002, 0, 18_000);
+        assert!(line.waiting.is_some(), "two seconds of the sound are left");
         for text in [7_000_002, 7_000_003] {
             assert_eq!(say(&mut line, text, 0, 18_500), [None, None]);
         }
@@ -497,7 +503,7 @@ mod tests {
             let mut line = warned();
             say(&mut line, 7_000_002, 0, 19_000);
             if leaves {
-                send(&mut line, &gone, battle, at(18_400));
+                send(&mut line, &gone, battle, at(19_100));
             }
             assert_eq!(turn(&mut line, here, ms), [None, None]);
             assert!(line.waiting.is_none());
