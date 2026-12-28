@@ -258,6 +258,12 @@ impl Drop for Game {
     }
 }
 
+/// The folders of the versions; `pieces` beside them is none.
+fn versions(root: &Path) -> Vec<PathBuf> {
+    let folders = fs::read_dir(root).unwrap().flatten().map(|entry| entry.path());
+    folders.filter(|path| path.is_dir() && !path.ends_with("pieces")).collect()
+}
+
 fn read(folder: &Path, path: &str) -> Vec<u8> {
     fs::read(folder.join(path)).unwrap()
 }
@@ -362,7 +368,7 @@ fn an_update_moves_what_stays_and_can_be_given_up() {
     drop(fetcher);
     let all = ["client/Assets_000.pack", "client/Resources/SKY/a.xml", "server/content/a.json", "server/terrain/zone_0.obs"];
     let before = all.map(|path| read(&old, path));
-    let versions = || fs::read_dir(&game.root).unwrap().flatten().filter(|entry| entry.path().is_dir()).count();
+    let versions = || self::versions(&game.root).len();
 
     // The sky alone needs room, and so small an update asks for little beside it. Without that nothing is touched, and
     // the amount is named.
@@ -386,7 +392,7 @@ fn an_update_moves_what_stays_and_can_be_given_up() {
     drop(fetcher);
 
     // The app is ended while files move: some are here, some there, and nothing else is noted yet.
-    let new = fs::read_dir(&game.root).unwrap().flatten().map(|entry| entry.path()).find(|path| path.is_dir() && *path != old).unwrap();
+    let new = self::versions(&game.root).into_iter().find(|path| *path != old).unwrap();
     let id = old.file_name().unwrap().to_str().unwrap();
     fs::write(new.join("taken"), format!("{id} {}\n{id} {}\n{id} {}\n", all[0], all[2], all[3])).unwrap();
     fs::rename(old.join(all[3]), new.join(all[3])).unwrap();
@@ -516,8 +522,7 @@ fn a_hostile_host_gets_nothing_in() {
     assert!(!asked.is_empty() && asked.iter().all(|line| !line.starts_with("/elsewhere")), "{asked:?}");
     drop(fetcher);
     // A wrong part of a file that was begun.
-    let mut folders = fs::read_dir(&game.root).unwrap().flatten().map(|entry| entry.path());
-    let version = folders.find(|path| path.is_dir()).unwrap();
+    let version = versions(&game.root).remove(0);
     fs::write(version.join("server/terrain/zone_0.obs.part"), vec![5; 1000]).unwrap();
     game.host.set(Mood::WrongRange);
     let (fetcher, status) = game.run(&sources);
@@ -600,6 +605,46 @@ fn a_slow_line_that_breaks_often_brings_a_chunk() {
     assert!(large >= 10 && small <= most, "{small} of {most}: {asked:?}");
     game.host.set(Mood::Honest);
     until(&fetcher, 20, |status| status.phase == Phase::Ready);
+}
+
+/// The app is ended again and again, each time before a chunk is whole. What came of it is not asked for again, and
+/// damaged bytes from before are thrown away.
+#[test]
+fn a_chunk_that_is_interrupted_again_and_again_gets_further() {
+    let (game, mut fetcher) = Game::listed("pieces");
+    let pieces = game.root.join("pieces");
+    let largest = |folder: &Path| {
+        let files = fs::read_dir(folder).into_iter().flatten().flatten();
+        files.filter_map(|file| Some((file.metadata().ok()?.len(), file.path()))).max()
+    };
+    let mut before = 0;
+    for _ in 0..3 {
+        game.host.set(Mood::Trickles);
+        fetcher.start(false, false);
+        let since = Instant::now();
+        while largest(&pieces).is_none_or(|(size, _)| size <= before) {
+            assert!(since.elapsed() < Duration::from_secs(20));
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        // As at the end of the app: a new program knows only what is on disk.
+        fetcher.pause();
+        fetcher.wait();
+        let (size, path) = largest(&pieces).unwrap();
+        assert!(fetcher.status().done >= size, "a pause takes back what is shown: {:?}", fetcher.status());
+        let from = format!("/chunks/{} {before}", path.file_name().unwrap().to_str().unwrap());
+        assert!(game.host.asked().contains(&from), "not from {before}");
+        before = size;
+        let sources = game.version("v1.0.0", b"<blue/>", "");
+        fetcher = Fetcher::with(&game.root, sources).unwrap();
+    }
+    let (size, path) = largest(&pieces).unwrap();
+    fs::write(path, vec![7; size as usize]).unwrap();
+    game.host.set(Mood::Honest);
+    fetcher.start(false, false);
+    until(&fetcher, 20, |status| status.phase == Phase::Ready);
+    assert_eq!(largest(&pieces), None);
+    fetcher.tidy();
+    assert!(!pieces.exists());
 }
 
 /// The system counts as free what it would clear for us, so a write may find the disk full for a moment.

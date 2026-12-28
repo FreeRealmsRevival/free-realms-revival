@@ -247,7 +247,7 @@ pub fn get<E: From<Fault>>(ask: &Ask, mut take: impl FnMut(u64, &[u8]) -> Result
 }
 
 /// Fetch one chunk of the client into memory, checked and unpacked. `begun` is what an earlier try brought of it, and
-/// after a broken connection what this one did. `seen` hears how much of it is here.
+/// after a broken connection what this one did. `seen` gets what comes, after the place where it starts.
 pub fn chunk(
     sources: &Sources,
     chunk: &Chunk,
@@ -255,7 +255,7 @@ pub fn chunk(
     mobile_data: bool,
     hurried: &AtomicU32,
     stop: [&AtomicBool; 2],
-    mut seen: impl FnMut(u64),
+    mut seen: impl FnMut(u64, &[u8]),
 ) -> Result<Vec<u8>, Fault> {
     let url = format!("{}/{}", sources.client, chunk.key);
     let from = begun.len() as u64;
@@ -268,7 +268,7 @@ pub fn chunk(
         get(&ask, |place, new| {
             begun.truncate(place as usize);
             begun.extend_from_slice(new);
-            seen(begun.len() as u64);
+            seen(place, new);
             Ok(())
         })
     };
@@ -439,8 +439,10 @@ mod apple {
 
     impl Answer {
         pub fn open(url: &str, ask: &Ask) -> Result<Self, Fault> {
-            if !local(url) {
-                network(ask.mobile_data)?;
+            // The system may go on saying that there is no network when there is one again. Only trying tells; the
+            // stream itself stays off mobile data, and a failure then has the right name.
+            if !local(url) && network(ask.mobile_data) == Err(Fault::NotAllowed) {
+                return Err(Fault::NotAllowed);
             }
             let (address, none) = (url, Fault::Host(Miss::new(Why::System, url)));
             let url = CFURL::from_string(None, &CFString::from_str(url), None).ok_or(none)?;

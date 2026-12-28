@@ -6,6 +6,7 @@
 //! <folder>/<id>/taken            what of them was moved here from an earlier version, a line "<its id> <path>" each
 //! <folder>/<id>/complete         written last, after everything was read back and checked
 //! <folder>/<tag>.json, .sig      the release's signed list
+//! <folder>/pieces/<key>          the start of a chunk that is on its way
 //! ```
 //!
 //! A folder without `complete` is never played, so a half-made update cannot be. An update is a new
@@ -17,12 +18,13 @@
 //! A folder that the player brought is played where it is. What it lacks can be fetched into it ([`Fetcher::bring`]),
 //! unless its content is of another release ([`Fetcher::foreign`]).
 //!
-//! Nothing compressed is ever on disk: a chunk is checked and unpacked in memory. A file of the
+//! A chunk is checked and unpacked in memory. What came of it is also in `pieces`, or a player who is interrupted
+//! more often than a chunk takes would never get further. A file of the
 //! release grows as `<name>.part`. The player's save is elsewhere, and nothing here knows where.
 use crate::{
     hex,
     net::{self, Ask, CONNECTIONS, Fault, Miss, Sources, Why},
-    plan::{File as Listed, Part, Plan},
+    plan::{Chunk, File as Listed, Part, Plan},
     release::{self, Entry},
     sha256,
 };
@@ -58,6 +60,8 @@ const HICCUPS: u32 = 2;
 const FULL_TRIES: u32 = 5;
 /// (R) So many tries for the release's list may each bring more of it than all before, and so count as progress.
 const LIST_TRIES: u32 = 30;
+/// The folder for the chunks that are on their way.
+const PIECES: &str = "pieces";
 /// Beside a name while a copy is being made, so half a copy never has the name itself.
 const COPY: &str = "copy";
 /// (R) How many missing files are named; the others are only counted.
@@ -414,10 +418,11 @@ impl Fetcher {
         self.worker = Some(std::thread::spawn(move || {
             let begun = *lock(&shared.status);
             let end = own.as_ref().map_or_else(|| shared.run(repair), |own| shared.fill(own));
-            // A phase that reads counts what it reads, which is not what is still to come.
+            // A phase that reads counts what it reads, which is not what is still to come. And what came of files that
+            // are not whole is not lost with the connections.
             let reads = matches!(lock(&shared.status).phase, Phase::Comparing | Phase::Checking);
             let counted = match (&end, reads, &own) {
-                (Err(_), true, None) => Some(shared.survey().0),
+                (Err(_), _, None) => Some(shared.survey().0),
                 (Err(_), true, Some(_)) => Some([begun.done, begun.total]),
                 _ => None,
             };
@@ -505,6 +510,7 @@ impl Fetcher {
         for left in ["journal", "taken"] {
             let _ = fs::remove_file(current.join(left));
         }
+        let _ = fs::remove_dir_all(self.shared.root.join(PIECES));
     }
 }
 
@@ -651,8 +657,9 @@ impl Shared {
         let count = plan.chunks.len() + version.map_or(0, |v| v.files.len());
         let disk = |items: &[usize]| items.iter().map(|&item| self.size(version, item)).sum::<u64>();
         if let Some((version, journal)) = version.and_then(|v| Some((v, Journal::read(self, v)?))) {
-            let (done, total) = journal.progress(self, version);
-            return ([done, total], disk(&journal.missing()));
+            let ((done, total), missing) = (journal.progress(self, version), journal.missing());
+            let begun = missing.iter().map(|&item| self.begun(version, item)).sum::<u64>();
+            return ([done + begun, total], disk(&missing));
         }
         let kept = self.versions().into_iter().filter(|f| whole(f).is_some() || self.gave(f) || version.is_some_and(|v| v.folder == *f));
         let here: HashSet<String> = kept.flat_map(|folder| listed(&folder)).collect();
@@ -768,6 +775,16 @@ impl Shared {
             Some(chunk) => chunk.wire,
             None => version.map_or(0, |v| v.files[item - chunks.len()].size),
         }
+    }
+
+    /// How much of a missing item came already, see [`Piece`] and [`Version::part`].
+    fn begun(&self, version: &Version, item: usize) -> u64 {
+        let chunks = &self.sources.plan.chunks;
+        let path = match chunks.get(item) {
+            Some(chunk) => self.root.join(PIECES).join(&chunk.key),
+            None => version.part(&version.files[item - chunks.len()]),
+        };
+        fs::metadata(path).map_or(0, |file| file.len().min(self.wire(Some(version), item)))
     }
 
     /// What an item takes on disk.
@@ -1311,7 +1328,17 @@ impl Shared {
         };
         let mobile_data = self.mobile_data.load(Relaxed);
         let stop = [&self.stop, &self.halt];
-        let body = net::chunk(&self.sources, chunk, begun, mobile_data, &self.hurried, stop, |bytes| self.arrives(lane, bytes))?;
+        let mut piece = Piece::open(&self.root.join(PIECES), chunk, begun);
+        self.moving[lane].store(begun.len() as u64, Relaxed);
+        let body = net::chunk(&self.sources, chunk, begun, mobile_data, &self.hurried, stop, |place, new| {
+            piece.add(place, new);
+            self.arrives(lane, place + new.len() as u64);
+        });
+        // Nothing goes on from damaged bytes.
+        if matches!(body, Err(Fault::Damaged)) {
+            piece.remove();
+        }
+        let body = body?;
         for part in &chunk.parts {
             let bytes = &body[part.from..part.from + part.length];
             if sha256(bytes) != part.sha256 {
@@ -1324,6 +1351,7 @@ impl Shared {
                 file.sync_data()
             })?;
         }
+        piece.remove();
         Ok(())
     }
 
@@ -1338,6 +1366,7 @@ impl Shared {
             file.set_len(0)?;
             have = 0;
         }
+        self.moving[lane].store(have, Relaxed);
         if have < entry.size {
             let (base, tag) = match &entry.upstream {
                 Some(tag) => (&self.sources.upstream, tag),
@@ -1362,6 +1391,50 @@ impl Shared {
         }
         fs::rename(&part, &target)?;
         Ok(())
+    }
+}
+
+/// What came of a chunk, on disk for when the app is ended or the player pauses. It only saves time: if it cannot be
+/// written the download goes on without it, and the whole chunk is checked before anything of it counts.
+struct Piece {
+    path: PathBuf,
+    file: Option<File>,
+    size: u64,
+}
+
+impl Piece {
+    /// `begun` gets what an earlier run brought, unless this one has something already.
+    fn open(folder: &Path, chunk: &Chunk, begun: &mut Vec<u8>) -> Self {
+        let path = folder.join(&chunk.key);
+        if begun.is_empty() {
+            *begun = fs::read(&path).unwrap_or_default();
+            if begun.len() as u64 > chunk.wire {
+                begun.clear();
+            }
+        }
+        let file = fs::create_dir_all(folder).and_then(|()| OpenOptions::new().write(true).create(true).truncate(false).open(&path));
+        let mut piece = Self { path, file: None, size: begun.len() as u64 };
+        // One that cannot be made as long as `begun` is of no use.
+        piece.file = file.and_then(|mut file| at(&mut file, 0)?.write_all(begun).and_then(|()| file.set_len(piece.size)).map(|()| file)).ok();
+        piece
+    }
+
+    fn add(&mut self, place: u64, new: &[u8]) {
+        let (Some(file), size) = (&mut self.file, self.size) else { return };
+        // The host may have started over.
+        let cut = if place == size { Ok(()) } else { file.set_len(place) };
+        match cut.and_then(|()| at(file, place)?.write_all(new)) {
+            Ok(()) => self.size = place + new.len() as u64,
+            Err(error) => {
+                log::warn!("download: a piece is not kept: {error}");
+                self.remove();
+            }
+        }
+    }
+
+    fn remove(&mut self) {
+        self.file = None;
+        let _ = fs::remove_file(&self.path);
     }
 }
 

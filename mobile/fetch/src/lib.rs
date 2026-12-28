@@ -52,7 +52,7 @@ pub fn program(downloads: &Path, stop: &AtomicBool) -> Option<Vec<u8>> {
         if stop.load(Relaxed) || late.load(Relaxed) {
             break;
         }
-        match net::chunk(&sources, chunk, &mut begun, true, &AtomicU32::new(0), [stop, &late], |_| {}) {
+        match net::chunk(&sources, chunk, &mut begun, true, &AtomicU32::new(0), [stop, &late], |_, _| {}) {
             Ok(bytes) => return Some(bytes),
             Err(fault) => log::warn!("the login key: {fault:?}"),
         }
