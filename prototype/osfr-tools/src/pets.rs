@@ -1809,7 +1809,7 @@ impl PetService {
         inventory: &Inventory,
     ) -> Vec<startup_world::NpcAttachment> {
         self.pet(pet_id)
-            .map_or_else(Vec::new, |pet| worn_rows(&pet.equipment, inventory))
+            .map_or_else(Vec::new, |pet| worn_rows(pet, inventory))
     }
 
     /// T530: every instance id a pet wears or holds, for the trade gate. Only ids the bag still
@@ -2876,8 +2876,13 @@ impl PetService {
         // T530: the owner's and the viewers' pet actor swaps the attachment on the same slot. An
         // unsummoned pet has no actor to change; the next summon carries the rows in its AddNpc.
         if let Some(active) = self.active.filter(|active| active.pet_id == pet_id) {
-            let attachment = next.and_then(|id| inventory.attachment(id, wire_slot));
-            wire.attachment_change(active.actor_guid, wire_slot, next, attachment.as_ref());
+            // A piece the player has no files for shows as an empty slot, as in the next AddNpc.
+            let piece = next.filter(|&id| {
+                self.pet(pet_id)
+                    .is_some_and(|pet| has_files(pet, id, wire_slot, inventory))
+            });
+            let attachment = piece.and_then(|id| inventory.attachment(id, wire_slot));
+            wire.attachment_change(active.actor_guid, wire_slot, piece, attachment.as_ref());
         }
         wire
     }
@@ -3842,19 +3847,35 @@ fn fitted_item<'a>(
 /// client's attachment add (`00b5ce60` case 11 -> `sub_95A1C0`) ignores an empty model.
 /// A piece whose files no player has is left out too: the client shows no body at all for a pet
 /// that arrives in one (seen with items 27433 and 29396). The pet still owns and wears it.
-fn worn_rows(equipment: &PetEquipment, inventory: &Inventory) -> Vec<startup_world::NpcAttachment> {
+fn worn_rows(pet: &Pet, inventory: &Inventory) -> Vec<startup_world::NpcAttachment> {
     WEARABLE_SLOTS
         .iter()
         .filter_map(|&(slot, wire)| {
-            let id = equipment.worn(slot)?;
-            let item = inventory.state().items.iter().find(|item| item.id == id)?;
-            if crate::unseen_furniture::bundled().contains(&item.definition_id) {
+            let id = pet.equipment.worn(slot)?;
+            if !has_files(pet, id, wire, inventory) {
                 return None;
             }
             let row = inventory.attachment(id, wire)?;
             (!row.model_name.is_empty()).then_some(row)
         })
         .collect()
+}
+
+/// Dogs whose Models.txt row has an empty DESCRIPTOR column (2151, the Balloon Animal).
+const NO_DESCRIPTOR: [&str; 1] = ["dog_large_balloondog.adr"];
+
+/// Whether players have the files of the worn instance `id` on this pet. The client puts the
+/// pet's DESCRIPTOR ("large", "longhair") into the piece's model name (`0070cbac`, `0072823d`),
+/// so on a pet without one the name is of a file in no pack.
+fn has_files(pet: &Pet, id: i32, wire: i32, inventory: &Inventory) -> bool {
+    let Some(item) = inventory.state().items.iter().find(|item| item.id == id) else {
+        return false;
+    };
+    !crate::unseen_furniture::bundled().contains(&item.definition_id)
+        && !(NO_DESCRIPTOR.contains(&pet.model.as_str())
+            && inventory
+                .attachment(id, wire)
+                .is_some_and(|row| row.model_name.contains("<descriptor>")))
 }
 
 fn clear_equipped_instance(equipment: &mut PetEquipment, item_instance_id: i32) {

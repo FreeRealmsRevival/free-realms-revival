@@ -58,6 +58,9 @@ const DRAWSLESS_DEF: i32 = 9_109;
 /// A real head piece without files in the players' packs (`unseen_furniture.json`).
 const UNSEEN_DEF: i32 = 27_433;
 
+/// A shirt as the shipped rows name it: the client fills in the pet's own descriptor.
+const BREED_DEF: i32 = 9_110;
+
 const HEAD_ITEM: i32 = 41;
 const CHEST_ITEM: i32 = 42;
 const CAT_ITEM: i32 = 43;
@@ -68,12 +71,14 @@ const COLLAR_ITEM: i32 = 47;
 const FEET_ITEM: i32 = 48;
 const DRAWSLESS_ITEM: i32 = 49;
 const UNSEEN_ITEM: i32 = 50;
+const BREED_ITEM: i32 = 51;
 /// An instance no fixture bag holds.
 const UNOWNED_ITEM: i32 = 999;
 
 /// The shipped look of every test garment (the fixture's undyed instances use the definition
 /// default tint).
 const CHEST_MODEL: &str = "pet_dog_small_chest_tshirt.adr";
+const BREED_MODEL: &str = "pet_dog_<descriptor>_chest_tshirt.adr";
 const GARMENT_TEXTURE: &str = "casual-treelogo-P";
 const GARMENT_TINT: i32 = 263;
 
@@ -103,6 +108,7 @@ fn wearables() -> Vec<Wearable> {
         Wearable::new(FEET_DEF, FEET as i32, 31, "pet_dog_small_feet_boots.adr"),
         Wearable::new(DRAWSLESS_DEF, CHEST as i32, 31, ""),
         Wearable::new(UNSEEN_DEF, HEAD as i32, 31, "pet_dog_small_head_cap.adr"),
+        Wearable::new(BREED_DEF, CHEST as i32, 31, BREED_MODEL),
     ]
 }
 
@@ -122,6 +128,7 @@ fn dressed() -> InventoryFixture {
             (FEET_ITEM, FEET_DEF, 1),
             (DRAWSLESS_ITEM, DRAWSLESS_DEF, 1),
             (UNSEEN_ITEM, UNSEEN_DEF, 1),
+            (BREED_ITEM, BREED_DEF, 1),
             (FOOD_ITEM, FOOD, 2),
         ],
         &kit,
@@ -356,6 +363,31 @@ fn a_called_pet_arrives_without_the_piece_no_player_has_files_for() {
     let wire = send(&mut service, &mut fixture, &pet_wire::summon(pet_id), 6_000);
     let npc = startup_world::parse_add_npc(&spawn_of(&wire)).expect("the AddNpc parses");
     assert_eq!((npc.has_attachments, npc.attachments.len()), (0, 0));
+}
+
+/// The Balloon Animal (model 2151) has no descriptor, so a shirt named by it has no file: the slot
+/// stays empty on the body, put on while the pet is out or before the call. Other dogs show it.
+#[test]
+fn a_dog_without_a_descriptor_has_its_body_in_a_piece_named_by_it() {
+    for (model, shown) in [(364, true), (2151, false)] {
+        let (mut service, pet_id) = model_pet(content_with(|_| {}), model);
+        let mut fixture = dressed();
+        send(&mut service, &mut fixture, &pet_wire::summon(pet_id), 0);
+        let (actor, profile) = (PetService::pet_guid(OWNER, pet_id), actor_profile(&service));
+        let row = expected_row(BREED_MODEL, GARMENT_TEXTURE, GARMENT_TINT, CHEST);
+        let wire = wear(&mut service, &mut fixture, false, CHEST, BREED_ITEM, 1_000);
+        assert!(wire.changed && wire.private.contains(&equip_echo(false, CHEST, BREED_ITEM)));
+        let change = if shown {
+            equip_change(actor, BREED_ITEM, Some(&row), CHEST, profile)
+        } else {
+            equip_change(actor, 0, None, CHEST, profile)
+        };
+        assert_eq!(wire.shared, vec![change], "model {model}");
+        service.dismiss(2).unwrap();
+        let wire = send(&mut service, &mut fixture, &pet_wire::summon(pet_id), 3_000);
+        let npc = startup_world::parse_add_npc(&spawn_of(&wire)).expect("the AddNpc parses");
+        assert_eq!(npc.attachments, if shown { vec![row] } else { vec![] }, "model {model}");
+    }
 }
 
 /// The pet window's list offers the pet that is out too. A remove and an add of its guid at once
