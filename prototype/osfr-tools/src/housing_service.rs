@@ -1791,6 +1791,17 @@ impl HousingService {
         Ok(())
     }
 
+    /// The most pieces this house may hold, as `room_for` counts and the decorating tray shows: the house's
+    /// own limit, or what the owner's other houses leave of the total. It stays the same while the player
+    /// places and picks up here. What a visited owner has elsewhere isn't known, nor how full a save is.
+    fn most_pieces(&self, lot: &LotSnapshot) -> u32 {
+        let own = !self.has_foreign_lot(lot.lot_guid);
+        let elsewhere = self.housing.piece_lists()
+            .filter(|(other, _)| own && *other != lot.lot_guid && !self.has_foreign_lot(*other));
+        let left = self.limits.all.saturating_sub(elsewhere.map(|(_, pieces)| pieces.len()).sum());
+        lot.max_fixtures.min(self.limits.house.min(left) as u32)
+    }
+
     /// The item a catalog selector names, while the catalog is on.
     fn catalog_item(&self, selection: u32) -> Option<i32> {
         self.creative_catalog
@@ -3047,7 +3058,7 @@ impl HousingService {
             name_id: lot.name_id as u32,
             name: lot.options.name.clone(),
             unknown7: 0,
-            max_fixtures: lot.max_fixtures,
+            max_fixtures: self.most_pieces(lot),
             max_landmarks: lot.max_landmarks,
             fixtures,
             permissions,

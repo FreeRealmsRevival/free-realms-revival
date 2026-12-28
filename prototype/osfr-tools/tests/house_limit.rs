@@ -10,6 +10,7 @@ use osfr_tools::{
     game_store::{self, MAX_SNAPSHOT_BYTES, SAVE_RESERVE, Snapshot},
     gameplay::{Gameplay, GameplayState},
     housing::{FixtureTransform, Housing, PropertyDefinition, PropertyGrant, SavedFixture},
+    housing_native::InstanceData,
     housing_service::{
         HousingContent, HousingServiceState, SERVICE_SCHEMA_VERSION, creative::selector,
     },
@@ -102,6 +103,8 @@ struct Visit {
     /// Free ground on this lot.
     at: [f32; 4],
     house: u64,
+    /// The limit in the house's record (127/28), which the decorating tray shows.
+    told: u32,
 }
 
 impl Visit {
@@ -113,9 +116,11 @@ impl Visit {
         let house = Housing::new().lot_guid(OWNER, row.property_id).unwrap();
         let enter = [&[127, 0, 19, 0][..], &house.to_le_bytes(), &[0; 5]].concat();
         assert!(game.handle_in_world(&enter, &character(), 1_000).unwrap().scene_zoning.is_some());
-        game.initialize_world(&character(), 2_000).unwrap();
+        let loaded = game.initialize_world(&character(), 2_000).unwrap();
+        let record = loaded.replies.iter().find(|reply| reply.starts_with(&[127, 0, 28, 0])).unwrap();
+        let told = InstanceData::decode(&record[2..]).unwrap().max_fixtures;
         game.handle_in_world(&[127, 0, 6, 0, 1], &character(), 3_000).unwrap();
-        Self { game, at: [x + 2.0, y + 101.0, z + 2.0, 1.0], house }
+        Self { game, at: [x + 2.0, y + 101.0, z + 2.0, 1.0], house, told }
     }
 
     /// Place one block of the catalog; what the player reads when it is refused.
@@ -163,6 +168,20 @@ fn a_house_holds_2000_pieces_and_all_houses_9999() {
     assert_eq!(visit.place(), Ok(()), "number 9,999");
     assert_eq!(visit.place(), Err(LIMIT.into()));
     assert!(visit.move_one() && visit.pick_up());
+}
+
+/// It was 9,999 in every house.
+#[test]
+fn the_tray_shows_the_limit_that_counts_in_this_house() {
+    let content = content("told", "");
+    let told = |houses: &[usize]| Visit::new(&content, with_pieces(&content, houses), 0).told;
+    assert_eq!(told(&[1_500, 5]), 2_000);
+    assert_eq!(told(&[2_500]), 2_000, "an older house keeps its pieces, not its limit");
+
+    let mut visit = Visit::new(&content, with_pieces(&content, &[1_000, 1_998, 2_000, 2_000, 2_000, 1_000]), 0);
+    assert_eq!(visit.told, 1_001, "the other houses leave no more");
+    assert_eq!(visit.place(), Ok(()));
+    assert_eq!(visit.place(), Err(LIMIT.into()), "at the number that was told");
 }
 
 #[test]
