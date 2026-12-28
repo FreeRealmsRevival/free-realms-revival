@@ -510,6 +510,97 @@ fn model_slots(
     slots
 }
 
+/// A person a quest needs can be seen: their body's file is in the client, and so is a clip its
+/// standing slot plays. Tom Hammer's first body had its mesh but none of its clips, neither in
+/// the packs nor on the asset host: the client drew nobody, and his quest could not be finished.
+#[test]
+fn a_quest_person_has_a_body_the_client_can_draw() {
+    fn people(row: &Value, found: &mut HashSet<u64>) {
+        match row {
+            Value::Object(fields) => {
+                for (key, value) in fields {
+                    if matches!(key.as_str(), "npc_id" | "giver_npc_id") {
+                        found.extend(value.as_u64());
+                    }
+                    people(value, found);
+                }
+            }
+            Value::Array(rows) => rows.iter().for_each(|row| people(row, found)),
+            _ => {}
+        }
+    }
+    let assets = client_assets::Assets::open().expect("the extracted client assets");
+    let names = assets.names();
+    let models = models::read_models();
+    let poses = read(&content_dir().join("npc_poses.json"));
+    let props: HashSet<i64> = poses["props"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|row| row["model_ids"].as_array().unwrap())
+        .filter_map(Value::as_i64)
+        .collect();
+    let mut needed = HashSet::new();
+    for entry in fs::read_dir(content_dir().join("quests")).unwrap() {
+        people(&read(&entry.unwrap().path()), &mut needed);
+    }
+    let (mut unseen, mut checked) = (Vec::new(), 0);
+    for entry in fs::read_dir(content_dir().join("npcs")).unwrap() {
+        for row in read(&entry.unwrap().path())["records"].as_array().unwrap() {
+            let (Some(id), Some(model)) = (row["npc_id"].as_u64(), row["model_id"].as_i64()) else {
+                continue;
+            };
+            if !needed.contains(&id) || !row["position"].is_array() {
+                continue;
+            }
+            checked += 1;
+            let files = models.get(&model).cloned().unwrap_or_default();
+            // A sign or a dig site has no clip to play; its file is enough.
+            let seen = |file: &String| {
+                if props.contains(&model) {
+                    names.contains(&file.trim().to_ascii_lowercase())
+                } else {
+                    stands(&assets, &names, file)
+                }
+            };
+            if !files.iter().any(seen) {
+                unseen.push(format!("{id} {} model {model} {files:?}", row["name"]));
+            }
+        }
+    }
+    assert!(checked > 100, "only {checked} quest persons were found");
+    assert!(unseen.is_empty(), "nobody would see:\n{}", unseen.join("\n"));
+}
+
+/// Whether `file` is in the client and binds `loc_stand` to a clip that is there too; an `.agr`
+/// needs one such part.
+fn stands(assets: &client_assets::Assets, names: &HashSet<String>, file: &str) -> bool {
+    let file = file.trim().to_ascii_lowercase();
+    if !names.contains(&file) {
+        return false;
+    }
+    let bytes = assets.read(&file);
+    if file.ends_with(".agr") {
+        let text = String::from_utf8_lossy(&bytes);
+        return text
+            .split("name=\"")
+            .skip(1)
+            .filter_map(|rest| rest.split('"').next())
+            .any(|part| part.to_ascii_lowercase().ends_with(".adr") && stands(assets, names, part));
+    }
+    // The slot's record as `model_slots` reads it: the name, `0x00 0x02 <len>`, the clip.
+    let slot = b"loc_stand\0\x02";
+    bytes.windows(slot.len()).enumerate().filter(|(_, w)| w == slot).any(|(at, _)| {
+        let clip: Vec<u8> = bytes[at + slot.len()..]
+            .iter()
+            .skip(1)
+            .copied()
+            .take_while(|byte| (0x20..0x7f).contains(byte))
+            .collect();
+        names.contains(&String::from_utf8_lossy(&clip).to_ascii_lowercase())
+    })
+}
+
 /// The six wounded bixies round Sergeant Larkspur and the pose the original server's own rows
 /// 33139 to 33145 give them: 1152 `com_death_static_01`, the still last picture of a fall. It is a
 /// Combat slot, but nothing in it moves, so there is no loop to break off. Nobody else may have it.

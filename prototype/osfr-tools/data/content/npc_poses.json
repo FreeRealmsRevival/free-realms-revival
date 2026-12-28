@@ -3399,6 +3399,12 @@
       "source": "(R) Little Lost Kitten walkthrough, fourth search at Farmer Murglot’s patch."
     },
     {
+      "guid": 9500000825,
+      "name": "Hutch Diggerson",
+      "animation_id": 1,
+      "source": "(R) he gives quests at his dig site and stands (loc_stand), as other named dwarf miners do, instead of swinging a pick."
+    },
+    {
       "guid": 100000033139,
       "name": "Wounded Bixie",
       "animation_id": 1152,
