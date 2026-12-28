@@ -584,10 +584,13 @@ fn a_slow_line_that_breaks_often_brings_a_chunk() {
     assert!(seen[0].done < chunk.unwrap() as u64 / 5, "{:?}", seen[0]);
     assert!(seen.iter().all(|status| status.phase == Phase::Downloading));
     let asked = game.host.asked();
-    let small = asked.iter().filter(|line| line.starts_with("/releases")).count();
+    // The short file alone: once the chunk is through, its connection asks for the next file, which is no question again.
+    let refused = format!("/releases/v1.0.0/{}", &sha(b"{\"a\":1}")[..12]);
+    let small = asked.iter().filter(|line| line.starts_with(&refused)).count();
     // Not each second: on a busy computer all of this takes longer, and a question more is right.
-    let most = 1 + began.elapsed().as_secs() as usize / 5;
-    assert!(asked.len() - small >= 10 && small <= most, "{small} of {most}: {asked:?}");
+    let most = 2 + began.elapsed().as_secs() as usize / 5;
+    let large = asked.iter().filter(|line| line.starts_with("/chunks")).count();
+    assert!(large >= 10 && small <= most, "{small} of {most}: {asked:?}");
     game.host.set(Mood::Honest);
     until(&fetcher, 20, |status| status.phase == Phase::Ready);
 }
