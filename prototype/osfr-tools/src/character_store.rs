@@ -111,8 +111,10 @@ pub fn replace_bytes(path: &Path, bytes: &[u8]) -> io::Result<()> {
 /// Not every file system can; the caller then copies.
 pub(crate) fn link_over(from: &Path, to: &Path) -> io::Result<()> {
     let mut name = to.as_os_str().to_owned();
-    name.push(".new");
-    // Left by a stop in here, or by a rename between two names of one file, which does nothing.
+    // A stop in here leaves this name. Whoever carries a world between devices takes only `.tmp` for a leftover and
+    // refuses the whole world for a name that it doesn't know.
+    name.push(".link.tmp");
+    // It is removed first, and also after a rename between two names of one file, which does nothing.
     let temporary = TemporaryFile { path: name.into(), file: None, committed: false };
     let _ = fs::remove_file(&temporary.path);
     fs::hard_link(from, &temporary.path)?;
