@@ -33,6 +33,8 @@ pub enum Event {
     /// A player or NPC came into view, or is shown again with a new look.
     Added(Box<Actor>),
     Moved { guid: u64, position: [f32; 3], heading: f32 },
+    /// An actor looks like another model from now on, as a bed on a farm whose crop grows.
+    Changed { guid: u64, model: i32 },
     Removed { guid: u64 },
     /// Said aloud near the player. `name` is empty for an actor that speaks by guid only.
     Chat { speaker: u64, name: String, text: String },
@@ -429,6 +431,10 @@ fn read(message: &[u8], out: &mut Vec<Event>) -> Option<()> {
                 r.skip(4)?;
                 out.push(Event::Animated { guid, animation, base: r.take(1)? != [0] });
             }
+            14 => {
+                let model = r.i32()?;
+                out.push(Event::Changed { guid: r.u64()?, model });
+            }
             26 => out.push(Event::Animated { guid: r.u64()?, animation: r.i32()?, base: true }),
             70 => {
                 let (guid, [height]) = (r.u64()?, r.floats::<1>()?);
@@ -664,6 +670,9 @@ mod tests {
         // A launch pad, as `noggle_pads::pop_up` writes it.
         let thrown = [&[35, 0, 70, 0][..], &9u64.to_le_bytes(), &80f32.to_le_bytes()].concat();
         assert_eq!(events(&thrown), [Event::Thrown { guid: 9, height: 80.0 }]);
+        // A crop that grows.
+        let grown = osfr_tools::consumable_effects::encode_temporary_appearance(3079, 9);
+        assert_eq!(events(&grown), [Event::Changed { guid: 9, model: 3079 }]);
         for family in 0..200u8 {
             for kind in 0..20u8 {
                 for fill in [0, 1, 0x7f, 0xff] {

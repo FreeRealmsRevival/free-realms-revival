@@ -992,6 +992,7 @@ impl App {
             Event::Moved { guid, position, heading } => cast.moved(*guid, *position, *heading),
             Event::Animated { guid, animation, base } if *guid == own => cast.animated_own(*animation, *base),
             Event::Animated { guid, animation, base } => cast.animated(*guid, *animation, *base),
+            Event::Changed { guid, model } => cast.changed(*guid, *model),
             // Everybody else's way up comes with their steps.
             Event::Thrown { guid, height } if *guid == own && cast.own_ride().is_none() => self.player.throw(*height),
             Event::Removed { guid } => cast.remove(*guid),

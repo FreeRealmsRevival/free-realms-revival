@@ -579,6 +579,15 @@ impl Cast {
         }
     }
 
+    /// Furniture that looks different now, such as a bed whose crop has grown. People who turn into something
+    /// for a while are still drawn as themselves.
+    pub fn changed(&mut self, guid: u64, model: i32) {
+        if let Some(piece) = self.house.get(guid) {
+            let (position, heading) = (piece.feet.to_array(), FRAC_PI_2 - piece.yaw);
+            self.add(Actor { model, position, heading, ..piece.actor.clone() });
+        }
+    }
+
     pub fn animated(&mut self, guid: u64, animation: i32, base: bool) {
         let Some(slot) = self.tables.animations.get(&animation) else { return };
         let Some(person) = self.people.get_mut(&guid).or_else(|| self.house.stir(guid)) else { return };

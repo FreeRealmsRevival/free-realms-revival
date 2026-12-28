@@ -61,7 +61,7 @@ impl Op {
 /// What comes as another [`crate::Event`] and not as `Event::Packet`: zones, chat, and actors that
 /// come, move and are animated. Raw it comes only when it cannot be read. [`SAID`] is not here: only what
 /// is said aloud becomes an event.
-pub const READ: [Op; 11] = [
+pub const READ: [Op; 12] = [
     Op::Family(31),
     Op::Family(43),
     Op::Family(77),
@@ -70,6 +70,7 @@ pub const READ: [Op; 11] = [
     Op::Kind(15, 4),
     Op::Kind(35, 1),
     Op::Kind(35, 8),
+    Op::Kind(35, 14),
     Op::Kind(35, 26),
     Op::Kind(35, 70),
     Op::Kind(38, 12),
