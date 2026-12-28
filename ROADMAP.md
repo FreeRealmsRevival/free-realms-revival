@@ -1,6 +1,6 @@
 # What works, and what's still missing
 
-This page describes version 0.8.1, and what we're working on for later versions. The [release notes](https://github.com/Thomasc33/free-realms-revival/releases) say what changed in each version. Known problems are in the [issues](https://github.com/Thomasc33/free-realms-revival/issues).
+This page describes version 1.0.0, and what we're working on for later versions. The [release notes](https://github.com/Thomasc33/free-realms-revival/releases) say what changed in each version. Known problems are in the [issues](https://github.com/Thomasc33/free-realms-revival/issues).
 
 **How sure are we?** We have three kinds of proof, and some are better than others:
 
@@ -33,7 +33,7 @@ There are no dates here, because we don't want to promise something we can't kee
 | Racing Tutorial and Advanced Racing Tutorial | New in 0.8.0. The tracks are Frost Ridge and Tangletrack, as in two old videos. We've finished the first tutorial in the game, but haven't finished the advanced one there yet. | To be seen: the advanced one. |
 | Pet Trainer job | New in 0.8.0. The original game removed this job on December 14, 2009. 25 of its 26 quests are on. How many points and coins you earn is (R). | To be seen. We've only looked at it in an earlier test build. |
 | Tower Defense | It has 44 games. A scripted player has won all of them, two only just. That was in our own Flash player, not in the original game client. | Being built. |
-| Achievements | Since 0.8.1, you can earn all 331. Eight of the last ten need an event: the Super Spooktacular, Lost Treasures Month, HeroRealms Month or the Festival of Hearts. 24 only count in card matches against another player. 36 are for clearing a dungeon with a full group. In a world only for yourself, those count when you play alone, too. | To be seen: some of the last ten. |
+| Achievements | Since 0.8.1, you can earn all 331. Eight of the last ten need an event: the Super Spooktacular, Lost Treasures Month, HeroRealms Month or the Festival of Hearts. 24 only count in card matches against another player. <!-- LEAD 1.0: next sentence only after the computer players were seen in the game. --> In a world only for yourself, matches against the computer players count for them too, but not as wins. 36 are for clearing a dungeon with a full group. In a world only for yourself, those count when you play alone, too. | To be seen: some of the last ten. |
 | Quests | 1,445 of 1,480 are switched on. 91 of them are new in 0.8.1, and only a scripted player has finished most of those. See [the quests that are off](#the-quests-that-are-off). | To be seen. |
 | "Tides of Change" (Seaside) and "A Brewing Darkness" (Wugachug) | New in 0.8.0, with new stories in the Southern Wilds and about the ninja Kazuo. We've seen how four of them begin in the game. Only a scripted player has finished them. | To be seen, from start to end. |
 | Blacksmith quests that need a Miner | For "Grave Discovery" you need Miner level 13, and for "Hammering It Out" level 17. You only find out when you're at the vein. Since 0.8.1, a chat line there says which job you need and where to learn it. | Planned. |
@@ -50,13 +50,12 @@ There are no dates here, because we don't want to promise something we can't kee
 | "Take Me There" | Sometimes it only turns your character. Press it again. | Being built. |
 | Pirate's Plunder on a slow computer | Since 0.8.1, the game waits up to two minutes for the first player to load. Everyone else then has 20 seconds more. If you're too slow, the game tells you and takes you back. | To be seen. |
 | A loading screen that stays | In rare cases, the server turns you away after the launcher has let you in. Then the loading screen just stays. We found this in the code and haven't seen it happen. | Planned. |
-| Lots of furniture | One character can place up to 800 pieces, counting all its lots. That's our own limit, so the save can't get too full. If you already have more, you keep them all, but you can't place another one until you pick some up. Since 0.8.1, very full houses take less space in the save. | To be seen. |
-| Moving furniture | Furniture that was already there when you came in can jump back when you move it. Pick it up and place it again. | Being built. |
+| Lots of furniture | <!-- LEAD 1.0: the row "Moving furniture" (it jumps back) stood below this one and is out. Put it back if the repair was not seen in the game. --> One character can place up to 2,000 pieces in one house and 9,999 in all its houses. That's our own limit. If the character's save is nearly full, the limit is lower. If you already have more, you keep them all, but you can't place another one until you pick some up. Since 0.8.1, very full houses take less space in the save. | To be seen. |
 | Your journal | With 100 open quests, you don't get new ones until you finish one or give one up. That's our own limit, not the original's. | Planned. |
 | Playing with friends | In 0.8.0, you see why your game ended when a host quits, and leaving a card duel ends it right away. In group battles, everyone sees what one player's click changes. | To be seen. |
 | Joining a friend by address | New in 0.8.0. You can type a name such as friend.example.org:20042 instead of numbers. We've seen it with a name on a home network, but not yet with an internet name. | To be seen. |
 | Several worlds on one server | New in 0.8.1, and off unless the host turns it on. One computer can run several copies of the world for more players. We've only tested it with simulated players on one Mac. | Needs players. |
-| Crashes | We fixed the ones we could repeat. From 0.8.0 on, every interface size has these fixes. A few weak spots in the old program are left. | Being built. |
+| Crashes | We fixed the ones we could repeat. From 0.8.0 on, every interface size has these fixes. <!-- LEAD 1.0: next sentence only after the teleporter repair was seen in the game. --> 1.0 fixes a rare one after teleporting. A few weak spots in the old program are left. | Being built. |
 | The game's own video button | It can't record. In 0.8.0, it tells you which keys to press instead, such as Win+G on Windows. | To be seen. |
 | Backup before an update | New in 0.8.0. The launcher makes one before every update and keeps the last five. We've seen going back to one, but not yet the backup during a real update. | To be seen. |
 | Sandbox on Mac and Linux | There isn't one, so only join servers run by people you trust. | We're finding out if it can be done. |
@@ -108,7 +107,7 @@ All of these work, but we've mostly tested them with scripted players. Everyone 
 
 ### Card game
 
-You can practice against Kai and earn coins. You can also duel another player. We've seen a whole match in the game, but never between two real people. In tournaments, you play against whoever else is there, for coins and boosters. To play against others, the host has to open TCP port 17782.
+<!-- LEAD 1.0: second sentence only after the computer players were seen in the game. -->You can practice against Kai and earn coins. Since 1.0, five computer players also wait at the card tables in a world only for yourself. You can also duel another player. We've seen a whole match in the game, but never between two real people. In tournaments, you play against whoever else is there, for coins and boosters. To play against others, the host has to open TCP port 17782.
 
 ### Minigames
 

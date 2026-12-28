@@ -13,10 +13,11 @@
 .pitch { position: relative; z-index: 2; width: 25rem; padding: 2.1rem 0 4.2rem 1.9rem; pointer-events: none; }
 .pitch a, .pitch .note { pointer-events: auto; }
 .pitch h1 { margin: 0 0 .5rem; font-size: 2.35rem; line-height: 1.08; color: #fff; text-shadow: 0 0 5px #0f3d73, 0 0 2px #0f3d73, 0 2px 0 #0f3d73, 0 4px 9px #0f3d73; }
-.pitch .play { width: 100%; margin: .5rem 0 1.1rem; }
+.pitch .what { margin: 0 0 .7rem; color: #fff; font-size: 1.08rem; line-height: 1.4; font-weight: 700; text-shadow: 0 0 4px #0f3d73, 0 0 2px #0f3d73, 0 1px 2px #0f3d73; }
+.pitch .play { width: 100%; margin: .3rem 0 .9rem; padding-inline: .5rem; font-size: 1.75rem; white-space: nowrap; }
 .pitch .note { margin: 0 0 .55rem; padding: .5rem .9rem; background: rgba(255, 255, 255, .94); border: 2px solid var(--edge); border-radius: .8rem; font-size: .97rem; line-height: 1.42; user-select: text; -webkit-user-select: text; }
 .pitch .preview { background: #fff3b0; border-color: #b07a00; }
-.burst { position: absolute; z-index: 3; left: 23.6rem; top: 11.2rem; width: 7rem; height: 7rem; display: grid; place-content: center; text-align: center; font: 1.55rem/1 var(--display); color: #fff; text-shadow: 0 1px 3px #8c1249, 0 0 2px #8c1249; transform: rotate(-10deg); pointer-events: none; }
+.burst { position: absolute; z-index: 3; left: 23.6rem; top: 17.6rem; width: 7rem; height: 7rem; display: grid; place-content: center; text-align: center; font: 1.55rem/1 var(--display); color: #fff; text-shadow: 0 1px 3px #8c1249, 0 0 2px #8c1249; transform: rotate(-10deg); pointer-events: none; }
 .burst small { font-size: .82rem; line-height: 1.1; }
 .burst::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url("img/burst.svg") center / contain no-repeat; }
 

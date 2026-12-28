@@ -57,11 +57,12 @@
         </div>
         <div class="pitch">
           <h1>Free Realms closed in 2014. We're fans bringing it back.</h1>
+          <p class="what">It's an online game from 2009 for the whole family, with quests, battles, kart races, pets and houses. Play it on your own computer, alone or with friends.</p>
           <a class="play" id="download" href="download.html">Download</a>
           <p id="try"><a class="button blue" href="play/">Try it in your browser</a></p>
-          <p class="note" id="download-note" role="status">For Windows. Mac and Linux versions are experimental.</p>
-          <p class="note preview"><strong>Early preview.</strong> Some parts work, some don't, and you'll run into bugs. <a href="#works">See what works</a></p>
-          <p class="note size"><a href="download.html">All downloads</a>. The download is about 3 GB and takes up 6.5 GB on your disk (about 8 GB on Mac or Linux). Need a hand? See <a href="help.html">Help</a>.</p>
+          <p class="note" id="download-note" role="status">For Windows 10 and 11, 64-bit. Mac and Linux versions are experimental.</p>
+          <p class="note preview"><strong>You'll run into bugs.</strong> Not everything works yet. <a href="#works">See what works</a></p>
+          <p class="note size">You get a small launcher that downloads the game for you: almost 4 GB. It needs 6.5 GB on your disk, or about 8 GB on Mac or Linux. <a href="download.html">All downloads</a></p>
         </div>
         <p class="bubble" id="bubble" role="status"></p>
         <p class="loading" id="loading" hidden>Loading the island...</p>
@@ -86,31 +87,14 @@
 
       <div class="sheet two">
         <div class="main">
-          <section class="panel orange">
-            <h2>News</h2>
-            <ul class="news">
-              <li><time datetime="2026-12-28">December 28, 2026</time><h3><a href="https://github.com/Thomasc33/free-realms-revival/releases/tag/v0.8.1">Version 0.8.1: 91 more quests and card tournaments</a></h3><p>You can now earn all 331 achievements. Twelve hard battles are easier when you play alone, house doors open and close, and your farm has a tool shed.</p></li>
-              <li><time datetime="2026-12-27">December 27, 2026</time><h3><a href="https://github.com/Thomasc33/free-realms-revival/releases/tag/v0.8.0">Version 0.8.0: old stories, farming and duels</a></h3><p>Our biggest update so far. Old stories are back, you can farm at home, and friends can duel each other. There are four new packs, too: The Unfinished Tales and three dungeons for a team.</p></li>
-              <li><time datetime="2026-12-27">December 27, 2026</time><h3><a href="https://github.com/Thomasc33/free-realms-revival/releases/tag/v0.7.4">Version 0.7.4: a crash fix for challenges</a></h3><p>We fixed a crash that could hit when a world challenge ends, whether you win, run out of time, or leave. If you host a realm, please update too.</p></li>
-              <li><time datetime="2026-12-26">December 26, 2026</time><h3><a href="https://github.com/Thomasc33/free-realms-revival/releases/tag/v0.7.3">Version 0.7.3: fewer crashes, cleaner battles</a></h3><p>We fixed a crash in fights with lots of effects. Battle effects that got stuck on the ground now go away.</p></li>
-              <li><time datetime="2026-12-26">December 26, 2026</time><h3><a href="https://github.com/Thomasc33/free-realms-revival/releases/tag/v0.7.2">Version 0.7.2: easier to play with friends</a></h3><p>Give a friend's realm your own nickname, and see how many quests are really in your journal.</p></li>
-              <li><time datetime="2026-12-26">December 26, 2026</time><h3><a href="https://github.com/Thomasc33/free-realms-revival/releases/tag/v0.7.0">Version 0.7.0: card duels and six new packs</a></h3><p>Duel another player at the card table, and visit two new places: the Lost Property Room and the Bare Hill.</p></li>
-            </ul>
-            <p class="small"><a href="https://github.com/Thomasc33/free-realms-revival/releases">See all versions and release notes</a></p>
-          </section>
-
-          <section class="panel" data-needs-script hidden>
-            <h2>Pick a job</h2>
-            <div class="jobs" id="jobs" role="group" aria-label="Jobs"></div>
-            <div class="jobcard" id="job-card" aria-live="polite"></div>
-            <p class="small">There are 17 jobs, and you can switch any time. We made these hats just for Chatty. He doesn't have one for the Pet Trainer yet. The game has its own outfits.</p>
-          </section>
-
           <section class="panel green">
             <h2>See it in action</h2>
-            <figure class="viewer" id="viewer"><img src="assets/game/friends.webp" alt="Five friends on a stone path in Sanctuary, one of them on a dragon" width="1280" height="720" loading="lazy"><figcaption aria-live="polite">Meet up in Sanctuary</figcaption></figure>
+            <!-- The video's place. For a new video, change its three file names and its description here and in the first item of the list below.
+                 It should be 16:9 (1280 x 720), under 10 MB, H.264, with a still picture as .webp. If it has speech, add captions. -->
+            <figure class="viewer" id="viewer"><video src="assets/game/scenery.mp4" poster="assets/game/scenery.webp" width="1280" height="720" controls playsinline preload="none" aria-label="Look around Sanctuary (video, no sound)"></video><figcaption aria-live="polite">Look around Sanctuary (video, no sound)</figcaption></figure>
             <ul class="shots">
-            <li><a href="assets/game/friends.webp" data-say="Meet up in Sanctuary" aria-current="true"><img src="assets/game/friends-small.webp" alt="Five friends on a stone path in Sanctuary, one of them on a dragon" width="640" height="360" loading="lazy"></a></li>
+            <li><a class="film" href="assets/game/scenery.mp4" aria-current="true" data-say="Look around Sanctuary (video, no sound)"><img src="assets/game/scenery.webp" alt="Video: the trees and houses of Sanctuary" width="640" height="360" loading="lazy"></a></li>
+            <li><a href="assets/game/friends.webp" data-say="Meet up in Sanctuary"><img src="assets/game/friends-small.webp" alt="Five friends on a stone path in Sanctuary, one of them on a dragon" width="640" height="360" loading="lazy"></a></li>
             <li><a href="assets/game/dragon.webp" data-say="Ride a dragon"><img src="assets/game/dragon-small.webp" alt="A character riding a dragon with its wings spread wide" width="640" height="360" loading="lazy"></a></li>
             <li><a href="assets/game/fight.webp" data-say="Fight Snognosh"><img src="assets/game/fight-small.webp" alt="A character fighting a big blue yeti and an ice wolf trainer in the snow" width="640" height="360" loading="lazy"></a></li>
             <li><a href="assets/game/race.webp" data-say="Race karts"><img src="assets/game/race-small.webp" alt="A kart boosting along a stone track" width="640" height="360" loading="lazy"></a></li>
@@ -118,7 +102,6 @@
             <li><a href="assets/game/phoenix.webp" data-say="Fly a phoenix"><img src="assets/game/phoenix-small.webp" alt="A character riding a burning phoenix" width="640" height="360" loading="lazy"></a></li>
             <li><a href="assets/game/snowhill.webp" data-say="Visit Snowhill"><img src="assets/game/snowhill-small.webp" alt="The village of Snowhill, with snowy roofs and pine trees" width="640" height="360" loading="lazy"></a></li>
             <li><a href="assets/game/pet.webp" data-say="Bring a pet"><img src="assets/game/pet-small.webp" alt="A character with a small winged zebra on the grass" width="640" height="360" loading="lazy"></a></li>
-            <li><a class="film" href="assets/game/scenery.mp4" data-say="Look around Sanctuary (video, no sound)"><img src="assets/game/scenery.webp" alt="Video: the trees and houses of Sanctuary" width="640" height="360" loading="lazy"></a></li>
             </ul>
             <p class="small">All of these come from the game as it runs today.</p>
           </section>
@@ -129,23 +112,17 @@
             <div class="leaf" id="works" data-tab="What works">
               <h3>What works</h3>
               <ul>
-            <li>Create a character and step into the world.</li>
             <li>Play 1,445 quests, from the opening story to the job quests. 115 of them only show up during a season or an event.</li>
-            <li>Travel by warpstone.</li>
-            <li>Visit your first house, place furniture and pick it up again. Doors open and close when you click them. You can invite a friend over, too.</li>
-            <li>Play the card game against Kai with a starter deck, or against another player. There are also seven card tournaments a day. So far, only our AI testers have played other players.</li>
-            <li>Go fishing for 47 kinds of fish in six places. Tug when you see a question mark over the fish.</li>
-            <li>Mine, harvest, smelt, forge, cook, sort mail, race karts, crash cars, and play soccer, chess and checkers.</li>
+            <li>Fight as a Brawler, Archer, Medic, Ninja, Warrior or Wizard in more than 100 dungeons and battles. A test program that can't be hurt has finished them all, so we don't know yet how hard they feel to a person.</li>
+            <li>Mine, harvest, smelt, forge, cook, sort mail, race karts, crash cars, and play soccer, chess and checkers. Catch 47 kinds of fish.</li>
+            <li>Decorate your house, grow crops on your farm, and invite a friend over.</li>
+            <li>Buy a pet and teach it tricks. There are more than 500 pets, counting every color, and 92 rides.</li>
+            <!-- LEAD 1.0: the computer players only after they were seen in the game. -->
+            <li>Play the card game against Kai, against five computer players in your own world, or against another player. There are also seven card tournaments a day.</li>
+            <li>Earn all 331 achievements. Some need a season or an event.</li>
             <li>Join in seasonal events. They follow the real calendar: Snow Days, for example, runs from December 1 to January 14.</li>
             <li>Use the shop. Station Cash and membership are free.</li>
-            <li>Set down a boombox and dance.</li>
-            <li>Challenge another player to a duel outside the card game, and try the leaderboards, farming on your own lot, the racing tutorials and the Pet Trainer job. All of these came with 0.8.0.</li>
-            <li>We've tried these in the game, but not every part of them. We haven't finished the Advanced Racing Tutorial or visited another player's farm yet.</li>
-            <li>Buy a pet, take it with you and teach it tricks. There are more than 500 pets, counting every color, and 92 rides.</li>
-            <li>Fight as a Brawler, Archer, Medic, Ninja, Warrior or Wizard. We're still balancing combat.</li>
-            <li>Earn all 331 achievements. Some need a season or an event, and some need other players.</li>
-            <li>Take on more than 100 dungeons and battles. A test program that can't be hurt has finished them all, so we know they can be finished, but not whether they're fair. Our AI testers have played only some of them in the real game.</li>
-            <li>Make friends, join groups and guilds, and trade. We've tested most of this only with test players.</li>
+            <li>Make friends, join groups and guilds, trade, and challenge each other to duels. We've tested most of this only with test players.</li>
           </ul>
             </div>
             <div class="leaf" id="rough" data-tab="What's missing">
@@ -153,13 +130,9 @@
               <ul>
             <li>These aren't in this version: watching a friend's card match and Treasure War, the second card game.</li>
             <li>35 of the 1,480 quests are switched off. Most are old copies, or parts of an older opening.</li>
-            <li>91 quests are new in 0.8.1. Only a scripted player has finished most of them, so tell us if you get stuck.</li>
-            <li>One of the 31 house lots is closed. The game's files don't include its castle.</li>
-            <li>One character can place up to 800 pieces of furniture, counting all its lots. That's our own limit, so the save can't get too full.</li>
-            <li>Tower Defense has 44 games. A scripted player has won all of them, two only just. That was in our own Flash player, not in the original game client.</li>
-            <li>Group battles are new. Everyone in the group fights the same enemies, but so far only test programs and AI testers have tried them.</li>
-            <li>We fixed the battle effects we knew about that never went away. If you still see one, tell us which battle it was.</li>
-            <li>AI agents and test programs did most of our testing, not people, and they used Macs with Apple chips. On Windows, a test program played version 0.7.4 on one PC, in an installation that was already there. For 0.8.0, we only had a short look at the last test build there, without the new launcher. We haven't looked at 0.8.1 there. We haven't tried the installer or a fresh installation of a finished version there yet.</li>
+            <li>Only a scripted player has finished most of the newer quests, so tell us if you get stuck.</li>
+            <li>You can place up to 2,000 pieces of furniture in one house, and 9,999 in all your houses together. If your character's save is nearly full, the limit is lower.</li>
+            <li>AI agents and test programs did most of our testing, not people, and they mostly used Macs with Apple chips. We've tested much less on Windows, and we haven't tried the installer or a fresh installation of a finished version there yet.</li>
             <li>The original server is gone, so many rewards, prices and lines of dialogue are our best guess.</li>
             <li>It's quiet. You're on your own in your world until friends join.</li>
           </ul>
@@ -186,6 +159,24 @@
         <li><strong>For other packs to use:</strong> Things from the Attic.</li>
       </ul>
             </div>
+          </section>
+
+          <section class="panel" data-needs-script hidden>
+            <h2>Pick a job</h2>
+            <div class="jobs" id="jobs" role="group" aria-label="Jobs"></div>
+            <div class="jobcard" id="job-card" aria-live="polite"></div>
+            <p class="small">There are 17 jobs, and you can switch any time. We made these hats just for Chatty. He doesn't have one for the Pet Trainer yet. The game has its own outfits.</p>
+          </section>
+
+          <section class="panel orange">
+            <h2>News</h2>
+            <ul class="news">
+              <!-- LEAD 1.0: set the date. Each sentence only if it was seen in the game: house limit, computer card players, teleporter crash, pauses in ten-player dungeons. -->
+              <li><time datetime="2026-12-28">December 28, 2026</time><h3><a href="https://github.com/Thomasc33/free-realms-revival/releases/tag/v1.0.0">Version 1.0.0: bigger houses and computer card players</a></h3><p>Place up to 2,000 pieces of furniture in one house. Play cards against five computer players in your own world. We also fixed a rare crash after teleporting and long pauses in ten-player dungeons.</p></li>
+              <li><time datetime="2026-12-28">December 28, 2026</time><h3><a href="https://github.com/Thomasc33/free-realms-revival/releases/tag/v0.8.1">Version 0.8.1: 91 more quests and card tournaments</a></h3><p>You can now earn all 331 achievements. Twelve hard battles are easier when you play alone, house doors open and close, and your farm has a tool shed.</p></li>
+              <li><time datetime="2026-12-27">December 27, 2026</time><h3><a href="https://github.com/Thomasc33/free-realms-revival/releases/tag/v0.8.0">Version 0.8.0: old stories, farming and duels</a></h3><p>Our biggest update so far. Old stories are back, you can farm at home, and friends can duel each other. There are four new packs, too: The Unfinished Tales and three dungeons for a team.</p></li>
+            </ul>
+            <p class="small"><a href="https://github.com/Thomasc33/free-realms-revival/releases">See all versions and release notes</a></p>
           </section>
         </div>
 
