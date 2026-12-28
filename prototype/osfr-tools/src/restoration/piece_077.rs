@@ -905,6 +905,10 @@ const ARRIVAL_LIFT_M: f32 = 0.5;
 /// at most 32 m across and every edge void or missing chunk is 252 m or more.
 const HOLE_PROBE_M: f32 = 40.0;
 
+/// (R) No place in the open world is this low: its deepest cave floor is at -102 m. A pose under
+/// it was saved in a fall, also where the server has no terrain to compare with.
+const BOTTOMLESS_Y: f32 = -500.0;
+
 /// Why the character may not teleport right now. The caller derives it from
 /// live state it owns (encounters, crafting/minigame movies, knockout).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -1378,23 +1382,26 @@ impl WarpRegistry {
     /// L039 (R): at world entry, an open-world pose more than
     /// `login_below_world_m` under the terrain, or with no terrain under it and
     /// not inside a hole (off the map), goes to the nearest warpstone exactly as
-    /// a `122` does. `ground` is the zone's loaded terrain: the caller skips the
-    /// check when none is loaded. Blockers and cooldowns do not apply, since
+    /// a `122` does. `ground` is the zone's loaded terrain; without one only a
+    /// pose under every place of the world moves. Blockers and cooldowns do not apply, since
     /// the character is not in the world yet, and nothing here changes state.
     /// A recovered pose passes, so recovery is idempotent.
     pub fn recover_login_pose(
         &self,
         ctx: &TravelContext,
-        ground: &dyn Fn(f32, f32) -> Option<f32>,
+        terrain: Option<&dyn Fn(f32, f32) -> Option<f32>>,
     ) -> Option<(WarpRelocation, &'static str)> {
         if ctx.zone_id != OPEN_WORLD_ZONE {
             return None;
         }
         let [x, y, z] = ctx.position;
+        let ground: &dyn Fn(f32, f32) -> Option<f32> = terrain.unwrap_or(&|_, _| None);
         let hit = |dx: f32, dz: f32| ground(x + dx, z + dz).is_some();
         let d = HOLE_PROBE_M;
         let in_hole = (hit(d, 0.0) && hit(-d, 0.0)) || (hit(0.0, d) && hit(0.0, -d));
         let reason = match ground(x, z) {
+            _ if y < BOTTOMLESS_Y => "bottomless",
+            _ if terrain.is_none() => return None,
             Some(height) if y < height - self.rules.login_below_world_m => "below_world",
             None if !in_hole => "off_map",
             _ => return None,
