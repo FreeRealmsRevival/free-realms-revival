@@ -19,7 +19,7 @@ use freerealms_net::{
     wire::{
         Op,
         combat::{self, Cursor},
-        mail, portal,
+        effects, housing, mail, portal,
         quests::{self, News},
         server::name_filter::star,
         talk::{self, Choice, Dialogue, GOODBYE_CHOICE, Menu},
@@ -148,6 +148,13 @@ impl Talk {
     fn answered(&mut self, with: u64, close: bool) -> Option<Asked> {
         self.closed = close.then_some((with, 0.0));
         if close { None } else { self.asked.take() }
+    }
+
+    /// Furniture answers by what it does: a domino falls, a finale block sends up fireworks. People move unasked.
+    fn stirs(&mut self, guid: u64) {
+        if let Some(asked) = self.asked.as_mut().filter(|asked| asked.guid == guid && housing::is_piece(guid)) {
+            asked.enough = true;
+        }
     }
 
     fn ask(&mut self, game: &Game, guid: u64, request: &[u8], row: Option<String>) {
@@ -295,7 +302,7 @@ impl Feature for Talk {
     }
 
     fn wants(&self) -> &'static [Op] {
-        &[combat::CURSORS, talk::MENU, talk::DIALOGUE, talk::CLOSE, quests::SIGNS, quests::NO_SIGNS, quests::QUESTS, quests::GAINED, quests::COUNTED, quests::FULL, portal::REFUSED]
+        &[combat::CURSORS, talk::MENU, talk::DIALOGUE, talk::CLOSE, quests::SIGNS, quests::NO_SIGNS, quests::QUESTS, quests::GAINED, quests::COUNTED, quests::FULL, portal::REFUSED, effects::PLAY]
     }
 
     fn packet(&mut self, game: &mut Game, packet: &[u8]) {
@@ -332,6 +339,10 @@ impl Feature for Talk {
         if quests::FULL.matches(packet) || portal::REFUSED.matches(packet) {
             // The quests or the games say why nothing follows.
             self.asked = None;
+            return;
+        }
+        if effects::PLAY.matches(packet) {
+            effects::play(packet).into_iter().for_each(|play| self.stirs(play.guid));
             return;
         }
         let did_s = if worlds::visiting().is_some() { ANSWER_S } else { DID_S };
@@ -390,6 +401,7 @@ impl Feature for Talk {
                     asked.enough = true;
                 }
             }
+            Event::Animated { guid, .. } => self.stirs(*guid),
             Event::SelfMoved { .. } => {
                 if let Some(asked) = &mut self.asked {
                     asked.enough = true;
@@ -777,6 +789,19 @@ mod tests {
         assert_eq!(talk.with(), Some(8));
         talk.answered(8, false);
         assert_eq!(talk.with(), None);
+    }
+
+    /// A yeti domino falls without a word; an NPC that waves has not answered yet.
+    #[test]
+    fn furniture_that_moves_has_answered() {
+        let domino = osfr_tools::housing_service::fixture_actor_guid(0x7f00_0000_0000_0001);
+        for (guid, moves, enough) in [(domino, domino, true), (domino, domino + 1, false), (7, 7, false)] {
+            let before = elsewhere(&Desk::new(crate::feature::Follow { yaw: 0.0, pitch: 0.0, distance: 5.0 }));
+            let asked = Asked { guid, waited: 0.0, row: None, lines: Vec::new(), enough: false, before };
+            let mut talk = Talk { asked: Some(asked), ..Talk::default() };
+            talk.stirs(moves);
+            assert_eq!(talk.asked.unwrap().enough, enough);
+        }
     }
 
     /// The Hero's Journal counts for its quest without a word; an unknown message tells nothing.
