@@ -40673,14 +40673,14 @@
       "pool_key": "quest-lost-treasure-chest-04",
       "zone_definition_id": 1,
       "position": [
-        -998.3,
-        -47.75,
-        -1423.8
+        -999.6,
+        -47.57,
+        -1430.4
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) on the deck of the pirate ship off Seaside on which nobody stands (hsg_pirateship_01); the pirates stand at the other one. Riddle 5102606. The spot is ours, clear of the placed objects by the terrain files",
+        "position": "(R) on the deck of the pirate ship off Seaside on which nobody stands (hsg_pirateship_01); the pirates stand at the other one. Riddle 5102606. The spot is ours, on the planks between the guns and the mast, seen in the client",
         "heading": "(R) not recorded",
         "live_event": "opened only for quest 3959914"
       }
