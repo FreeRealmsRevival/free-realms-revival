@@ -3864,6 +3864,10 @@ fn worn_rows(pet: &Pet, inventory: &Inventory) -> Vec<startup_world::NpcAttachme
 /// Dogs whose Models.txt row has an empty DESCRIPTOR column (2151, the Balloon Animal).
 const NO_DESCRIPTOR: [&str; 1] = ["dog_large_balloondog.adr"];
 
+/// The Kitty Turban is on the unseen list because only its long-haired mesh is there, and a shop
+/// can't tell which cat it's for. Here the cat is known.
+const LONGHAIR_TURBAN: i32 = 2167;
+
 /// Whether players have the files of the worn instance `id` on this pet. The client puts the
 /// pet's DESCRIPTOR ("large", "longhair") into the piece's model name (`0070cbac`, `0072823d`),
 /// so on a pet without one the name is of a file in no pack.
@@ -3871,7 +3875,9 @@ fn has_files(pet: &Pet, id: i32, wire: i32, inventory: &Inventory) -> bool {
     let Some(item) = inventory.state().items.iter().find(|item| item.id == id) else {
         return false;
     };
-    !crate::unseen_furniture::bundled().contains(&item.definition_id)
+    let longhair_turban =
+        item.definition_id == LONGHAIR_TURBAN && pet.model.starts_with("cat_longhair");
+    (longhair_turban || !crate::unseen_furniture::bundled().contains(&item.definition_id))
         && !(NO_DESCRIPTOR.contains(&pet.model.as_str())
             && inventory
                 .attachment(id, wire)

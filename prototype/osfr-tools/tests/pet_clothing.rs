@@ -61,6 +61,9 @@ const UNSEEN_DEF: i32 = 27_433;
 /// A shirt as the shipped rows name it: the client fills in the pet's own descriptor.
 const BREED_DEF: i32 = 9_110;
 
+/// The Kitty Turban (`unseen_furniture.json`): only its long-haired mesh is in the packs.
+const TURBAN_DEF: i32 = 2_167;
+
 const HEAD_ITEM: i32 = 41;
 const CHEST_ITEM: i32 = 42;
 const CAT_ITEM: i32 = 43;
@@ -72,6 +75,7 @@ const FEET_ITEM: i32 = 48;
 const DRAWSLESS_ITEM: i32 = 49;
 const UNSEEN_ITEM: i32 = 50;
 const BREED_ITEM: i32 = 51;
+const TURBAN_ITEM: i32 = 52;
 /// An instance no fixture bag holds.
 const UNOWNED_ITEM: i32 = 999;
 
@@ -108,6 +112,7 @@ fn wearables() -> Vec<Wearable> {
         Wearable::new(FEET_DEF, FEET as i32, 31, "pet_dog_small_feet_boots.adr"),
         Wearable::new(DRAWSLESS_DEF, CHEST as i32, 31, ""),
         Wearable::new(UNSEEN_DEF, HEAD as i32, 31, "pet_dog_small_head_cap.adr"),
+        Wearable::new(TURBAN_DEF, HEAD as i32, 61, "pet_cat_<descriptor>_head_turban.adr"),
         Wearable::new(BREED_DEF, CHEST as i32, 31, BREED_MODEL),
     ]
 }
@@ -129,6 +134,7 @@ fn dressed() -> InventoryFixture {
             (DRAWSLESS_ITEM, DRAWSLESS_DEF, 1),
             (UNSEEN_ITEM, UNSEEN_DEF, 1),
             (BREED_ITEM, BREED_DEF, 1),
+            (TURBAN_ITEM, TURBAN_DEF, 1),
             (FOOD_ITEM, FOOD, 2),
         ],
         &kit,
@@ -387,6 +393,19 @@ fn a_dog_without_a_descriptor_has_its_body_in_a_piece_named_by_it() {
         let wire = send(&mut service, &mut fixture, &pet_wire::summon(pet_id), 3_000);
         let npc = startup_world::parse_add_npc(&spawn_of(&wire)).expect("the AddNpc parses");
         assert_eq!(npc.attachments, if shown { vec![row] } else { vec![] }, "model {model}");
+    }
+}
+
+/// The turban whose long-haired mesh alone exists shows on long-haired cats and on no other.
+#[test]
+fn the_kitty_turban_shows_on_a_long_haired_cat_only() {
+    for (model, shown) in [(540, 1), (1013, 1), (50, 0), (1014, 0)] {
+        let (mut service, pet_id) = model_pet(content_with(|_| {}), model);
+        let mut fixture = dressed();
+        send(&mut service, &mut fixture, &pet_wire::summon(pet_id), 0);
+        assert!(wear(&mut service, &mut fixture, false, HEAD, TURBAN_ITEM, 1_000).changed);
+        let rows = service.worn_attachments(pet_id, &fixture.inventory);
+        assert_eq!(rows.len(), shown, "model {model}");
     }
 }
 
