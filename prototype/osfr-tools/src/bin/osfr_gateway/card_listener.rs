@@ -2235,6 +2235,7 @@ pub(super) mod tests {
             )
             .unwrap();
         };
+        let shipped_launch = cards["launch"].clone();
         cards["launch"] = json!({
             "ticket_ttl_ms": 60_000,
             "port": 17_782,
@@ -2261,6 +2262,16 @@ pub(super) mod tests {
             }),
             "the listener gets the content's lobby, not a default"
         );
+
+        // The computer players of the shipped packs come with the setting alone.
+        let bare = cards["launch"].clone();
+        cards["launch"] = shipped_launch;
+        write(&cards);
+        let offered = |options: &Options| launch_settings(options).unwrap().unwrap().1.unwrap().computers.len();
+        assert_eq!(offered(&options), 0);
+        options.rules.solo_achievements = true;
+        assert_eq!(offered(&options), 5);
+        cards["launch"] = bare;
 
         // Port 0 is the off switch; the lobby stays in the file.
         cards["launch"]["port"] = json!(0);

@@ -263,6 +263,14 @@ fn a_computer_player_takes_its_time_and_only_the_time_it_is_given() {
     assert!(drawn.iter().all(|card| drawn.iter().filter(|other| *other == card).count() == 2));
 }
 
+#[test]
+fn a_server_that_allows_no_computer_matches_offers_no_tables() {
+    let mut matches = Matches::new(Some(Arc::new(Toy)), Limits { computers: 0, ..Limits::default() }, 2);
+    assert_eq!(matches.offer(vec![Opponent { cards: vec![503; 40], drawn: false }]), 0);
+    matches.enter(0, duelist(ANNA, "Anna", 501));
+    assert!(matches.tables.is_empty());
+}
+
 /// Its pauses come from the match's secret alone, however often it is asked.
 #[test]
 fn a_computer_players_pauses_do_not_depend_on_how_often_it_is_asked() {

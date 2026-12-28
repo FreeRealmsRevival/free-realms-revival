@@ -13,7 +13,7 @@ use super::{
     table::Dice,
     world::{World, kind, prop, setting},
 };
-use crate::card_match::{Game, Opponent, Seed, computer::Computer, wire};
+use crate::card_match::{Game, Opponent, Rules, Seed, computer::Computer, wire};
 use std::{collections::{BTreeSet, VecDeque}, path::Path, sync::Arc};
 
 const FLIPPING: i32 = 90_027;
@@ -258,6 +258,20 @@ pub(super) fn play_out(duel: &mut Duel, whole: &mut Duel, seed: Seed) -> Vec<Vec
     }
     assert!(!step.cut_short);
     made
+}
+
+/// Our packs' starter decks are one of each sphere, and the engine can play all of their cards.
+#[test]
+fn the_computer_players_can_play_what_our_packs_hold() {
+    let Some(scripts) = std::env::var_os("FREEREALMS_CARD_SCRIPTS") else { return };
+    let rules = Duels::new(Scripts::load(Path::new(&scripts)).unwrap());
+    let file = crate::content::bundled_content().join(crate::card_game::CONTENT_FILE);
+    let on_offer = crate::card_game::Content::load(&file).unwrap().opponents();
+    let spheres: BTreeSet<i32> = on_offer.iter().filter(|one| !one.drawn).map(|one| rules.sphere(&one.cards)).collect();
+    assert!(spheres.len() == 4 && !spheres.contains(&0), "{spheres:?}");
+    let limits = crate::card_match::Limits::default();
+    let mut matches = crate::card_match::Matches::new(Some(Arc::new(rules)), limits, 2);
+    assert_eq!(matches.offer(on_offer), 0);
 }
 
 /// `FREEREALMS_CARD_DECKS` as below.
