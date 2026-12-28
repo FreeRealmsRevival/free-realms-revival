@@ -1064,6 +1064,9 @@ impl EncounterEngine {
                 // L1187 (lead): a paced battle row brings its roster back after a gap (F2's
                 // pacing); the debug win plays the waiting rounds out now instead of stopping.
                 let Some(due) = self.round_due() else {
+                    if total.kills.is_empty() {
+                        total.feedback = Some("Nobody is there to defeat right now.".into());
+                    }
                     break;
                 };
                 let mut round = EncounterOutcome::default();
