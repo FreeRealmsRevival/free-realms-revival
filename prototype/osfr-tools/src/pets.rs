@@ -2017,6 +2017,16 @@ impl PetService {
         Ok(())
     }
 
+    /// This pet already walks as this actor. The pet window's list lets a player pick the pet that
+    /// is out; a remove and an add of one guid in the same breath would leave the client without
+    /// the body: `00985340` makes no actor while one of that guid is still there, and our graceful
+    /// remove (`0092f460` at `009307dd`) only marks the old one to go. Seen: an empty pet camera,
+    /// then the owner under the world.
+    fn is_out(&self, pet_id: u32, actor_guid: u64) -> bool {
+        (self.active).is_some_and(|out| (out.pet_id, out.actor_guid) == (pet_id, actor_guid))
+    }
+
+    /// Calling the pet that is already out only names it again (`53/9`), which opens its window.
     /// T530: `attachments` are the AddNpc rows the pet's fitted clothes put on its actor; the
     /// caller resolves them from the live inventory (`worn_attachments`), so the actor is dressed
     /// from its first frame.
@@ -2060,6 +2070,13 @@ impl PetService {
                 tint_alias.to_owned(),
             )
         };
+        if self.is_out(pet_id, actor_guid) {
+            return Ok(PetTransition {
+                owner_message: pet_active_packet(pet_id, actor_guid),
+                broadcasts: Vec::new(),
+                changed: false,
+            });
+        }
         self.advance_time(now)?;
         let mut broadcasts = Vec::new();
         if let Some(active) = self.active {
@@ -2288,7 +2305,12 @@ impl PetService {
     ) -> io::Result<PetWire> {
         // T485: replacing the active pet ends its feed (nothing more is consumed). T488: a
         // grooming session. T489: a trick (the unlocks).
-        let care_end = self.care_end_packets();
+        // The pet that is already out stays, and so does what it is doing.
+        let care_end = if self.is_out(pet_id, actor_guid) {
+            Vec::new()
+        } else {
+            self.care_end_packets()
+        };
         let mut next = self.clone();
         next.rebase_clock(now);
         let applied = next.summon(
@@ -3879,6 +3901,8 @@ impl PetPresence {
             is_interactable: 0,
             interact_range: 0,
             attachments: self.attachments.clone(),
+            // The client keeps the rows but puts none on while this is 0 (`00968c80`, at `0096929d`).
+            has_attachments: u8::from(!self.attachments.is_empty()),
             ..world::content_spawn_template()
         };
         world::unframe_tunnel(&startup_world::build_add_npc(&npc)).ok()

@@ -316,6 +316,40 @@ fn a_wrong_class_slot_or_type_item_is_refused_and_changes_nothing() {
     assert_eq!(service.roster_snapshot(), roster_before);
 }
 
+/// The client puts the rows on only when the AddNpc's `has_attachments` is set (`0096929d`).
+#[test]
+fn a_call_sends_both_worn_pieces_switched_on_and_a_bare_pet_sends_none() {
+    let (mut service, mut fixture, pet_id) = summoned();
+    let bare = startup_world::parse_add_npc(&service.view(OWNER).unwrap().spawn_packet().unwrap());
+    let bare = bare.expect("the AddNpc parses");
+    assert_eq!((bare.has_attachments, bare.attachments.len()), (0, 0));
+
+    assert!(wear(&mut service, &mut fixture, false, HEAD, HEAD_ITEM, 1_000).changed);
+    assert!(wear(&mut service, &mut fixture, false, CHEST, CHEST_ITEM, 1_000).changed);
+    service.dismiss(2).unwrap();
+    let wire = send(&mut service, &mut fixture, &pet_wire::summon(pet_id), 3_000);
+    let npc = startup_world::parse_add_npc(&spawn_of(&wire)).expect("the AddNpc parses");
+    assert_eq!(npc.attachments, vec![head_row(), chest_row()]);
+    assert_eq!(npc.has_attachments, 1);
+}
+
+/// The pet window's list offers the pet that is out too. A remove and an add of its guid at once
+/// cost the client the body, so that call only names the pet again.
+#[test]
+fn calling_the_pet_that_is_out_leaves_its_body_alone() {
+    let (mut service, mut fixture, pet_id) = summoned();
+    let actor = PetService::pet_guid(OWNER, pet_id);
+    let wire = send(&mut service, &mut fixture, &pet_wire::summon(pet_id), 1_000);
+    assert!(wire.shared.is_empty(), "viewers hear nothing");
+    assert!(!wire.changed && wire.notice.is_none());
+    assert!(wire.private.iter().all(|packet| packet[0] == 53), "no body is removed or added");
+    let mut active = vec![53, 0, 9];
+    active.extend(pet_id.to_le_bytes());
+    active.extend(actor.to_le_bytes());
+    assert!(wire.private.contains(&active), "its window opens");
+    assert_eq!(service.view(OWNER).unwrap().actor_guid, actor);
+}
+
 #[test]
 fn a_vanity_pet_refuses_clothing() {
     // Give the vanity turtle (model 6) the dog clothing class it otherwise lacks, so only the
