@@ -3218,14 +3218,15 @@ impl Gameplay {
     }
 
     /// L039: `c` at the nearest warpstone when its saved pose is off the map or deep under the
-    /// terrain (`WarpRegistry::recover_login_pose`); `None` when no terrain is loaded for the zone.
+    /// terrain (`WarpRegistry::recover_login_pose`), or in a fall, which needs no terrain.
     pub fn recover_login_pose(&self, c: &CharacterState) -> Option<(CharacterState, &'static str)> {
         if self.zone_rescued {
             return Some((c.clone(), "unclaimed_zone"));
         }
-        let grid = self.terrain.as_ref()?.grid(c.zone_id)?;
-        let (ctx, ground) = (self.warp_context(c), |x, z| grid.height_at(x, z));
-        let (to, reason) = self.warp.recover_login_pose(&ctx, &ground)?;
+        let grid = self.terrain.as_ref().and_then(|t| t.grid(c.zone_id));
+        let ground = |x, z| grid?.height_at(x, z);
+        let (to, reason) =
+            self.warp.recover_login_pose(&self.warp_context(c), grid.is_some().then_some(&ground as _))?;
         let mut moved = c.clone();
         (moved.position, moved.rotation) = (to.position, to.rotation);
         Some((moved, reason))
