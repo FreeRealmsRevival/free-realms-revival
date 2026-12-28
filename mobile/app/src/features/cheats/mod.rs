@@ -96,7 +96,7 @@ pub struct Cheats {
 /// The switch in the settings. Nothing in somebody else's world.
 pub(super) fn switch(game: &mut Game, ui: &mut Ui, mut row: Rect) {
     let Some(standing) = cheats::standing() else { return };
-    let on = standing == Standing::On;
+    let on = standing.on();
     let label = match standing {
         Standing::Turning => "...",
         _ if on => "On",
@@ -527,7 +527,7 @@ impl Feature for Cheats {
         }
         let standing = cheats::standing();
         if standing != self.told {
-            if let Some(Standing::Failed(why)) = &standing {
+            if let Some(Standing::Failed { why, .. }) = &standing {
                 game.close(MAIN);
                 game.say(why.clone());
             } else if !matches!(standing, Some(Standing::On | Standing::Turning)) {

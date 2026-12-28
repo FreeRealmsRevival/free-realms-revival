@@ -19,8 +19,15 @@ pub enum Standing {
     /// The world has not answered yet.
     Turning,
     On,
-    /// It could not be done.
-    Failed(String),
+    /// It could not be done, so it is still `on` or not.
+    Failed { why: String, on: bool },
+}
+
+impl Standing {
+    /// What the switch shows. While it cannot be turned off it stays on, so the player can try again.
+    pub fn on(&self) -> bool {
+        matches!(self, Self::On | Self::Failed { on: true, .. })
+    }
 }
 
 struct Now {
@@ -84,7 +91,8 @@ fn tell(done: Result<(), String>, on: bool) {
         Ok(()) => Standing::Off,
         Err(error) => {
             log::error!("cheats: {error}");
-            Standing::Failed(if on { "Couldn't turn on cheats. Try again." } else { "Couldn't turn off cheats. Try again." }.into())
+            let why = if on { "Couldn't turn on cheats. Try again." } else { "Couldn't turn off cheats. Try again." };
+            Standing::Failed { why: why.into(), on: !on }
         }
     };
     now(|now| now.standing = standing);
