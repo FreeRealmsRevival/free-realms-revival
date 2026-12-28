@@ -17,7 +17,7 @@ impl Gameplay {
 
     /// This character's own claim rows (achievement rewards), encoded for the 108/2 list.
     pub(crate) fn gift_claim_rows(&self) -> Vec<Vec<u8>> {
-        self.progression_extras.claim_rows()
+        self.progression_extras.claim_rows(&self.inventory)
     }
 
     /// The folder `gift_catalog.json` is read from: the one the season table comes from.
