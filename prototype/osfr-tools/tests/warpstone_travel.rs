@@ -736,7 +736,7 @@ fn recover(
     let grid = cobblestone_ground();
     let mut ctx = ctx_at(position);
     ctx.zone_id = zone_id;
-    let (to, reason) = registry.recover_login_pose(&ctx, &|x, z| grid.height_at(x, z))?;
+    let (to, reason) = registry.recover_login_pose(&ctx, Some(&|x, z| grid.height_at(x, z)))?;
     assert_eq!(
         to.rotation, ctx.rotation,
         "Cobblestone keeps the saved facing"
@@ -801,6 +801,23 @@ fn login_pose_off_the_map_or_deep_under_it_moves_to_the_nearest_warpstone() {
         .handle(&inner(122, &[]), &ctx_at(off_map), 0, &world)
         .unwrap();
     assert_eq!(reply.relocation.unwrap().position, arrival);
+}
+
+/// A save written in an endless fall (-1638.8 m, seen in the real client) enters at the warpstone,
+/// also inside a hole of the grid and on a server without terrain.
+#[test]
+fn login_pose_in_a_fall_moves_with_and_without_terrain() {
+    let registry = WarpRegistry::curated();
+    let hole = [-1950.0, -1638.8, 400.0];
+    let ground = cobblestone_ground().height_at(COBBLESTONE_POSITION[0], COBBLESTONE_POSITION[2]).unwrap();
+    let arrival = [COBBLESTONE_POSITION[0], ground + 0.5, COBBLESTONE_POSITION[2]];
+    assert_eq!(recover(&registry, OPEN_WORLD_ZONE, hole), Some((arrival, "bottomless")));
+    let bare = |position| registry.recover_login_pose(&ctx_at(position), None);
+    let (to, reason) = bare(hole).unwrap();
+    assert_eq!((to.position, reason), (COBBLESTONE_POSITION, "bottomless"));
+    assert_eq!(bare(to.position), None);
+    assert_eq!(bare([-319.8, -102.0, 2593.8]), None, "the deepest cave");
+    assert_eq!(recover(&registry, 9600, hole), None, "another zone");
 }
 
 #[test]

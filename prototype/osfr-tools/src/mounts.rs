@@ -592,6 +592,8 @@ pub struct MountService {
     parachute: Option<(i32, RideStats)>,
     state: MountState,
     last_spawn_ms: Option<u64>,
+    /// Session-only: how many rides were called, for the GUID of the next (`next_ride_guid`).
+    calls: u8,
     /// Session-only: what the last roster (168/5) sent. `list_packet` records it, `roster_sync`
     /// compares with it, `reset` clears it; `None` until world entry sends the first roster.
     last_sent: Option<SentRoster>,
@@ -627,6 +629,7 @@ impl MountService {
             parachute: None,
             state: MountState::Empty,
             last_spawn_ms: None,
+            calls: 0,
             last_sent: None,
             looks: BTreeMap::new(),
             upgraded: BTreeSet::new(),
@@ -794,6 +797,7 @@ impl MountService {
         self.state = MountState::Empty;
         self.parachute = None;
         self.last_spawn_ms = None;
+        self.calls = 0;
         self.last_sent = None;
     }
 
@@ -1157,6 +1161,7 @@ impl MountService {
             look: look.clone(),
         });
         self.last_spawn_ms = Some(now_ms);
+        self.calls = self.calls.wrapping_add(1);
         // The client needs the automount id/GUID list entry before the actor update.
         outcome
             .effects
@@ -1490,9 +1495,16 @@ impl RideView {
 }
 
 impl MountService {
-    /// (R) The ride's world GUID for an owner.
+    /// (R) The world GUID of an owner's first ride of a session.
     pub fn ride_guid(owner_guid: u64) -> u64 {
         owner_guid ^ RIDE_GUID_TAG
+    }
+
+    /// (R) The GUID for a ride called now: 16 take turns, so it is never one of a ride that has just
+    /// left. The client makes no actor while one of that GUID is still there (`00985340`), and our
+    /// graceful remove (`0092f460` at `009307dd`) only marks it to go.
+    fn next_ride_guid(&self, owner_guid: u64) -> u64 {
+        Self::ride_guid(owner_guid) ^ (u64::from(self.calls % 16) << 56)
     }
 
     pub fn view(&self, owner_guid: u64) -> Option<RideView> {
@@ -1527,7 +1539,7 @@ impl MountService {
             return Ok(None);
         };
         let owner = ctx.guid;
-        let actor = Self::ride_guid(owner);
+        let actor = self.next_ride_guid(owner);
         let result = match request {
             // T527: gameplay routes 168/14 before this service because consuming the saddle
             // belongs to the inventory it holds; the session-scoped service never commits one.

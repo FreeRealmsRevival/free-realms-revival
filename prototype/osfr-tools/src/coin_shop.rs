@@ -334,6 +334,11 @@ impl StoreCatalogue {
                 "store row names an unknown ride family or a bad variant",
             ));
         }
+        // Without a price a row is neither listed nor sold; its other fields still hold.
+        let unseen = crate::unseen_furniture::load(path.parent().unwrap_or(Path::new("")))?;
+        for item in catalogue.items.iter_mut().filter(|item| unseen.contains(&item.item_id)) {
+            (item.sc_price, item.purchase_price_coins, item.member_price_coins) = (None, None, None);
+        }
         Ok(catalogue)
     }
 

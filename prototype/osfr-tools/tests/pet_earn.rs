@@ -696,6 +696,74 @@ fn a_shipped_row_key_is_its_pet_item_and_survives_a_retuned_ladder() {
     assert_eq!(pets_in(service.document_value()).len(), 1);
 }
 
+/// Nobody can see Spaz, so the green Iggy took its step on the dungeon ladder. A new player gets
+/// Iggy; a save with Spaz keeps it, gets Iggy once and nothing else early, also after going back to
+/// the release that gives Spaz and forward again.
+#[test]
+fn the_pet_that_replaced_spaz_reaches_every_save_once_and_moves_no_other_goal() {
+    const SPAZ: i32 = 2_152;
+    const IGGY: i32 = 70_365;
+    let now: Vec<Value> = shipped()["rows"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|row| row["counter"] == "dungeon")
+        .cloned()
+        .collect();
+    assert!(now.iter().all(|row| row["item_id"] != SPAZ));
+    let mut before = now.clone();
+    let first = before.iter_mut().find(|row| row["item_id"] == IGGY).unwrap();
+    assert_eq!(first["at"], 1);
+    *first = row("pet#2152", "dungeon", 1, SPAZ);
+    let (now, before) = (json!(now), json!(before));
+
+    // The next session of `save` under `rows`, after `clears` more dungeons.
+    let play = |save: Option<Value>, rows: &Value, clears: u32| {
+        let mut service = PetService::from_document(content(), save).unwrap();
+        service.set_earn_rules(rules(rows.clone()));
+        if clears > 0 {
+            service.earn_bump("dungeon", clears);
+        }
+        service.claim_earned(1);
+        service.document_value()
+    };
+    let owned = |save: &Option<Value>| -> Vec<i64> {
+        let mut items: Vec<i64> = (pets_in(save.clone()).iter())
+            .map(|pet| pet["adoption_item_definition_id"].as_i64().unwrap())
+            .collect();
+        items.sort_unstable();
+        items
+    };
+    let due = |rows: &Value, clears: i64| -> Vec<i64> {
+        (rows.as_array().unwrap().iter())
+            .filter(|row| row["at"].as_i64().unwrap() <= clears)
+            .map(|row| row["item_id"].as_i64().unwrap())
+            .collect()
+    };
+
+    let new = play(None, &now, 1);
+    assert_eq!(owned(&new), [i64::from(IGGY)], "a new player");
+    for clears in [1, 6] {
+        let old = play(None, &before, clears);
+        let mut expected = due(&before, i64::from(clears));
+        expected.sort_unstable();
+        assert_eq!(owned(&old), expected);
+        assert!(expected.contains(&i64::from(SPAZ)));
+
+        expected.push(IGGY.into());
+        expected.sort_unstable();
+        let mut save = play(old, &now, 0);
+        assert_eq!(owned(&save), expected, "{clears} clears: Spaz stays, Iggy joins, no other pet");
+        for rows in [&before, &now, &now] {
+            save = play(save, rows, 0);
+            assert_eq!(owned(&save), expected, "{clears} clears: nothing twice");
+        }
+    }
+    // Back in the older release, a new player's save gets its Spaz, once.
+    let back = play(play(new, &before, 0), &now, 0);
+    assert_eq!(owned(&back), [i64::from(SPAZ), i64::from(IGGY)]);
+}
+
 /// A capped counter grows by at most its cap per activity day; the cap is saved, so a relog on
 /// the same day does not reopen it, and the next day does.
 #[test]

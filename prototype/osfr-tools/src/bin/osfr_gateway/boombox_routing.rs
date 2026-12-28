@@ -69,8 +69,16 @@ pub(super) fn tick(world: &mut SharedWorld, sessions: &mut SessionMap, now_ms: u
         world.boomboxes.follow_floors(&floors);
         let decorating: Vec<_> = sessions.values().filter(|session| session.gateway.decorating()).collect();
         world.boomboxes.follow_decorators(decorating.iter().map(|session| session.id).collect());
-        osfr_tools::gameplay::note_decorated(
+        let mut in_houses = BTreeMap::<u64, Vec<[f32; 3]>>::new();
+        for session in sessions.values() {
+            let player = world.players.get(session.id);
+            if let (Some(house), Some(player)) = (session.gateway.visiting_house(), player) {
+                in_houses.entry(house).or_default().push(player.position);
+            }
+        }
+        osfr_tools::gameplay::note_houses(
             decorating.iter().filter_map(|session| session.gateway.visiting_house()).collect(),
+            in_houses,
         );
         deliver(house_sends(world, sessions, now_ms), None, sessions, world);
         // T537: the summoned pets ride along, so a dancer's pet dances too.

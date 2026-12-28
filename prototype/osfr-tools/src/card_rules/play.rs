@@ -140,11 +140,17 @@ impl Duel {
         }
     }
 
-    /// The match as it stands.
+    /// The match as it stands, or as it ended.
     #[cfg(test)]
     pub(super) fn here(&self) -> Run {
         let mut run = self.start.clone();
-        if let Now::Turn { seat, .. } = self.now {
+        let seat = match self.now {
+            Now::Turn { seat, .. } => Some(seat),
+            // Its last turn; the seats take turns from the first one on.
+            Now::Over(_) if run.world.turn < LAST_TURN => Some(run.world.turn as usize % 2),
+            _ => None,
+        };
+        if let Some(seat) = seat {
             let _ = run.turn(seat, &self.chosen);
         }
         run

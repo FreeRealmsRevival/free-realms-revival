@@ -127,6 +127,7 @@ impl HousingService {
             return None;
         }
         let actors = self.show(&self.lot(house).ok()?, &grown);
+        self.show_tool_again(actor);
         Some(ServiceOutcome { actors, changed: true, ..ServiceOutcome::default() })
     }
 
@@ -243,6 +244,7 @@ impl HousingService {
     ) -> Result<FarmDone, ServiceError> {
         stock.return_instance(item, 0)?;
         self.housing.clear_soil(actor, house, guid)?;
+        self.show_tool_again(actor);
         let lot = self.lot(house)?;
         let outcome = ServiceOutcome {
             replies: vec![
@@ -299,6 +301,7 @@ impl HousingService {
         let grown = self.grow(actor, house, now)?;
         let shown = self.show(&self.lot(house)?, &grown);
         let mut done = work(self)?;
+        self.show_tool_again(actor);
         if !grown.is_empty() {
             done.outcome.actors.splice(0..0, shown);
             done.outcome.changed = true;
@@ -306,7 +309,7 @@ impl HousingService {
         Ok(done)
     }
 
-    fn use_bed(
+    pub(super) fn use_bed(
         &mut self,
         actor: u64,
         content: &FarmContent,

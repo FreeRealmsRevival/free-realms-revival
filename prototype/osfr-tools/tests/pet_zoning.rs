@@ -163,6 +163,11 @@ fn actor() -> u64 {
     PetService::pet_guid(GUID, PET)
 }
 
+/// `guid` is the pet with this first guid, whichever of its calls made the actor.
+fn is_pet(guid: u64, first: u64) -> bool {
+    guid & !(15 << 56) == first
+}
+
 /// One kart race and its exit through the world's loaded signal.
 struct Race {
     /// The race-entry commit (the zone change into the track).
@@ -208,7 +213,7 @@ fn adds(packets: &[Vec<u8>], actor: u64) -> Vec<startup_world::NpcSpawn> {
         .map(|packet| gateway_packets::body(packet))
         .filter(|packet| packet.starts_with(&[35, 0, 2, 0]))
         .filter_map(|packet| startup_world::parse_add_npc(packet).ok())
-        .filter(|spawn| spawn.actor_id == actor)
+        .filter(|spawn| is_pet(spawn.actor_id, actor))
         .collect()
 }
 
@@ -217,7 +222,9 @@ fn removals(packets: &[Vec<u8>], actor: u64) -> usize {
     packets
         .iter()
         .map(|packet| gateway_packets::body(packet))
-        .filter(|packet| *packet == pet_removal_packet(actor).as_slice())
+        .filter(|packet| {
+            (0..16).any(|call| *packet == pet_removal_packet(actor ^ (call << 56)).as_slice())
+        })
         .count()
 }
 
@@ -296,7 +303,7 @@ fn a_warp_remembers_the_pet_and_the_loaded_signal_brings_it_back_once() {
     assert!(has(&loaded.replies, 53, 5), "and the roster");
     let view = gateway.pet_view().expect("the pet is out again");
     assert_eq!(view.pet_id, PET);
-    assert_eq!(view.actor_guid, actor);
+    assert!(is_pet(view.actor_guid, actor) && view.actor_guid != actor, "as a new actor");
     // (R) Beside the owner, not inside it: `pets.json` follow.spawn is 2 m behind and 2 m aside.
     let spawn = &adds(&loaded.replies, actor)[0];
     let owner = gateway.state().position;
@@ -345,7 +352,7 @@ fn two_warps_in_a_row_leave_one_pet_and_no_duplicate_actor() {
     );
     assert_eq!(adds(&second.loaded.replies, actor).len(), 1, "one pet");
     let view = gateway.pet_view().expect("one pet after two warps");
-    assert_eq!((view.pet_id, view.actor_guid), (PET, actor));
+    assert_eq!(view.pet_id, PET);
     for _ in 0..3 {
         let out = tick(&mut gateway, now);
         now += 100;
@@ -432,7 +439,7 @@ fn a_viewer_loses_the_pet_at_the_warp_and_sees_it_walk_again() {
         1,
         "the owner's actor"
     );
-    assert!(gateway.pet_view().is_some(), "the presence viewers replay");
+    let again = gateway.pet_view().expect("the presence viewers replay").actor_guid;
 
     // Walking after the warp sends the pet's own 125 frames to viewers again, under the new
     // actor. Frames are rate-bounded by `pets.json` follow.send_ms (500 ms).
@@ -447,7 +454,7 @@ fn a_viewer_loses_the_pet_at_the_warp_and_sees_it_walk_again() {
             .iter()
             .map(|packet| gateway_packets::body(packet))
         {
-            if packet.starts_with(&[125, 0]) && packet[2..10] == actor.to_le_bytes() {
+            if packet.starts_with(&[125, 0]) && packet[2..10] == again.to_le_bytes() {
                 frames += 1;
             }
         }

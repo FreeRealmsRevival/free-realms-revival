@@ -409,9 +409,10 @@ impl Gameplay {
         if out.changed && let Some(house) = self.visiting_house() {
             self.forget_songs(house);
             self.forget_dominos(house);
+            self.forget_doors(house);
         }
         if matches!(request, Ok(Request::SetEditMode { in_edit_mode: true })) && self.decorating() {
-            self.shut_doors()?;
+            self.shut_doors();
             self.stop_dominos();
         }
         if let Some(interaction) = self.npc_interaction.as_mut() {

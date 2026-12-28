@@ -62,7 +62,8 @@ impl HousingService {
         Ok(window(shed.list(level)))
     }
 
-    /// 188/7: take a tool in hand, or put it away with 0. `handle_farm` only asks for somebody in a house or on a farm.
+    /// 188/7: take a tool in hand, or put it away with 0, which the client's decorate button asks for
+    /// while it shows the tool. That works everywhere. Leaving the farm and decorating put it away too.
     pub fn hold_tool(&mut self, actor: u64, id: u32) -> Result<FarmDone, ServiceError> {
         if id == 0 {
             self.tools.remove(&actor);
@@ -74,12 +75,55 @@ impl HousingService {
         if level < tool.farm_level {
             return Err(ServiceError::Refused("Your farm level is too low for this tool."));
         }
-        self.tools.insert(actor, id);
+        self.tools.insert(actor, (id, false));
         Ok(window(farm_tool::hold(id)))
     }
 
     pub(super) fn tool_in_hand<'a>(&self, actor: u64, content: &'a FarmContent) -> Option<&'a Tool> {
-        content.tool_shed.as_ref()?.tool(*self.tools.get(&actor)?)
+        content.tool_shed.as_ref()?.tool(self.tools.get(&actor)?.0)
+    }
+
+    /// The client's button turns back into the one for decorating with every farm record (188/1), as
+    /// our farms aren't a "factory" to it (`Housing:UpdateEditButton`; 127/45 names no factory plot).
+    /// So the tool in hand is shown again, a tick later: the record's own event would come after it.
+    pub(super) fn show_tool_again(&mut self, actor: u64) {
+        if let Some((_, due)) = self.tools.get_mut(&actor) {
+            *due = true;
+        }
+    }
+
+    pub fn due_tool(&mut self, actor: u64) -> Option<Vec<u8>> {
+        let (id, due) = self.tools.get_mut(&actor)?;
+        std::mem::take(due).then(|| farm_tool::hold(*id))
+    }
+
+    /// A tool that has nothing to do on this bed. Where the empty hand has, the tool is put away and
+    /// the hand does it, so no tool ever keeps the player from sowing or harvesting.
+    fn put_away(
+        &mut self,
+        actor: u64,
+        content: &FarmContent,
+        lot: &LotSnapshot,
+        tool: &Tool,
+        bed: u64,
+        stock: &mut dyn FurnitureStock,
+    ) -> Result<FarmDone, ServiceError> {
+        let farm = self.housing.owner_farm(actor, lot.lot_guid)?;
+        let growing = farm.beds.get(&bed).is_some_and(|bed| bed.crop != 0) && farm.time_left(content, bed) > 0;
+        if growing {
+            return told(match tool.task {
+                Task::Water => "There's nothing to water here.",
+                _ => "This topsoil isn't used up.",
+            });
+        }
+        let mut done = self.use_bed(actor, content, lot, bed, stock)?;
+        self.tools.remove(&actor);
+        done.text = format!("You put your {} away. {}", tool.name, done.text).trim_end().to_owned();
+        let info = self.house_info(actor, &self.lot(lot.lot_guid)?);
+        done.outcome.actors.push(FixtureActor::Packet(farm_tool::hold(0)));
+        // With it the client draws its button anew.
+        done.outcome.replies.push(HousingReply::HouseInfo(info));
+        Ok(done)
     }
 
     /// A click on a bed with a tool in hand.
@@ -93,10 +137,6 @@ impl HousingService {
         stock: &mut dyn FurnitureStock,
     ) -> Result<FarmDone, ServiceError> {
         let farm = self.housing.owner_farm(actor, lot.lot_guid)?;
-        // A tool taken on one farm stays in hand on the other, which has a level of its own.
-        if content.level(farm.farm_points) < tool.farm_level {
-            return Err(ServiceError::Refused("Your farm level is too low for this tool."));
-        }
         let state = farm.beds.get(&bed).copied().unwrap_or_default();
         let name = name_of(content, state.crop);
         let (text, seed_item) = match tool.task {
@@ -107,7 +147,7 @@ impl HousingService {
                     .take(tool.beds)
                     .collect();
                 let Some(first) = watered.first().and_then(|bed| farm.beds.get(bed)) else {
-                    return told("There's nothing to water here.");
+                    return self.put_away(actor, content, lot, tool, bed, stock);
                 };
                 let text = match watered.len() {
                     1 => format!("You water the {}.", name_of(content, first.crop)),
@@ -115,16 +155,15 @@ impl HousingService {
                 };
                 (text, content.crop(first.crop).map_or(0, |crop| crop.seed_item))
             }
-            Task::Cut if state.crop == 0 => return told("There's no crop here to remove."),
-            Task::Cut if farm.time_left(content, bed) == 0 => {
-                return told(format!("The {name} is ripe. Put your {} away to harvest it.", tool.name));
+            Task::Cut if state.crop == 0 || farm.time_left(content, bed) == 0 => {
+                return self.put_away(actor, content, lot, tool, bed, stock);
             }
             Task::Cut => {
                 farm.beds.remove(&bed);
                 let text = format!("You remove the {name}.");
                 return self.bare(lot, bed, FarmDone { text, ..FarmDone::default() });
             }
-            Task::Till if !state.fallow => return told("This topsoil isn't used up."),
+            Task::Till if !state.fallow => return self.put_away(actor, content, lot, tool, bed, stock),
             Task::Till => {
                 let soil = (stock.instances().into_iter())
                     .find(|instance| instance.definition_id == TOPSOIL)

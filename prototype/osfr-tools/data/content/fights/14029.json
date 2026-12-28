@@ -15,7 +15,7 @@
   },
   "rules": {
     "knockouts": 5,
-    "alone_damage_percent": 60,
+    "alone_damage_percent": 50,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
@@ -312,6 +312,6 @@
     {"kind": "reconstructed", "evidence": "(R) HP, scale, tints, hit values and cooldowns approximate the recorded exchanges. Same pink staff visual for rank-and-file mages and Pollentine. Client god-beam 5486 and Fire Spiral mapping inferred. Hives use Bixie Hive outlet 2001/16303 and collapse 16302; two-at-a-time cadence and reserve sizes inferred. Workers use ally bubbles 130595/130596 and staggered departure, not a combat objective; words and individual flight paths are not legible. 74963 inferred from the mage bubble at l-KJnbZShSk 112s. Boss approach, first-damage threshold and reinforcement banks are estimates, not a clear-all condition."},
     {"kind": "reconstructed", "evidence": "(R) Use the shared tier-two job sets for the bonus, including the filmed Point Blank cap. The three 31-coin drops and Pollentine’s 135 use the local pickup tables; no second flat victory grant. The original membership multiplier, exact score formula, level-adjusted Stars and Mystery Chest roll are not established by a single result. Use the published Stars ceiling and existing score weights, not the filmed score as a constant."},
     {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:Sweetwater Climb' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_Sweetwater_Climb.html). Each class's wheel holds its own items and the shared items; the coins are the page's. It replaces every earlier note in this record about the prize wheel or its prizes."},
-    {"kind": "reconstructed", "evidence": "(R) alone_damage_percent 60: tests/battle_count.rs, a careful simulated Brawler alone at level 3 (no level is asked; difficulty 2 stands for level 3). At 100 it won 0 of 4 tries without potions and 0 of 4 with five; at 60, 20 of 20 and 20 of 20. Two or more in the battle take the full damage; allowed knockouts, XP and rewards are unchanged. Local balance."}
+    {"kind": "reconstructed", "evidence": "(R) alone_damage_percent 50: tests/battle_count.rs, a careful simulated Brawler alone at level 1 (no level is asked). At 100 it won 0 of 20 tries without potions and 0 of 20 with five; at 60, 3 and 8 of 20; at 50, 20 of 20 and 20 of 20. Two or more in the battle take the full damage; allowed knockouts, XP and rewards are unchanged. Local balance."}
   ]
 }

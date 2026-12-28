@@ -188,7 +188,7 @@ fn a_knockout_a_chasing_enemy_an_instance_battle_and_zoning_each_end_the_ride() 
     ));
     game.receive_field_damage(0, NOW + 6_000, false).unwrap();
     let again = game.handle_in_world(&spawn(), &who(), NOW + 7_000).unwrap();
-    assert!(again.replies.iter().any(|r| add_npc(r)));
+    assert!(again.replies.iter().any(|r| r.starts_with(&[35, 0, 2, 0])));
 
     // Entering an instance battle.
     let mut game = mounted_game();

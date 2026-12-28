@@ -100,8 +100,9 @@ mari = {
         {"id": "wither", "when": {"every": {"ms": 12000, "first_ms": 9000}}, "if": [{"target_within": 9}], "do": [
             {"telegraph": {**say("The Withering Touch! Step back from her!", "notice_red"), "ms": 2000, "attack": "tales_wither"}}]},
         {"id": "ask", "when": {"health_below": {"pct": 66}}, "once": True, "do": [say("You don't even know why it's forbidden! Nobody does!"), {"signal": {"name": "ask"}}]},
-        {"id": "ask_again", "when": {"health_below": {"pct": 33}}, "once": True, "do": [say("I asked! Every single day, I asked!"), {"signal": {"name": "ask_again"}}]},
-        {"id": "over", "when": {"died": {}}, "once": True, "do": [say("Fine. Fine! Then say it. Say \"because it is\". I dare you.")]}]}}
+        {"id": "ask_again", "when": {"health_below": {"pct": 33}}, "once": True, "do": [say("I asked! Every single day, I asked!"), {"signal": {"name": "ask_again"}}]}]}}
+# Her body fades 2 s after the last hit and the line lasts 3.4 s, so the Mari who stands up again says it.
+dare = say("Fine. Fine! Then say it. Say \"because it is\". I dare you.")
 talon = {"definition_id": foe(21), "name": "Shadow Talon Ninja", "name_id": label("Shadow Talon Ninja"), "model_id": 395, "rank": "minion",
          "behaviour": {"notice": 40, "chase_limit": 90, "move_speed": 5.2, "stance": {"move": "chase", "attack": "melee"}}}
 teacher = {"definition_id": foe(22), "name": "Kai", "name_id": label("Kai"), "model_id": 23, "rank": "object", "side": "ally",
@@ -128,7 +129,8 @@ lights = fight(
     [{"id": "cheer", "when": {"fight_started": {"after_ms": 4500}}, "once": True, "do": [{**PUPIL, **say("That's my teacher's teacher! You'd better be nice!")}]},
      {"id": "called", "when": {"signal": {"name": "ask"}}, "do": [{**TEACHER, **say("She's right. I never told anybody."), "wait_ms": 2500}]},
      {"id": "quiet", "when": {"objective_done": {"id": "boss"}}, "once": True, "do": [
-         {"wake": {"tag": "actor:listener"}, "wait_ms": 1500}, {**LISTENER, "effect": {"id": 46}}, {**say("She's listening. Click Kai!", "notice_green"), "wait_ms": 1500}]},
+         {"wake": {"tag": "actor:listener"}, "wait_ms": 1500}, {**LISTENER, "effect": {"id": 46}}, {**LISTENER, **dare, "wait_ms": 500},
+         {**say("She's listening. Click Kai!", "notice_green"), "wait_ms": 3600}]},
      {"id": "answer", "when": {"talked": {"tag": "actor:kai"}}, "once": True, "do": [
          {**TEACHER, **say("I made it. It killed a cherry tree, and I was ashamed.")},
          {**TEACHER, **say("You asked the right question, Mari. I gave you no answer."), "wait_ms": 4000},

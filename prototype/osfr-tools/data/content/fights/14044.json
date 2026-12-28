@@ -20,7 +20,7 @@
   },
   "rules": {
     "knockouts": 5,
-    "alone_damage_percent": 85,
+    "alone_damage_percent": 75,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
@@ -198,6 +198,6 @@
     {"kind": "reconstructed", "evidence": "(R) Two additional slope guards and two tunnel positions from Ninja radar relative to sh_bat_cave tiles. Eight positions around the reported fourth-group centre estimated. Minion types, sizes, speeds, trigger ranges, interval and four active bats per web inferred. Two non-interactive web openings, timing and dust 15984 approximate. No guard-clear or bonus requirement."},
     {"kind": "reconstructed", "evidence": "(R) 5100 Elder, 6600 Calren/web and 12500 boss health estimated from Brawler 1357/2714 bar changes. Wizard body-neutral pieces only. Medic’s Necklace of Regeneration II has no item definition; the other five wheels suggest the Ring of Energy II. Knockout count from the wiki, existing score, level gate and XP retained. No member entitlement inferred from a video. Fight 14044 needs one native load of sh_bat_cave with this roster, especially the upper deck, web holes, bat tints and boss effects."},
     {"kind": "video", "evidence": "8gUe0ib37K8 236.9–247s: Blade, Sekkou Ninja Armwraps, Ring, Battle Item Mystery Pack, Shard and coins. Wins the armwraps. Scorecard separates 42 regular coins from the 100 member bonus. Dungeons_Battles Doc p.88: five item slots plus coins per job, and two clothing sets per job for the Elders. Pack 10482, locale 6666, icon 973 in release inventory."},
-    {"kind": "reconstructed", "evidence": "(R) alone_damage_percent 85: tests/battle_count.rs, a careful simulated Brawler alone at level 3. At 100 it won 1 of 4 tries without potions and 3 of 4 with five; at 85, 11 of 20 and 19 of 20. Two or more in the battle take the full damage; allowed knockouts, XP and rewards are unchanged. Local balance."}
+    {"kind": "reconstructed", "evidence": "(R) alone_damage_percent 75: tests/battle_count.rs, a careful simulated Brawler alone at level 3. At 100 it won 8 of 20 tries without potions and 12 of 20 with five; at 85, 11 and 19 of 20; at 75, 20 of 20 and 20 of 20. Two or more in the battle take the full damage; allowed knockouts, XP and rewards are unchanged. Local balance."}
   ]
 }

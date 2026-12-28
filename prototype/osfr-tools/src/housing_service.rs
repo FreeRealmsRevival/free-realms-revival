@@ -1537,7 +1537,7 @@ pub struct HousingService {
     upright_models: Staged<BTreeSet<i32>>,
     click_animations: Staged<BTreeMap<i32, u8>>,
     click_loops: Staged<BTreeMap<i32, Vec<i32>>>,
-    doors: Staged<BTreeMap<i32, i32>>,
+    doors: Staged<BTreeMap<i32, creative::Door>>,
     finales: Staged<BTreeMap<i32, i32>>,
     dominos: Staged<BTreeMap<i32, creative::Domino>>,
     launch_pads: Staged<BTreeMap<i32, creative::LaunchPad>>,
@@ -1546,8 +1546,9 @@ pub struct HousingService {
     piece_limit: usize,
     /// The farm table; content too. `None` without `farm.json`.
     farm: Option<Arc<crate::farm::FarmContent>>,
-    /// The farm tool each actor holds. The client keeps it from one lot to the next too.
-    tools: BTreeMap<u64, u32>,
+    /// The farm tool each actor holds, until they leave the farm or decorate, and whether the client
+    /// must be told again.
+    tools: BTreeMap<u64, (u32, bool)>,
 }
 
 impl HousingService {
@@ -1613,8 +1614,8 @@ impl HousingService {
         self
     }
 
-    /// The doors, by the model that is shut, with the model that is open.
-    pub fn with_doors(mut self, doors: BTreeMap<i32, i32>) -> Self {
+    /// The doors, by the model that is shut.
+    pub fn with_doors(mut self, doors: BTreeMap<i32, creative::Door>) -> Self {
         self.doors = doors.into();
         self
     }
@@ -1639,8 +1640,8 @@ impl HousingService {
         self.dominos.get(&item).copied()
     }
 
-    /// The door that this fixture actor of the lot is, shut, and its open model.
-    pub(crate) fn door(&self, house: u64, actor: u64) -> Option<(Box<NpcSpawn>, i32)> {
+    /// The door that this fixture actor of the lot is, shut, and its open form.
+    pub(crate) fn door(&self, house: u64, actor: u64) -> Option<(Box<NpcSpawn>, creative::Door)> {
         if self.doors.is_empty() {
             return None;
         }
@@ -1648,8 +1649,8 @@ impl HousingService {
         let saved = lot.fixtures.iter().find(|f| fixture_actor_guid(f.fixture_guid) == actor)?;
         let drawn = self.fixture_actor(&placed_from_saved(saved), saved.fixture_definition_id).ok()?;
         let FixtureActor::Spawn(npc) = drawn else { return None };
-        let open_model = *self.doors.get(&npc.model_id)?;
-        Some((npc, open_model))
+        let door = *self.doors.get(&npc.model_id)?;
+        Some((npc, door))
     }
 
     pub fn click_loops(&self, model: i32) -> &[i32] {
@@ -2436,6 +2437,7 @@ impl HousingService {
         let (spawn_position, spawn_rotation) =
             (definition.arrival_position(), definition.spawn_rotation);
         self.entered.insert(actor_guid, house_guid);
+        self.tools.remove(&actor_guid);
         self.edit_mode.remove(&actor_guid);
         self.selections.retain(|(owner, _), _| *owner != actor_guid);
         self.forget_foreign_lots(Some(house_guid));
@@ -2573,6 +2575,7 @@ impl HousingService {
     pub fn end_visit(&mut self, actor_guid: u64) -> Option<u64> {
         // F874: copies go even when the actor never entered (a listing, a refused enter).
         self.forget_foreign_lots(None);
+        self.tools.remove(&actor_guid);
         let house_guid = self.entered.remove(&actor_guid)?;
         self.edit_mode.remove(&actor_guid);
         self.selections.retain(|(owner, _), _| *owner != actor_guid);
@@ -2648,6 +2651,7 @@ impl HousingService {
                 .and_then(|d| d.scene.as_ref())
                 .and_then(|scene| surfaces::floor_group(&scene.name, &lot, stock));
             edit.insert(floor.as_ref().map(|group| group.instance.guid));
+            self.tools.remove(&actor_guid);
             floor.map(HousingReply::FixtureUpdate)
         } else {
             None

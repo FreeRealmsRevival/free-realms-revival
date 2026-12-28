@@ -169,7 +169,7 @@ impl EncounterEngine {
         let (lines, before): (Vec<_>, Vec<_>) =
             std::mem::take(&mut out.replies).into_iter().partition(|packet| wire::is_line_of(packet, guid));
         out.replies = before;
-        out.replies.push(wire::remove(guid));
+        out.replies.push(wire::remove_at_once(guid));
         out.replies.push(wire::spawn_actor(
             &self.content.template, &friend, state.position, 1, None, wire::OBJECT_REACH, wire::STANDING,
         ));

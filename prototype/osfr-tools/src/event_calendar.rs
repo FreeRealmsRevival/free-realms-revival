@@ -559,6 +559,10 @@ impl EventCalendar {
         }
     }
 
+    pub(crate) fn is_visit(&self, key: &str) -> bool {
+        self.content.visits.iter().any(|visit| visit.key == key)
+    }
+
     /// How far an open visit is, from 0 to 1; `None` while it is closed.
     pub(crate) fn visit_progress(&self, key: &str, areas: &ClientAreas, unix_ms: u64) -> Option<f32> {
         let visit = self.content.visits.iter().find(|visit| visit.key == key)?;

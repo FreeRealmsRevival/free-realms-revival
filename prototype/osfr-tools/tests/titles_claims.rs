@@ -916,8 +916,16 @@ fn achievement_item_reward_survives_a_full_bag_then_pays_once_after_reconnect() 
     let refused = ledger.handle(&request, &full, &bindings).unwrap();
     assert!(!refused.changed && refused.reward_state.is_none());
     assert_eq!(refused.replies[0][8], 0);
-    assert_eq!(claim_rows(&refused.replies[0], 9), rows);
+    assert_eq!(refused.replies[1..], [chat::system("Your bag is full. Make room, then claim it again.")]);
     assert_eq!(ledger.state(), before);
+    // The Claim window's list names the prize and shows its picture; the saved record stays bare.
+    let mut listed = vec![1; 5];
+    listed.extend(1u32.to_le_bytes());
+    listed.extend_from_slice(&ledger.claim_rows(&full.inventory).concat());
+    let shown = decode_claim_rows(&listed, 5);
+    assert_eq!((shown[0].name_id, shown[0].description_id, shown[0].icon), (2252, 45980, [1764, 228]));
+    assert_eq!(shown[0].entries, [[0, 8, 1]]);
+    assert_eq!(claim_rows(&refused.replies[0], 9), shown, "so does the answer to a claim, which replaces the list");
     saved.progression_extras = Some(ledger.state());
     let mut gateway = fixture.gateway(Some(saved));
     let paid = send(&mut gateway, &request);
@@ -1022,9 +1030,9 @@ fn settlement_capacity_failure_defers_only_delivery_until_a_slot_opens() {
     let answer = packets.iter().find(|p| p.starts_with(&[108, 0, 4, 0])).unwrap();
     let waiting = decode_claim_rows(answer, 9);
     assert_eq!(waiting.len(), 256);
-    let new_claims: Vec<_> = waiting.iter().filter(|row| !rows.contains(row)).collect();
+    let new_claims: Vec<_> = waiting.iter().filter(|row| rows.iter().all(|old| old.ids != row.ids)).collect();
     assert_eq!(new_claims.len(), 1);
-    assert_eq!(new_claims[0].entries, [[1, 8, 0]]);
+    assert_eq!(new_claims[0].entries, [[0, 8, 1]]);
     assert!(!packets.iter().any(|p| p.starts_with(&[150, 0, 3, 0])));
     assert_eq!(pending_claim_count(&mut gateway), 256);
     let saved = gateway.snapshot();

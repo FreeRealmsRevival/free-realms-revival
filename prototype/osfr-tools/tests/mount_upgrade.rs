@@ -13,7 +13,7 @@ use osfr_tools::{
     gameplay::{Gameplay, GameplayState, Outcome},
     harvest_nodes::{GatheringNodes, NodeActor},
     inventory::InventoryItem,
-    mounts::{MountCatalog, MountRequest, MountService, decode_request},
+    mounts::{MountCatalog, MountRequest, decode_request},
 };
 use serde_json::Value;
 use std::{collections::BTreeSet, fs, path::PathBuf};
@@ -132,12 +132,9 @@ fn board_request(actor: u64) -> Vec<u8> {
 fn ride(game: &mut Gameplay, row_id: i32, now: u64) -> Outcome {
     game.handle_in_world(&spawn_request(row_id), &who(), now)
         .unwrap();
+    let actor = game.ride_view(OWNER).unwrap().actor_guid;
     let boarded = game
-        .handle_in_world(
-            &board_request(MountService::ride_guid(OWNER)),
-            &who(),
-            now + 10,
-        )
+        .handle_in_world(&board_request(actor), &who(), now + 10)
         .unwrap();
     assert!(game.is_mounted());
     boarded

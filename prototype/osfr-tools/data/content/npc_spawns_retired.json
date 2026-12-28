@@ -3,17 +3,9 @@
   "provenance": {
     "removed_by": "../lab/references/Lxzxrus-Free-Realms-Server 9c5ef6b42a54018c488d76ebdd7cb18593afbdc3 (2026-09-14) deletes these spawnNpcWithGuid rows from src/Scripts/Zone/FabledRealms.lua; its message calls them 700+ NPCs placed out of bounds or misplaced in the overworld.",
     "confirmed_by": "../lab/references/Sanctuary-main-20261019 10f129e7f3e2094304d20ccee6e3f7136a5e889d spawns none of the 834 ids. It and Lxzxrus main both descend from 9c5ef6b, so this is one community judgment, not two.",
-    "derivation": "First argument of every spawnNpcWithGuid in ../lab/references/FreeRealms-Legacy (9e08202) src/Scripts/Zone/FabledRealms.lua (4,253 ids) minus ../lab/references/Sanctuary (4f028dc) (3,426 ids) = 834 ids, equal to the net removals of 9c5ef6b. 635 were npc_spawns_extra.json rows by legacy_npc_id; 632 moved here unchanged and in order (T468), the 3 below stay live.",
+    "derivation": "First argument of every spawnNpcWithGuid in ../lab/references/FreeRealms-Legacy (9e08202) src/Scripts/Zone/FabledRealms.lua (4,253 ids) minus ../lab/references/Sanctuary (4f028dc) (3,426 ids) = 834 ids, equal to the net removals of 9c5ef6b. 635 were npc_spawns_extra.json rows by legacy_npc_id; 632 moved here unchanged and in order (T468). The last 3, smelting forges (4582, 13030, 13031), followed on 2026-12-27: they stood on the empty plain in the far west, about 290 m or more from any terrain object, and miners have real forges.",
     "runtime": "Never loaded: src/world.rs draws npc_spawns_extra.json only. Moving a row back restores it.",
     "season_tags": "(R) T491 product choice, not recovered client data: the 12 rows below whose model_file_name contains halloween (spawn_guids 100000012182, 100000019691, 100000019693, 100000019719, 100000019720, 100000019721, 100000019722, 100000019723, 100000019724, 100000019725, 100000019774, 100000019775) carry \"season\": \"Halloween\", so a future rehome shows them only during the client_areas.json Halloween season. No client file ties these props to that season; T468 retired them as out-of-bounds housing-demo props."
-  },
-  "exempt": {
-    "spawn_guids": [
-      100000004582,
-      100000013030,
-      100000013031
-    ],
-    "reason": "sh_forge_02.adr (model 1733): crafting_stations.json binds model 1733 as the Miner smelting station and these three are its only world spawns. They stay live in npc_spawns_extra.json until the lead chooses a real forge placement."
   },
   "records": [
     {
@@ -2756,6 +2748,33 @@
         "kind": "reference",
         "evidence": "Lxzxrus-Free-Realms-Server@9c5ef6b42a54 src/Scripts/Zone/FabledRealms.lua removes spawnNpcWithGuid(4574); absent from Sanctuary-main-20261019@10f129e",
         "category": "humanoid"
+      }
+    },
+    {
+      "spawn_guid": 100000004582,
+      "legacy_npc_id": 4582,
+      "model_id": 1733,
+      "model_file_name": "sh_forge_02.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -2631.933,
+        0.03999766,
+        -216.5819
+      ],
+      "heading": 1.36976,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3217; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4582 (ModelId=1733, ModelFileName=sh_forge_02.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reference",
+        "evidence": "Lxzxrus-Free-Realms-Server@9c5ef6b42a54 src/Scripts/Zone/FabledRealms.lua removes spawnNpcWithGuid(4582); absent from Sanctuary-main-20261019@10f129e",
+        "category": "station"
       }
     },
     {
@@ -10850,6 +10869,60 @@
         "kind": "reference",
         "evidence": "Lxzxrus-Free-Realms-Server@9c5ef6b42a54 src/Scripts/Zone/FabledRealms.lua removes spawnNpcWithGuid(12390); absent from Sanctuary-main-20261019@10f129e",
         "category": "humanoid"
+      }
+    },
+    {
+      "spawn_guid": 100000013030,
+      "legacy_npc_id": 13030,
+      "model_id": 1733,
+      "model_file_name": "sh_forge_02.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -2567.472,
+        0.04017796,
+        -293.1399
+      ],
+      "heading": 1.124443,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3856; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=13030 (ModelId=1733, ModelFileName=sh_forge_02.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reference",
+        "evidence": "Lxzxrus-Free-Realms-Server@9c5ef6b42a54 src/Scripts/Zone/FabledRealms.lua removes spawnNpcWithGuid(13030); absent from Sanctuary-main-20261019@10f129e",
+        "category": "station"
+      }
+    },
+    {
+      "spawn_guid": 100000013031,
+      "legacy_npc_id": 13031,
+      "model_id": 1733,
+      "model_file_name": "sh_forge_02.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -2567.472,
+        0.04017796,
+        -293.1399
+      ],
+      "heading": 1.124443,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3857; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=13031 (ModelId=1733, ModelFileName=sh_forge_02.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reference",
+        "evidence": "Lxzxrus-Free-Realms-Server@9c5ef6b42a54 src/Scripts/Zone/FabledRealms.lua removes spawnNpcWithGuid(13031); absent from Sanctuary-main-20261019@10f129e",
+        "category": "station"
       }
     },
     {

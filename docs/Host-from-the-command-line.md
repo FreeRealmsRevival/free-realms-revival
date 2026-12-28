@@ -43,7 +43,7 @@ this computer before, `setup` copies the land from there. Otherwise, copy the fo
 `%LOCALAPPDATA%\FreeRealmsExpanded\server\terrain` from a computer that has it into your server folder.
 
 **To update:** stop the server and make a backup first. An older version can't always open what a newer one has saved, so this
-backup is the safe way back. For 0.8.0, see "Going back" under [Backups](#backups).
+backup is the safe way back. See "Going back" under [Backups](#backups).
 
 ```powershell
 .\freerealms-server stop
@@ -150,7 +150,7 @@ file, or type:
 freerealms-server terms accept
 ```
 
-**You already have a server from 0.7.4 or older?** After the update to 0.8.0 it stops once at its start until you do this. Your
+**You already have a server from 0.7.4 or older?** After the update to 0.8.0 or newer it stops once at its start until you do this. Your
 players and settings stay as they are. Going back to 0.7.4 works too: it does not look at the file. When a later version
 changes the terms, you are asked again.
 
@@ -395,27 +395,27 @@ example by a power outage, `run` or `setup` finishes it or puts the earlier worl
 folder after that, it doesn't change anything and shows you how to keep either one. `doctor` only checks. It never moves a world.
 Don't go back to an older version while a restore is unfinished, because the older `restore` deletes the earlier world in `state.previous`.
 
-**Going back from 0.8.0 to 0.7.4 or older:**
+**Going back from 0.8.0 or newer to 0.7.4 or older:**
 
-The recommended way is the copy that 0.8.0 made at its first start, `backups/freerealms-from-0.7-or-older-...`. Restore it as
+The recommended way is the copy that 0.8.0 or newer made at its first start, `backups/freerealms-from-0.7-or-older-...`. Restore it as
 described above. Anything played since then is lost.
 
 A server with fewer than about 150 accounts can also go back with the world as it is now. Stop the server and make a backup first.
 With more accounts only the copy works, because older versions can't read a longer list of accounts.
 
-Either way, delete the lines `team_dungeons`, `team_size`, `duels`, `leaderboards`, `solo_achievements` and `listed` from `server.conf` before you start
-the older `freerealms-server`, if they are there. An older version refuses to start with them.
+Either way, delete the lines `team_dungeons`, `team_size`, `duels`, `leaderboards`, `solo_achievements`, `worlds`, `worlds_port` and `listed`
+from `server.conf` before you start the older `freerealms-server`, if they are there. An older version refuses to start with them.
 
-The older version also needs its own world content. **Unpack its whole download into a new, empty folder, not over the 0.8.0 one.**
-Otherwise files that only 0.8.0 has stay behind, and the older server stops when it starts. Your players and settings aren't in
+The older version also needs its own world content. **Unpack its whole download into a new, empty folder, not over the newer one.**
+Otherwise files that only the newer version has stay behind, and the older server stops when it starts. Your players and settings aren't in
 the download's folder, so you keep them. Then, in the new folder:
 
 - **Windows and Mac:** run `freerealms-server setup --yes --content content`.
-- **Linux:** run the older download's `prepare.py`, as in the [Linux](#linux) steps. It also removes the files that only 0.8.0 has.
+- **Linux:** run the older download's `prepare.py`, as in the [Linux](#linux) steps. It also removes the files that only the newer version has.
 
-If you keep your present world, this is different for your players until the server runs 0.8.0 again:
+If you keep your present world, this is different for your players until the server runs the newer version again:
 
-- Quests that are new in 0.8.0 are missing from the quest list. Most come back with their progress. 56 of them, 25 for the Pet
+- Quests that are new in 0.8.0 or 0.8.1 are missing from the quest list. Most come back with their progress. 56 of them, 25 for the Pet
   Trainer, were already in 0.7.4 but switched off: if one of those is running, it starts over in 0.8.0. Finished quests stay finished.
   0.8.1 switches on nine more of these.
 - Crops on the farm are out of sight. The topsoil stays, and the plants are back in 0.8.0.
@@ -425,10 +425,15 @@ If you keep your present world, this is different for your players until the ser
 
 Ask your players to change to a job other than Pet Trainer before you go back. We haven't tried it with Pet Trainer as the active job.
 
-Before you go back from 0.8.1 to 0.8.0, delete the line `solo_achievements` from `server.conf` if it is there. 0.8.0 refuses to start with it.
+**Going back from 0.8.1 to 0.8.0:**
 
-Going back from 0.8.1 to 0.8.0 or older also changes this in houses until the server runs 0.8.1 again:
+Stop the server and make a backup. Delete the lines `solo_achievements`, `worlds` and `worlds_port` from `server.conf`, if they are
+there. 0.8.0 refuses to start with them. Then unpack the whole 0.8.0 download into a new, empty folder, as described above.
 
+Going back from 0.8.1 to 0.8.0 or older also changes this until the server runs 0.8.1 again:
+
+- Quests that are new in 0.8.1 are missing from the quest list.
+- The Hat of Hats and the Quester Hat stay in the save, but nobody sees them. They come back with 0.8.1.
 - A Jackpot Plant is only an ornament, and can go back into the bag. If it stays, its 30 days go on, and it withers without water.
 - Teleporters pair in the old way, not in the order in which they were put down.
 - A character with very full houses may be logged out again and again, because the older version can't save it.

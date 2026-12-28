@@ -188,6 +188,7 @@ fn an_owned_pet_summons_one_server_actor_and_the_serializer_dismiss_removes_it()
         )
         .unwrap()
         .unwrap();
+    let actor = service.view(OWNER).unwrap().actor_guid;
     let stale = service
         .handle(
             &dismiss(0x7fff_ffff),

@@ -95,7 +95,7 @@ mod mitch;
 mod house_dominos;
 pub use house_dominos::due_dominos;
 mod house_doors;
-pub use house_doors::{due_doors, note_decorated};
+pub use house_doors::{due_doors, note_houses};
 mod house_music;
 pub use house_music::dance_floors;
 mod house_race;
@@ -2309,10 +2309,10 @@ impl Gameplay {
                         .map(|station| station.position)
                 })
         };
-        let enemy = |kind: u32, starter| self.encounter.as_ref()?.field_enemy_site(kind, starter);
+        let enemy = |kind: u32, starter| self.enemy_place(kind, starter);
         let poi = |id: u32| engine.poi_location(id);
         let battle = |id: u32| self.encounter.as_ref()?.battle_marker(id);
-        let battle_enemy = |kind: u32| self.encounter.as_ref()?.battle_marker_for_enemy(kind);
+        let battle_enemy = |kind: u32| self.battle_place_of_enemy(kind);
         let places = crate::quest_journal::Places {
             npc: &npc,
             enemy: &enemy,
@@ -3218,14 +3218,15 @@ impl Gameplay {
     }
 
     /// L039: `c` at the nearest warpstone when its saved pose is off the map or deep under the
-    /// terrain (`WarpRegistry::recover_login_pose`); `None` when no terrain is loaded for the zone.
+    /// terrain (`WarpRegistry::recover_login_pose`), or in a fall, which needs no terrain.
     pub fn recover_login_pose(&self, c: &CharacterState) -> Option<(CharacterState, &'static str)> {
         if self.zone_rescued {
             return Some((c.clone(), "unclaimed_zone"));
         }
-        let grid = self.terrain.as_ref()?.grid(c.zone_id)?;
-        let (ctx, ground) = (self.warp_context(c), |x, z| grid.height_at(x, z));
-        let (to, reason) = self.warp.recover_login_pose(&ctx, &ground)?;
+        let grid = self.terrain.as_ref().and_then(|t| t.grid(c.zone_id));
+        let ground = |x, z| grid?.height_at(x, z);
+        let (to, reason) =
+            self.warp.recover_login_pose(&self.warp_context(c), grid.is_some().then_some(&ground as _))?;
         let mut moved = c.clone();
         (moved.position, moved.rotation) = (to.position, to.rotation);
         Some((moved, reason))

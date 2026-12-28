@@ -53,6 +53,10 @@
       0,
       7406
     ],
+    "2713": [
+      0,
+      1025
+    ],
     "10338": [
       5653,
       6881
@@ -71,6 +75,7 @@
     ]
   },
   "source": {
+    "yeti_domino": "(R) The original table has no picture for the Yeti Domino 2713; image set 1025 is the client's own picture of a yeti (icon_environments_yeti).",
     "condo_blocks": "(R) 32647, the four red blocks that stand in a new Wilds Condo (houses.json, starter_kit): without a row the server refused to take them back. All columns from its twin 2705 (same model hsg_block_01.adr, texture fun-block-L1 and tint 227; client text 6552/4183), except the Cost of 5 that stores.json names, rarity 0, and the flags NoSale and ForceDisablePreview in place of MembersOnly.",
     "sunstone": "(R) Local ingredient 910227. PC text 847/848, ImageSet 7890 icon_sunstone; stack, price and item class from the Malachite row (2746). Fanbyte fr_item:Sunstone: mined only in Sunstone Valley.",
     "rescue_in_the_ruins": "Fanbyte fr_item_Cactoid_c07cabed and fr_quest_Rescue_in_the_Ruins_63742b32: Cactoid Pet Pal. PC 33880/33881, ImageSets 7951 item_vanitypet_cactaur_m_basic, Models 1515. The DMA supplies the basic texture, not the metal variant or housing toy. (R) Local item 910228, common non-saleable Type 2 like the Road Runner (38788), without dye or an inferred Param1.",

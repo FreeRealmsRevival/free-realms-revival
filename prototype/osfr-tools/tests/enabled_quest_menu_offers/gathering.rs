@@ -556,8 +556,7 @@ impl Client {
         assert_eq!(bag(self, flux), before + rounds * 3);
         let (site, guid) = match quest.id {
             3020038 => ([903.6693, -0.93243, 1975.7606], 100_000_090_115),
-            3020034 | 3020036 | 3020040 => ([574.93256, 88.93266, 1978.0752], 100_000_090_114),
-            _ => ([-2631.933, 0.03999766, -216.5819], 100_000_004_582),
+            _ => ([574.93256, 88.93266, 1978.0752], 100_000_090_114),
         };
         self.at = character_at_for(CHARACTER, 0, site);
         let furnace = self.send(npc_interact(guid)).unwrap();
