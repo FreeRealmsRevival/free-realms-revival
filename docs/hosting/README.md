@@ -144,7 +144,7 @@ new_accounts_per_address = 10
 
 Without this line, the number is three. Players who already have an account never have to wait. If you ever go back to version
 0.7.1 or older yourself, delete this line first: those versions don't know it and won't start. The same goes
-for the line `listed` with version 0.7.4 or older.
+for the line `listed` with version 0.7.4 or older, and for `solo_achievements`, `worlds` and `worlds_port` with 0.8.0 or older.
 
 All other commands are in [Host a server from the command line](../Host-from-the-command-line.md).
 
@@ -152,7 +152,7 @@ All other commands are in [Host a server from the command line](../Host-from-the
 settings. If the new version doesn't start, or a lost connection or a restart interrupts the update, the old version comes back with your players.
 There's one exception: if the power fails in the first few minutes after a new version starts, and that version never runs, the old one doesn't come back. Your players are safe
 in the backup, and the next release fixes it.
-**The first update from 0.7.4 or older to 0.8.0 needs the new installer,** because the new version asks you to accept the
+**The first update from 0.7.4 or older to 0.8.0 or newer needs the new installer,** because the new version asks you to accept the
 [terms for running a server](../Server-operator-terms.md) and your old update command does not know that. Type this once:
 
 ```sh
@@ -165,7 +165,7 @@ It shows the terms and asks before it stops anything. If you do not accept, the 
 the old version came back with your players. Nothing is lost: type the two lines above. In a script, without a window to type in, add
 `--accept-terms` and the date of the terms, after you have read them.
 
-The first start of 0.8.0 saves one more copy of your world as the older version left it: `backups/freerealms-from-0.7-or-older-...`. It's
+If your world comes from 0.7.4 or older, the first start of 0.8.0 or newer saves one more copy of it as the older version left it: `backups/freerealms-from-0.7-or-older-...`. It's
 never deleted automatically. If you ever go back to 0.7.4 or older yourself, restore that whole folder as described below, never single
 files. Anything played since then is lost. A server with fewer than about 150 accounts can also
 [go back with its present world](../Host-from-the-command-line.md#backups); older versions can't read a longer list of accounts.
