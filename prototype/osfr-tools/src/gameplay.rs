@@ -95,7 +95,7 @@ mod mitch;
 mod house_dominos;
 pub use house_dominos::due_dominos;
 mod house_doors;
-pub use house_doors::{due_doors, note_decorated};
+pub use house_doors::{due_doors, note_houses};
 mod house_music;
 pub use house_music::dance_floors;
 mod house_race;

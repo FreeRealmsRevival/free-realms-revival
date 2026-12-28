@@ -29,7 +29,7 @@ use osfr_tools::{
     zone_transition,
 };
 use std::{
-    collections::BTreeSet,
+    collections::{BTreeMap, BTreeSet},
     fs,
     path::{Path, PathBuf},
     sync::atomic::{AtomicU64, Ordering},
@@ -834,11 +834,11 @@ fn a_jukebox_goes_through_its_songs_and_plays_on_for_the_next_visitor() {
 /// the doors of all houses of the program are shared.
 #[test]
 fn a_door_opens_and_shuts_and_is_shut_for_decorating() {
-    use osfr_tools::gameplay::{due_doors, note_decorated};
+    use osfr_tools::gameplay::{due_doors, note_houses};
     const OPEN_MODEL: i32 = 4_087;
     // The kit's block stands in for the door.
     let content = Content::with_houses();
-    let settings = r#"{"schema_version":1,"creative_catalog":false,"doors":{"1926":4087}}"#;
+    let settings = r#"{"schema_version":1,"creative_catalog":false,"doors":{"1926":{"open_model":4087,"half_width":1.1}}}"#;
     fs::write(content.0.join("housing_settings.json"), settings).unwrap();
     let me = CharacterState { guid: 4_087, ..character() };
     let inside = || {
@@ -895,8 +895,32 @@ fn a_door_opens_and_shuts_and_is_shut_for_decorating() {
     assert_eq!(height(&decorate), Some(y));
     // The other player clicks before the next tick has told who decorates.
     assert!(click(&mut visitor, door, 32_000).is_empty(), "shut while somebody decorates");
-    note_decorated(BTreeSet::new());
-    assert!(open(&click(&mut visitor, door, 34_000)).is_some());
+    let free = || note_houses(BTreeSet::new(), BTreeMap::new());
+    free();
+    let (third, _) = open(&click(&mut visitor, door, 34_000)).unwrap();
+
+    // It doesn't shut on somebody in the doorway, but does on somebody beside it.
+    let facing = block.transform.rotation[0];
+    let at = |aside: f32, through: f32| {
+        let (sin, cos) = facing.sin_cos();
+        [x + aside * cos + through * sin, y, z - aside * sin + through * cos]
+    };
+    let stand = |decorated: bool, place: [f32; 3]| {
+        note_houses(decorated.then_some(lot).into_iter().collect(), BTreeMap::from([(lot, vec![place])]));
+        due_doors().into_iter().map(|(_, packet)| packet).collect::<Vec<_>>()
+    };
+    stand(false, at(1.0, 0.6));
+    assert!(click(&mut visitor, third, 36_000).is_empty(), "somebody else stands there");
+    free();
+    let clicker = CharacterState { position: at(0.0, 0.0), ..me.clone() };
+    let packet = [vec![26, 0, 8, 0], third.to_le_bytes().to_vec(), vec![0]].concat();
+    let told = visitor.handle_in_world(&packet, &clicker, 38_000).unwrap();
+    assert!(due_doors().is_empty() && told.replies.len() == 1, "nor on who clicks");
+    stand(false, at(0.0, 0.0));
+    game.handle_in_world(&edit(true), &me, 40_000).unwrap();
+    assert!(due_doors().is_empty(), "open while somebody decorates and somebody stands in it");
+    assert!(stand(true, at(0.0, 0.0)).is_empty());
+    assert!(stand(true, at(1.2, 0.0)).contains(&removal(third)), "beside it");
 }
 
 /// A click on a finale block sends up its fireworks where it lies, and not again while they last. A

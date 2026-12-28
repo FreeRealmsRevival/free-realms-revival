@@ -3428,10 +3428,12 @@ fn the_doors_name_placeable_models_and_an_open_model() {
     }
     let scratch = scratch::Scratch::new("doors");
     assert!(doors(scratch.path()).unwrap().is_empty());
-    for bad in [r#""4086":0"#, r#""4086":4086"#, r#""4086":4087,"4087":4086"#] {
-        let text = format!(r#"{{"schema_version":1,"creative_catalog":false,"doors":{{{bad}}}}}"#);
+    for bad in [(4086, 0, 1.0), (4086, 4086, 1.0), (0, 4087, 1.0), (4086, 4087, 0.0)] {
+        let (shut, open, half) = bad;
+        let door = format!(r#"{{"{shut}":{{"open_model":{open},"half_width":{half:?}}}}}"#);
+        let text = format!(r#"{{"schema_version":1,"creative_catalog":false,"doors":{door}}}"#);
         fs::write(scratch.path().join("housing_settings.json"), text).unwrap();
-        assert!(doors(scratch.path()).is_err(), "{bad}");
+        assert!(doors(scratch.path()).is_err(), "{bad:?}");
     }
 }
 

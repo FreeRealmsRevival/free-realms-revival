@@ -99,6 +99,15 @@ impl Edge {
     }
 }
 
+/// The open form of a door.
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Door {
+    pub open_model: i32,
+    /// Half the width of its opening at scale 1 (the open model's `.cdt`).
+    pub half_width: f32,
+}
+
 /// A piece that falls and knocks over what stands in front of it. At scale 1, from middle to middle (R).
 #[derive(Clone, Copy, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -124,9 +133,9 @@ struct Settings {
     /// Model -> the `amb_loop_NN` animations a click goes through; the last one is the piece at rest.
     #[serde(default)]
     click_loops: BTreeMap<i32, Vec<i32>>,
-    /// Door model -> the client's model of the same door, open.
+    /// By the model of the shut door.
     #[serde(default)]
-    doors: BTreeMap<i32, i32>,
+    doors: BTreeMap<i32, Door>,
     /// Item -> the composite effect it goes off with. By item, as other blocks share the model.
     #[serde(default)]
     finales: BTreeMap<i32, i32>,
@@ -179,9 +188,15 @@ pub fn click_loops(directory: &Path) -> Result<BTreeMap<i32, Vec<i32>>, ServiceE
 }
 
 /// `doors` from the same file; empty without it.
-pub fn doors(directory: &Path) -> Result<BTreeMap<i32, i32>, ServiceError> {
+pub fn doors(directory: &Path) -> Result<BTreeMap<i32, Door>, ServiceError> {
     let doors = settings(directory)?.doors;
-    if doors.iter().any(|(shut, open)| *shut <= 0 || *open <= 0 || doors.contains_key(open)) {
+    let sound = |(shut, door): (&i32, &Door)| {
+        *shut > 0
+            && door.open_model > 0
+            && !doors.contains_key(&door.open_model)
+            && (0.1..=20.0).contains(&door.half_width)
+    };
+    if !doors.iter().all(sound) {
         return Err(ServiceError::HousingContentInvalid("invalid doors"));
     }
     Ok(doors)

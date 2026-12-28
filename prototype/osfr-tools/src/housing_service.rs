@@ -1537,7 +1537,7 @@ pub struct HousingService {
     upright_models: Staged<BTreeSet<i32>>,
     click_animations: Staged<BTreeMap<i32, u8>>,
     click_loops: Staged<BTreeMap<i32, Vec<i32>>>,
-    doors: Staged<BTreeMap<i32, i32>>,
+    doors: Staged<BTreeMap<i32, creative::Door>>,
     finales: Staged<BTreeMap<i32, i32>>,
     dominos: Staged<BTreeMap<i32, creative::Domino>>,
     launch_pads: Staged<BTreeMap<i32, creative::LaunchPad>>,
@@ -1614,8 +1614,8 @@ impl HousingService {
         self
     }
 
-    /// The doors, by the model that is shut, with the model that is open.
-    pub fn with_doors(mut self, doors: BTreeMap<i32, i32>) -> Self {
+    /// The doors, by the model that is shut.
+    pub fn with_doors(mut self, doors: BTreeMap<i32, creative::Door>) -> Self {
         self.doors = doors.into();
         self
     }
@@ -1640,8 +1640,8 @@ impl HousingService {
         self.dominos.get(&item).copied()
     }
 
-    /// The door that this fixture actor of the lot is, shut, and its open model.
-    pub(crate) fn door(&self, house: u64, actor: u64) -> Option<(Box<NpcSpawn>, i32)> {
+    /// The door that this fixture actor of the lot is, shut, and its open form.
+    pub(crate) fn door(&self, house: u64, actor: u64) -> Option<(Box<NpcSpawn>, creative::Door)> {
         if self.doors.is_empty() {
             return None;
         }
@@ -1649,8 +1649,8 @@ impl HousingService {
         let saved = lot.fixtures.iter().find(|f| fixture_actor_guid(f.fixture_guid) == actor)?;
         let drawn = self.fixture_actor(&placed_from_saved(saved), saved.fixture_definition_id).ok()?;
         let FixtureActor::Spawn(npc) = drawn else { return None };
-        let open_model = *self.doors.get(&npc.model_id)?;
-        Some((npc, open_model))
+        let door = *self.doors.get(&npc.model_id)?;
+        Some((npc, door))
     }
 
     pub fn click_loops(&self, model: i32) -> &[i32] {

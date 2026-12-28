@@ -90,7 +90,7 @@ impl Gameplay {
         if let Some(out) = self.checkpoint_click(click.target, character, now_ms) {
             return Ok(Some(out));
         }
-        if let Some(out) = self.door_click(click.target, resting, now_ms)? {
+        if let Some(out) = self.door_click(click.target, character.position, resting, now_ms)? {
             return Ok(Some(out));
         }
         if let Some(out) = self.domino_click(click.target, resting, now_ms) {
