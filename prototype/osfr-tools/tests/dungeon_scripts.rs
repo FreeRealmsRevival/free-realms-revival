@@ -2990,36 +2990,51 @@ fn bone_bog_crypt_wraiths_rise_once_and_only_final_deaths_count() {
 }
 
 /// The ritual ends with six of its eight attackers down. Nobody of the Gloam may hurt the player
-/// on the way to the exit once the obelisk is pure.
+/// on the way to the exit once the obelisk is pure, and whoever touches it too early keeps the
+/// attackers the ritual still needs.
 #[test]
 fn the_gloam_goes_when_the_obelisk_is_pure() {
     use director::fight::GoalState;
-    let mut engine = shipped_engine();
-    engine.set_player_guid(77);
-    engine.set_player_job(WARRIOR, 20);
-    engine.begin(14130, at([-76.7, 12.9, 1137.5]), WARRIOR).unwrap();
-    engine.on_zone_ready(WARRIOR, 2000).unwrap();
-    engine.toggle_god();
-    let fight = engine.fight_run().unwrap().definition().clone();
-    let mut now = 4000;
-    for _ in 0..400 {
-        if engine.fight_run().unwrap().goal("purify").unwrap().0 == GoalState::Active {
-            break;
+    for early in [false, true] {
+        let mut engine = shipped_engine();
+        engine.set_player_guid(77);
+        engine.set_player_job(WARRIOR, 20);
+        engine.begin(14130, at([-76.7, 12.9, 1137.5]), WARRIOR).unwrap();
+        engine.on_zone_ready(WARRIOR, 2000).unwrap();
+        engine.toggle_god();
+        let fight = engine.fight_run().unwrap().definition().clone();
+        let mut now = 4000;
+        let mut touched = false;
+        for _ in 0..400 {
+            let run = engine.fight_run().unwrap();
+            if run.exit_is_open() || run.goal("purify").unwrap().0 == GoalState::Active {
+                break;
+            }
+            now += 500;
+            engine.tick(fight.place.arrive, WARRIOR, now).unwrap();
+            if early && !touched && engine.fight_run().unwrap().alive("ritual") == 4 {
+                talk_in_run(&mut engine, &fight, "obelisk", &mut now);
+                now += 500;
+                engine.tick(fight.place.arrive, WARRIOR, now).unwrap();
+                assert_eq!(engine.fight_run().unwrap().alive("ritual"), 4, "an early touch sends nobody away");
+                touched = true;
+            }
+            let gloam = engine.standing_enemies().into_iter().map(|foe| foe.0).find(|&guid| {
+                (0..fight.roster.len()).any(|i| fight.guid(Some(i)) == guid && fight.roster[i].tags.iter().any(|tag| tag == "gloam"))
+            });
+            if let Some(guid) = gloam {
+                warrior_kill(&mut engine, guid, &mut now);
+            }
         }
-        now += 500;
-        engine.tick(fight.place.arrive, WARRIOR, now).unwrap();
-        let gloam = engine.standing_enemies().into_iter().map(|foe| foe.0).find(|&guid| {
-            (0..fight.roster.len()).any(|i| fight.guid(Some(i)) == guid && fight.roster[i].tags.iter().any(|tag| tag == "gloam"))
-        });
-        if let Some(guid) = gloam {
-            warrior_kill(&mut engine, guid, &mut now);
+        assert_eq!(touched, early);
+        if !early {
+            assert!(engine.fight_run().unwrap().alive("gloam") > 0, "some of the ritual's attackers are left");
+            talk_in_run(&mut engine, &fight, "obelisk", &mut now);
         }
+        engine.tick(fight.place.arrive, WARRIOR, now + 100).unwrap();
+        assert!(engine.fight_run().unwrap().exit_is_open());
+        assert_eq!(engine.fight_run().unwrap().alive("gloam"), 0);
     }
-    assert!(engine.fight_run().unwrap().alive("gloam") > 0, "some of the ritual's attackers are left");
-    talk_in_run(&mut engine, &fight, "obelisk", &mut now);
-    engine.tick(fight.place.arrive, WARRIOR, now + 100).unwrap();
-    assert!(engine.fight_run().unwrap().exit_is_open());
-    assert_eq!(engine.fight_run().unwrap().alive("gloam"), 0);
 }
 
 #[test]

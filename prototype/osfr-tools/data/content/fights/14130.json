@@ -286,8 +286,9 @@
       "id": "touch",
       "when": {"talked": {"tag": "actor:obelisk"}},
       "once": true,
-      "do": [{"on": "actor:obelisk", "effect": {"id": 16865}}, {"credit": {"id": "purify", "n": 1}}, {"on": "gloam", "leave": {}}, {"on": "actor:obelisk", "leave": {"ms": 1500}}]
-    }
+      "do": [{"on": "actor:obelisk", "effect": {"id": 16865}}, {"credit": {"id": "purify", "n": 1}}, {"on": "actor:obelisk", "leave": {"ms": 1500}}]
+    },
+    {"id": "gloam_gone", "when": {"objective_done": {"id": "purify"}}, "once": true, "do": [{"on": "gloam", "leave": {}}]}
   ],
   "rewards": {"coins": 25, "job_xp": 50, "wheel": [], "drops": []},
   "source": [
