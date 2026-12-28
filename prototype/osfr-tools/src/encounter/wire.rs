@@ -268,6 +268,16 @@ fn relevance_with(guids: &[u64], guide: bool, cursor: u8) -> Vec<u8> {
 pub(super) fn remove(guid: u64) -> Vec<u8> {
     crate::abilities::effect_packets::encode_remove_gracefully(guid, 0)
 }
+/// 35/3 submode 0: the client deletes the actor in the same call (`00930954`, `00985550`), so an
+/// AddNpc of the same guid may follow. A graceful remove only marks it, and the client makes no actor
+/// while one of that guid is still there (`00985340`): the King of Slush gave up and vanished in the
+/// middle of his last line. Exactly these 14 bytes, and never after a graceful remove (`00930a22`).
+pub(super) fn remove_at_once(guid: u64) -> Vec<u8> {
+    let mut b = header(35, 3);
+    b.extend([0, 0]);
+    b.extend(guid.to_le_bytes());
+    b
+}
 pub(super) fn replace_string(b: &mut Vec<u8>, offset: usize, s: &str) {
     b.splice(
         offset..offset + 4,
