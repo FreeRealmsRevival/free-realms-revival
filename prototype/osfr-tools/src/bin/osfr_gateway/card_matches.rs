@@ -28,6 +28,8 @@ use std::{
 /// (R) What all matches together may take of each [`SHARE_MS`]: the world's own tick is that long.
 const WORK: Duration = Duration::from_millis(10);
 const SHARE_MS: u64 = 50;
+/// (R) What of that all computer players together may take; people's commands go first.
+const COMPUTERS_WORK: Duration = Duration::from_millis(1);
 /// (R) Seconds between two looks for players whose prize waits, and tries to write the events' book.
 const PRIZES_EVERY: i64 = 5;
 /// (R) How soon a new name, a ban or a deletion reaches the events' book.
@@ -50,6 +52,7 @@ pub(super) struct CardMatches {
     /// When the running share of work began, and how much of it is used up.
     share_ms: u64,
     worked: Duration,
+    computers_worked: Duration,
     /// The tournaments and where their book is kept; none without a timetable.
     events: Option<(Events, PathBuf)>,
     next_prizes: i64,
@@ -266,7 +269,9 @@ impl Server {
         }
         if now_ms.saturating_sub(card.matches.share_ms) >= SHARE_MS {
             let passed_ms = now_ms.saturating_sub(card.matches.share_ms);
-            (card.matches.share_ms, card.matches.worked) = (now_ms, still_owed(card.matches.worked, passed_ms));
+            card.matches.share_ms = now_ms;
+            card.matches.worked = still_owed(card.matches.worked, WORK, passed_ms);
+            card.matches.computers_worked = still_owed(card.matches.computers_worked, COMPUTERS_WORK, passed_ms);
         }
         let now = unix_seconds();
         let (began, before) = (Instant::now(), card.matches.worked);
@@ -289,6 +294,11 @@ impl Server {
                 card.matches.matches.command(now_ms, account, &body, seed);
             }
         }
+        let (theirs, owed) = (Instant::now(), card.matches.computers_worked);
+        card.matches.matches.computers_play(now_ms, || {
+            before + began.elapsed() < WORK && owed + theirs.elapsed() < COMPUTERS_WORK
+        });
+        card.matches.computers_worked = owed + theirs.elapsed();
         card.matches.worked = before + began.elapsed();
         card.matches.matches.tick(now_ms);
         card.matches.run_events(now, now_ms);
@@ -429,11 +439,11 @@ impl Server {
     }
 }
 
-/// What of `worked` is more than the shares of the time that `passed_ms` gave. At most 50 shares
-/// (2.5 s): a computer that stood still during a command must not stop all matches for long.
-fn still_owed(worked: Duration, passed_ms: u64) -> Duration {
+/// What of `worked` is more than the time that `passed_ms` gave, a `share` for each [`SHARE_MS`].
+/// At most 50 shares (2.5 s): a computer that stood still must not stop all matches for long.
+fn still_owed(worked: Duration, share: Duration, passed_ms: u64) -> Duration {
     let shares = u32::try_from(passed_ms / SHARE_MS).unwrap_or(u32::MAX);
-    worked.saturating_sub(WORK.saturating_mul(shares)).min(WORK * 50)
+    worked.saturating_sub(share.saturating_mul(shares)).min(share * 50)
 }
 
 #[cfg(test)]
@@ -508,15 +518,15 @@ mod tests {
         let long = Duration::from_millis(25);
         let (mut worked, mut all) = (Duration::ZERO, Duration::ZERO);
         for _ in 0..200 {
-            worked = still_owed(worked, SHARE_MS);
+            worked = still_owed(worked, WORK, SHARE_MS);
             while worked < WORK {
                 worked += long;
                 all += long;
             }
         }
         assert!((WORK * 199..=WORK * 200 + long).contains(&all), "{all:?}");
-        assert_eq!(still_owed(long, 0), long);
-        assert_eq!(still_owed(long, u64::MAX), Duration::ZERO);
-        assert_eq!(still_owed(Duration::from_secs(10), SHARE_MS), WORK * 50);
+        assert_eq!(still_owed(long, WORK, 0), long);
+        assert_eq!(still_owed(long, WORK, u64::MAX), Duration::ZERO);
+        assert_eq!(still_owed(Duration::from_secs(10), WORK, SHARE_MS), WORK * 50);
     }
 }

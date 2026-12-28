@@ -6,7 +6,7 @@
 //! class, the player it is about, and its fields. 56, 63 are the original's answers, 59, 60 and 62
 //! what its players chose.
 use super::{
-    play::{Duel, Duels},
+    play::{Duel, Duels, play_out},
     reveal::HAND_QUESTIONS,
     run::{FACE_DOWN_CARD, SCORING, TO_INVENTORY, key},
     script::{Scripts, Value},
@@ -238,6 +238,30 @@ fn told_too_much(duel: &Duel, to: &[Vec<Vec<u8>>; 3], open: &mut BTreeSet<i32>) 
     })
 }
 
+/// `FREEREALMS_CARD_DECKS` as below.
+#[test]
+fn computer_players_end_their_matches_with_the_original_cards() {
+    let path = std::env::var_os("FREEREALMS_CARD_SCRIPTS").map(std::path::PathBuf::from);
+    let (Some(scripts), Ok(files)) = (path, std::env::var("FREEREALMS_CARD_DECKS")) else { return };
+    let scripts = Arc::new(Scripts::load(&scripts).unwrap());
+    let decks: Vec<Vec<i32>> =
+        files.split(':').map(|file| ints(&std::fs::read_to_string(file).unwrap())).collect();
+    let mut most = crate::card_match::Feats::new();
+    for seed in 0..40_u8 {
+        let (number, all) = (usize::from(seed), decks.len());
+        let pair = [number, number + number / all].map(|at| decks[at % all].clone());
+        let [mut duel, mut whole] =
+            [(); 2].map(|()| Duel::new(Arc::clone(&scripts), pair.clone(), 1000, [seed; 32]));
+        let made = play_out(&mut duel, &mut whole, [seed; 32]);
+        eprintln!("match {seed}: {} choices, {} turns", made.len(), duel.start.world.turn + 1);
+        for (key, times) in duel.feats().into_iter().flatten() {
+            let best = most.entry(key).or_insert(0);
+            *best = times.max(*best);
+        }
+    }
+    eprintln!("the most in one match: {most:?}");
+}
+
 /// Matches of chance: whatever is chosen, the game goes on to an end, and no window is told a
 /// card it may not know. `FREEREALMS_CARD_DECKS` names files with a deck each.
 #[test]
@@ -252,16 +276,21 @@ fn card_games_of_chance_come_to_an_end() {
         return;
     }
     let count = std::env::var("FREEREALMS_CARD_MATCHES").ok().and_then(|count| count.parse().ok()).unwrap_or(8_u8);
-    for match_number in 0..count {
+    let play_one = |match_number: u8| {
         // Every deck meets itself first, then the next one, and so on.
         let (number, all) = (usize::from(match_number), decks.len());
         let pair = [number, number + number / all].map(|at| decks[at % all].clone());
-        let mut duel = Duel::new(Arc::clone(&scripts), pair, 1000, [match_number; 32]);
+        // The second plays the whole turn again at each choice, and must say the same.
+        let [mut duel, mut whole] =
+            [(); 2].map(|()| Duel::new(Arc::clone(&scripts), pair.clone(), 1000, [match_number; 32]));
         let mut dice = Dice::new([match_number + 1; 32]);
         let mut ready = Vec::new();
         crate::card_service::put_headers(&mut ready, wire::READY_FOR_START, 2);
-        duel.act(0, &ready);
+        for duel in [&mut duel, &mut whole] {
+            duel.act(0, &ready);
+        }
         let mut step = duel.act(1, &ready).unwrap();
+        assert_eq!(Some(&step), whole.act(1, &ready).as_ref());
         let mut made = 0;
         let mut open = BTreeSet::new();
         loop {
@@ -273,8 +302,13 @@ fn card_games_of_chance_come_to_an_end() {
             }
             let seat = step.waiting.iter().position(|waits| *waits).unwrap();
             let tried = guesses(&duel, seat, &mut dice);
-            let mut act = |choice: &(i32, Vec<i32>)| duel.act(seat, &body(choice.0, 3, seat as i32 + 1, &choice.1));
-            let next = tried.iter().find_map(&mut act);
+            let next = tried.iter().find_map(|choice| {
+                let body = body(choice.0, 3, seat as i32 + 1, &choice.1);
+                whole.forget();
+                let step = duel.act(seat, &body);
+                assert_eq!(step, whole.act(seat, &body), "match {match_number} after {made} choices");
+                step
+            });
             step = next.unwrap_or_else(|| panic!("match {match_number}: nothing to do after {made} choices"));
             made += 1;
         }
@@ -293,5 +327,11 @@ fn card_games_of_chance_come_to_an_end() {
                 std::fs::write(to.join(format!("m{match_number}-{seat}.txt")), lines.join("\n")).unwrap();
             }
         }
-    }
+    };
+    std::thread::scope(|all| {
+        for part in 0..4 {
+            let play_one = &play_one;
+            all.spawn(move || (part..count).step_by(4).for_each(play_one));
+        }
+    });
 }
