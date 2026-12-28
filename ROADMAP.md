@@ -37,7 +37,7 @@ There are no dates here, because we don't want to promise something we can't kee
 | Quests | 1,445 of 1,480 are switched on. 91 of them are new in 0.8.1, and only a scripted player has finished most of those. See [the quests that are off](#the-quests-that-are-off). | To be seen. |
 | "Tides of Change" (Seaside) and "A Brewing Darkness" (Wugachug) | New in 0.8.0, with new stories in the Southern Wilds and about the ninja Kazuo. We've seen how four of them begin in the game. Only a scripted player has finished them. | To be seen, from start to end. |
 | Blacksmith quests that need a Miner | For "Grave Discovery" you need Miner level 13, and for "Hammering It Out" level 17. You only find out when you're at the vein. Since 0.8.1, a chat line there says which job you need and where to learn it. | Planned. |
-| Pet items | You can now find more of them (R). Fan wikis name 12 pets that aren't in the game's files, so nobody can have those. | The 12 stay out. |
+| Pet items | You can now find more of them (R). Fan wikis name 11 pets that aren't in the game's files, so nobody can have those. Since 0.8.1, three more are off sale and no longer a reward, because the files don't include their bodies: Bear Cub, Faerie Drake and Firefly. If you own one, you keep it. | These 14 stay out. |
 | House lots | 30 of the 31 are open. The Castle Test Lot stays closed, because the game's files don't include its castle. | To be seen: the six lots that opened in 0.8.0. |
 
 ### Things that don't work well yet
@@ -45,6 +45,7 @@ There are no dates here, because we don't want to promise something we can't kee
 | What | Today | What's next |
 |---|---|---|
 | Balance of battles | We made four long dungeons easier in 0.8.0, and twelve more battles easier for one player in 0.8.1. In our simulator, one hero then tried 146 fights alone, 20 times each, at the lowest level that can enter. The hero won 145 of them at least once. The last one needs a Medic's shock paddles, which the simulator can't use. Some are still close. | To be seen. We don't know yet how they feel to a person. |
+| Things you can't see | About 70 more models in the world have no body in the original game's files. Most are scenery, such as lamps, fences and tables. A few are characters. | Planned. |
 | Battle effects | Some looked wrong or never went away. In 0.8.0, we changed the ones we knew about, such as the glow next to Brienne in "This Glade is Ours!". | To be seen. If you see one, tell us which battle it was. |
 | "Take Me There" | Sometimes it only turns your character. Press it again. | Being built. |
 | Pirate's Plunder on a slow computer | Since 0.8.1, the game waits up to two minutes for the first player to load. Everyone else then has 20 seconds more. If you're too slow, the game tells you and takes you back. | To be seen. |
@@ -114,7 +115,7 @@ You can mine, harvest, cook, forge, smelt, sort mail, race karts, crash cars, pl
 
 ### Pets, rides and houses
 
-There are 113 kinds of pets that you can care for and teach tricks, and 92 rides. Everyone owns a first house. You can decorate it, hang pictures on the walls, give it a name, lock it, visit other houses and look them up in the directory. Since 0.8.1, doors open and close, many pieces do something when you click them, and you can build a race with checkpoints.
+There are more than 500 pets, counting every color, that you can care for and teach tricks, and 92 rides. Everyone owns a first house. You can decorate it, hang pictures on the walls, give it a name, lock it, visit other houses and look them up in the directory. Since 0.8.1, doors open and close, many pieces do something when you click them, and you can build a race with checkpoints.
 
 ### Shops and money
 
