@@ -3870,6 +3870,12 @@
     },
     {
       "model_ids": [
+        484
+      ],
+      "source": "sh_forge_01.adr: no walk, run, emote, fidget or combat clip"
+    },
+    {
+      "model_ids": [
         516
       ],
       "source": "sg_eyeglasses_01.adr: no walk, run, emote, fidget or combat clip"
