@@ -105,7 +105,8 @@ pub enum Problem {
     /// [`Status::need`] more bytes have to be free.
     NoSpace,
     Offline,
-    /// Only mobile data is there, and it was not allowed.
+    /// Only mobile data is there, and it was not allowed. Also said when the system finds no network for a
+    /// connection that may not use mobile data, for then allowing it is what may help.
     NotAllowed,
     /// The host does not answer, or no longer has the files.
     Host,
@@ -460,8 +461,12 @@ impl Fetcher {
 
     /// Which host did not give what, in a few words for whoever helps the player.
     pub fn reason(&self) -> Option<String> {
-        let told = self.status().problem == Problem::Host;
-        lock(&self.shared.miss).filter(|_| told).map(|miss| miss.to_string())
+        let problem = self.status().problem;
+        let told = |miss: &Miss| match miss.why {
+            Why::NoRoute(..) => matches!(problem, Problem::Host | Problem::Offline | Problem::NotAllowed),
+            _ => problem == Problem::Host,
+        };
+        lock(&self.shared.miss).filter(told).map(|miss| miss.to_string())
     }
 
     /// [`Self::status`] for a page that is on the screen and asks again and again. If no host answered, the download
@@ -1187,7 +1192,7 @@ impl Shared {
     /// each time, so a host in trouble is not pressed.
     fn insist<T>(&self, mut run: impl FnMut() -> Result<T, Trouble>) -> Result<T, End> {
         // `refused` counts what this one file was refused, which no other file's luck makes better.
-        let (mut damaged, mut tries, mut refused) = (0, 0, 0_u32);
+        let (mut damaged, mut tries, mut refused, mut lost) = (0, 0, 0_u32, 0);
         let mut known = net::changes(&self.hurried);
         let mut changed = || {
             let now = net::changes(&self.hurried);
@@ -1214,14 +1219,23 @@ impl Shared {
             // What came since the last failure, here or on another connection, came from a host that works.
             let before = std::mem::replace(&mut flowed, self.flowed.load(Relaxed));
             if changed() {
-                (tries, refused) = (0, 0);
+                (tries, refused, lost) = (0, 0, 0);
             } else if flowed != before {
-                tries = 0;
+                (tries, lost) = (0, 0);
             }
             // Whether another connection's luck is a sign for this one: not if the host refuses just this file.
             let mut shared = true;
             let (problem, wait) = match fault {
                 Fault::Stopped => return Err(End::Stopped),
+                // Nothing was asked of the host, so it uses up none of its tries. A moment without a route is no news.
+                Fault::Host(miss @ Miss { why: Why::NoRoute(..), .. }) => {
+                    lost += 1;
+                    log::warn!("download: {miss}, time {lost}");
+                    *lock(&self.miss) = Some(miss);
+                    let allowed = self.mobile_data.load(Relaxed);
+                    let problem = if allowed { Problem::Offline } else { Problem::NotAllowed };
+                    (if lost > HICCUPS { problem } else { Problem::None }, Duration::from_secs(2))
+                }
                 Fault::Offline => (Problem::Offline, Duration::from_secs(2)),
                 Fault::NotAllowed => (Problem::NotAllowed, Duration::from_secs(2)),
                 Fault::Damaged => {

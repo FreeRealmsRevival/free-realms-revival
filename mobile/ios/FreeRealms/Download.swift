@@ -314,7 +314,7 @@ final class DownloadController: UIViewController {
         let size = Self.bytes(download.status.total - min(download.status.done, download.status.total))
         let alert = UIAlertController(
             title: "Use cellular data?",
-            message: "You're not on regular Wi-Fi. There's up to \(size) left to download, and your carrier may charge you for it.",
+            message: "You may not be on regular Wi-Fi. There's up to \(size) left to download, and your carrier may charge you for it.",
             preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "Wait for Wi-Fi", style: .cancel) { [weak self] _ in
             self?.mobileData = false
@@ -544,7 +544,7 @@ final class DownloadController: UIViewController {
     private static func waiting(_ status: FRFetchStatus) -> (String, String) {
         switch status.problem {
         case FRFetchOffline: return ("You're offline", "The download will pick up when you're back online.")
-        case FRFetchNotAllowed: return ("Waiting for Wi-Fi", "The download will pick up when you're back on Wi-Fi.")
+        case FRFetchNotAllowed: return ("Waiting for Wi-Fi", "The download will pick up when you're back on Wi-Fi. You can also use cellular data.")
         default: return ("Can't reach the download server", "Retrying…" + (status.done > 0 ? " Your progress is saved." : ""))
         }
     }

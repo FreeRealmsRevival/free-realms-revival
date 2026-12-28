@@ -925,3 +925,23 @@ fn a_failure_says_what_kind_it_is() {
         assert!(fetcher.reason().is_some_and(|said| said.starts_with(&format!("test server: {reason} ("))));
     }
 }
+
+/// The system may find no network that a connection may use while it calls the network fine. That is not the host's
+/// fault: the page offers mobile data, or says that the device is offline, and never gives up.
+#[cfg(target_vendor = "apple")]
+#[test]
+fn no_route_is_not_the_hosts_fault() {
+    let (game, _) = Game::listed("route");
+    for (mobile_data, problem) in [(false, Problem::NotAllowed), (true, Problem::Offline)] {
+        let mut sources = game.version("v1.0.0", b"<blue/>", "");
+        // An address on a network interface that no device has.
+        let nowhere = "https://[fe80::1%25en99]";
+        (sources.client, sources.releases) = (nowhere.into(), nowhere.into());
+        let mut fetcher = Fetcher::with(&game.root, sources).unwrap();
+        fetcher.start(mobile_data, false);
+        let seen = until(&fetcher, 15, |status| status.phase == Phase::Waiting);
+        assert!(seen.iter().all(|status| status.problem != Problem::Host));
+        assert_eq!(fetcher.status().problem, problem);
+        assert!(fetcher.reason().is_some_and(|said| said.starts_with("test server: no route (50, ")));
+    }
+}

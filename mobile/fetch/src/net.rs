@@ -127,6 +127,9 @@ pub enum Why {
     Name,
     /// It cannot be reached, or the connection broke; the system's number for it.
     Connection(i64),
+    /// The device has no network that this connection may use; the system's number, and what the device was on.
+    /// Mostly the only one there is mobile data, and the system noticed before [`Fault::NotAllowed`] could say so.
+    NoRoute(i64, &'static str),
     /// The connection is not safe: another certificate or clock than it should be.
     Unsafe(i64),
     /// It answered, but with this instead of the file.
@@ -153,6 +156,7 @@ impl std::fmt::Display for Miss {
             Why::Silent => write!(f, "no response"),
             Why::Name => write!(f, "name not found"),
             Why::Connection(code) => write!(f, "connection failed ({code})"),
+            Why::NoRoute(code, on) => write!(f, "no route ({code}, {on})"),
             Why::Unsafe(code) => write!(f, "secure connection failed ({code})"),
             Why::Status(status) => write!(f, "HTTP {status}"),
             Why::Cut => write!(f, "connection lost"),
@@ -370,11 +374,16 @@ mod apple {
         fn nw_path_get_status(path: *mut c_void) -> u32;
         fn nw_path_is_expensive(path: *mut c_void) -> bool;
         fn nw_path_is_constrained(path: *mut c_void) -> bool;
+        fn nw_path_uses_interface_type(path: *mut c_void, kind: u32) -> bool;
         fn dispatch_get_global_queue(kind: isize, flags: usize) -> *mut c_void;
     }
 
     /// The network as the system last described it: not yet, none, any, or one that may cost money.
     static NETWORK: AtomicU8 = AtomicU8::new(0);
+    /// What it goes over, a place in [`KINDS`].
+    static KIND: AtomicU8 = AtomicU8::new(0);
+    /// With the system's numbers. A VPN also names what is below it, so it comes first.
+    const KINDS: [(&str, u32); 5] = [("none", u32::MAX), ("VPN", 0), ("cellular", 2), ("Wi-Fi", 1), ("cable", 3)];
     static PATH: AtomicPtr<c_void> = AtomicPtr::new(std::ptr::null_mut());
 
     /// Whether the network is there and allowed.
@@ -385,6 +394,9 @@ mod apple {
                 // SAFETY: the system hands over a path that lives as long as this call.
                 let (status, dear) =
                     unsafe { (nw_path_get_status(path), nw_path_is_expensive(path) || nw_path_is_constrained(path)) };
+                // SAFETY: as above.
+                let over = |&(_, kind): &(&str, u32)| unsafe { nw_path_uses_interface_type(path, kind) };
+                KIND.store(KINDS[1..].iter().position(over).map_or(0, |at| at as u8 + 1), Relaxed);
                 const UNSATISFIED: u32 = 2;
                 NETWORK.store(if status == UNSATISFIED { 1 } else { 2 + u8::from(dear) }, Relaxed);
                 // The system tells the same path more than once. The first one is no change.
@@ -480,9 +492,10 @@ mod apple {
                     let proxies = CFRetained::from_raw(proxies);
                     stream.set_property(kCFStreamPropertyHTTPProxy, Some(proxies.as_ref()));
                 }
-                stream.set_property(kCFStreamPropertyNoCellular, yes(!ask.mobile_data))
-                    && stream.set_property(kCFStreamPropertyAllowExpensiveNetworkAccess, yes(ask.mobile_data))
-                    && stream.set_property(kCFStreamPropertyAllowConstrainedNetworkAccess, yes(ask.mobile_data))
+                ask.mobile_data
+                    || stream.set_property(kCFStreamPropertyNoCellular, yes(true))
+                        && stream.set_property(kCFStreamPropertyAllowExpensiveNetworkAccess, yes(false))
+                        && stream.set_property(kCFStreamPropertyAllowConstrainedNetworkAccess, yes(false))
             };
             if !bound {
                 log::error!("download: the system does not keep the transfer off mobile data");
@@ -560,6 +573,10 @@ mod apple {
                 why = match (domain.as_str(), code) {
                     ("kCFErrorDomainCFNetwork", 1 | 2 | -1003 | -1006) | ("kCFStreamErrorDomainNetDB", _) => Why::Name,
                     ("kCFErrorDomainCFNetwork", -1206..=-1200) | ("NSOSStatusErrorDomain", -9899..=-9800) => Why::Unsafe(code),
+                    // ENETDOWN and ENETUNREACH; not connected, and no mobile data for this app.
+                    ("NSPOSIXErrorDomain", 50 | 51) | ("kCFErrorDomainCFNetwork", -1009 | -1020) => {
+                        Why::NoRoute(code, KINDS[usize::from(KIND.load(Relaxed))].0)
+                    }
                     _ => Why::Connection(code),
                 };
             }
