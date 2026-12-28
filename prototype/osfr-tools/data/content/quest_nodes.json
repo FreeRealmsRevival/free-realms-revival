@@ -37800,14 +37800,14 @@
       "pool_key": "quest-cavern-seals",
       "zone_definition_id": 1,
       "position": [
-        -777,
-        -44.82,
-        -724
+        -781,
+        -45.39,
+        -719
       ],
       "heading": 0.3,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) In the caverns that lead to the Den of Secrets; the spot is chosen.",
+        "position": "(R) In the caverns that lead to the Den of Secrets; the spot is chosen, 6 m from the cultists, so that X takes the seal and not a battle.",
         "heading": "(R) Chosen.",
         "zone_definition_id": "(R) Quest 3958809: a seal of the cultists' cave, drawn for the player who gathers them."
       }
@@ -37817,14 +37817,14 @@
       "pool_key": "quest-cavern-seals",
       "zone_definition_id": 1,
       "position": [
-        -774,
-        -47.75,
-        -690
+        -793,
+        -48.62,
+        -702
       ],
       "heading": 1.5,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) In the caverns that lead to the Den of Secrets; the spot is chosen.",
+        "position": "(R) In the caverns that lead to the Den of Secrets; the spot is chosen on the open floor; the first one was on the rim of a rock, 4 m up.",
         "heading": "(R) Chosen.",
         "zone_definition_id": "(R) Quest 3958809: a seal of the cultists' cave, drawn for the player who gathers them."
       }
