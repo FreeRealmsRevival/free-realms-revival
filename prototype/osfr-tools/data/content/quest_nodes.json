@@ -40691,9 +40691,9 @@
       "pool_key": "quest-lost-treasure-chest-05",
       "zone_definition_id": 1,
       "position": [
-        29.5,
-        -14.56,
-        -1188.9
+        32.75,
+        -14.8,
+        -1189.15
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
@@ -40799,9 +40799,9 @@
       "pool_key": "quest-lost-treasure-chest-11",
       "zone_definition_id": 1,
       "position": [
-        -550.5,
-        -40.8,
-        2588.01
+        -550.25,
+        -40.96,
+        2587.26
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
@@ -40836,8 +40836,8 @@
       "zone_definition_id": 1,
       "position": [
         421.6,
-        5.91,
-        2207.5
+        6.08,
+        2208.75
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
