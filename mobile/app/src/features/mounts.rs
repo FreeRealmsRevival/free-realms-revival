@@ -312,8 +312,8 @@ impl Mounts {
         let models = (model, rider.model);
         // Said again, as for every change of its record.
         if let Some(riding) = self.riding.as_mut().filter(|riding| riding.ride == ride && riding.models == models) {
-            (riding.scale, self.called) = (scale, None);
-            return;
+            riding.scale = scale;
+            return self.answered();
         }
         let loading = load(&self.loads, game, models);
         if self.riding.is_none() {
@@ -324,7 +324,13 @@ impl Mounts {
         let before = game.player.feet;
         self.riding =
             Some(Riding { ride, models, scale, saddle: None, loading, again: RETRY_S, gait: Gait::Stand, time: 0.0, seat: None, before, camera });
-        self.called = None;
+        self.answered();
+    }
+
+    /// The call for the ride that is out is done. One for another ride, chosen meanwhile, still waits.
+    fn answered(&mut self) {
+        let out = |called: &Called| self.rides.iter().any(|ride| ride.out && ride.id == called.id);
+        self.called = self.called.take().filter(|called| !out(called));
     }
 
     /// The player's own look, as somebody without a name.
@@ -614,6 +620,18 @@ mod tests {
             assert_eq!(seat(&file[..end]), None);
         }
         assert_eq!(records(&[1, 0xff, 0xff, 0xff, 0xff, 0xff]), []);
+    }
+
+    /// Sitting on one ride once dropped the call for another.
+    #[test]
+    fn a_call_for_another_ride_outlasts_sitting_on_this_one() {
+        let ride = |id, out| Ride { id, name: 0, icon: 0, out };
+        let mut mounts = Mounts { rides: vec![ride(5, true), ride(6, false)], ..Mounts::default() };
+        for (id, left) in [(6, Some(6)), (5, None)] {
+            mounts.call(id);
+            mounts.answered();
+            assert_eq!(mounts.called.as_ref().map(|called| called.id), left);
+        }
     }
 
     #[test]
