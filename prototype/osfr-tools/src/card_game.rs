@@ -734,7 +734,15 @@ impl Launches {
     /// click is refused until one was sent. T866: an accepted Start renews that ticket's expiry
     /// (same value), so a run panel read past `ticket_ttl_ms` no longer refuses the card login.
     pub fn route(&mut self, packet: &[u8], character: u64, now_ms: u64) -> io::Result<RunOutcome> {
+        let lobby = self.scenario().is_none();
         let mut outcome = self.runs.handle_client(packet)?;
+        // Only a duel launched by its own row can end in "Try again!". The lobby's matches show their
+        // own results in the card window, so a visit to it closes the client's page at once.
+        let score = |reply: &Vec<u8>| reply.starts_with(&[39, 0, 47]);
+        if lobby && outcome.state == Some(RunState::Cancelled) && outcome.replies.iter().any(score) {
+            outcome.replies.retain(|reply| !score(reply));
+            outcome.replies.extend(crate::minigame::unplayed_end_packet());
+        }
         if let Some(request) = outcome.card_ticket {
             let ticket = self.tickets.mint(character, now_ms)?;
             outcome.replies.push(card_start_packet(request, ticket));

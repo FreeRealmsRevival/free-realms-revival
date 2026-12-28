@@ -28,6 +28,8 @@ use std::{fs, path::Path};
 
 const POES_TOURNAMENT_ROW: u32 = 499;
 const POES_TRICK_ROW: u32 = 491;
+/// "Free Realms Trading Card Game Lobby".
+const LOBBY_ROW: u32 = 7;
 const WIN: i32 = SinglePlayerRecord::WON;
 const SKIRMISH: i32 = SinglePlayerRecord::SKIRMISH;
 const SCENARIO: i32 = SinglePlayerRecord::SCENARIO;
@@ -155,6 +157,17 @@ fn a_lost_duel_closes_with_a_row_for_the_results_page_and_no_result() {
     let replies = closing_packets(2);
     let subs: Vec<_> = replies.iter().map(|packet| &packet[..3]).collect();
     assert_eq!(subs, [[39, 0, 47], [39, 0, 19]], "without the row the client shows an empty page");
+}
+
+/// The lobby has no result of its own: its 39/19 opens the client's page, which closes at once.
+#[test]
+fn leaving_the_lobby_shows_no_try_again() {
+    let (_fixture, mut game, instance) = launched_run(LOBBY_ROW);
+    let left = send(&mut game, &at(POE), &client(6, instance), 1_700_000).replies;
+    let close = osfr_tools::base_ui::execute_script("ScoreScreen.ExitScreen", &[]).unwrap();
+    assert_eq!(left.len(), 2);
+    assert!(left[0].starts_with(&[39, 0, 19]), "no score row");
+    assert_eq!(left[1], close);
 }
 
 #[test]
