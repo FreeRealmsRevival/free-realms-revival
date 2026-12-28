@@ -155,7 +155,7 @@ function showPicture(event) {
   let shown;
   if (link.classList.contains("film")) {
     shown = document.createElement("video");
-    Object.assign(shown, { src: link.href, poster: "assets/game/scenery.webp", controls: true, muted: true, loop: true, playsInline: true });
+    Object.assign(shown, { src: link.href, poster: link.querySelector("img").src, controls: true, playsInline: true });
     shown.setAttribute("aria-label", link.dataset.say);
     if (!calm.matches) shown.play().catch(() => {});
   } else {
