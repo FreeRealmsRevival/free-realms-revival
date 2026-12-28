@@ -312,13 +312,15 @@ fn a_change_of_ride_never_adds_the_guid_it_removes() {
             .collect()
     };
     let mut out_now = ride_guid();
+    let mut gone = Vec::new();
     for (step, mount) in [WOLF, WOLF, FIRE_HAWK, WOLF].into_iter().enumerate() {
         let now = NOW + 2_000 * (step as u64 + 1);
         let changed = game.handle_in_world(&spawn(mount), &who(), now).unwrap();
         assert_eq!(guids(&changed, 3, 6), [out_now], "step {step}: the old ride goes");
         let added = guids(&changed, 2, 4);
         assert_eq!(added.len(), 1, "step {step}");
-        assert_ne!(added[0], out_now, "step {step}");
+        gone.push(out_now);
+        assert!(!gone.contains(&added[0]), "step {step}: never one that has just left");
         assert_eq!(game.ride_view(OWNER).unwrap().actor_guid, added[0], "what late viewers get");
         game.handle_in_world(&board(added[0]), &who(), now + 10).unwrap();
         assert!(game.is_mounted(), "step {step}: the new ride can be boarded");
@@ -329,7 +331,8 @@ fn a_change_of_ride_never_adds_the_guid_it_removes() {
     let again = game.handle_in_world(&spawn(WOLF), &who(), NOW + 20_010).unwrap();
     let added = guids(&again, 2, 4);
     assert_eq!(added.len(), 1);
-    assert_ne!(added[0], out_now, "called again right after it was put away");
+    gone.push(out_now);
+    assert!(!gone.contains(&added[0]), "called again right after it was put away");
 }
 
 /// PR #106 canary: a summon while seated replaces the ride; the old ride's glide must not stick.

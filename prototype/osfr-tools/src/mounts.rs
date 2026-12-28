@@ -22,8 +22,6 @@ const LIST: u8 = 5;
 // (R) The ride is its own world actor. Its GUID is the owner's XOR a fixed tag: unique per owner,
 // never equal to the owner, and outside the other actor GUID spaces (derby 0xd0.., housing 0x0f..).
 const RIDE_GUID_TAG: u64 = 0xc000_0000_0000_0000;
-/// Every second ride of a session: see `MountService::next_ride_guid`.
-const SECOND_RIDE_GUID_TAG: u64 = 0x8000_0000_0000_0000;
 const MAX_CONTENT_BYTES: usize = 4 * 1024 * 1024;
 // (R) Server-side duplicate guard mirrors the client's 00a2e540 request window.
 const SPAWN_DEBOUNCE_MS: u64 = 1_000;
@@ -594,8 +592,8 @@ pub struct MountService {
     parachute: Option<(i32, RideStats)>,
     state: MountState,
     last_spawn_ms: Option<u64>,
-    /// Session-only: the actor GUID of the last ride called, 0 before the first.
-    last_guid: u64,
+    /// Session-only: how many rides were called, for the GUID of the next (`next_ride_guid`).
+    calls: u8,
     /// Session-only: what the last roster (168/5) sent. `list_packet` records it, `roster_sync`
     /// compares with it, `reset` clears it; `None` until world entry sends the first roster.
     last_sent: Option<SentRoster>,
@@ -631,7 +629,7 @@ impl MountService {
             parachute: None,
             state: MountState::Empty,
             last_spawn_ms: None,
-            last_guid: 0,
+            calls: 0,
             last_sent: None,
             looks: BTreeMap::new(),
             upgraded: BTreeSet::new(),
@@ -799,7 +797,7 @@ impl MountService {
         self.state = MountState::Empty;
         self.parachute = None;
         self.last_spawn_ms = None;
-        self.last_guid = 0;
+        self.calls = 0;
         self.last_sent = None;
     }
 
@@ -1163,7 +1161,7 @@ impl MountService {
             look: look.clone(),
         });
         self.last_spawn_ms = Some(now_ms);
-        self.last_guid = actor_guid;
+        self.calls = self.calls.wrapping_add(1);
         // The client needs the automount id/GUID list entry before the actor update.
         outcome
             .effects
@@ -1502,12 +1500,11 @@ impl MountService {
         owner_guid ^ RIDE_GUID_TAG
     }
 
-    /// (R) The GUID for a ride called now: two take turns, so it is never the one of the ride that
-    /// was there last. The client makes no actor while one of that GUID is still there
-    /// (`00985340`), and our graceful remove (`0092f460` at `009307dd`) only marks it to go.
+    /// (R) The GUID for a ride called now: 16 take turns, so it is never one of a ride that has just
+    /// left. The client makes no actor while one of that GUID is still there (`00985340`), and our
+    /// graceful remove (`0092f460` at `009307dd`) only marks it to go.
     fn next_ride_guid(&self, owner_guid: u64) -> u64 {
-        let first = Self::ride_guid(owner_guid);
-        if self.last_guid == first { owner_guid ^ SECOND_RIDE_GUID_TAG } else { first }
+        Self::ride_guid(owner_guid) ^ (u64::from(self.calls % 16) << 56)
     }
 
     pub fn view(&self, owner_guid: u64) -> Option<RideView> {
