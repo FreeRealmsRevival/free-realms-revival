@@ -7,7 +7,10 @@
 use super::{MAX_STATE_FIXTURES, creative};
 use crate::gameplay::GameplayState;
 use crate::housing::{FixtureTransform, Housing, LotSnapshot, SavedFixture};
-use std::collections::BTreeSet;
+use std::{
+    collections::BTreeSet,
+    sync::{Mutex, PoisonError},
+};
 
 /// No piece in its written form takes less in an indented save.
 pub(crate) const LEAST_WRITTEN: usize = 600;
@@ -88,6 +91,17 @@ fn written(piece: &SavedFixture) -> usize {
     serde_json::to_string_pretty(piece).map_or(usize::MAX, |text| text.len() + 12 * text.lines().count() + 2)
 }
 
+/// Tell the host that packed pieces stay out of sight, and that the save still has them. Once for each
+/// lot and run: every save reads the one before it.
+fn unread(lot: u64, reason: &str) {
+    static TOLD: Mutex<BTreeSet<u64>> = Mutex::new(BTreeSet::new());
+    if TOLD.lock().unwrap_or_else(PoisonError::into_inner).insert(lot) {
+        println!("{}", serde_json::json!({
+            "event": "house_pieces_unread", "lot": lot, "reason": reason, "kept": "in the save",
+        }));
+    }
+}
+
 /// After a load: the packed pieces stand in their lots again. A note that can't be read, or whose lot
 /// is gone, stays where it is.
 pub(crate) fn unpack(game: &mut GameplayState) {
@@ -99,15 +113,20 @@ pub(crate) fn unpack(game: &mut GameplayState) {
     for (at, lot) in housing.lots.iter().enumerate() {
         let key = note(lot.lot_guid);
         for text in extras.notes().keys().filter(|text| text.starts_with(&key)) {
-            if let Some(found) = decode(&text[key.len()..]).and_then(|bytes| records(&bytes, lot)) {
-                pieces.extend(found.into_iter().map(|piece| (at, piece)));
-                read.push(text.clone());
-            }
+            let Some(found) = decode(&text[key.len()..]).and_then(|bytes| records(&bytes, lot)) else {
+                unread(lot.lot_guid, "a record is damaged");
+                continue;
+            };
+            pieces.extend(found.into_iter().map(|piece| (at, piece)));
+            read.push(text.clone());
         }
     }
     let standing: usize = housing.lots.iter().map(|lot| lot.fixtures.len()).sum();
-    if read.is_empty() || standing + pieces.len() > MAX_STATE_FIXTURES {
+    if read.is_empty() {
         return;
+    }
+    if standing + pieces.len() > MAX_STATE_FIXTURES {
+        return pieces.iter().for_each(|(_, piece)| unread(piece.house_guid, "too many pieces"));
     }
 
     // An older release may have given a number of theirs away meanwhile: that piece gets a new one.
@@ -123,7 +142,9 @@ pub(crate) fn unpack(game: &mut GameplayState) {
             || taken.contains(&piece.item_instance_id)
             || guids.contains(&piece.fixture_guid)
         {
-            let Some(id) = ids.next(piece.item_instance_id) else { return };
+            let Some(id) = ids.next(piece.item_instance_id) else {
+                return unread(piece.house_guid, "no instance number is left");
+            };
             piece.item_instance_id = id;
             piece.fixture_guid = Housing::mint_fixture_guid(piece.house_guid, piece.fixture_definition_id, id);
         }

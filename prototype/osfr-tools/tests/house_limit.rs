@@ -244,6 +244,24 @@ fn a_full_save_reads_back_as_it_was_and_an_ordinary_one_is_written_as_before() {
     let shown = written(&file);
     assert!(shown.contains(&crop) && shown.len() > 100, "{} for an older release", shown.len());
     Gameplay::load(&content, Some(read)).unwrap();
+
+    // One damaged note hides its own pieces only, and is still there after the next save.
+    let note = notes(&file).remove(0);
+    let text = fs::read_to_string(&path).unwrap().replacen(&note, &note[..note.len() - 1], 1);
+    fs::write(&path, text).unwrap();
+    let read = game_store::read_snapshot(&path).unwrap().gameplay.unwrap();
+    let hidden = 9_999 - pieces(&read).len();
+    assert!((1..=2_000).contains(&hidden), "{hidden} hidden");
+    let read = Gameplay::load(&content, Some(read)).unwrap().state();
+    let (file, again) = save_and_read(&path, &read);
+    assert!(notes(&file).iter().any(|kept| *kept == note[..note.len() - 1]));
+    assert_eq!(pieces(&again), pieces(&read));
+}
+
+/// The packed pieces, a note for each lot.
+fn notes(file: &serde_json::Value) -> Vec<String> {
+    let counters = file["gameplay"]["progression_extras"]["achievements"]["counters"].as_object().unwrap();
+    counters.keys().filter(|key| key.starts_with("pieces:")).cloned().collect()
 }
 
 /// An older release passes the note through and gives numbers away that packed pieces have.
