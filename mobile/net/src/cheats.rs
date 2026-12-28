@@ -48,13 +48,22 @@ pub(crate) fn lend(state: &Path, account: u64) -> io::Result<()> {
     store.save(&accounts)
 }
 
-/// Everybody is again what they were, also after an app that was killed. Nothing happens if nothing was lent. The world
-/// is this device's: it runs here, or nothing uses it.
-pub fn take_back(state: &Path) -> io::Result<()> {
+pub(crate) fn lent(state: &Path) -> bool {
+    note(state).exists()
+}
+
+/// Everybody is again what they were. Nothing happens if nothing was lent. The world is this device's: it runs here,
+/// or nothing uses it.
+pub(crate) fn take_back(state: &Path) -> io::Result<()> {
+    take_back_with(state, AccountStoreLock::acquire)
+}
+
+/// The same, with the caller's way to the lock of the accounts.
+pub(crate) fn take_back_with(state: &Path, lock: impl FnOnce(&Path) -> io::Result<AccountStoreLock>) -> io::Result<()> {
     let Some(roles) = before(state)? else { return Ok(()) };
     let accounts = state.join(ACCOUNTS);
     if accounts.is_file() {
-        let _lock = AccountStoreLock::acquire(&accounts)?;
+        let _lock = lock(&accounts)?;
         match put_back(&accounts, &roles) {
             // Nobody can play or move that, so there is no right in it.
             Err(error) if error.kind() == io::ErrorKind::InvalidData => log::warn!("the roles stay: {error}"),

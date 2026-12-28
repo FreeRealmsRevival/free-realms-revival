@@ -12,7 +12,6 @@ pub mod wire;
 
 use std::collections::HashMap;
 
-pub use cheats::take_back as take_back_cheats;
 pub use client::{Character, CharacterRow, Client, NO_ANSWER, NOT_IN_YET, NOT_LET_IN, Realm, characters, check_name, create, delete, server_identity};
 pub use creator::{Choice, Draft, Kind, Offer, Part, Verdict};
 pub use looks::{StartingLook, new_character};
@@ -25,7 +24,9 @@ pub use reason::Reason;
 pub use scores::{Score, high_scores};
 #[cfg(any(feature = "staff", not(any(target_os = "ios", target_os = "android"))))]
 pub use solo::staff_for_tests;
-pub use solo::{MAX_CHARACTERS, OLD_SAVE, SILENT, Solo, SoloConfig, StartError, device_key, keep_login_key, kept_login_key};
+pub use solo::{
+    MAX_CHARACTERS, OLD_SAVE, SILENT, Solo, SoloConfig, StartError, device_key, keep_login_key, kept_login_key, take_back_cheats,
+};
 
 /// What our server says and the original locale lacks. The PC's launcher writes the same rows into the
 /// player's locale; here the file stays as it was downloaded, and they are added in memory.

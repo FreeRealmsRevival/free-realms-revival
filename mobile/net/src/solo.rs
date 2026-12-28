@@ -577,6 +577,17 @@ fn local_account(state: &Path) -> io::Result<u64> {
     store.account_id_by_login_hash(&handle).ok_or_else(|| io::Error::other("the player has no account"))
 }
 
+/// `cheats::take_back` for a world that no server runs, as an app leaves it that was killed: perhaps in the middle of
+/// writing the accounts, and then with their lock.
+pub fn take_back_cheats(state: &Path) -> io::Result<()> {
+    // Holding a save makes files in it, so not where there is none.
+    if !cheats::lent(state) || !state.join("identity.accounts.json").is_file() {
+        return cheats::take_back(state);
+    }
+    let held = hold(&state.join("character.json"))?;
+    cheats::take_back_with(state, |accounts| account_lock(&held, accounts))
+}
+
 /// Let this device's key into the local account, made if the save has none.
 fn enroll(held: &Leases, accounts: &Path, key: &[u8; 32]) -> io::Result<()> {
     let _lock = account_lock(held, accounts)?;

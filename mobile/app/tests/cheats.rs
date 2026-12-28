@@ -101,6 +101,8 @@ fn the_right_to_cheat_is_lent_and_stays_on_the_phone() {
         for file in [ACCOUNTS, "cheats-lent.json"] {
             fs::copy(root.join(file), killed.join(file)).unwrap();
         }
+        // It was writing the accounts just then.
+        fs::write(killed.join(ACCOUNTS).with_extension("json.lock"), "").unwrap();
         assert_eq!(role(&killed), Admin);
         SoloConfig { state: killed.join("state"), device: killed.join("device"), ..config.clone() }
     });
