@@ -552,7 +552,7 @@ impl EncounterEngine {
             if run.slot_of(guid).is_some_and(|i| run.def.roster[i].boss) {
                 out.replies.push(boss_display(guid, false));
             }
-            out.replies.push(remove(guid));
+            out.replies.push(remove_at_once(guid));
         }
         if !joining {
             let line = format!("Try {} of {}. You can do this!", state.tries() + 1, team.restarts + 1);

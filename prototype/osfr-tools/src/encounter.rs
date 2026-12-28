@@ -77,7 +77,7 @@ pub use self::wire::{animation, zone_begin_packet};
 use self::wire::{
     attack_processed, boss_display, combat_flag, encounter_header, encounter_state,
     enemy_health, enemy_hp, game_over, header, menu, minigame, movement, objective,
-    objective_complete, player_hp, relevance, instance_relevance, remove, replace_string, respawn_hide, rules,
+    objective_complete, player_hp, relevance, instance_relevance, remove, remove_at_once, replace_string, respawn_hide, rules,
     left_unfinished, spawn_actor,
 };
 use self::looping::{composite_effect, is_endless};
