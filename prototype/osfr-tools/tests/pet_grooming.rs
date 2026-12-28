@@ -626,8 +626,14 @@ fn a_dismiss_water_a_new_summon_and_zoning_end_the_session_with_kind_4_and_no_mo
         roster,
         "no gain after the dismiss"
     );
+    // Calling the pet that is out leaves its session alone; another pet ends it.
     let (mut service, mut fixture, pet) = session();
-    let replaced = send(&mut service, &mut fixture, &summon(pet), start + 400);
+    let same = send(&mut service, &mut fixture, &summon(pet), start + 350);
+    assert!(notify_kinds(&same.private).is_empty() && service.is_grooming());
+    let crab = PetContent::bundled().unwrap();
+    let crab = crab.definition_for_item(CRAB_ITEM).unwrap();
+    let crab = service.adopt_vendor_grant(2, &crab, 0).unwrap();
+    let replaced = send(&mut service, &mut fixture, &summon(crab), start + 400);
     assert_eq!(notify_kinds(&replaced.private), vec![4]);
     assert!(
         notify_kinds(

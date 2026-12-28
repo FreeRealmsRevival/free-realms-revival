@@ -513,6 +513,7 @@ fn clearing_a_slot_removes_the_attachment_and_repeats_without_change() {
     assert_eq!(equipment.head, Some(HEAD_ITEM), "the other row stays");
 
     // The next spawn carries only the head attachment.
+    service.dismiss(2).unwrap();
     let wire = send(&mut service, &mut fixture, &pet_wire::summon(pet_id), 3_000);
     let npc = startup_world::parse_add_npc(&spawn_of(&wire)).unwrap();
     assert_eq!(npc.attachments, vec![head_row()]);
@@ -550,6 +551,7 @@ fn attachments_are_bounded_at_the_five_wearable_rows() {
         equipment.utilities, [None; 8],
         "clothes stay out of the kit"
     );
+    service.dismiss(2).unwrap();
     let wire = send(&mut service, &mut fixture, &pet_wire::summon(pet_id), 2_000);
     let npc = startup_world::parse_add_npc(&spawn_of(&wire)).unwrap();
     let slots: Vec<i32> = npc.attachments.iter().map(|row| row.slot).collect();
