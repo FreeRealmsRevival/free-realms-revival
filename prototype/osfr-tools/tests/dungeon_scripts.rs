@@ -1683,7 +1683,9 @@ fn a_boulder_is_taken_away_at_once_before_its_next_pass() {
         for (i, packet) in packets.iter().enumerate() {
             if packet.starts_with(&[35, 0, 3, 0]) && packet[6..14] == boulder.to_le_bytes() {
                 assert_eq!((packet.len(), &packet[4..6]), (14, &[0, 0][..]));
-                assert!(packets[i + 1..].iter().any(|next| next.starts_with(&[35, 0, 2, 0])));
+                assert!(packets[i + 1..].iter().any(|next| {
+                    next.starts_with(&[35, 0, 2, 0]) && next[4..12] == boulder.to_le_bytes()
+                }));
                 passes += 1;
             }
         }
