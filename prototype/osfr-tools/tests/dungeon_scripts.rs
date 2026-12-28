@@ -5497,6 +5497,117 @@ fn cubs_follow_once_and_count_only_when_reunited() {
     }
 }
 
+/// The snow round the mother is up to 0.3 m off her own height: a cub that rests there counts too.
+#[test]
+fn a_cub_comes_home_on_ground_that_is_not_level_with_its_mother() {
+    use osfr_tools::terrain::{HeightGrid, Terrain};
+    let mut engine = shipped_engine();
+    engine.set_player_guid(77);
+    engine.set_player_job(BRAWLER, 13);
+    engine.begin(14016, at([0.; 3]), BRAWLER).unwrap();
+    engine.on_zone_ready(BRAWLER, 1000).unwrap();
+    engine.toggle_god();
+    let fight = engine.fight_run().unwrap().definition().clone();
+    let (cub, start) = actor(&fight, "cub_1");
+    let (_, home) = actor(&fight, "mother");
+    let mut grid = HeightGrid::new([home[0] - 10., home[2] - 10.], [home[0] + 10., home[2] + 10.], 1.).unwrap();
+    let corner = |dx, dz| [home[0] + dx, home[1] + 0.3, home[2] + dz];
+    grid.add_triangle([corner(-10., -10.), corner(10., -10.), corner(10., 10.)]);
+    grid.add_triangle([corner(-10., -10.), corner(10., 10.), corner(-10., 10.)]);
+    let dir = scratch::Scratch::new("cub-home");
+    fs::write(dir.path().join("zone_1218.hgt"), grid.to_bytes()).unwrap();
+    engine.set_terrain(Some(std::sync::Arc::new(Terrain::load(dir.path()).unwrap())));
+    engine.handle(&click(cub), 77, start, BRAWLER, 1200).unwrap();
+    for now in (1450..=4200).step_by(250) {
+        engine.tick(home, BRAWLER, now).unwrap();
+    }
+    assert_eq!(engine.fight_run().unwrap().goal("bonus").unwrap().1, 1);
+}
+
+/// A bot that walked the whole road lost two of the three at the bridge head: a cub went straight
+/// at its rescuer and stuck. It takes the rescuer's own way now, and never goes through the wall.
+#[test]
+fn a_cub_walks_round_a_wall_the_way_its_rescuer_went() {
+    use osfr_tools::{obstacles::ZoneObstacles, terrain::{HeightGrid, Terrain}};
+    let mut engine = shipped_engine();
+    engine.set_player_guid(77);
+    engine.set_player_job(BRAWLER, 13);
+    engine.begin(14016, at([0.; 3]), BRAWLER).unwrap();
+    engine.on_zone_ready(BRAWLER, 1000).unwrap();
+    engine.toggle_god();
+    let fight = engine.fight_run().unwrap().definition().clone();
+    let (cub, [x, y, z]) = actor(&fight, "cub_1");
+    let dir = scratch::Scratch::new("cub-wall");
+    let mut grid = HeightGrid::new([x - 80., z - 80.], [x + 80., z + 80.], 1.).unwrap();
+    let corner = |dx, dz| [x + dx, y, z + dz];
+    grid.add_triangle([corner(-80., -80.), corner(80., -80.), corner(80., 80.)]);
+    grid.add_triangle([corner(-80., -80.), corner(80., 80.), corner(-80., 80.)]);
+    let wall = |dy, dz| [x + 4., y + dy, z + dz];
+    let mesh = ZoneObstacles::from_world_triangles(vec![
+        [wall(0., -20.), wall(0., 7.), wall(4., 7.)],
+        [wall(0., -20.), wall(4., 7.), wall(4., -20.)],
+    ], 8.).unwrap();
+    fs::write(dir.path().join("zone_1218.hgt"), grid.to_bytes()).unwrap();
+    fs::write(dir.path().join("zone_1218.obs"), mesh.to_bytes()).unwrap();
+    engine.set_terrain(Some(std::sync::Arc::new(Terrain::load(dir.path()).unwrap())));
+
+    let now = std::cell::Cell::new(1200);
+    engine.handle(&click(cub), 77, corner(2., 0.), BRAWLER, now.get()).unwrap();
+    let mut place = [x, y, z];
+    // Where the cub stands after a tick, and how far it went in it.
+    let mut tick = |engine: &mut EncounterEngine, rescuer| {
+        now.set(now.get() + 250);
+        let out = engine.tick(rescuer, BRAWLER, now.get()).unwrap();
+        let from = place;
+        for p in out.replies.iter().filter(|p| p.starts_with(&[125, 0]) && p[2..10] == cub.to_le_bytes()) {
+            place = std::array::from_fn(|i| f32::from_le_bytes(p[10 + 4 * i..14 + 4 * i].try_into().unwrap()));
+        }
+        (place, (place[0] - from[0]).hypot(place[2] - from[2]))
+    };
+    // Twice as fast as the cub: up along the wall, round its end and down the other side.
+    let mut road: Vec<_> = (0..=2).map(|i| corner(2., 4. * i as f32)).collect();
+    road.extend([corner(5., 9.), corner(8., 8.), corner(8., 4.), corner(8., 0.), corner(8., -4.)]);
+    road.extend([corner(8., -4.); 30]);
+    let mut before = [x, y, z];
+    for rescuer in road {
+        let (at, went) = tick(&mut engine, rescuer);
+        assert!(went < 2.4, "the cub jumped {went} m to {at:?}");
+        let crossed = (before[0] - x - 4.) * (at[0] - x - 4.) < 0.;
+        assert!(!crossed || at[2] > z + 7., "through the wall at {at:?}");
+        before = at;
+    }
+    let [ex, _, ez] = corner(8., -4.);
+    assert!((before[0] - ex).hypot(before[2] - ez) < 4., "still behind the wall: {before:?}");
+
+    // A rescuer who jumps away has no trail: the cub is beside them at once, and follows on.
+    let (at, _) = tick(&mut engine, corner(-60., 30.));
+    assert_eq!(at, corner(-60., 30.));
+    for i in 1..=12 {
+        tick(&mut engine, corner(-60. + 2. * i as f32, 30.));
+    }
+    let (at, _) = tick(&mut engine, corner(-36., 30.));
+    assert!((at[0] - x + 36.).abs() < 5., "the cub stayed behind: {at:?}");
+
+    // One who falls, and stands up with the wall between, has left no trail either: the cub
+    // waits on its side, and after `late_ms` it is beside them.
+    tick(&mut engine, corner(2., -4.));
+    engine.toggle_god();
+    engine.receive_arena_damage(u32::MAX, now.get());
+    assert_eq!(engine.player_health().0, 0);
+    let (before, _) = tick(&mut engine, corner(2., -4.));
+    let stand_up = [&[41, 0, 122, 0][..], &[0; 9]].concat();
+    engine.handle(&stand_up, 77, corner(8., -4.), BRAWLER, now.get()).unwrap();
+    assert!(engine.player_health().0 > 0);
+    engine.toggle_god();
+    for _ in 0..15 {
+        assert_eq!(tick(&mut engine, corner(8., -4.)).0, before, "the cub went at the wall");
+    }
+    for _ in 0..3 {
+        tick(&mut engine, corner(8., -4.));
+    }
+    assert_eq!(tick(&mut engine, corner(8., -4.)).0, corner(8., -4.));
+}
+
 #[path = "common/melee_pose.rs"]
 mod melee_pose;
 
