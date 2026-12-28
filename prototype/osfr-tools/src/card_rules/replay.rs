@@ -6,14 +6,14 @@
 //! class, the player it is about, and its fields. 56, 63 are the original's answers, 59, 60 and 62
 //! what its players chose.
 use super::{
-    play::{Duel, Duels, play_out},
+    play::{Duel, Duels},
     reveal::HAND_QUESTIONS,
     run::{FACE_DOWN_CARD, SCORING, TO_INVENTORY, key},
     script::{Scripts, Value},
     table::Dice,
     world::{World, kind, prop, setting},
 };
-use crate::card_match::{Game, wire};
+use crate::card_match::{Game, Opponent, Seed, computer::Computer, wire};
 use std::{collections::{BTreeSet, VecDeque}, path::Path, sync::Arc};
 
 const FLIPPING: i32 = 90_027;
@@ -236,6 +236,28 @@ fn told_too_much(duel: &Duel, to: &[Vec<Vec<u8>>; 3], open: &mut BTreeSet<i32>) 
         let hidden = ![0, window + 1].contains(&world.owner(card)) && !open.contains(&card);
         (hidden && world.table.archetype(card) == Some(name)).then_some([card, name])
     })
+}
+
+/// Two computer players play the match to its end; all that was chosen. A choice that is refused
+/// is a fault. `whole` is the same match, and plays the whole turn again at each choice.
+pub(super) fn play_out(duel: &mut Duel, whole: &mut Duel, seed: Seed) -> Vec<Vec<u8>> {
+    let mut players = [seed, seed.map(|byte| byte ^ 0x55)].map(|seed| {
+        let mut one = Computer::new(0, Opponent { cards: Vec::new(), drawn: false });
+        one.begin(seed);
+        one
+    });
+    let (mut step, mut made) = (duel.open(), Vec::new());
+    assert_eq!(step, whole.open());
+    while step.result.is_none() {
+        let seat = step.waiting.iter().position(|waits| *waits).unwrap();
+        let body = players[seat].choose(duel.options(seat)).expect("nothing to do");
+        step = duel.act(seat, &body).unwrap_or_else(|| panic!("refused after {} choices: {body:?}", made.len()));
+        whole.forget();
+        assert_eq!(Some(&step), whole.act(seat, &body).as_ref(), "after {} choices", made.len());
+        made.push(body);
+    }
+    assert!(!step.cut_short);
+    made
 }
 
 /// `FREEREALMS_CARD_DECKS` as below.

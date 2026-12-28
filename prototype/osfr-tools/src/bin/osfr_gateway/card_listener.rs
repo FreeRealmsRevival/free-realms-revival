@@ -239,7 +239,11 @@ fn launch_settings(options: &Options) -> io::Result<Option<Settings>> {
             .launch()
             .map(|launch| {
                 let sales = cards.pack_sales().into_iter().flat_map(|(_, rows)| rows).collect();
-                (launch.port, launch.lobby.clone(), sales)
+                let mut lobby = launch.lobby.clone();
+                if let Some(lobby) = lobby.as_mut().filter(|_| options.rules.solo_achievements) {
+                    lobby.computers = cards.opponents();
+                }
+                (launch.port, lobby, sales)
             })
     });
     Ok(launch.filter(|(port, ..)| *port != 0))

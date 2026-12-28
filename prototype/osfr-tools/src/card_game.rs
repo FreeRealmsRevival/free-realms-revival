@@ -552,6 +552,9 @@ pub struct Lobby {
     /// The tournaments; without them the card window has no Events button.
     #[serde(default)]
     pub events: Option<crate::card_events::Settings>,
+    /// The computer players the server's setting `solo_achievements` brings ([`Content::opponents`]).
+    #[serde(skip)]
+    pub computers: Vec<crate::card_match::Opponent>,
 }
 
 /// T825: one card archetype of the starter collection and how many copies of it the player owns.
@@ -999,6 +1002,18 @@ impl Content {
     /// T765: the launch settings, when Trading Card Game rows may start.
     pub fn launch(&self) -> Option<&Launch> {
         self.launch.as_ref()
+    }
+
+    /// Computer players for the card tables: one for each starter deck, and one whose decks are drawn
+    /// from every card a pack can hold.
+    pub fn opponents(&self) -> Vec<crate::card_match::Opponent> {
+        let Some(packs) = self.launch.as_ref().and_then(|launch| launch.packs.as_ref()) else {
+            return Vec::new();
+        };
+        let decks = packs.starter_decks.iter().map(|deck| (deck.cards.clone(), false));
+        let all = packs.pools.values().flat_map(|pool| [&pool.common, &pool.uncommon, &pool.rare]);
+        let any = (all.flatten().copied().collect(), true);
+        decks.chain([any]).map(|(cards, drawn)| crate::card_match::Opponent { cards, drawn }).collect()
     }
 
     /// The packs each NPC sells, as (item, name line, coins) rows.

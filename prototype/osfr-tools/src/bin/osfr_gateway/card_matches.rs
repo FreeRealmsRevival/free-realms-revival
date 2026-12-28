@@ -80,7 +80,12 @@ impl CardMatches {
                 }
             }
         });
-        Self { matches: Matches::new(rules, lobby.matches, CASUAL_GROUP), events, ..Self::default() }
+        let mut matches = Matches::new(rules, lobby.matches, CASUAL_GROUP);
+        let left_out = matches.offer(lobby.computers.clone());
+        if left_out > 0 {
+            println!("{}", json!({"event":"card_computers_left_out","count":left_out}));
+        }
+        Self { matches, events, ..Self::default() }
     }
 
     /// Whether this command was for the events alone. `name` is the player's.
@@ -327,12 +332,13 @@ impl Server {
                 json!({
                     "event":"card_match_over","match":over.match_id,"players":over.players,
                     "winner":over.winner,"loss":over.loss.map(|loss| loss as i32),
-                    "broken":over.broken
+                    "broken":over.broken,"computer":over.computer
                 })
             );
             for (account, feats) in over.players.into_iter().zip(&over.feats).filter(|_| !over.broken) {
                 if let Some(window) = card.matches.here.get(&account).copied() {
-                    let won = over.winner == Some(account) && over.loss.is_none();
+                    // Beating a computer is no win: only what was done in the match counts.
+                    let won = over.winner == Some(account) && over.loss.is_none() && !over.computer;
                     self.settle_card(window, |game| Ok(game.card_match_over(feats, won)));
                 }
             }

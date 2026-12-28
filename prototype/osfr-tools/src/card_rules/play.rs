@@ -394,26 +394,6 @@ impl Game for Duel {
     }
 }
 
-/// Two computer players play the match to its end; all that was chosen. A choice that is refused
-/// is a fault. `whole` is the same match, and plays the whole turn again at each choice.
-#[cfg(test)]
-pub(super) fn play_out(duel: &mut Duel, whole: &mut Duel, seed: Seed) -> Vec<Vec<u8>> {
-    use crate::card_match::computer::Computer;
-    let mut players = [seed, seed.map(|byte| byte ^ 0x55)].map(|seed| Computer::new(Vec::new(), seed));
-    let (mut step, mut made) = (duel.open(), Vec::new());
-    assert_eq!(step, whole.open());
-    while step.result.is_none() {
-        let seat = step.waiting.iter().position(|waits| *waits).unwrap();
-        let body = players[seat].choose(duel.options(seat)).expect("nothing to do");
-        step = duel.act(seat, &body).unwrap_or_else(|| panic!("refused after {} choices: {body:?}", made.len()));
-        whole.forget();
-        assert_eq!(Some(&step), whole.act(seat, &body).as_ref(), "after {} choices", made.len());
-        made.push(body);
-    }
-    assert!(!step.cut_short);
-    made
-}
-
 #[cfg(test)]
 mod tests {
     use super::super::{
@@ -693,7 +673,7 @@ mod tests {
             for duel in [&mut duel, &mut whole] {
                 duel.start.world.turn = LAST_TURN - 30;
             }
-            play_out(&mut duel, &mut whole, [seed; 32])
+            super::super::replay::play_out(&mut duel, &mut whole, [seed; 32])
         };
         for seed in 0..40 {
             assert!(play(seed).len() > 100);
