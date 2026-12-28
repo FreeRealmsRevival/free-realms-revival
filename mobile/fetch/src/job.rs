@@ -56,6 +56,8 @@ const HICCUPS: u32 = 2;
 /// (R) How often one write may find the disk full although there should be room. What the system says is free
 /// includes what it would clear for us, and it may need a moment for that. With the pauses this is a quarter of a minute.
 const FULL_TRIES: u32 = 5;
+/// (R) So many tries for the release's list may each bring more of it than all before, and so count as progress.
+const LIST_TRIES: u32 = 30;
 /// Beside a name while a copy is being made, so half a copy never has the name itself.
 const COPY: &str = "copy";
 /// (R) How many missing files are named; the others are only counted.
@@ -896,13 +898,20 @@ impl Shared {
 
     fn fetch_list(&self) -> Result<Version, End> {
         let Sources { plan, releases, .. } = &self.sources;
+        // It comes from its start each time. A line that breaks often gets further now and then.
         let small = |name: &str, limit: u64| {
+            let (mut furthest, mut tries) = (0, 0);
             self.insist(|| {
+                tries += 1;
                 let url = format!("{releases}/{}/{name}", plan.release);
                 let mut bytes = Vec::new();
                 net::get(&self.ask(&url, 0, None, limit), |at, new| {
                     bytes.truncate(at as usize);
                     bytes.extend_from_slice(new);
+                    if bytes.len() > furthest && tries <= LIST_TRIES {
+                        furthest = bytes.len();
+                        self.flows();
+                    }
                     Ok::<(), Trouble>(())
                 })?;
                 Ok(bytes)

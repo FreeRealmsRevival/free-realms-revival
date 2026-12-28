@@ -47,6 +47,8 @@ enum Mood {
     Cuts,
     /// Has enough of us.
     Refuses,
+    /// Breaks off in the release's list, a tenth of it later each time.
+    Further,
     /// Sends the large chunk slowly and breaks off after a tenth of it each time; refuses everything else.
     Trickles,
 }
@@ -103,11 +105,11 @@ fn answer(mut out: TcpStream, files: &Files, mood: &Mutex<Mood>, asked: &Mutex<V
     if mood == Mood::StartsOver {
         from = 0;
     }
-    let again = {
+    let before = {
         let mut asked = asked.lock().unwrap();
-        let again = asked.iter().any(|line| line.split(' ').next() == Some(&path));
+        let before = asked.iter().filter(|line| line.split(' ').next() == Some(&path)).count();
         asked.push(format!("{path} {from}"));
-        again
+        before
     };
     let body = files.lock().unwrap().get(path.trim_start_matches("/elsewhere")).cloned();
     let Some(mut body) = body else {
@@ -166,8 +168,12 @@ fn answer(mut out: TcpStream, files: &Files, mood: &Mutex<Mood>, asked: &Mutex<V
         }
         return None;
     }
-    let breaks = mood == Mood::Drops && !again || mood == Mood::StartsOver && whole == 300_000;
-    let sent = if breaks { body.len() / 2 } else { body.len() };
+    let breaks = mood == Mood::Drops && before == 0 || mood == Mood::StartsOver && whole == 300_000;
+    let sent = match mood {
+        Mood::Further if path.ends_with("manifest.json") => body.len() * (before + 1).min(10) / 10,
+        _ if breaks => body.len() / 2,
+        _ => body.len(),
+    };
     out.write_all(&body[..sent]).ok()
 }
 
@@ -632,6 +638,17 @@ fn a_disk_that_is_full_for_a_moment_costs_nothing_fetched() {
     let status = game.run(&sources).1;
     let all = 800_000 + b"<blue/>".len() as u64 + 7 + 300_000;
     assert_eq!((status.problem, status.need), (Problem::NoSpace, (50 << 20) + all));
+}
+
+/// Every download begins with the release's list. A line that breaks off ten times, but later each time, brings it.
+#[test]
+fn a_line_that_breaks_often_brings_the_list() {
+    let game = Game::new("further");
+    let sources = game.version("v1.0.0", b"<blue/>", "");
+    game.host.set(Mood::Further);
+    let (_, status) = game.run(&sources);
+    assert_eq!((status.phase, status.problem), (Phase::Ready, Problem::None));
+    assert_eq!(game.host.asked().iter().filter(|line| line.contains("manifest.json ")).count(), 10);
 }
 
 /// Neither a long pause nor a connection of the network before holds back a download that can go on.
