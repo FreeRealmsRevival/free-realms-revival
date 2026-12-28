@@ -589,7 +589,8 @@ impl Cast {
     /// for a while are still drawn as themselves.
     pub fn changed(&mut self, guid: u64, model: i32) {
         if let Some(piece) = self.house.get(guid) {
-            let (position, heading) = (piece.feet.to_array(), FRAC_PI_2 - piece.yaw);
+            // One that still glides is there already.
+            let (position, heading) = (piece.to.0.to_array(), FRAC_PI_2 - piece.to.1);
             self.add(Actor { model, position, heading, ..piece.actor.clone() });
         }
     }

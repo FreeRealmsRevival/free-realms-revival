@@ -95,6 +95,7 @@ while let Some(event) = client.next_event(Duration::ZERO) {
         Event::Added(actor) => { actors.insert(actor.guid, *actor); } // also replaces
         Event::Moved { guid, position, heading } => glide(guid, position, yaw(heading)),
         Event::Animated { guid, animation, base } => play(guid, animation, base),
+        Event::Changed { guid, model } => dress_anew(guid, model), // a crop that grows
         Event::Removed { guid } => { actors.remove(&guid); }
         Event::Chat { speaker, name, text } => say(speaker, name, text),
         Event::System(text) => note(text),
