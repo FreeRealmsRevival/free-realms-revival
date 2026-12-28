@@ -320,8 +320,8 @@ mod apple {
     /// (R) Bounds a host that trickles; a large file goes on where it was.
     const LONGEST: Duration = Duration::from_secs(15 * 60);
 
-    /// (R) The system collects the head of an answer, and what frames a body, before it shows any of it.
-    /// More than this without a byte for us is no file. A quick network may be ahead of it for a moment.
+    /// (R) The system collects the head of an answer, and what frames a body in pieces, before it shows any of it. More
+    /// than this without a byte for us is no file. A quick network may be ahead of it for a moment.
     const UNSEEN: u64 = 1 << 20;
     const AHEAD: Duration = Duration::from_millis(200);
     /// (R) The two hosts send about thirty.
@@ -423,6 +423,9 @@ mod apple {
         /// [`changes`] when it began.
         changes: u32,
         url: String,
+        /// Whether the system may be collecting something that it does not show: the head, or the frame of a body
+        /// that has no length.
+        hides: bool,
     }
 
     impl Drop for Answer {
@@ -483,7 +486,7 @@ mod apple {
             // SAFETY: a constant of the system.
             stream.schedule_with_run_loop(CFRunLoop::current().as_deref(), unsafe { kCFRunLoopDefaultMode });
             stream.open();
-            Ok(Self { stream, since: Instant::now(), changes: changes(ask.hurried), url: address.into() })
+            Ok(Self { stream, since: Instant::now(), changes: changes(ask.hurried), url: address.into(), hides: true })
         }
 
         /// How much has arrived on this connection, once there is one.
@@ -523,10 +526,12 @@ mod apple {
                 if quiet.elapsed() > silence || self.since.elapsed() > LONGEST {
                     return Err(network(ask.mobile_data).err().unwrap_or(self.miss(Why::Silent)));
                 }
-                if let Some(now) = self.received() {
+                if let Some(now) = self.received().filter(|_| self.hides) {
                     if now - *before.get_or_insert(now) <= UNSEEN {
                         ahead = None;
-                    } else if ahead.get_or_insert_with(Instant::now).elapsed() > AHEAD {
+                    } else if ahead.get_or_insert_with(Instant::now).elapsed() > AHEAD && !self.stream.has_bytes_available() {
+                        // The last look is for a busy phone, where much may come between two looks. The system reads
+                        // the head while we ask, so that of a good answer is found by then.
                         log::warn!("download: the host sends headers without end");
                         return Err(Fault::Damaged);
                     }
@@ -581,6 +586,7 @@ mod apple {
             if fields.is_some_and(|fields| fields.count() > HEADERS) {
                 return Err(Fault::Damaged);
             }
+            self.hides = header("Transfer-Encoding").is_some();
             Ok(Head {
                 // SAFETY: as above.
                 status: unsafe { CFHTTPMessageGetResponseStatusCode(&head) }.try_into().unwrap_or(0),
