@@ -107,6 +107,18 @@ pub fn replace_bytes(path: &Path, bytes: &[u8]) -> io::Result<()> {
     replace_bytes_with(path, bytes, |from, to| fs::rename(from, to))
 }
 
+/// Atomically make `to` another name of the file `from`, whose next [`replace_bytes`] leaves this one as it is.
+/// Not every file system can; the caller then copies.
+pub(crate) fn link_over(from: &Path, to: &Path) -> io::Result<()> {
+    let mut name = to.as_os_str().to_owned();
+    name.push(".new");
+    // Left by a stop in here, or by a rename between two names of one file, which does nothing.
+    let temporary = TemporaryFile { path: name.into(), file: None, committed: false };
+    let _ = fs::remove_file(&temporary.path);
+    fs::hard_link(from, &temporary.path)?;
+    fs::rename(&temporary.path, to)
+}
+
 fn replace_bytes_with(
     path: &Path,
     bytes: &[u8],

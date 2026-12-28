@@ -173,6 +173,30 @@ fn interrupted_rollback_restores_the_full_character_before_legacy_adoption() {
     fs::remove_dir_all(dir).unwrap();
 }
 
+/// The backup is a second name of the save until the new one is in its place.
+#[test]
+fn a_stop_between_the_backup_and_the_save_loses_neither() {
+    let dir = std::env::temp_dir().join(format!("osfr-store-link-{}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    let (path, backup, half) = (dir.join("state.json"), dir.join("state.json.last-good"), dir.join("state.json.last-good.new"));
+    let mut snapshot = load_or_create(&path, initial()).unwrap();
+    let first = fs::read(&path).unwrap();
+    fs::hard_link(&path, &backup).unwrap();
+    fs::write(&half, b"half").unwrap();
+    assert_eq!(load_or_create(&path, initial()).unwrap(), snapshot);
+    for x in [5.0, 6.0] {
+        let previous = fs::read(&path).unwrap();
+        snapshot.character.position[0] = x;
+        save(&path, &snapshot).unwrap();
+        assert_eq!(fs::read(&backup).unwrap(), previous);
+        assert!(!half.exists());
+    }
+    assert_ne!(fs::read(&path).unwrap(), first);
+    fs::remove_file(&path).unwrap();
+    assert_eq!(load_or_create(&path, initial()).unwrap().character.position[0], 5.0, "the backup alone");
+    fs::remove_dir_all(dir).unwrap();
+}
+
 #[test]
 fn unusable_recovery_copy_never_becomes_a_new_character() {
     let dir = std::env::temp_dir().join(format!("osfr-store-orphan-{}", std::process::id()));

@@ -1,7 +1,7 @@
 //! Version-seven character, gameplay, housing, pet and recipe snapshots, committed together.
 //! Older envelopes migrate without changing character, gameplay or instance-counter state.
 //! The pet roster rides in `Snapshot` (S17), so one `replace_bytes` carries it with the rest.
-use crate::character_store::{CharacterState, replace_bytes};
+use crate::character_store::{CharacterState, link_over, replace_bytes};
 use crate::gameplay::GameplayState;
 use crate::housing_service::stored;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
@@ -392,7 +392,11 @@ fn write_document(path: &Path, document: &mut Document, previous: Option<&[u8]>)
     }
     // A refused snapshot must not rotate away the previous rollback point.
     if let Some(previous) = previous {
-        replace_bytes(&sibling(path, ".last-good"), previous)?;
+        let backup = sibling(path, ".last-good");
+        // The file is on the disk already, so a second name for it is enough, and half the waiting.
+        if link_over(path, &backup).is_err() {
+            replace_bytes(&backup, previous)?;
+        }
     }
     replace_bytes(path, &bytes)
 }
