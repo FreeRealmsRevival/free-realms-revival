@@ -58,6 +58,8 @@ pub struct Standing {
     pub key: u64,
     pub place: Mat4,
     pub rows: Vec<Row>,
+    /// An actor whose body the rows are on, for furniture.
+    pub on: Option<On>,
 }
 
 /// An actor as an effect needs it: where it stands, and its body once that is loaded.
@@ -330,8 +332,8 @@ impl Effects {
                 self.last += 1;
                 // It has burned for long when the player comes.
                 let before = 60.0 + self.last as f32 % 7.0;
-                let mut playing = Playing::new(self.last, What::Row(row.clone()), On::Place(Vec3::ZERO), before, None);
-                playing.fixed = Some(one.place);
+                let mut playing = Playing::new(self.last, What::Row(row.clone()), one.on.unwrap_or(On::Place(Vec3::ZERO)), before, None);
+                playing.fixed = one.on.is_none().then_some(one.place);
                 kept.push((one.key, playing));
             }
         }

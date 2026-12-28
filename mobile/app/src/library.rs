@@ -444,7 +444,7 @@ impl Library {
         let row = |id: &i32| actor.emitters.iter().find(|(one, _)| one == id).map(|(_, row)| row.clone());
         let rows: Vec<_> = actor.standing.iter().filter_map(row).collect();
         if !rows.is_empty() {
-            effects.push(Standing { key: key.finish(), place: transform, rows });
+            effects.push(Standing { key: key.finish(), place: transform, rows, on: None });
         }
         // Sounds, particles and triggers have no model.
         let Some(name) = &actor.model else { return Ok(()) };
@@ -464,7 +464,7 @@ impl Library {
             center: transform.transform_point3(model.bounds.center),
             radius: model.bounds.radius * object.scale.abs(),
         };
-        instances.push(scene::Instance { model, placement: scene::placement(transform), bounds, id });
+        instances.push(scene::Instance { model, placement: scene::placement(transform), bounds, id, skin: None });
         Ok(())
     }
 

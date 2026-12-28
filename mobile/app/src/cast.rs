@@ -1,5 +1,7 @@
 //! Everybody else in the world: how the server's actors look, where they are, and what they do.
 //! The files are read on threads of their own; until they are there an actor is only a name.
+mod house;
+
 use crate::{
     actor::{Character, RUN, Rig, Room, STAND, WALK, WALK_SPEED, stand, turn_between},
     effects::{Effects, Handle, Standing},
@@ -8,15 +10,16 @@ use crate::{
     hud::Rect,
     library::{Library, Look, guarded, nameless},
     limits,
-    scene::{Frustum, Skinned, Sphere},
+    scene::{Frustum, Instance, Skinned, Sphere},
     sound::{At, Sound},
     stage::On,
 };
 use fr_assets::{adr, xml};
 use freerealms_net::{Actor, ActorKind};
 use glam::{Mat4, Vec2, Vec3};
+use house::{EARSHOT, House};
 use std::{
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     f32::consts::FRAC_PI_2,
     sync::{
         Arc, Mutex, PoisonError,
@@ -149,6 +152,8 @@ enum Whom {
     /// Only to be painted, see [`Cast::pose`].
     Sitter(u32),
     Person(u64),
+    /// The body that furniture of one look shares.
+    Look(u32),
 }
 
 struct Dressed {
@@ -245,6 +250,21 @@ impl Person {
         }
     }
 
+    /// The model knows its height better than the table, which has 0 or 1.9 for most.
+    fn sized(&mut self, body: &Character) {
+        if body.height > 0.0 {
+            self.height = body.height * self.actor.scale;
+        } else {
+            // (R) Nothing to see of it: it marks a thing of the land, such as a large forge.
+            self.reach = 3.0;
+        }
+    }
+
+    /// Where there is something to see of it.
+    fn room(&self) -> Sphere {
+        Sphere { center: self.feet + Vec3::Y * self.height * 0.5, radius: (self.height * 0.75).max(1.0) }
+    }
+
     fn place(&self) -> Mat4 {
         self.ride.map_or_else(|| stand(self.feet, self.yaw, self.actor.scale), |ride| ride.place)
     }
@@ -321,6 +341,7 @@ pub struct Cast {
     /// Clips asked for, by rig and slot.
     asked: Vec<(usize, String)>,
     people: HashMap<u64, Person>,
+    house: House,
     /// The player's own body, by the count of its looks.
     own: (u32, Option<Character>),
     own_ride: Option<Ride>,
@@ -346,8 +367,12 @@ struct Queue {
 }
 
 impl Queue {
+    fn waiting(&self) -> usize {
+        self.waiting.load(Ordering::Relaxed)
+    }
+
     fn room(&self) -> bool {
-        self.waiting.load(Ordering::Relaxed) < limits::LOADS
+        self.waiting() < limits::LOADS
     }
 
     fn send(&self, job: Job) {
@@ -416,6 +441,7 @@ impl Cast {
             done,
             asked: Vec::new(),
             people: HashMap::new(),
+            house: House::default(),
             own: (0, None),
             own_ride: None,
             motion: Motion::default(),
@@ -432,6 +458,7 @@ impl Cast {
     pub fn clear(&mut self) {
         self.effects.clear();
         self.people.clear();
+        self.house = House::default();
         self.own_ride = None;
         self.motion = Motion::default();
         // The body stays the same, and so does what shines on it.
@@ -502,7 +529,8 @@ impl Cast {
 
     pub fn add(&mut self, actor: Actor) {
         let guid = actor.guid;
-        if self.people.len() >= limits::ACTORS && !self.people.contains_key(&guid) {
+        let furniture = house::is_piece(&actor);
+        if !furniture && self.people.len() >= limits::ACTORS && !self.people.contains_key(&guid) {
             return;
         }
         let mut person = Person::new(actor, None);
@@ -510,6 +538,12 @@ impl Cast {
             person = Person::new(person.actor, Some(row));
             person.actor.interactable &= !walked_over(&person.actor.name, &row.file);
         }
+        if furniture {
+            self.people.remove(&guid);
+            let file = self.tables.models.get(&person.actor.model).map_or("", |row| &row.file);
+            return self.house.add(person, file);
+        }
+        self.house.remove(guid);
         // A new look keeps the old body until its files are there.
         if let Some(old) = self.people.remove(&guid) {
             (person.version, person.base) = (old.version + 1, old.base);
@@ -522,6 +556,7 @@ impl Cast {
 
     /// Let go of the bodies of those far from `eye`.
     pub fn rest(&mut self, eye: Vec3) {
+        self.house.rest();
         for person in self.people.values_mut().filter(|p| p.feet.distance(eye) > REST_REACH) {
             person.resting |= person.body.take().is_some();
             person.glow.drain(..).for_each(|effect| self.effects.stop(effect));
@@ -530,20 +565,23 @@ impl Cast {
 
     pub fn remove(&mut self, guid: u64) {
         self.people.remove(&guid);
+        self.house.remove(guid);
         self.effects.leave(On::Actor(guid));
     }
 
     pub fn moved(&mut self, guid: u64, position: [f32; 3], heading: f32) {
         let position = Vec3::from(position);
-        if let Some(person) = self.people.get_mut(&guid).filter(|_| position.is_finite() && heading.is_finite()) {
+        if !position.is_finite() || !heading.is_finite() {
+            return;
+        }
+        if let Some(person) = self.people.get_mut(&guid).or_else(|| self.house.stir(guid)) {
             person.step_to(position, FRAC_PI_2 - heading);
         }
     }
 
     pub fn animated(&mut self, guid: u64, animation: i32, base: bool) {
-        let (Some(person), Some(slot)) = (self.people.get_mut(&guid), self.tables.animations.get(&animation)) else {
-            return;
-        };
+        let Some(slot) = self.tables.animations.get(&animation) else { return };
+        let Some(person) = self.people.get_mut(&guid).or_else(|| self.house.stir(guid)) else { return };
         if base {
             person.base = slot.clone();
         } else if person.body.as_ref().is_none_or(|b| b.rig.has(slot)) {
@@ -598,7 +636,7 @@ impl Cast {
     }
 
     pub fn get(&self, guid: u64) -> Option<&Person> {
-        self.people.get(&guid)
+        self.people.get(&guid).or_else(|| self.house.get(guid))
     }
 
     /// The nearest actor whose name has these words.
@@ -608,12 +646,18 @@ impl Cast {
         named.min_by(|a, b| a.feet.distance(from).total_cmp(&b.feet.distance(from))).map(|p| p.actor.guid)
     }
 
+    /// Everybody, and the furniture near the player.
     pub fn people(&self) -> impl Iterator<Item = &Person> {
-        self.people.values()
+        self.people.values().chain(self.house.near())
     }
 
     pub fn len(&self) -> usize {
-        self.people.len()
+        self.people.len() + self.house.len()
+    }
+
+    /// Furniture that does nothing of its own, for the frame that [`Cast::draw`] poses.
+    pub fn still(&self) -> &[Instance] {
+        self.house.still()
     }
 
     /// Whether other players are here, not only NPCs.
@@ -628,13 +672,7 @@ impl Cast {
             person.glow.drain(..).for_each(|effect| self.effects.stop(effect));
             let rows = body.standing.iter().take(MOST_GLOW).cloned();
             person.glow.extend(rows.map(|row| self.effects.play_row(row, On::Actor(guid), None)));
-            // The model knows its height better than the table, which has 0 or 1.9 for most.
-            if body.height > 0.0 {
-                person.height = body.height * person.actor.scale;
-            } else {
-                // (R) Nothing to see of it: it marks a thing of the land, such as a large forge.
-                person.reach = 3.0;
-            }
+            person.sized(body);
         }
         person.body = body;
     }
@@ -656,6 +694,7 @@ impl Cast {
                 },
                 Whom::Sitter(number) => self.posed.push((number, body.ok().filter(Character::visible))),
                 Whom::Person(guid) => self.dressed(guid, version, body.ok()),
+                Whom::Look(look) => self.house.dressed(look, body.ok(), &self.library.gpu),
             }
         }
         if let Some(actor) = self.own_look.take_if(|_| self.jobs.room()) {
@@ -668,6 +707,7 @@ impl Cast {
             self.jobs.dress(Whom::Person(*guid), person.version, &person.actor, &SLOTS);
             person.undressed = false;
         }
+        self.house.ask(&self.jobs);
         let (jobs, asked) = (&self.jobs, &mut self.asked);
         let mut want = |rig: &Arc<Rig>, slot: &str| {
             let key = (Arc::as_ptr(rig) as usize, slot.to_owned());
@@ -701,29 +741,36 @@ impl Cast {
                 self.effects.play_row(row.clone(), On::Actor(person.actor.guid), seconds);
             }
         }
+        for (guid, row, seconds) in self.house.update(dt, self.effects.ears, &self.library, &mut want) {
+            self.effects.play_row(row, On::Actor(guid), seconds);
+        }
         if let Some(body) = &self.own.1 {
             [&self.motion.once, &self.motion.base].into_iter().flatten().for_each(|slot| want(&body.rig, slot));
         }
         // A rig that was dropped may come back at the same address.
-        let bodies = || self.people.values().filter_map(|p| p.body.as_ref()).chain(&self.own.1);
-        let used = |rig: usize| bodies().any(|b| Arc::as_ptr(&b.rig) as usize == rig);
-        asked.retain(|(rig, _)| used(*rig));
+        if !asked.is_empty() {
+            let bodies = self.people.values().filter_map(|p| p.body.as_ref()).chain(&self.own.1);
+            let used: HashSet<usize> = bodies.map(|b| Arc::as_ptr(&b.rig) as usize).chain(self.house.rigs()).collect();
+            asked.retain(|(rig, _)| used.contains(rig));
+        }
     }
 
     /// Everyone near `ears`, and the player there, is heard doing what they do. Without `shown` another
     /// body sits on the ride in the player's place, and the hidden one takes no steps.
     pub fn speak(&mut self, who: u64) {
-        self.sound.talk(self.people.get(&who).and_then(|person| person.body.as_ref()));
+        let body = self.people.get(&who).and_then(|person| person.body.as_ref()).or_else(|| self.house.body(who));
+        self.sound.talk(body);
     }
 
     pub fn make_sounds(&mut self, me: u64, ears: Vec3, shown: bool) {
-        /// (R) A voice farther away is not worth asking about.
-        const EARSHOT: f32 = 60.0;
         for (guid, person) in self.people.iter().filter(|(_, person)| person.feet.distance(ears) < EARSHOT) {
             match &person.body {
                 Some(body) => self.sound.actor(*guid, person.feet, body),
                 None => self.sound.locate(*guid, person.feet),
             }
+        }
+        for (guid, feet, body) in self.house.sounding() {
+            self.sound.actor(guid, feet, body);
         }
         match &self.own.1 {
             Some(body) if shown => self.sound.actor(me, ears, body),
@@ -737,29 +784,29 @@ impl Cast {
         let mut pieces = Vec::new();
         for person in self.people.values() {
             let Some(body) = &person.body else { continue };
-            let radius = (person.height * 0.75).max(1.0);
-            let sphere = Sphere { center: person.feet + Vec3::Y * person.height * 0.5, radius };
-            if sphere.center.distance(eye) < DRAW_REACH + radius && frustum.sees(&sphere) {
+            let sphere = person.room();
+            if sphere.center.distance(eye) < DRAW_REACH + sphere.radius && frustum.sees(&sphere) {
                 body.place(gpu, person.place());
                 pieces.extend(body.pieces());
             }
         }
+        pieces.extend(self.house.draw(gpu, frustum));
         pieces
     }
 
     /// Move the effects along with everybody, and hear them. The player `guid` stands at `me`; `near`
     /// is what the loaded world holds.
     pub fn play_effects<'a>(&mut self, dt: f32, (guid, me): (u64, Mat4), near: impl Iterator<Item = &'a Standing>) {
-        self.effects.stand(dt, me.w_axis.truncate(), near);
+        self.effects.stand(dt, me.w_axis.truncate(), near.map(|one| one as &Standing).chain(self.house.glowing()));
         for (row, seconds) in self.own.1.iter().flat_map(|body| body.due(dt)) {
             self.effects.play_row(row.clone(), On::Me, seconds);
         }
-        let (people, own) = (&self.people, self.own.1.as_ref());
+        let (people, house, own) = (&self.people, &self.house, self.own.1.as_ref());
         self.effects.advance(dt, |on| match on {
             On::Actor(guid) => people.get(&guid).map(|p| match p.ride.and_then(|ride| ride.effects) {
                 Some(ride) => (ride, None),
                 None => (p.place(), p.body.as_ref()),
-            }),
+            }).or_else(|| Some((house.get(guid)?.place(), house.body(guid)))),
             On::Me => Some((me, own.filter(|_| self.own_ride.is_none_or(|ride| ride.effects.is_none())))),
             On::Place(at) => Some((Mat4::from_translation(at), None)),
         });
@@ -770,7 +817,11 @@ impl Cast {
                 continue;
             }
             let at = match sound.on {
-                On::Actor(guid) => At::Actor(guid),
+                // Only the nearest furniture is an actor for the sound.
+                On::Actor(guid) => match self.house.get(guid) {
+                    Some(piece) => At::Point(piece.feet.to_array()),
+                    None => At::Actor(guid),
+                },
                 On::Me => At::Actor(guid),
                 On::Place(at) => At::Point(at.to_array()),
             };
@@ -782,10 +833,10 @@ impl Cast {
     /// Look from the camera to everyone near, a few times a second.
     pub fn look<'g>(&mut self, dt: f32, eye: Vec3, grounds: impl Iterator<Item = &'g Ground> + Clone) {
         const AGAIN_S: f32 = 0.3;
-        for person in self.people.values_mut() {
+        let mut look = |person: &mut Person| {
             person.look_again -= dt;
             if person.look_again > 0.0 {
-                continue;
+                return;
             }
             person.look_again = AGAIN_S;
             if person.resting && person.feet.distance(eye) < REST_REACH {
@@ -799,14 +850,15 @@ impl Cast {
                 let reach = (reach - person.reach).max(0.0);
                 ground::clear(grounds.clone(), eye, way.normalize_or_zero(), reach) >= reach - 0.01
             };
-        }
+        };
+        self.people.values_mut().for_each(&mut look);
+        self.house.look(look);
     }
 
     /// Named actors in view, with the place of their names on screen in points, near to far.
     pub fn names(&self, view: &View, selected: Option<u64>) -> Vec<(Vec2, f32, &Person)> {
         let mut names: Vec<_> = self
-            .people
-            .values()
+            .people()
             .filter(|p| !p.actor.name.is_empty())
             .filter_map(|p| {
                 let distance = p.feet.distance(view.eye);
@@ -825,7 +877,8 @@ impl Cast {
         const FINGER: f32 = 22.0;
         // How far the finger is from what is seen of somebody, and how far that is from the eye.
         let touches = |p: &Person| {
-            let parts = p.body.iter().flat_map(|body| body.rooms(p.place()));
+            let body = p.body.as_ref().or_else(|| self.house.body(p.actor.guid));
+            let parts = body.into_iter().flat_map(|body| body.rooms(p.place()));
             let part = |(place, room)| {
                 let (seen, middle) = view.room(place, room)?;
                 Some((seen.away(tap), middle.distance(view.eye)))
@@ -841,7 +894,7 @@ impl Cast {
             })
         };
         let named = |p: &&Person| p.clear && !(p.actor.name.is_empty() && !p.actor.interactable);
-        let touched = self.people.values().filter(named);
+        let touched = self.people().filter(named);
         let touched = touched.filter_map(|p| touches(p).map(|(away, far)| (p.actor.guid, away, far)));
         meant(touched.filter(|(_, away, _)| *away < FINGER))
     }
@@ -913,7 +966,7 @@ mod tests {
         assert_eq!(meant(std::iter::empty()), None);
     }
 
-    fn actor() -> Actor {
+    pub(super) fn actor() -> Actor {
         Actor {
             guid: 7,
             kind: ActorKind::Player,

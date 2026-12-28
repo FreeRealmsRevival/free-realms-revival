@@ -188,6 +188,25 @@ pub struct Instance {
     /// What stands here. Objects on a chunk border are in both chunks; only one is drawn. 0 for what the app
     /// moves about.
     pub id: u64,
+    /// The pose of `model`, for furniture: many share it.
+    pub skin: Option<Arc<Skinned>>,
+}
+
+impl Instance {
+    /// Something that the app moves about.
+    pub fn of(model: Arc<Model>, place: Mat4, skin: Option<Arc<Skinned>>) -> Self {
+        /// (R) A pose reaches farther than the model at rest.
+        const POSED: f32 = 1.3;
+        let longest = [place.x_axis, place.y_axis, place.z_axis].map(|axis| axis.truncate().length()).into_iter().fold(0.0, f32::max);
+        let growth = longest * if skin.is_some() { POSED } else { 1.0 };
+        let bounds = Sphere { center: place.transform_point3(model.bounds.center), radius: model.bounds.radius * growth };
+        Self { model, placement: placement(place), bounds, id: 0, skin }
+    }
+
+    /// What is drawn together has the same model and pose; those without a pose come first.
+    fn kin(&self) -> (*const Skinned, *const Model) {
+        (self.skin.as_ref().map_or(std::ptr::null(), Arc::as_ptr), Arc::as_ptr(&self.model))
+    }
 }
 
 /// Drop the second copies, and put the same models next to each other. The copies come first: each may have a
@@ -195,7 +214,7 @@ pub struct Instance {
 fn once(seen: &mut Vec<&Instance>) {
     seen.sort_by_key(|i| i.id);
     seen.dedup_by(|a, b| a.id != 0 && a.id == b.id);
-    seen.sort_by_key(|i| (Arc::as_ptr(&i.model), i.id));
+    seen.sort_by_key(|i| (i.kin(), i.id));
 }
 
 /// A skinned model with its bone matrices.
@@ -516,6 +535,7 @@ struct Pipelines {
     /// By [`Kind`].
     rigid: [wgpu::RenderPipeline; 5],
     skinned: [wgpu::RenderPipeline; 5],
+    herd: [wgpu::RenderPipeline; 5],
     hud: wgpu::RenderPipeline,
     /// The same on a picture that is finished, without depth.
     over: wgpu::RenderPipeline,
@@ -600,7 +620,7 @@ impl Pipelines {
             ];
             kinds.map(|(fs, blend, write, cull)| {
                 let own = format!("skin_{fs}");
-                let fs = if vs == "skin_vs" && !matches!(fs, "beam_fs" | "water_fs") { &own } else { fs };
+                let fs = if vs != "model_vs" && !matches!(fs, "beam_fs" | "water_fs") { &own } else { fs };
                 build(fs, [vs, fs], groups, buffers, blend, (write, Compare::Greater), cull)
             })
         };
@@ -626,6 +646,7 @@ impl Pipelines {
                 &[&layouts.material],
                 &[model.clone(), Some(Placed::layout())],
             ),
+            herd: models("herd_vs", &[&layouts.material, &layouts.palette], &[model.clone(), Some(Placed::layout())]),
             skinned: models("skin_vs", &[&layouts.material, &layouts.palette], &[model]),
             hud: hud("hud"),
             over: hud("over"),
@@ -933,9 +954,16 @@ impl Scene {
             pass.set_pipeline(&self.pipelines.rigid[solid as usize]);
             pass.set_vertex_buffer(1, self.instances.buffer.slice(..));
             let mut first = 0;
-            for run in seen.chunk_by(|a, b| Arc::ptr_eq(&a.model, &b.model)) {
+            let mut posed = false;
+            for run in seen.chunk_by(|a, b| a.kin() == b.kin()) {
                 let range = first..first + run.len() as u32;
                 first = range.end;
+                if let Some(skin) = &run[0].skin {
+                    if !std::mem::replace(&mut posed, true) {
+                        pass.set_pipeline(&self.pipelines.herd[solid as usize]);
+                    }
+                    pass.set_bind_group(2, &skin.group, &[]);
+                }
                 for part in run[0].model.parts.iter().filter(|p| p.kind == solid) {
                     draw_part(&mut pass, &run[0].model, part, range.clone(), &mut count);
                 }
@@ -965,7 +993,13 @@ impl Scene {
         pass.set_vertex_buffer(1, self.instances.buffer.slice(..));
         for (_, n, instance) in clear {
             for part in instance.model.parts.iter().filter(|p| !p.solid()) {
-                pass.set_pipeline(&self.pipelines.rigid[part.kind as usize]);
+                match &instance.skin {
+                    Some(skin) => {
+                        pass.set_pipeline(&self.pipelines.herd[part.kind as usize]);
+                        pass.set_bind_group(2, &skin.group, &[]);
+                    }
+                    None => pass.set_pipeline(&self.pipelines.rigid[part.kind as usize]),
+                }
                 draw_part(&mut pass, &instance.model, part, n..n + 1, &mut count);
             }
         }

@@ -8,8 +8,11 @@ const LINE: usize = 400;
 const NAME: usize = 128;
 /// (R) Things an actor wears or carries.
 const WORN: usize = 64;
-/// (R) Actors around the player; about fifty of them stand near the start of the solo world.
+/// (R) Actors around the player, without furniture; about fifty of them stand near the start of the solo world.
 pub const ACTORS: usize = 500;
+/// (R) Pieces of furniture in a house, open doors included: the largest house is to have 9,999. When a server
+/// sends more, the nearest stay.
+pub const PIECES: usize = 12_000;
 /// (R) Events taken in one frame; the rest waits for the next.
 pub const EVENTS: usize = 2000;
 /// (R) Bodies and clips on their way from the disk at once. More wait with their actors, so what is
