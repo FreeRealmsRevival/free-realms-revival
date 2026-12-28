@@ -111,6 +111,11 @@ fn is_way(file: &str) -> bool {
 }
 
 impl House {
+    /// The next house. Bodies for this one may still be on their way, so no number of a look is used again.
+    pub fn clear(&mut self) {
+        *self = Self { last: self.last, ..Self::default() };
+    }
+
     pub fn add(&mut self, mut person: Person, file: &str) {
         let Actor { guid, model, tint_id, .. } = person.actor;
         let wear = Wear { model, texture: person.actor.texture.clone(), tint: person.actor.tint.clone(), tint_id };
@@ -124,6 +129,11 @@ impl House {
             (person.base, person.clear) = (old.person.base.clone(), old.person.clear);
         }
         let shown = old.as_ref().and_then(|old| old.shown);
+        if shown == Some(look)
+            && let Some(body) = self.looks.get(&look).and_then(Shape::body)
+        {
+            person.sized(body);
+        }
         let busy = old.is_some_and(|old| old.busy);
         self.pieces.insert(guid, Thing { person, look, shown, way: is_way(file), busy });
         self.change();
@@ -332,9 +342,11 @@ impl House {
         let sounds = |guid: &u64| self.body(*guid).is_some_and(|body| body.sounds.any());
         let sounding = within(EARSHOT).filter(sounds).take(SOUNDING).collect();
         let glow = |guid: u64| {
+            // What burns on it belongs to this look.
+            let key = guid ^ u64::from(self.pieces.get(&guid)?.shown?) << 24;
             let body = self.body(guid).filter(|body| !body.standing.is_empty())?;
             let rows = body.standing.iter().take(MOST_GLOW).cloned().collect();
-            Some(Standing { key: guid, place: self.get(guid)?.place(), rows, on: Some(On::Actor(guid)) })
+            Some(Standing { key, place: self.get(guid)?.place(), rows, on: Some(On::Actor(guid)) })
         };
         let glowing = within(GLOW_REACH).filter_map(glow).take(GLOWING).collect();
         // Those with bodies of their own come nearest first, too.
@@ -436,6 +448,12 @@ mod tests {
         house.choose(Vec3::ZERO);
         let next: Vec<i32> = house.wanted.iter().rev().map(|(_, guid)| house.get(*guid).unwrap().actor.model).collect();
         assert_eq!((next.len(), &next[..4]), (LOOKS, &[499, 0, 1, 2][..]));
+
+        // A body that comes late from the last house fits nothing in the next one.
+        let old: HashSet<u32> = house.looks.keys().copied().collect();
+        house.clear();
+        house.add(Person::new(actor(PIECE, 7, 0.0), None), "hsg_chair_01.adr");
+        assert!(house.looks.len() == 1 && house.looks.keys().all(|look| !old.contains(look)));
 
         assert!(is_piece(&actor(osfr_tools::housing_service::fixture_actor_guid(0x7f00_0000_0000_0001), 1, 0.0)));
         let others = [ActorKind::Player, ActorKind::Npc].map(|kind| Actor { kind, ..super::super::tests::actor() });

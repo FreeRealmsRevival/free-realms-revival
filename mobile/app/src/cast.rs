@@ -458,7 +458,7 @@ impl Cast {
     pub fn clear(&mut self) {
         self.effects.clear();
         self.people.clear();
-        self.house = House::default();
+        self.house.clear();
         self.own_ride = None;
         self.motion = Motion::default();
         // The body stays the same, and so does what shines on it.
