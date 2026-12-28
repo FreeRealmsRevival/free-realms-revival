@@ -1,5 +1,6 @@
 //! The non-graphical half of the mobile client: [`Solo`] runs the gateway and the login server on
 //! threads of the app, and [`Client`] plays on it or on somebody's realm. See `README.md`.
+mod cheats;
 mod client;
 mod creator;
 mod looks;
@@ -11,6 +12,7 @@ pub mod wire;
 
 use std::collections::HashMap;
 
+pub use cheats::take_back as take_back_cheats;
 pub use client::{Character, CharacterRow, Client, NO_ANSWER, NOT_IN_YET, NOT_LET_IN, Realm, characters, check_name, create, delete, server_identity};
 pub use creator::{Choice, Draft, Kind, Offer, Part, Verdict};
 pub use looks::{StartingLook, new_character};

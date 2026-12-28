@@ -1,6 +1,6 @@
 //! The solo server: the desktop gateway on a thread of the app, reachable from this device only, and
 //! the desktop's login service, which only the app itself can call.
-use crate::client::Realm;
+use crate::{cheats, client::Realm};
 use ed25519_dalek::SigningKey;
 use osfr_tools::{
     account::{AccountFlags, SlotPolicy},
@@ -386,9 +386,21 @@ impl Solo {
                 fs::remove_dir_all(&partial).map_err(failed)?;
             }
             copy_tree(&state, &partial)
+                .and_then(|()| cheats::clean_copy(&state, &partial))
                 .and_then(|()| fs::rename(&partial, &copy))
                 .map_err(failed)
         })?
+    }
+
+    /// Let the player use the server's staff commands, or no longer. It holds at once, for this world on
+    /// this device: see `cheats.rs`.
+    pub fn let_cheat(&self, may: bool) -> Result<(), String> {
+        let done = if may {
+            local_account(&self.state).and_then(|account| cheats::lend(&self.state, account))
+        } else {
+            cheats::take_back(&self.state)
+        };
+        done.map_err(|error| format!("the right to cheat: {error}"))
     }
 
     /// End every session, save and stop. `Ok` means everything is on disk and the save folder is
@@ -404,6 +416,10 @@ impl Solo {
         if let Some(Err(error)) = self.world.take().map(finished) {
             log::error!("solo server: {error}");
             fault = error;
+        }
+        // Still under the save's locks. If this fails, the next start or move does it first.
+        if let Err(error) = cheats::take_back(&self.state) {
+            log::error!("the right to cheat: {error}");
         }
         if self.gateway.saved() { Ok(()) } else { Err(format!("the save may be incomplete: {fault}")) }
     }
@@ -512,7 +528,7 @@ fn player_key(device: &Path) -> Result<[u8; 32], String> {
 }
 
 /// Replaces the file whole: whoever reads it meanwhile, or after a power cut, finds the old or the new one.
-fn write_private(path: &Path, bytes: &[u8]) -> Result<(), String> {
+pub(crate) fn write_private(path: &Path, bytes: &[u8]) -> Result<(), String> {
     // Two at once would share the new file.
     static ONE: Mutex<()> = Mutex::new(());
     let _one = ONE.lock().unwrap_or_else(PoisonError::into_inner);
@@ -553,6 +569,12 @@ fn account_lock(_held: &Leases, accounts: &Path) -> io::Result<AccountStoreLock>
         }
         taken => taken,
     }
+}
+
+fn local_account(state: &Path) -> io::Result<u64> {
+    let handle = login_handle_hash(HANDLE).map_err(|_| io::Error::other("account name"))?;
+    let store = AccountStore::load(&state.join("identity.accounts.json"))?;
+    store.account_id_by_login_hash(&handle).ok_or_else(|| io::Error::other("the player has no account"))
 }
 
 /// Let this device's key into the local account, made if the save has none.

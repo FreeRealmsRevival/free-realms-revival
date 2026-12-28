@@ -7,6 +7,7 @@ mod android;
 pub mod app;
 pub mod backup;
 mod cast;
+mod cheats;
 mod classic;
 mod clock;
 mod creator;

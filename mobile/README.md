@@ -291,6 +291,22 @@ choice and to the earlier worlds. The rules, the protocol and the words are in [
   to every build as `FREEREALMS_SERVER_RELEASE`.
 - The code and the names in a world are never logged.
 
+### Cheats
+
+Off until the player turns them on in the Settings; then the menu has "Cheats" (`app/src/features/cheats`), with the
+commands, names and kinds of the launcher's Cheats page. They exist in the player's own world only: in somebody
+else's, neither the switch nor the menu is there. The switch is kept in `settings.json` and stays on the device.
+
+- The right is the server's own staff role, lent to the player's account while the world runs (`net/src/cheats.rs`). The
+  server's cheats rule would not do: it covers fewer commands, marks the whole world and needs a restart.
+- `solo/cheats-lent.json` says what everybody was before. Turning cheats off and every stop put that back, copies for
+  the backup never have the lent role, and `transfer::open`, through which every start, seal and transfer goes, does
+  it first for an app that was killed. So nobody becomes an admin of a server that hosts the world later. Somebody
+  whom a PC made an admin stays one.
+- The server marks characters that use staff commands, and that mark travels with them.
+
+`FREEREALMS_NET_FIXTURE=... cargo test -p fr-app --test cheats` plays all of it against the real server.
+
 ### In the phone's own backup
 
 `app/src/backup.rs` and `savesync::Sealed`. The folder `solo`, with the live world and this phone's private key, is marked

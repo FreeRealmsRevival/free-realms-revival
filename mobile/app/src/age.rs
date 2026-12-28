@@ -96,9 +96,22 @@ fn open(folder: &Path) -> Result<(), String> {
     open.then_some(()).ok_or_else(|| "Playing with others isn't available here right now.".into())
 }
 
-fn settings(folder: &Path) -> Value {
+pub(crate) fn settings(folder: &Path) -> Value {
     let text = std::fs::read(folder.join(FILE)).unwrap_or_default();
     serde_json::from_slice(&text).ok().filter(Value::is_object).unwrap_or_else(|| json!({}))
+}
+
+/// Put one field into the settings, next to whatever else is there.
+pub(crate) fn keep(folder: &Path, field: &str, value: Value) -> std::io::Result<()> {
+    // Two threads keep something here.
+    static ONE: Mutex<()> = Mutex::new(());
+    let _one = ONE.lock().unwrap_or_else(PoisonError::into_inner);
+    let mut all = settings(folder);
+    all[field] = value;
+    std::fs::create_dir_all(folder)?;
+    let new = folder.join("settings.json.new");
+    std::fs::write(&new, all.to_string())?;
+    std::fs::rename(new, folder.join(FILE))
 }
 
 pub fn today() -> Day {
@@ -158,15 +171,9 @@ impl Answer {
         })
     }
 
-    /// Put it into the settings, next to whatever else is there.
     fn save(&self, folder: &Path) -> std::io::Result<()> {
         let (year, month, day) = self.day;
-        let mut all = settings(folder);
-        all[FIELD] = json!({ "allowed": self.allowed, "day": format!("{year:04}-{month:02}-{day:02}") });
-        std::fs::create_dir_all(folder)?;
-        let new = folder.join("settings.json.new");
-        std::fs::write(&new, all.to_string())?;
-        std::fs::rename(new, folder.join(FILE))
+        keep(folder, FIELD, json!({ "allowed": self.allowed, "day": format!("{year:04}-{month:02}-{day:02}") }))
     }
 
     /// Anything unreadable counts as never asked.

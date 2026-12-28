@@ -2,7 +2,7 @@
 //! (`worlds.rs`). Everything slow runs on one thread; the frame only asks for news.
 use crate::{
     age::{self, Place},
-    backup,
+    backup, cheats,
     transfer::{self, Standing},
     worlds::{self, Trip},
 };
@@ -114,6 +114,8 @@ enum Job {
     Worn(Box<Actor>),
     /// The own world put the character somewhere.
     Entered,
+    /// Whether the player may cheat in their own world.
+    Cheats(bool),
     /// `leaves`: the player leaves the app, so its backup gets the world too.
     Save { leaves: bool },
     Stop,
@@ -459,6 +461,12 @@ impl Session {
             self.trip = wanted;
             self.connect(false);
         }
+        if self.state == State::Playing
+            && self.trip.is_none()
+            && let Some(on) = cheats::take_wanted()
+        {
+            self.ask(Job::Cheats(on));
+        }
         if self.state == State::Playing && LEAVE.swap(false, Relaxed) {
             (self.who, self.at_once) = (Who::Ask, false);
             self.answers.clear();
@@ -609,6 +617,10 @@ fn work(config: &SoloConfig, jobs: &Receiver<Job>, done: &Sender<News>, saves: &
                 backup::entered(config);
                 continue;
             }
+            Job::Cheats(on) => {
+                cheats::set(config, solo.as_ref().filter(|solo| solo.running()), on);
+                continue;
+            }
             Job::Stop => {
                 if let Some(fault) = solo.as_ref().filter(|solo| solo.running()).and_then(|solo| unsaved(config, solo)) {
                     log::error!("the world goes on, saving: {fault}");
@@ -716,7 +728,11 @@ fn running<'a>(config: &SoloConfig, solo: &'a mut Option<Solo>, saves: &Shared) 
     }
     Ok(match solo {
         Some(solo) => solo,
-        None => solo.insert(transfer::start(config, |done| note(saves, |saves| saves.sealed(done)))?),
+        None => {
+            let started = transfer::start(config, |done| note(saves, |saves| saves.sealed(done)))?;
+            cheats::started(config, &started);
+            solo.insert(started)
+        }
     })
 }
 

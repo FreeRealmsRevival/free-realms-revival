@@ -1,7 +1,7 @@
 //! The player's world between this device and their PC: `savesync` on a thread, and what the screens
 //! show of it. The code that the PC shows is a secret, so nothing here logs it, nor the world.
 use crate::backup;
-use freerealms_net::{Solo, SoloConfig, StartError, device_key};
+use freerealms_net::{Solo, SoloConfig, StartError, device_key, take_back_cheats};
 use osfr_tools::{account_store::AccountStore, game_store, gameplay::Gameplay};
 use savesync::{
     Access, Check, Choice, Device, Done, Error, Header, Id, Plan, Replace, Result, Sheet, Snapshot, Times, Transport, Version, World,
@@ -34,7 +34,10 @@ pub(crate) fn open(config: &SoloConfig, device: &str, check: bool) -> Result<Wor
     let login_key = device_key(&config.device).map_err(refused)?;
     let device = Device { name: device.into(), server: server_release()?, login_key };
     let check = check.then(|| loads(config.content.clone()));
-    Ok(World::open(root, device, check)?.with_content(config.content.clone()))
+    let world = World::open(root, device, check)?;
+    // An app that was killed did not take it back. Whatever becomes of the world now, that stays here.
+    take_back_cheats(&config.state)?;
+    Ok(world.with_content(config.content.clone()))
 }
 
 pub(crate) fn server_release() -> Result<Version> {

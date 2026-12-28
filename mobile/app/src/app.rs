@@ -1422,7 +1422,10 @@ impl App {
         // Also here: a controller does not reach the masks in the corner.
         let dance = Entry { label: "Dance", icon: Icon::file(bars::MASKS), screen: DANCE };
         let own = std::iter::once((MENU.owner, dance)).chain(shell);
-        shown.filter_map(|feature| Some((feature.name(), feature.menu()?))).chain(own).collect()
+        let mut all: Vec<_> = shown.filter_map(|feature| Some((feature.name(), feature.menu()?))).chain(own).collect();
+        // Whoever turned cheats on wants them at hand in a fight, without scrolling.
+        all.sort_by_key(|(owner, _)| *owner != "cheats");
+        all
     }
 
     /// Over the action button: whom or what it is about. That does the same.

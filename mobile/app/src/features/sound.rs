@@ -1,5 +1,6 @@
 //! What is heard: the place, everyone in it, and the two volumes the player sets.
 use crate::{
+    cheats,
     classic::{Socket, window::Frame},
     feature::{Entry, Feature, Game},
     hud::WHITE,
@@ -77,6 +78,10 @@ impl Feature for Sound {
         }
         ui.text(row, WHITE, "Always show the stick");
         let Some(mut volumes) = game.cast.sound.volumes() else {
+            let mut row = body.top(ROW);
+            row.right(row.size().x * 0.5);
+            super::cheats::switch(game, ui, row);
+            body.top(GAP);
             ui.paragraph(body, crate::ui::FAINT, "Sound isn't available here.");
             return;
         };
@@ -107,6 +112,12 @@ impl Feature for Sound {
             ui.bar(bar, *volume, [0.25, 0.6, 0.9, 1.0], &format!("{:.0}%", *volume * 100.0));
         }
         let mut row = body.top(ROW);
+        if cheats::standing().is_some() {
+            // A small phone has no room for one more row.
+            let half = (row.size().x - 2.0 * GAP) * 0.42;
+            super::cheats::switch(game, ui, row.right(half));
+            row.right(2.0 * GAP);
+        }
         if ui.button(row.right(76.0), if volumes.talking > 0.0 { "On" } else { "Off" }) {
             volumes.talking = if volumes.talking > 0.0 { 0.0 } else { TALKING };
         }

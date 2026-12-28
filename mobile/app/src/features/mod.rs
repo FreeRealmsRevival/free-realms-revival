@@ -66,6 +66,8 @@ features! {
     cards::Cards,
     ships::Ships,
     characters::Characters,
+    // After `social`, which says everything that the server says.
+    cheats::Cheats,
     gallery::Gallery,
     housing::Housing,
     farm::Farm,
