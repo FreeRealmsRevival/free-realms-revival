@@ -333,6 +333,40 @@ fn walking_onto_a_visit_objective_moves_the_pin_in_the_same_location_outcome() {
     assert!(pins(&still).is_empty());
 }
 
+/// The Pumpkin Prince goes from town to town: the pin follows him, and is gone while he is on his way.
+#[test]
+fn the_pin_follows_the_pumpkin_prince_from_town_to_town() {
+    const GREAT_SCARE: u32 = 2_287;
+    /// 21 October 2026, 00:00 UTC.
+    const HALLOWEEN: u64 = 1_792_540_800_000;
+    let field = read_json(&content_dir().join("field_enemies.json"));
+    let prince = |town: &str| {
+        let row = field["enemies"].as_array().unwrap().iter().find(|enemy| enemy["live_event"] == town).unwrap();
+        let home = serde_json::from_value(row["position"].clone()).unwrap();
+        vec![active_pin(GREAT_SCARE, 1, row["guid"].as_u64().unwrap(), home)]
+    };
+    let fixture = Fixture::new();
+    let at = character_at_for(CHARACTER, 0, content_position("sanctuary.json", GEOFFREY));
+    let mut quests = player(&fixture, CHARACTER, ADVENTURER, None, &at).state().npc_quests.unwrap();
+    quests.quests.insert(GREAT_SCARE, QuestProgress { status: QuestStatus::Active, counts: vec![0] });
+    let mut game = player(&fixture, CHARACTER, ADVENTURER, Some(quests), &at);
+    let minute = |minute: u64| Some(HALLOWEEN + minute * 60_000);
+    game.set_event_clock(minute(20));
+    let selected = send(&mut game, &at, &select_packet(GREAT_SCARE), 1_000);
+    assert_eq!(pins(&selected), prince("prince_snowhill"));
+    let turns = [
+        (42, vec![CLEARED.to_vec()]),
+        (50, prince("prince_bristlewood")),
+        (80, prince("prince_stillwater")),
+        (81, vec![]),
+        (105, prince("prince_snowhill")),
+    ];
+    for (now, (at_minute, expected)) in (2..).zip(turns) {
+        game.set_event_clock(minute(at_minute));
+        assert_eq!(pins(&game.tick(&at, now * 1_000).unwrap()), expected, "minute {at_minute}");
+    }
+}
+
 fn synthetic_wolf() -> Value {
     json!({
         "guid": WOLF_GUID,

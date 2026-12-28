@@ -317,10 +317,10 @@ struct Content {
     dungeons: Vec<Dungeon>,
     #[serde(skip)]
     template: Vec<u8>,
-    /// (definition, guid, home, linked starter) per field enemy row: the quest pin's lookup, which must
-    /// outlive `take_shared_fields` moving the live rows into the shared field.
+    /// (definition, guid, home, linked starter, event) per field enemy row: the quest pin's lookup,
+    /// which must outlive `take_shared_fields` moving the live rows into the shared field.
     #[serde(skip)]
-    field_sites: Vec<(i32, u64, [f32; 3], Option<u64>)>,
+    field_sites: Vec<(i32, u64, [f32; 3], Option<u64>, Option<String>)>,
     /// (placed figure, event) per field enemy row that names both: the figure is away while its
     /// fighting double stands in its place.
     #[serde(skip)]
