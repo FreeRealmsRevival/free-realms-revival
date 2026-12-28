@@ -6156,7 +6156,7 @@
           "icon_id": 3843
         }
       },
-      "source": "C3 item_behaviour: client name 'Illusion: Cloudy Meatball  - 15 minutes' (locale 147628); model 1385 meatball.adr (R: the original 1386 cloudy_meatball_01.adr has no mesh in the packs). Client item table: Id 911312 NameId 147628 DescriptionId 0 ActivatableAbilityId 0 SingleUse false; Sanctuary-main@10f129e Consumables.json has no row for it; Legacy@9e08202 ClientItemDefinitions has no Id 911312. Recast 900000 ms, the effect length (R). DescriptionId 0: the confirm window's body is the item's name (R)."
+      "source": "C3 item_behaviour: client name 'Illusion: Cloudy Meatball  - 15 minutes' (locale 147628); model 1385 meatball.adr (R: the original 1386 cloudy_meatball_01.adr has no mesh in the packs). Client item table: Id 911312 NameId 147628 DescriptionId 0 ActivatableAbilityId 4132 SingleUse false; Sanctuary-main@10f129e Consumables.json has no row for it; Legacy@9e08202 ClientItemDefinitions has no Id 911312. Recast 900000 ms, the effect length (R). DescriptionId 0: the confirm window's body is the item's name (R)."
     },
     {
       "definition": 911313,
@@ -6172,7 +6172,7 @@
           "icon_id": 3843
         }
       },
-      "source": "C3 item_behaviour: client name 'Illusion: Meatball - 30 minutes' (locale 147629); model 1385 meatball.adr (the Meatball Costume's, BubbaJoeX fork ItemAbilities.json ability 4132). Client item table: Id 911313 NameId 147629 DescriptionId 0 ActivatableAbilityId 0 SingleUse false; Sanctuary-main@10f129e Consumables.json has no row for it; Legacy@9e08202 ClientItemDefinitions has no Id 911313. Recast 1800000 ms, the effect length (R). DescriptionId 0: the confirm window's body is the item's name (R)."
+      "source": "C3 item_behaviour: client name 'Illusion: Meatball - 30 minutes' (locale 147629); model 1385 meatball.adr (the Meatball Costume's, BubbaJoeX fork ItemAbilities.json ability 4132). Client item table: Id 911313 NameId 147629 DescriptionId 0 ActivatableAbilityId 4132 SingleUse false; Sanctuary-main@10f129e Consumables.json has no row for it; Legacy@9e08202 ClientItemDefinitions has no Id 911313. Recast 1800000 ms, the effect length (R). DescriptionId 0: the confirm window's body is the item's name (R)."
     }
   ]
 }
