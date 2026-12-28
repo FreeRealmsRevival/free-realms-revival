@@ -97,7 +97,7 @@
         {"id": "heart", "when": {"died": {}}, "if": [{"chance": 0.5}], "once": true, "do": [{"drop": {"table": "healing"}}]}
       ]}
     },
-    "boulder": {"definition_id": 1403912, "name": "Boulder", "name_id": 6248, "model_id": 727, "rank": "object", "side": "ally", "nameplate": "hidden", "damage": 1},
+    "boulder": {"definition_id": 1403912, "name": "Boulder", "name_id": 6248, "model_id": 119, "scale": 3.6, "rank": "object", "side": "ally", "nameplate": "hidden", "damage": 1},
     "smith": {"definition_id": 1403908, "name": "Blacksmith Brix", "name_id": 91744, "model_id": 338, "rank": "object", "side": "ally", "scale": 1.35, "nameplate": "normal"},
     "brix": {
       "definition_id": 1403909, "name": "Blacksmith Brix", "name_id": 91744, "model_id": 338,
@@ -374,6 +374,7 @@
     {"kind": "client", "evidence": "Global.Text 422923 Nibbler Nest; Models.txt 1922 sg_spawner_plantoid_01, magenta and green texture, ADR amb_oneshot_01 maps to loc_spawn. AnimationTypes 2001; ActorCompositeEffectDefinitions 16323 plantoid despawn."},
     {"kind": "reconstructed", "evidence": "(R) Four nest centers by registering the red markers in kzQwygvZGos against the client tiles; ramp sentry by cage, lamps and ramp. Heights from zone 1227 terrain. Model 1922, spawn animation, death dust, 10 m activation after Chef, one finite brood per surviving nest and 50% small-heart chance on a pest are inferred. Keep the four owner pest spots, move ten estimated spots to the upper swarms. No extra kill objective. The soldier pool includes adjacent 91629; exact speech timers not recorded."},
     {"kind": "reconstructed", "evidence": "(R) Three 727 rollers follow sampled terrain at 8 m/s staggered four seconds; exact stream, collision and animation not recovered. 727 ADR and manifest known, mesh and motion not confirmed in installed packs. Health, coin drop rates and job bonus pools reconstructed; item IDs from the matching release sets. No general grant of the members-only coins."},
-    {"kind": "reconstructed", "evidence": "(R) alone_damage_percent 60: tests/battle_count.rs, a careful simulated Brawler alone at level 13. At 100 it won 0 of 4 tries without potions and 1 of 4 with five; at 60, 14 of 20 and 20 of 20. Two or more in the battle take the full damage; allowed knockouts, XP and rewards are unchanged. Local balance."}
+    {"kind": "reconstructed", "evidence": "(R) alone_damage_percent 60: tests/battle_count.rs, a careful simulated Brawler alone at level 13. At 100 it won 0 of 4 tries without potions and 1 of 4 with five; at 60, 14 of 20 and 20 of 20. Two or more in the battle take the full damage; allowed knockouts, XP and rewards are unchanged. Local balance."},
+    {"kind": "reconstructed", "evidence": "(R) Models.txt 119 bw_boulder_03.adr at 3.6, about the width of the contact. The rolling boulder 727 has no mesh and no clip, neither in the client's packs nor on the asset host, so nobody saw what hit them. This one has the same rock texture; it slides, because it has no rolling clip."}
   ]
 }

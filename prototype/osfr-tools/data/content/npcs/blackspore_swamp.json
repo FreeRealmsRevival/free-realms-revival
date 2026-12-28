@@ -1852,18 +1852,18 @@
         "model_id": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) body from lab/references/Sanctuary-BubbaJoeX-20261031/src/Resources/Npcs.json Id=46173 (same name)"
+            "evidence": "(R) Models.txt 10 ghostdwarf_m_miner_01.adr, the ghost he already is in his battle 14073. The thief's ghost 1054 has no mesh, neither in the client's packs nor on the asset host, so nobody saw him."
           }
         ],
         "model_file_name": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) body from lab/references/Sanctuary-BubbaJoeX-20261031/src/Resources/Npcs.json Id=46173 (same name)"
+            "evidence": "(R) Models.txt 10 ghostdwarf_m_miner_01.adr, the ghost he already is in his battle 14073. The thief's ghost 1054 has no mesh, neither in the client's packs nor on the asset host, so nobody saw him."
           }
         ]
       },
-      "model_id": 1054,
-      "model_file_name": "dwarf_m_blacksporethiefghost.adr"
+      "model_id": 10,
+      "model_file_name": "ghostdwarf_m_miner_01.adr"
     },
     {
       "npc_id": 9500000004,

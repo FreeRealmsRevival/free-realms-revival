@@ -28649,18 +28649,18 @@
         "model_id": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) body from lab/references/Sanctuary-BubbaJoeX-20261031/src/Resources/Npcs.json Id=46045 (same name)"
+            "evidence": "(R) Models.txt 234 changeling_m_mage.adr. The changeling elder 254 has no mesh and no standing clip, neither in the client's packs nor on the asset host, so nobody saw him. The mage is the complete body of a changeling man who casts."
           }
         ],
         "model_file_name": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) body from lab/references/Sanctuary-BubbaJoeX-20261031/src/Resources/Npcs.json Id=46045 (same name)"
+            "evidence": "(R) Models.txt 234 changeling_m_mage.adr. The changeling elder 254 has no mesh and no standing clip, neither in the client's packs nor on the asset host, so nobody saw him. The mage is the complete body of a changeling man who casts."
           }
         ]
       },
-      "model_id": 254,
-      "model_file_name": "changeling_elder_m_01.adr"
+      "model_id": 234,
+      "model_file_name": "changeling_m_mage.adr"
     },
     {
       "npc_id": 9500000137,
