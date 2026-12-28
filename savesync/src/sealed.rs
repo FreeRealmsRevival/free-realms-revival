@@ -317,6 +317,7 @@ mod tests {
         "legacy-identity-v1.json", "movie_harvesting.json", "pets-save-with-pets.json", "quest_giver_258.json",
         "synthetic.json", "victim.json", "viewer-{id}.json", "initial-character.json", "leftover.json", "other.json",
         "other-realm.json", "osfr-kart-direct-{}-{nonce}.json", "{FIGHT}.json",
+        "share-{index}.json", "share-0.json", "share-1.json", "share-2.json", "none.json",
     ];
 
     fn each(folder: &Path, see: &mut dyn FnMut(&Path)) {
