@@ -429,10 +429,11 @@ impl Server {
     }
 }
 
-/// What of `worked` is more than the shares of the time that `passed_ms` gave.
+/// What of `worked` is more than the shares of the time that `passed_ms` gave. At most 50 shares
+/// (2.5 s): a computer that stood still during a command must not stop all matches for long.
 fn still_owed(worked: Duration, passed_ms: u64) -> Duration {
     let shares = u32::try_from(passed_ms / SHARE_MS).unwrap_or(u32::MAX);
-    worked.saturating_sub(WORK.saturating_mul(shares))
+    worked.saturating_sub(WORK.saturating_mul(shares)).min(WORK * 50)
 }
 
 #[cfg(test)]
@@ -513,8 +514,9 @@ mod tests {
                 all += long;
             }
         }
-        assert!(all <= WORK * 200 + long, "{all:?}");
+        assert!((WORK * 199..=WORK * 200 + long).contains(&all), "{all:?}");
         assert_eq!(still_owed(long, 0), long);
         assert_eq!(still_owed(long, u64::MAX), Duration::ZERO);
+        assert_eq!(still_owed(Duration::from_secs(10), SHARE_MS), WORK * 50);
     }
 }
