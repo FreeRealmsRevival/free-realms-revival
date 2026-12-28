@@ -11,7 +11,7 @@ use std::{
     path::{Path, PathBuf},
     sync::{
         Arc, Mutex,
-        atomic::{AtomicBool, Ordering::Relaxed},
+        atomic::{AtomicBool, AtomicU32, Ordering::Relaxed},
     },
     time::{Duration, Instant},
 };
@@ -230,6 +230,7 @@ impl Game {
             upstream: format!("{}/upstream", self.host.address),
             key: self.key.verifying_key().to_bytes(),
             free: None,
+            full: None,
             clones: true,
         }
     }
@@ -589,6 +590,30 @@ fn a_slow_line_that_breaks_often_brings_a_chunk() {
     assert!(asked.len() - small >= 10 && small <= most, "{small} of {most}: {asked:?}");
     game.host.set(Mood::Honest);
     until(&fetcher, 20, |status| status.phase == Phase::Ready);
+}
+
+/// The system counts as free what it would clear for us, so a write may find the disk full for a moment.
+#[test]
+fn a_disk_that_is_full_for_a_moment_costs_nothing_fetched() {
+    let game = Game::new("full");
+    let mut sources = game.version("v1.0.0", b"<blue/>", "");
+    // From the first file on, so many writes fail.
+    let (asked, left) = (game.host.asked.clone(), Arc::new(AtomicU32::new(4)));
+    let fails = left.clone();
+    let begun = move || asked.lock().unwrap().iter().any(|line| line.starts_with("/chunks"));
+    sources.full = Some(Arc::new(move || begun() && fails.try_update(Relaxed, Relaxed, |n| n.checked_sub(1)).is_ok()));
+    let (fetcher, status) = game.run(&sources);
+    assert_eq!((status.phase, left.load(Relaxed)), (Phase::Ready, 0));
+    let asked = game.host.asked();
+    assert_eq!(asked.len(), 6, "each file and the list once: {asked:?}");
+    drop(fetcher);
+    // One that stays full is said to be full, and not at once.
+    fs::remove_dir_all(&game.root).unwrap();
+    left.store(u32::MAX, Relaxed);
+    let began = Instant::now();
+    let status = game.run(&sources).1;
+    assert_eq!((status.phase, status.problem), (Phase::Failed, Problem::NoSpace));
+    assert!(began.elapsed() > Duration::from_secs(10));
 }
 
 /// Neither a long pause nor a connection of the network before holds back a download that can go on.

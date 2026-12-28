@@ -3,7 +3,10 @@
 use crate::{Plan, plan::Chunk, release, sha256};
 use std::{
     path::Path,
-    sync::atomic::{AtomicBool, AtomicU32, Ordering},
+    sync::{
+        Arc,
+        atomic::{AtomicBool, AtomicU32, Ordering},
+    },
 };
 #[cfg(target_vendor = "apple")]
 use std::time::Duration;
@@ -34,6 +37,8 @@ pub struct Sources {
     pub key: [u8; 32],
     /// Pretend that this much space is free.
     pub free: Option<u64>,
+    /// Asked before each write: pretend that it finds the disk full.
+    pub full: Option<Arc<dyn Fn() -> bool + Send + Sync>>,
     /// Whether a copy of a file takes no space until it is written to, as on Apple's file system.
     pub clones: bool,
 }
@@ -47,6 +52,7 @@ impl Default for Sources {
             upstream: UPSTREAM.into(),
             key: release::release_key(),
             free: None,
+            full: None,
             clones: cfg!(target_vendor = "apple"),
         }
     }

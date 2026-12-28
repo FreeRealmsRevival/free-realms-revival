@@ -53,6 +53,9 @@ fn reserve(bytes: u64) -> u64 {
 /// and three if it is silent. Below [`HICCUPS`] nobody is told, for the next try mostly works.
 const HOST_TRIES: u32 = 7;
 const HICCUPS: u32 = 2;
+/// (R) How often one write may find the disk full although there should be room. What the system says is free
+/// includes what it would clear for us, and it may need a moment for that. With the pauses this is a quarter of a minute.
+const FULL_TRIES: u32 = 5;
 /// Beside a name while a copy is being made, so half a copy never has the name itself.
 const COPY: &str = "copy";
 /// (R) How many missing files are named; the others are only counted.
@@ -126,6 +129,14 @@ enum End {
 enum Trouble {
     Net(Fault),
     Disk(io::Error),
+    /// Nothing another try would change.
+    Over(End),
+}
+
+impl From<End> for Trouble {
+    fn from(end: End) -> Self {
+        Self::Over(end)
+    }
 }
 
 impl From<Fault> for Trouble {
@@ -754,7 +765,7 @@ impl Shared {
                     self.furthest[lane].store(0, Relaxed);
                     let mut begun = Vec::new();
                     self.insist(|| self.fetch(&version, lane, item, &mut begun))?;
-                    lock(&shared).set(item, State::Fetched)?;
+                    self.write(|| lock(&shared).set(item, State::Fetched))?;
                     lock(&self.status).done += self.wire(Some(&version), item);
                     self.moving[lane].store(0, Relaxed);
                     Ok(())
@@ -783,7 +794,7 @@ impl Shared {
         let sizes = self.sources.plan.files.iter().map(|file| format!("{} client/{}\n", file.size, file.path));
         let sizes = sizes.chain(version.files.iter().map(|file| format!("{} server/{}\n", file.size, file.path)));
         let text = format!("{}\n{}", self.version_line(), sizes.collect::<String>());
-        put(&version.folder.join("complete"), text.as_bytes())?;
+        self.write(|| put(&version.folder.join("complete"), text.as_bytes()))?;
         // Never "ready" for what the next look would send here again.
         whole(&version.folder).map(drop).ok_or(End::Failed(Problem::Disk))
     }
@@ -891,8 +902,8 @@ impl Shared {
             End::Failed(Problem::Release)
         })?;
         let paths = self.list_paths();
-        put(&paths[0], &list)?;
-        put(&paths[1], &signature)?;
+        self.write(|| put(&paths[0], &list))?;
+        self.write(|| put(&paths[1], &signature))?;
         Ok(version)
     }
 
@@ -938,9 +949,9 @@ impl Shared {
         let compare: Vec<usize> = (0..count).filter(old).collect();
         let bad: HashSet<usize> = self.unlike(version, Phase::Comparing, compare.clone())?.into_iter().collect();
         let lines: Vec<String> = (0..count).flat_map(|item| self.contents(Some(version), item)).collect();
-        put(&version.folder.join("list"), lines.join("\n").as_bytes())?;
+        self.write(|| put(&version.folder.join("list"), lines.join("\n").as_bytes()))?;
         let kept: Vec<usize> = compare.into_iter().filter(|item| !bad.contains(item)).collect();
-        let journal = Journal::begin(version, count, &kept)?;
+        let journal = self.write(|| Journal::begin(version, count, &kept))?;
         // An update that was never finished has given what it had.
         let given = |folder: &PathBuf| *folder != version.folder && !donors.iter().any(|donor| donor.folder == *folder);
         self.versions().iter().filter(|folder| given(folder)).for_each(|folder| discard(folder));
@@ -976,7 +987,8 @@ impl Shared {
                 if let Some(donor) = donors.iter().find(|donor| donor.helps(file)) {
                     copies.push(target.clone());
                     let half = beside(&target, COPY);
-                    let copied = fs::copy(donor.folder.join(&file.path), &half).and_then(|_| fs::rename(&half, &target));
+                    let copy = || fs::copy(donor.folder.join(&file.path), &half).and_then(|_| fs::rename(&half, &target));
+                    let copied = self.write(copy);
                     copied.inspect_err(|_| drop(fs::remove_file(&half)))?;
                 } else if let Some(other) = unfinished.iter().find(|folder| folder.join(&file.path).exists()) {
                     fs::rename(other.join(&file.path), &target)?;
@@ -1109,6 +1121,7 @@ impl Shared {
                     return Ok(value);
                 }
                 Err(Trouble::Disk(error)) => return Err(error.into()),
+                Err(Trouble::Over(end)) => return Err(end),
                 Err(Trouble::Net(fault)) => fault,
             };
             // What came since the last failure, here or on another connection, came from a host that works.
@@ -1175,6 +1188,31 @@ impl Shared {
         }
     }
 
+    /// Write something, from its start each time. If the disk is full although there should be room, wait and try again:
+    /// what was fetched for it is not lost meanwhile.
+    fn write<T>(&self, mut write: impl FnMut() -> io::Result<T>) -> Result<T, End> {
+        let mut tries = 0;
+        loop {
+            let pretend = self.sources.full.as_ref().is_some_and(|full| full());
+            match if pretend { Err(io::ErrorKind::StorageFull.into()) } else { write() } {
+                Err(error) if error.kind() == io::ErrorKind::StorageFull => {
+                    tries += 1;
+                    log::warn!("download: the disk is full, time {tries}");
+                    // Without the room it is no surprise, and the player hears how much is missing.
+                    self.need(&self.root, 0, None)?;
+                    if tries == FULL_TRIES {
+                        return Err(error.into());
+                    }
+                }
+                done => return Ok(done?),
+            }
+            let until = Instant::now() + Duration::from_secs(1 << (tries - 1));
+            while Instant::now() < until {
+                self.nap()?;
+            }
+        }
+    }
+
     fn nap(&self) -> Result<(), End> {
         std::thread::sleep(Duration::from_millis(100));
         if self.stopped() { Err(End::Stopped) } else { Ok(()) }
@@ -1213,8 +1251,10 @@ impl Shared {
             }
             let Some(path) = version.client(plan, part.file) else { continue };
             let mut file = OpenOptions::new().write(true).open(path)?;
-            at(&mut file, part.to)?.write_all(bytes)?;
-            file.sync_data()?;
+            self.write(|| {
+                at(&mut file, part.to)?.write_all(bytes)?;
+                file.sync_data()
+            })?;
         }
         Ok(())
     }
@@ -1224,7 +1264,7 @@ impl Shared {
         let target = version.folder.join("server").join(&entry.path);
         let part = version.part(entry);
         fs::create_dir_all(target.parent().expect("inside the version's folder"))?;
-        let mut file = OpenOptions::new().read(true).write(true).create(true).truncate(false).open(&part)?;
+        let mut file = self.write(|| OpenOptions::new().read(true).write(true).create(true).truncate(false).open(&part))?;
         let mut have = file.metadata()?.len();
         if have > entry.size {
             file.set_len(0)?;
@@ -1240,15 +1280,14 @@ impl Shared {
             net::get(&self.ask(&url, have, Some(entry.size), entry.size), |place, new| {
                 if place != end {
                     file.set_len(place)?;
-                    at(&mut file, place)?;
                 }
-                file.write_all(new)?;
+                self.write(|| at(&mut file, place)?.write_all(new))?;
                 end = place + new.len() as u64;
                 self.arrives(lane, end);
                 Ok::<(), Trouble>(())
             })?;
         }
-        file.sync_all()?;
+        self.write(|| file.sync_all())?;
         if hash_file(&part)? != entry.sha256 {
             fs::remove_file(&part)?;
             return Err(Fault::Damaged.into());
