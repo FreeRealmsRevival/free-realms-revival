@@ -1,0 +1,43 @@
+//! Furniture whose model files are in no pack the players have (`unseen_furniture.json`, with the
+//! reason for each piece). It would be placed but never seen, so nothing gives a new one.
+//! Pieces that players already own stay in the save and in the tray.
+
+use serde::Deserialize;
+use std::{collections::BTreeSet, io, path::Path};
+
+pub const FILE: &str = "unseen_furniture.json";
+/// RECONSTRUCTED bound for the file.
+const MAX_BYTES: u64 = 256 * 1024;
+
+#[derive(Deserialize)]
+struct Table {
+    schema_version: u32,
+    items: Vec<Row>,
+}
+
+#[derive(Deserialize)]
+struct Row {
+    item_id: i32,
+    reason: String,
+}
+
+/// The item ids of `directory`'s list; empty without the file.
+pub fn load(directory: &Path) -> io::Result<BTreeSet<i32>> {
+    let path = directory.join(FILE);
+    if !path.is_file() {
+        return Ok(BTreeSet::new());
+    }
+    let invalid = |why: &str| io::Error::new(io::ErrorKind::InvalidData, format!("{FILE}: {why}"));
+    if std::fs::metadata(&path)?.len() > MAX_BYTES {
+        return Err(invalid("larger than 256 KiB"));
+    }
+    let table: Table = serde_json::from_slice(&std::fs::read(&path)?)
+        .map_err(|error| invalid(&error.to_string()))?;
+    let count = table.items.len();
+    let usable = table.items.iter().all(|row| row.item_id > 0 && !row.reason.is_empty());
+    let ids: BTreeSet<i32> = table.items.into_iter().map(|row| row.item_id).collect();
+    if table.schema_version != 1 || !usable || ids.len() != count {
+        return Err(invalid("needs schema 1 and one row per item, each with its reason"));
+    }
+    Ok(ids)
+}

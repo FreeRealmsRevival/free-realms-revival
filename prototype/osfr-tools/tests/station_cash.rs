@@ -923,6 +923,7 @@ fn every_priced_housing_fixture_lists_under_housing_at_its_item_cost() {
         .collect();
     let shop = new_shop(Wallet::default(), usize::MAX);
     let scale = shop.sc_catalogue().config().sc_price_scale;
+    let unseen = osfr_tools::unseen_furniture::load(&content).expect("unseen furniture");
     let mut listed = 0;
     let mut moved = 0;
     for id in &fixture_ids {
@@ -934,6 +935,10 @@ fn every_priced_housing_fixture_lists_under_housing_at_its_item_cost() {
         };
         // Boombox fixtures (item category 3) list on the Boombox shelf, not Housing (T495/T634).
         if row["boombox"] == true {
+            continue;
+        }
+        // Nobody can see these, so they are off the shelf (`tests/unseen_furniture.rs`).
+        if unseen.contains(&(*id as i32)) {
             continue;
         }
         // B2: a fixture B3 added after the round-70 capture has no definition in this suite's
@@ -987,8 +992,8 @@ fn every_priced_housing_fixture_lists_under_housing_at_its_item_cost() {
     }
     assert!(
         // B2 (event audits): about forty fixtures went back to the Coin Shop (fanbyte: Coin Shop
-        // only), so a little over 1,050 stay.
-        listed >= 1_050 && moved >= 1_050,
+        // only), and 48 that nobody can see are off sale, so a little over 1,000 stay.
+        listed >= 1_050 && moved >= 1_000,
         "the Housing category lists the original fixtures, not the old handful: {listed} listed, {moved} moved"
     );
     // The unpriced fixture (no Legacy Cost) is untouched and refused without changing anything.

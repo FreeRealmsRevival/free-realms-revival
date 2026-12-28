@@ -3367,12 +3367,12 @@
     },
     {
       "key": "promo-thundercats-seal",
-      "name": "Thundercats Seal",
+      "name": "ThunderCats Poster",
       "items": [
         {
-          "item_id": 911299,
+          "item_id": 911298,
           "count": 1,
-          "name_id": 435936
+          "name_id": 435935
         }
       ],
       "source": "promotional",
@@ -3386,7 +3386,7 @@
       "stock_per_event": null,
       "per_player": null,
       "stock_group": null,
-      "note": "movie or TV tie-in: the original never repeated it (ThunderCats)",
+      "note": "movie or TV tie-in: the original never repeated it (ThunderCats); (R) gives the ThunderCats Poster: the Seal (item 911299) has no model file in the players' packs (unseen_furniture.json), and the Poster is the same tie-in at the same item Cost, 2,000",
       "evidence": "client locale 435935-435947 (ThunderCats tie-in, Jul-Aug 2011)"
     },
     {
