@@ -82,6 +82,19 @@ impl Snapshot {
         self == other
     }
 
+    /// Whether the two differ at most in where the player stands, how hurt somebody is, and the enemies of the
+    /// battle that runs. For a member of a shared battle, whose save only holds a copy of them.
+    pub fn only_battle_enemies_since(mut self, mut other: Self) -> bool {
+        for snapshot in [&mut self, &mut other] {
+            snapshot.forget_pose_and_wounds();
+            let encounter = snapshot.gameplay.as_mut().and_then(|game| game.encounter.as_mut());
+            if let Some(active) = encounter.and_then(|encounter| encounter.active.as_mut()) {
+                active.enemies.clear();
+            }
+        }
+        self == other
+    }
+
     fn forget_pose_and_wounds(&mut self) {
         (self.character.position, self.character.rotation) = ([0.0; 3], [0.0; 3]);
         let Some(gameplay) = &mut self.gameplay else { return };
@@ -492,6 +505,27 @@ mod tests {
             encounter.world_enemies[0].health -= 1;
             encounter.world_enemies[0].position = [2.0; 3];
         }));
+        let copy_only = |before: &Snapshot, change: fn(&mut GameplayState)| {
+            let mut after = before.clone();
+            change(after.gameplay.as_mut().unwrap());
+            after.only_battle_enemies_since(before.clone())
+        };
+        let mut fighting = before.clone();
+        fighting.gameplay.as_mut().unwrap().encounter.as_mut().unwrap().active = serde_json::from_value(serde_json::json!({
+            "encounter_id": 7, "instance_id": 1, "phase": "fighting", "enemies": [{"guid": 6, "health": 80, "position": [1.0, 2.0, 3.0]}],
+            "return_location": {"guid": 1, "zone_id": 0, "position": [1.0, 1.0, 1.0], "rotation": [0.0, 0.0, 1.0]},
+        })).unwrap();
+        fn active(state: &mut GameplayState) -> &mut crate::encounter::ActiveEncounter {
+            state.encounter.as_mut().unwrap().active.as_mut().unwrap()
+        }
+        assert!(copy_only(&fighting, |state| active(state).enemies[0].health = 0));
+        assert!(!copy_only(&fighting, |state| {
+            active(state).enemies[0].health = 0;
+            state.inventory.coins += 1;
+        }));
+        assert!(!copy_only(&fighting, |state| active(state).phase = crate::encounter::EncounterPhase::Won));
+        assert!(!copy_only(&fighting, |state| state.encounter.as_mut().unwrap().player_health = 0));
+        assert!(!copy_only(&fighting, |state| state.encounter.as_mut().unwrap().active = None));
         assert!(!after(|_, state| state.encounter.as_mut().unwrap().world_enemies[0].health = 0));
         assert!(!after(|_, state| state.encounter.as_mut().unwrap().player_health = 0));
         assert!(!after(|_, state| state.inventory.coins += 1));

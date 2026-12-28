@@ -2289,12 +2289,17 @@ impl Session {
                 && self
                     .position_saved_ms
                     .is_some_and(|saved| now_ms < saved.saturating_add(POSITION_SAVE_MS));
+            // A member's copy of a shared battle's enemies changes for all of them in one tick, and holds
+            // nothing of their own: written at once, but nobody waits for it.
+            let copy_only = !pose_only && outcome.gameplay_changed && !outcome.entered_world && !transfer && !bound
+                && membership.arena_of(self.character_guid).is_some()
+                && staged_gateway.snapshot().only_battle_enemies_since(self.gateway.snapshot());
             let gift = staged_gateway.gameplay_mut().and_then(|game| game.take_gift_settlement());
             writing = true;
             if outcome.state_changed && !deferred && gift.is_none() {
                 // S17: the snapshot carries the pet roster, so an adoption's spent item and its
                 // new pet land in this ONE atomic write or not at all.
-                if pose_only {
+                if pose_only || copy_only {
                     position_saves::save_later(&self.state_path, staged_gateway.snapshot())?;
                 } else {
                     save(&self.state_path, &staged_gateway.snapshot())?;

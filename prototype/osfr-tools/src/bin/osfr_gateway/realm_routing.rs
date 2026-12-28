@@ -328,7 +328,7 @@ fn credit_quests(server: &mut Server, guid: u64, kind: u32, now_ms: u64) {
         ability: None,
         item: None,
     };
-    group_arena::group_play::give(server, key, QuestEvent::Kill { fact }, now_ms);
+    group_arena::group_play::give(server, key, vec![QuestEvent::Kill { fact }], now_ms);
 }
 
 fn send(server: &mut Server, to: &[u64], inner: &[u8]) {
