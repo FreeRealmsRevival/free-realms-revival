@@ -29,7 +29,7 @@ use osfr_tools::{
     zone_transition,
 };
 use std::{
-    collections::BTreeSet,
+    collections::{BTreeMap, BTreeSet},
     fs,
     path::{Path, PathBuf},
     sync::atomic::{AtomicU64, Ordering},
@@ -798,16 +798,22 @@ fn a_click_on_a_piece_that_can_do_something_plays_it() {
 }
 
 /// A click on a jukebox starts the next song for everybody near, the last step is silence, and who
-/// enters the house while a song plays hears it.
+/// enters the house while a song plays hears it. A house of its own, as the songs of all houses of
+/// the program are shared.
 #[test]
 fn a_jukebox_goes_through_its_songs_and_plays_on_for_the_next_visitor() {
     // The kit's block stands in for the jukebox.
     let content = Content::with_houses();
     let settings = r#"{"schema_version":1,"creative_catalog":false,"click_loops":{"1926":[2100,2110,2190]}}"#;
     fs::write(content.0.join("housing_settings.json"), settings).unwrap();
+    let me = CharacterState { guid: 4_100, ..character() };
     let mut game = content.game();
-    decorating(&mut game);
-    game.handle_in_world(&edit(false), &character(), 6_000).unwrap();
+    let granted = game.handle_in_world(&GRANT, &me, 1_000).unwrap();
+    let lot = starter_record(&only_list(&granted.replies).records).instance_guid;
+    game.handle_in_world(&enter(lot), &me, 2_000).unwrap();
+    game.initialize_world(&me, 3_000).unwrap();
+    game.handle_in_world(&edit(true), &me, 4_000).unwrap();
+    game.handle_in_world(&edit(false), &me, 6_000).unwrap();
     let block = fixture_actor_guid(standing(&game)[0].fixture_guid);
     let click = [vec![26, 0, 8, 0], block.to_le_bytes().to_vec(), vec![0]].concat();
     // 35/8: the actor, the animation, a word and the flag for the base animation.
@@ -817,15 +823,14 @@ fn a_jukebox_goes_through_its_songs_and_plays_on_for_the_next_visitor() {
         Some(i32::from_le_bytes(play[12..16].try_into().unwrap()))
     };
     let played = [20_000, 20_500, 21_000, 22_000, 23_000].map(|now| {
-        song(&game.handle_in_world(&click, &character(), now).unwrap().nearby)
+        song(&game.handle_in_world(&click, &me, now).unwrap().nearby)
     });
     assert_eq!(played, [Some(2100), None, Some(2110), Some(2190), Some(2100)]);
 
     // Out and in again, as another player who comes to visit would.
-    let lot = game.visiting_house().unwrap();
-    game.handle_in_world(&LEAVE, &character(), 24_000).unwrap();
-    game.handle_in_world(&enter(lot), &character(), 25_000).unwrap();
-    let loaded = game.initialize_world(&character(), 26_000).unwrap();
+    game.handle_in_world(&LEAVE, &me, 24_000).unwrap();
+    game.handle_in_world(&enter(lot), &me, 25_000).unwrap();
+    let loaded = game.initialize_world(&me, 26_000).unwrap();
     assert_eq!(song(&loaded.replies), Some(2100), "the song plays on");
 }
 
@@ -834,11 +839,11 @@ fn a_jukebox_goes_through_its_songs_and_plays_on_for_the_next_visitor() {
 /// the doors of all houses of the program are shared.
 #[test]
 fn a_door_opens_and_shuts_and_is_shut_for_decorating() {
-    use osfr_tools::gameplay::{due_doors, note_decorated};
+    use osfr_tools::gameplay::{due_doors, note_houses};
     const OPEN_MODEL: i32 = 4_087;
     // The kit's block stands in for the door.
     let content = Content::with_houses();
-    let settings = r#"{"schema_version":1,"creative_catalog":false,"doors":{"1926":4087}}"#;
+    let settings = r#"{"schema_version":1,"creative_catalog":false,"doors":{"1926":{"open_model":4087,"half_width":1.1}}}"#;
     fs::write(content.0.join("housing_settings.json"), settings).unwrap();
     let me = CharacterState { guid: 4_087, ..character() };
     let inside = || {
@@ -895,8 +900,32 @@ fn a_door_opens_and_shuts_and_is_shut_for_decorating() {
     assert_eq!(height(&decorate), Some(y));
     // The other player clicks before the next tick has told who decorates.
     assert!(click(&mut visitor, door, 32_000).is_empty(), "shut while somebody decorates");
-    note_decorated(BTreeSet::new());
-    assert!(open(&click(&mut visitor, door, 34_000)).is_some());
+    let free = || note_houses(BTreeSet::new(), BTreeMap::new());
+    free();
+    let (third, _) = open(&click(&mut visitor, door, 34_000)).unwrap();
+
+    // It doesn't shut on somebody in the doorway, but does on somebody beside it.
+    let facing = block.transform.rotation[0];
+    let at = |aside: f32, through: f32| {
+        let (sin, cos) = facing.sin_cos();
+        [x + aside * cos + through * sin, y, z - aside * sin + through * cos]
+    };
+    let stand = |decorated: bool, place: [f32; 3]| {
+        note_houses(decorated.then_some(lot).into_iter().collect(), BTreeMap::from([(lot, vec![place])]));
+        due_doors().into_iter().map(|(_, packet)| packet).collect::<Vec<_>>()
+    };
+    stand(false, at(1.0, 0.6));
+    assert!(click(&mut visitor, third, 36_000).is_empty(), "somebody else stands there");
+    free();
+    let clicker = CharacterState { position: at(0.0, 0.0), ..me.clone() };
+    let packet = [vec![26, 0, 8, 0], third.to_le_bytes().to_vec(), vec![0]].concat();
+    let told = visitor.handle_in_world(&packet, &clicker, 38_000).unwrap();
+    assert!(due_doors().is_empty() && told.replies.len() == 1, "nor on who clicks");
+    stand(false, at(0.0, 0.0));
+    game.handle_in_world(&edit(true), &me, 40_000).unwrap();
+    assert!(due_doors().is_empty(), "open while somebody decorates and somebody stands in it");
+    assert!(stand(true, at(0.0, 0.0)).is_empty());
+    assert!(stand(true, at(1.2, 0.0)).contains(&removal(third)), "beside it");
 }
 
 /// A click on a finale block sends up its fireworks where it lies, and not again while they last. A
@@ -2890,17 +2919,23 @@ fn the_tool_shed_gives_tools_and_each_does_its_own_work() {
     let bare = [&[35, 0, 14, 0][..], &3_417u32.to_le_bytes(), &fixture_actor_guid(second).to_le_bytes()].concat();
     assert!(cut.changed && cut.replies.contains(&bare));
     assert!(!farm_of(&game).beds.contains_key(&second));
-    assert!(!send(&mut game, click(fixture_actor_guid(second))).changed, "no crop, no seed window");
-    assert!(has(&send(&mut game, hold(0)), 23));
-    assert!(has(&send(&mut game, click(fixture_actor_guid(second))), 24), "an empty hand plants again");
+    let sow = send(&mut game, click(fixture_actor_guid(second)));
+    assert!(has(&sow, 24) && has(&sow, 23), "nothing to cut: the scythe is put away for the seeds");
+    // The client loses its tool with the farm and while decorating, and then so does the server.
+    let first_bed = click(fixture_actor_guid(first));
+    assert!(has(&send(&mut game, hold(15)), 23));
+    send(&mut game, edit(true));
+    send(&mut game, edit(false));
+    let by_hand = send(&mut game, first_bed);
+    assert!(by_hand.changed && farm_of(&game).beds[&first].watered, "no scythe cuts it down");
 
     // At a high farm level: one bucket for both beds, then the tiller for used-up soil.
     let mut state = game.state();
     let lots = &mut state.housing.as_mut().unwrap().lots;
     let farm = lots.iter_mut().find_map(|lot| lot.farm.as_mut().filter(|farm| !farm.beds.is_empty())).unwrap();
     farm.farm_points = 1_000_000;
-    let dry = farm.beds[&first];
-    farm.beds.insert(second, dry);
+    let dry = osfr_tools::farm::Bed { watered: false, ..farm.beds[&first] };
+    farm.beds.extend([(first, dry), (second, dry)]);
     let house = only_list(&game.handle_in_world(&GRANT, &character(), 40_000).unwrap().replies);
     let house = house.records.iter().find(|lot| lot.name_id == WILDS_FARM).unwrap().instance_guid;
     let mut game = Gameplay::load(&content.0, Some(state)).unwrap();

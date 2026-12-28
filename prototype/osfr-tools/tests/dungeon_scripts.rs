@@ -1671,6 +1671,28 @@ fn talk_in_run(e: &mut EncounterEngine, fight: &Fight, key: &str, now: &mut u64)
     e.handle(&click(guid), 77, pos, WARRIOR, *now).unwrap();
 }
 
+/// A boulder starts its next pass under the same guid. After a graceful removal the client would
+/// not draw it again for a few seconds (seen in the game: about every second pass was missing).
+#[test]
+fn a_boulder_is_taken_away_at_once_before_its_next_pass() {
+    let (mut engine, fight, now) = enter_dungeon(14039);
+    let boulder = actor(&fight, "boulder_1").0;
+    let mut passes = 0;
+    for step in 1..60 {
+        let packets = engine.tick(fight.place.arrive, WARRIOR, now + step * 500).unwrap().replies;
+        for (i, packet) in packets.iter().enumerate() {
+            if packet.starts_with(&[35, 0, 3, 0]) && packet[6..14] == boulder.to_le_bytes() {
+                assert_eq!((packet.len(), &packet[4..6]), (14, &[0, 0][..]));
+                assert!(packets[i + 1..].iter().any(|next| {
+                    next.starts_with(&[35, 0, 2, 0]) && next[4..12] == boulder.to_le_bytes()
+                }));
+                passes += 1;
+            }
+        }
+    }
+    assert!(passes >= 2, "{passes} passes in 30 s");
+}
+
 #[test]
 fn tanglewood_orders_gate_each_trial_and_boulders_descend_out_of_phase() {
     let (mut engine, fight, mut now) = enter_dungeon(14039);
@@ -2986,6 +3008,54 @@ fn bone_bog_crypt_wraiths_rise_once_and_only_final_deaths_count() {
     let clear = engine.debug_win(now + 1000).unwrap();
     for (id, _, _) in crypt {
         assert_eq!(clear.kills.iter().filter(|k| k.guid == id).count(), usize::from(id != guid));
+    }
+}
+
+/// The ritual ends with six of its eight attackers down. Nobody of the Gloam may hurt the player
+/// on the way to the exit once the obelisk is pure, and whoever touches it too early keeps the
+/// attackers the ritual still needs.
+#[test]
+fn the_gloam_goes_when_the_obelisk_is_pure() {
+    use director::fight::GoalState;
+    for early in [false, true] {
+        let mut engine = shipped_engine();
+        engine.set_player_guid(77);
+        engine.set_player_job(WARRIOR, 20);
+        engine.begin(14130, at([-76.7, 12.9, 1137.5]), WARRIOR).unwrap();
+        engine.on_zone_ready(WARRIOR, 2000).unwrap();
+        engine.toggle_god();
+        let fight = engine.fight_run().unwrap().definition().clone();
+        let mut now = 4000;
+        let mut touched = false;
+        for _ in 0..400 {
+            let run = engine.fight_run().unwrap();
+            if run.exit_is_open() || run.goal("purify").unwrap().0 == GoalState::Active {
+                break;
+            }
+            now += 500;
+            engine.tick(fight.place.arrive, WARRIOR, now).unwrap();
+            if early && !touched && engine.fight_run().unwrap().alive("ritual") == 4 {
+                talk_in_run(&mut engine, &fight, "obelisk", &mut now);
+                now += 500;
+                engine.tick(fight.place.arrive, WARRIOR, now).unwrap();
+                assert_eq!(engine.fight_run().unwrap().alive("ritual"), 4, "an early touch sends nobody away");
+                touched = true;
+            }
+            let gloam = engine.standing_enemies().into_iter().map(|foe| foe.0).find(|&guid| {
+                (0..fight.roster.len()).any(|i| fight.guid(Some(i)) == guid && fight.roster[i].tags.iter().any(|tag| tag == "gloam"))
+            });
+            if let Some(guid) = gloam {
+                warrior_kill(&mut engine, guid, &mut now);
+            }
+        }
+        assert_eq!(touched, early);
+        if !early {
+            assert!(engine.fight_run().unwrap().alive("gloam") > 0, "some of the ritual's attackers are left");
+            talk_in_run(&mut engine, &fight, "obelisk", &mut now);
+        }
+        engine.tick(fight.place.arrive, WARRIOR, now + 100).unwrap();
+        assert!(engine.fight_run().unwrap().exit_is_open());
+        assert_eq!(engine.fight_run().unwrap().alive("gloam"), 0);
     }
 }
 

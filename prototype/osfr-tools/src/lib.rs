@@ -142,6 +142,7 @@ pub mod name_filter;
 pub mod nameplate;
 pub mod net_policy;
 pub mod udp_wait;
+pub mod unseen_furniture;
 pub mod offer_boosts;
 pub mod older_world;
 pub mod npc_ambient;

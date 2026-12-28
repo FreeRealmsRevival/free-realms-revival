@@ -914,9 +914,13 @@ fn the_goals_panel_starts_over_when_the_seventh_goal_opens() {
                 Some([47, 0, 5]) => panel.clear(),
                 Some([47, 0, 1]) if !panel.contains(&id()) => panel.push(id()),
                 Some([45, 0, 1]) => listed.push(id()),
-                _ => drawn += usize::from(*p == draw),
+                _ if *p == draw => drawn += 1,
+                _ => {}
             }
         }
+        // The client clears a panel that is drawn in the same moment as it was emptied.
+        let emptied = packets.iter().any(|p| p.starts_with(&[47, 0, 5]));
+        assert!(!emptied || !packets.contains(&draw), "emptied and drawn at once");
     };
     read(&enter(&mut engine, 633, 1_000), &mut panel);
     let mut now = 1_000;
@@ -931,8 +935,15 @@ fn the_goals_panel_starts_over_when_the_seventh_goal_opens() {
         let shown: Vec<i32> = if done < 6 { (101..=101 + done).collect() } else { (107..=101 + done).collect() };
         assert_eq!(panel, shown, "after goal {done}");
     }
-    assert_eq!(listed, (101..=108).collect::<Vec<_>>(), "the card's list");
-    assert_eq!(drawn, 1, "the panel is drawn again once");
+    // The scene loads again in the same run: every row is back, so the panel starts over once more.
+    read(&engine.on_zone_ready(BRAWLER, now + 300).unwrap().replies, &mut panel);
+    for ms in [400, 900, 1_500, 2_000] {
+        read(&engine.tick([0.0, 0.0, 138.0], BRAWLER, now + ms).unwrap().replies, &mut panel);
+    }
+    assert_eq!(panel, [108], "after the reload");
+    let list = (101..=108).chain(101..=108).collect::<Vec<_>>();
+    assert_eq!(listed, list, "the card's list, told once more by the reload");
+    assert_eq!(drawn, 2, "the panel is drawn again once each time");
     let _ = std::fs::remove_dir_all(dir);
 }
 

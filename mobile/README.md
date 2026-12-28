@@ -202,7 +202,7 @@ Not there yet: a shared sign-in.
 | From | What | Download | On the phone |
 |---|---|---|---|
 | The community host, the launcher's own source | 299 client files in 573 chunks | 2.87 GB | 4.68 GB |
-| This project's signed release `v0.8.0` | the server's `content` and `terrain`, 477 files | 0.65 GB | 0.65 GB |
+| This project's signed release `v0.8.1` | the server's `content` and `terrain`, 478 files | 0.65 GB | 0.65 GB |
 | The community host, when the player first joins another world | the third of `FreeRealms.exe` that has the login key | 2.5 MB | 16 bytes |
 
 The first two together: 3.52 GB to download and 5.33 GB on the phone, which must have 5.64 GB free: 0.31 GB stay for the

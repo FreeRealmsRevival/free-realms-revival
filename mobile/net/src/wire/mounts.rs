@@ -90,9 +90,10 @@ pub fn speed(message: &[u8]) -> Option<(u64, f32)> {
     Some((guid, speed.filter(|speed| speed.is_finite() && *speed >= 0.0)?))
 }
 
-/// The actor of a player's ride.
-pub fn actor(owner: u64) -> u64 {
-    MountService::ride_guid(owner)
+/// Whether an actor is a player's ride. Sixteen guids take turns, one with each call (the server's
+/// `MountService::next_ride_guid`).
+pub fn is_ride_of(owner: u64, actor: u64) -> bool {
+    (actor ^ MountService::ride_guid(owner)) & !(0xf << 56) == 0
 }
 
 /// Bring a ride here. Its actor follows, to be mounted with [`mount`].
@@ -124,6 +125,8 @@ mod tests {
         assert_eq!(list(&rows), Some(vec![ride(5, false), ride(6, true)]));
         let seated = Writer::family(168).u8(2).u64(7).u64(8).i32(0).i32(1).i32(1).i32(0).f32(0.0).done();
         assert_eq!(on(&seated), Some((7, 8)));
+        let first = MountService::ride_guid(7);
+        assert!(is_ride_of(7, first) && is_ride_of(7, first ^ 15 << 56) && !is_ride_of(8, first) && !is_ride_of(7, 7));
         assert_eq!(off(&Writer::family(168).u8(4).u64(7).i32(0).done()), Some(7));
         let stats = |value| Writer::new(38, 7).u64(7).u32(2).i32(68).i32(0).i32(3).i32(2).i32(1).f32(value).done();
         assert_eq!((speed(&stats(12.5)), speed(&stats(f32::NAN))), (Some((7, 12.5)), None));

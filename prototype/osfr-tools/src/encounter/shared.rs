@@ -410,6 +410,10 @@ impl SharedFieldState {
     pub fn removal(guid: u64) -> Vec<u8> {
         remove(guid)
     }
+    /// Out of a viewer's sight while the actor goes on: they may be back before a graceful removal ends.
+    pub fn out_of_sight(guid: u64) -> Vec<u8> {
+        remove_at_once(guid)
+    }
     /// What a viewer gets instead of `packet`, the plain removal of an enemy that was beaten: it
     /// falls and lies for a while, as in a battle. Any other packet stays as it is (`None`).
     pub fn fall(&self, packet: &[u8]) -> Option<Vec<u8>> {

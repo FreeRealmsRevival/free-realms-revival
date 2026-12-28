@@ -22,7 +22,10 @@ umask 022
 [ "$(lipo -archs "$2")" = x86_64 ] || { echo "$2 is not a program for Intel Macs" >&2; exit 1; }
 lipo -create -output "$work/osfr-launcher" "$1" "$2"
 chmod 755 "$work/osfr-launcher" # files that come from another job on GitHub have lost it
-codesign --force --sign - "$work/osfr-launcher" # ad hoc: Apple Silicon starts nothing without a signature
+# Ad hoc: Apple Silicon starts nothing without a signature. "runtime", and no right to the microphone: macOS asks in
+# the launcher's name when the game plays its sound on a device that also has a microphone (a headset), and the game
+# stands black until somebody answers. A program signed like this is refused at once, without a question.
+codesign --force --sign - --options runtime "$work/osfr-launcher"
 [ "$("$work/osfr-launcher" --version)" = "$version" ] || { echo "the launcher is not version $version" >&2; exit 1; }
 
 app="$work/image/Free Realms Revival.app"

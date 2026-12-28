@@ -885,6 +885,7 @@ fn who_gave_up_is_no_enemy_any_more() {
     assert_eq!(health(&rig, "chief"), 0);
     let about = |p: &Vec<u8>, head: [u8; 4], at: usize| p.starts_with(&head) && p.get(at..at + 8) == Some(&chief.to_le_bytes()[..]);
     let gone = seen.iter().position(|p| about(p, [35, 0, 3, 0], 6)).expect("the enemy is taken away");
+    assert_eq!((seen[gone].len(), &seen[gone][4..6]), (14, &[0, 0][..]), "at once: a graceful remove would swallow the friend");
     let again: Vec<_> = seen.iter().enumerate().filter(|(_, p)| about(p, [35, 0, 2, 0], 4)).collect();
     let (at, friend) = *again.last().unwrap();
     assert!(at > gone, "and drawn again after that");

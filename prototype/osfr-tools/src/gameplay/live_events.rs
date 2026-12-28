@@ -329,6 +329,28 @@ impl Gameplay {
             .is_some_and(|areas| areas.calendar().is_running(key, areas, unix_ms))
     }
 
+    /// For an enemy who visits one town after the other: where he is now, `Some(None)` while he is on
+    /// his way. `None`: this kind makes no visits.
+    fn visiting_enemy(&self, kind: u32) -> Option<Option<(u64, [f32; 3])>> {
+        let calendar = self.event_watch.seasons.as_ref()?.calendar();
+        let mut sites = self.encounter.as_ref()?.event_sites(kind).filter(|(key, _)| calendar.is_visit(key)).peekable();
+        sites.peek()?;
+        Some(sites.find(|(key, _)| self.event_running(key)).map(|(_, place)| place))
+    }
+
+    /// Where a goal's pin shows a field enemy of this kind.
+    pub(super) fn enemy_place(&self, kind: u32, starter: Option<u64>) -> Option<(u64, [f32; 3])> {
+        self.visiting_enemy(kind).unwrap_or_else(|| self.encounter.as_ref()?.field_enemy_site(kind, starter))
+    }
+
+    /// The battle that shows the way to an enemy who has no place of his own in the field.
+    pub(super) fn battle_place_of_enemy(&self, kind: u32) -> Option<(u64, [f32; 3])> {
+        if self.visiting_enemy(kind).is_some() {
+            return None;
+        }
+        self.encounter.as_ref()?.battle_marker_for_enemy(kind)
+    }
+
     /// FRX-7: an event's display name, from the calendar; without one, the key with `_` as
     /// spaces and each word capitalised (R).
     pub(crate) fn event_name(&self, key: &str) -> String {

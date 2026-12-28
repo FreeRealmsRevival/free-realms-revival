@@ -9,6 +9,8 @@ pub use osfr_tools::housing_service::fixture_actor_guid as actor;
 const FAMILY: u16 = 127;
 /// What [`read`] understands.
 pub const WANTS: [Op; 3] = [Op::Family(FAMILY), SURFACE, SURFACE_GONE];
+/// What [`News::State`] is read from.
+pub const STATE: Op = Op::Kind(FAMILY, native::SUB_HOUSE_INFO);
 const SURFACE: Op = Op::Kind(35, 46);
 const SURFACE_GONE: Op = Op::Kind(35, 48);
 

@@ -89,6 +89,17 @@ NO_ITEM_TABLE = (11614, 14184, 38788, 10481, 76906, 78070, 10469, 11939, 30589)
 for _item_id in NO_ITEM_TABLE:
     SKIP[_item_id] = ("In no item table the server ships (review 2026-11-09): held back until a native run "
                       "shows the client draws this pet's card and actor.")
+# Bear Cub, Faerie Drake and Firefly: taken out after the ladders are counted, so no other goal moves.
+UNSEEN = (17527, 17542, 17543)
+UNSEEN_REASON = ("Nobody can see it: the packs hold no body for its model (unseen_furniture.json). "
+                 "Whoever owns one keeps it.")
+# Spaz was the first dungeon's reward. The green Iggy, a second client row no other goal gives, takes that
+# one step, so nobody's later goal moves (R). A save that already has Spaz keeps it and is due Iggy as well.
+SPAZ, IGGY = 2152, 70365
+SPAZ_REASON = ("Nobody can see it: the packs hold no texture for its coat (unseen_furniture.json). "
+               "Whoever owns one keeps it.")
+IGGY_BASIS = ("(R) a small dinosaur, one of the dungeon trophies. It takes the place of Spaz, whose coat has no "
+              "texture in the packs; the other goals stay where they were.")
 # B3 (event items, scripts/event_items.py): event and retired pets come from their event's shop or the gift
 # catalog (B2, GC), not from an earn ladder.
 EVENT_PET = ("An event or retired pet (B3, scripts/event_items.py): its source is its event's shop or the gift "
@@ -217,6 +228,13 @@ def main():
             rows.append((counter, at, item, goal.format(n=at), basis))
             at += step
 
+    rows = [row for row in rows if row[2]["item_id"] not in UNSEEN]
+    skip.update({item_id: UNSEEN_REASON for item_id in UNSEEN})
+    iggy = next(item for item in items if item["item_id"] == IGGY)
+    rows = [(counter, at, iggy, goal, IGGY_BASIS) if item["item_id"] == SPAZ else (counter, at, item, goal, basis)
+            for counter, at, item, goal, basis in rows]
+    skip[SPAZ] = SPAZ_REASON
+    skip.pop(IGGY, None)
     out_rows = []
     for counter, at, item, goal, basis in sorted(rows, key=lambda row: (row[0], row[1], row[2]["item_id"])):
         out_rows.append({

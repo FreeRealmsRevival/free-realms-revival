@@ -1256,7 +1256,7 @@
       "how": "green"
      },
      "on": "actor:berta",
-     "wait_ms": 4500
+     "wait_ms": 4900
     }
    ]
   },
@@ -1426,7 +1426,7 @@
       "how": "green"
      },
      "on": "actor:berta",
-     "wait_ms": 500
+     "wait_ms": 2100
     }
    ]
   },
@@ -1452,7 +1452,7 @@
       "how": "green"
      },
      "on": "actor:berta",
-     "wait_ms": 300
+     "wait_ms": 2900
     }
    ]
   },
@@ -1477,7 +1477,7 @@
       "how": "green"
      },
      "on": "actor:berta",
-     "wait_ms": 500
+     "wait_ms": 2100
     }
    ]
   },
@@ -1503,7 +1503,7 @@
       "how": "green"
      },
      "on": "actor:berta",
-     "wait_ms": 300
+     "wait_ms": 2900
     }
    ]
   }

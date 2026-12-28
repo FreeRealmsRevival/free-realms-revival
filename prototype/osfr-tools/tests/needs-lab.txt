@@ -69,6 +69,7 @@ npc_greetings_seaside_briarwood::another_npcs_valid_locale_line_is_rejected | la
 npc_greetings_seaside_briarwood::every_edited_row_has_resolved_client_provenance | lab/reports/locale-id-map.json: No such file or directory (tests/common/npc_greetings.rs:77)
 npc_greetings_talk_rows::bound_ids_are_real_client_lines_with_sources_and_stay_unique | lab/reports/locale-id-to-text.json: No such file or directory (tests/common/npc_greetings.rs:77)
 npc_greetings_warpwatchers::the_warpwatcher_greetings_resolve_as_global_text_and_cite_their_speaker | lab/working/OSFR.Client/OSFR Client/locale/en_us_data.dat: No such file or directory (tests/common/npc_greetings.rs:230)
+npc_life::a_quest_person_has_a_body_the_client_can_draw | the extracted client assets (lab/extracted/client-assets) are missing
 npc_life::every_drawn_model_is_a_body_or_a_listed_prop_by_its_own_clips | the extracted client assets (lab/extracted/client-assets) are missing
 npc_life::every_pose_is_a_looping_idle_its_own_model_has | the extracted client assets are missing (lab/extracted/client-assets) (tests/npc_life.rs:520)
 npc_no_offer_lines::every_quest_npc_says_a_stock_line_when_it_offers_nothing | lab/working/OSFR.Client/OSFR Client/locale/en_us_data.dat: No such file or directory (tests/common/npc_greetings.rs:230)

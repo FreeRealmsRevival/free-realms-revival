@@ -26,6 +26,8 @@ The commit that a build is made from must be public before anybody outside gets 
 
 > This is an early test version. Your world can get lost, so do not grow too fond of it.
 >
+> Update Free Realms on your PC first, so both have the same version.
+>
 > 1. Press Download and stay on Wi-Fi. If it stops, open the app again: it goes on where it was.
 > 2. Press New world, make a character, choose a name (not your real one) and enter the world.
 > 3. Left thumb: walk. Drag on the right side: look around. Two fingers there: closer or farther away. The round buttons

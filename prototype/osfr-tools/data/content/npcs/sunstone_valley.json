@@ -12880,7 +12880,7 @@
         "model_id": [
           {
             "kind": "client",
-            "evidence": "Models.txt 37 dwarf_m_miner_01.adr."
+            "evidence": "Models.txt 382 dwarf_miner_m.adr, the body of the other named dwarf miners. Models.txt 37 dwarf_m_miner_01.adr has no file in the client."
           },
           {
             "kind": "reconstructed",
@@ -12890,7 +12890,7 @@
         "model_file_name": [
           {
             "kind": "client",
-            "evidence": "Models.txt 37 dwarf_m_miner_01.adr."
+            "evidence": "Models.txt 382 dwarf_miner_m.adr, the body of the other named dwarf miners. Models.txt 37 dwarf_m_miner_01.adr has no file in the client."
           },
           {
             "kind": "reconstructed",
@@ -12904,8 +12904,8 @@
           }
         ]
       },
-      "model_id": 37,
-      "model_file_name": "dwarf_m_miner_01.adr",
+      "model_id": 382,
+      "model_file_name": "dwarf_miner_m.adr",
       "greeting_reason": "Global.Text 406816 introduces Hutch, but it is the fossil quest's offer and ends in its request. No separate greeting identified."
     },
     {
@@ -32547,14 +32547,14 @@
         ],
         "model_id": [
           {
-            "kind": "client",
-            "evidence": "Resources/Models.txt and the client locale: the file and line named after this NPC."
+            "kind": "reconstructed",
+            "evidence": "(R) Models.txt 1639 dwarf_m_biker.adr, the body of the Freewheelers around him. Models.txt 4132 dwarf_f_factionleader_hammer.adr only shares the word: it is a woman, and none of its clips is in the client or on the asset host, so nobody saw him."
           }
         ],
         "model_file_name": [
           {
-            "kind": "client",
-            "evidence": "Resources/Models.txt and the client locale: the file and line named after this NPC."
+            "kind": "reconstructed",
+            "evidence": "(R) Models.txt 1639 dwarf_m_biker.adr, the body of the Freewheelers around him. Models.txt 4132 dwarf_f_factionleader_hammer.adr only shares the word: it is a woman, and none of its clips is in the client or on the asset host, so nobody saw him."
           }
         ],
         "greeting_string_id": [
@@ -32564,8 +32564,8 @@
           }
         ]
       },
-      "model_id": 4132,
-      "model_file_name": "dwarf_f_factionleader_hammer.adr",
+      "model_id": 1639,
+      "model_file_name": "dwarf_m_biker.adr",
       "greeting_string_id": 410366
     },
     {

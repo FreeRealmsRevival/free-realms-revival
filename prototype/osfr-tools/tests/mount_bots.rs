@@ -695,6 +695,7 @@ fn riders_are_seen_by_neighbours_and_late_arrivals_and_a_mounted_emote_is_droppe
     // processed (before the actor reached us), so wait that window out.
     wait_past(first_spawn + SPAWN_DEBOUNCE + Duration::from_millis(250));
     raw(&mut a, &spawn_request(WOLF_ROW));
+    let ride = ride ^ (1 << 56); // the guid of the second call
     b.wait_for(T, |m| is_ride_actor(m, ride))
         .expect("B: second ride actor");
     disconnect(a);

@@ -22039,28 +22039,28 @@
       "definition_id": 950011,
       "enemy_id": "geomancer_hailstorm",
       "kind": "Geomancer Hailstorm",
-      "model_id": 254,
-      "adr": "changeling_elder_m_01.adr",
+      "model_id": 234,
+      "adr": "changeling_m_mage.adr",
       "models_txt": {
         "path": "lab/working/OSFR.Client/OSFR Client/Resources/Models.txt",
-        "line": 255,
+        "line": 235,
         "sha256": "0bad5a154c3ef855744349eb03eb3ab02e7d8dfc3d29fd0f601257fce95076be",
-        "model_id": 254,
-        "filename": "changeling_elder_m_01.adr",
+        "model_id": 234,
+        "filename": "changeling_m_mage.adr",
         "row_scale": "0.000000",
         "description": ""
       },
       "catalog": {
         "path": "lab/extracted/client-assets/catalog.tsv",
-        "line": 51420,
-        "extracted_path": "Assets_001.pack",
+        "line": 1366,
+        "extracted_path": "AssetsW_000.pack",
         "sha256": "12bfd0f81236ffc02e6a9a661e1ffb14890a2bd4ac2306c14b20e9cbe445b1c9"
       },
       "catalog_status": "present",
       "name_binding_status": "R",
       "match_method": "reference_npc_row_plus_client_locale",
       "matched_tokens": [],
-      "binding_evidence": "The reference server's NPC row gives this name id and model id together (the row's own source cites it); client locale 16000 reads 'Geomancer Hailstorm', Models.txt line 255 maps 254 to changeling_elder_m_01.adr, and the extracted client catalogue holds that file. No capture shows this actor (R).",
+      "binding_evidence": "(R) Drawn as Models.txt 234 changeling_m_mage.adr, which the extracted client catalogue holds. The reference server's NPC row gives this name id with model 254 changeling_elder_m_01.adr, but that model has no mesh in the client's packs or on the asset host; client locale 16000 reads 'Geomancer Hailstorm'. No capture shows this actor.",
       "capture": null
     },
     {

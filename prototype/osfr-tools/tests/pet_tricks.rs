@@ -706,9 +706,14 @@ fn a_dismiss_a_new_summon_water_and_zoning_end_the_trick_with_the_unlocks_and_no
     quiet(&mut service, &mut fixture, end + 1_000, "the old end");
     assert!(service.care_end_packets().is_empty());
 
-    // A replacing summon.
+    // Calling the pet that is out leaves its trick running; another pet ends it.
     let (mut service, mut fixture, pet) = running();
-    let replaced = send(&mut service, &mut fixture, &summon(pet), start + 100);
+    let same = send(&mut service, &mut fixture, &summon(pet), start + 50);
+    assert!(traffic(&same.private).is_empty());
+    let crab = PetContent::bundled().unwrap();
+    let crab = crab.definition_for_item(CRAB_ITEM).unwrap();
+    let crab = service.adopt_vendor_grant(2, &crab, 0).unwrap();
+    let replaced = send(&mut service, &mut fixture, &summon(crab), start + 100);
     assert_eq!(traffic(&replaced.private), unlocks(pet, TRICK));
     quiet(
         &mut service,

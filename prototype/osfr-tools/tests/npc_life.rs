@@ -510,6 +510,152 @@ fn model_slots(
     slots
 }
 
+/// The original's invisible cube, on purpose: the Gloam Orb of 14122 is the glow it carries.
+const INVISIBLE_CUBE: i64 = 271;
+
+/// Whatever a quest or a battle needs can be seen: the body's file and its mesh are in the
+/// client, and so is the clip of the standing slot, unless it is a thing. Tom Hammer had a mesh
+/// and no clips, Geomancer Hailstorm neither: the client drew nobody. The asset host doesn't have
+/// those files either, though the client's manifest still lists them.
+#[test]
+fn a_quest_person_has_a_body_the_client_can_draw() {
+    fn people(row: &Value, found: &mut HashSet<u64>) {
+        match row {
+            Value::Object(fields) => {
+                for (key, value) in fields {
+                    if matches!(key.as_str(), "npc_id" | "giver_npc_id") {
+                        found.extend(value.as_u64());
+                    }
+                    people(value, found);
+                }
+            }
+            Value::Array(rows) => rows.iter().for_each(|row| people(row, found)),
+            _ => {}
+        }
+    }
+    let content = content_dir();
+    let props: HashSet<i64> = read(&content.join("npc_poses.json"))["props"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|row| row["model_ids"].as_array().unwrap())
+        .filter_map(Value::as_i64)
+        .collect();
+    // Who needs it, its model, and whether it is a thing without a standing clip.
+    let mut needed: Vec<(String, i64, bool)> = Vec::new();
+    let mut quest_people = HashSet::new();
+    for entry in fs::read_dir(content.join("quests")).unwrap() {
+        people(&read(&entry.unwrap().path()), &mut quest_people);
+    }
+    for entry in fs::read_dir(content.join("npcs")).unwrap() {
+        for row in read(&entry.unwrap().path())["records"].as_array().unwrap() {
+            let (Some(id), Some(model)) = (row["npc_id"].as_u64(), row["model_id"].as_i64()) else {
+                continue;
+            };
+            if quest_people.contains(&id) && row["position"].is_array() {
+                needed.push((format!("{id} {}", row["name"]), model, false));
+            }
+        }
+    }
+    let persons = needed.len();
+    let nodes = read(&content.join("quest_nodes.json"));
+    for row in nodes["node_types"].as_array().unwrap() {
+        let model = row["model_id"].as_i64().unwrap();
+        needed.push((format!("quest node {}", row["key"]), model, true));
+    }
+    let node_types = needed.len() - persons;
+    for row in read(&content.join("enemies.json"))["definitions"].as_array().unwrap() {
+        let model = row["model_id"].as_i64().unwrap();
+        needed.push((format!("enemy {}", row["id"]), model, false));
+    }
+    for entry in fs::read_dir(content.join("fights")).unwrap() {
+        let path = entry.unwrap().path();
+        for (key, kind) in read(&path)["kinds"].as_object().unwrap() {
+            let Some(model) = kind["model_id"].as_i64() else {
+                continue;
+            };
+            let who = format!("{} {key}", path.file_stem().unwrap().to_string_lossy());
+            needed.push((who, model, kind["rank"] == "object"));
+        }
+    }
+    // The walk really found the three kinds of rows; 651 persons, 413 node types and 1,030
+    // enemies and battle actors when it was written.
+    assert!(persons > 500, "only {persons} quest persons");
+    assert!(node_types > 300, "only {node_types} node types");
+    assert!(needed.len() - persons - node_types > 800, "too few battle actors");
+
+    let assets = client_assets::Assets::open().expect("the extracted client assets");
+    let names = assets.names();
+    let models = models::read_models();
+    let unseen: Vec<String> = needed
+        .into_iter()
+        .filter(|(_, model, _)| *model != INVISIBLE_CUBE)
+        .filter(|(_, model, thing)| {
+            let stand = !thing && !props.contains(model);
+            let files = models.get(model);
+            !files.is_some_and(|files| files.iter().any(|file| drawn(&assets, &names, file, stand)))
+        })
+        .map(|(who, model, _)| format!("{who}: model {model} {:?}", models.get(&model)))
+        .collect();
+    assert!(unseen.is_empty(), "nobody would see:\n{}", unseen.join("\n"));
+}
+
+/// Whether `file` and the mesh it names are in the client and, with `stand`, a clip bound to
+/// `loc_stand` too; an `.agr` needs one such part.
+fn drawn(
+    assets: &client_assets::Assets,
+    names: &HashSet<String>,
+    file: &str,
+    stand: bool,
+) -> bool {
+    let file = file.trim().to_ascii_lowercase();
+    if !names.contains(&file) {
+        return false;
+    }
+    let bytes = assets.read(&file);
+    if file.ends_with(".agr") {
+        let text = String::from_utf8_lossy(&bytes);
+        return text
+            .split("name=\"")
+            .skip(1)
+            .filter_map(|rest| rest.split('"').next())
+            .filter(|part| part.to_ascii_lowercase().ends_with(".adr"))
+            .any(|part| drawn(assets, names, part, stand));
+    }
+    let known = |name: &[u8]| names.contains(&String::from_utf8_lossy(name).to_ascii_lowercase());
+    // The mesh is a record `0x01 <length with the zero> <name>`. The length byte is skipped, not
+    // guessed from the text: it can look like a letter of the name.
+    let mesh = (0..bytes.len().saturating_sub(2)).any(|at| {
+        bytes[at] == 0x01
+            && bytes
+                .get(at + 2..at + 1 + usize::from(bytes[at + 1]))
+                .is_some_and(|name| name.to_ascii_lowercase().ends_with(b".dme") && known(name))
+    });
+    // The slot's record as `model_slots` reads it: the name, `0x00 0x02 <length>`, the clip.
+    let slot = b"loc_stand\0\x02";
+    let stands = || {
+        bytes.windows(slot.len()).enumerate().any(|(at, window)| {
+            let clip = bytes.get(at + slot.len() + 1..).unwrap_or_default();
+            let end = clip.iter().position(|byte| !(0x20..0x7f).contains(byte));
+            window == slot && known(&clip[..end.unwrap_or(clip.len())])
+        })
+    };
+    mesh && (!stand || stands())
+}
+
+/// The six wounded bixies round Sergeant Larkspur and the pose the original server's own rows
+/// 33139 to 33145 give them: 1152 `com_death_static_01`, the still last picture of a fall. It is a
+/// Combat slot, but nothing in it moves, so there is no loop to break off. Nobody else may have it.
+const LYING_STILL: [u64; 6] = [
+    100_000_033_139,
+    100_000_033_140,
+    100_000_033_141,
+    100_000_033_142,
+    100_000_033_144,
+    100_000_033_145,
+];
+const DEATH_STATIC: i64 = 1152;
+
 /// Every pose `npc_poses.json` names is a looping idle (AmbientLoops, Stand, Sit, Lie or
 /// `loc_stand`) that the model of every row it reaches really binds to a clip. A model the
 /// ambient table also idles (`npc_ambient.json` `idle_animation_ids`) poses only within those,
@@ -549,12 +695,14 @@ fn every_pose_is_a_looping_idle_its_own_model_has() {
         .flatten()
         .collect();
     let looping = ["AmbientLoops", "Stand", "Sit", "Lie"];
-    let check = |model: i64, id: i64, owner: &str| {
+    let check = |model: i64, id: i64, owner: &str, lying_still: bool| {
         let (name, kind) = by_id
             .get(&(id as i32))
             .unwrap_or_else(|| panic!("{owner}: {id} is no AnimationTypes slot"));
         assert!(
-            id == i64::from(STAND) || looping.contains(&kind.as_str()),
+            id == i64::from(STAND)
+                || looping.contains(&kind.as_str())
+                || (lying_still && id == DEATH_STATIC),
             "{owner}: {id} {name} is a {kind} slot, not a looping idle"
         );
         let files = models
@@ -581,7 +729,7 @@ fn every_pose_is_a_looping_idle_its_own_model_has() {
         for model in row["model_ids"].as_array().unwrap() {
             let model = model.as_i64().unwrap();
             for id in row["animation_ids"].as_array().unwrap() {
-                check(model, id.as_i64().unwrap(), owner);
+                check(model, id.as_i64().unwrap(), owner, false);
             }
             posed_models.insert(model, owner);
         }
@@ -613,7 +761,7 @@ fn every_pose_is_a_looping_idle_its_own_model_has() {
         let model = *model_of
             .get(&guid)
             .unwrap_or_else(|| panic!("pose spawn {guid} is no NPC row"));
-        check(model, id, &format!("spawn {guid}"));
+        check(model, id, &format!("spawn {guid}"), LYING_STILL.contains(&guid));
         spawn_rows += 1;
     }
     assert!(

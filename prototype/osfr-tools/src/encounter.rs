@@ -77,7 +77,7 @@ pub use self::wire::{animation, zone_begin_packet};
 use self::wire::{
     attack_processed, boss_display, combat_flag, encounter_header, encounter_state,
     enemy_health, enemy_hp, game_over, header, menu, minigame, movement, objective,
-    objective_complete, player_hp, relevance, instance_relevance, remove, replace_string, respawn_hide, rules,
+    objective_complete, player_hp, relevance, instance_relevance, remove, remove_at_once, replace_string, respawn_hide, rules,
     left_unfinished, spawn_actor,
 };
 use self::looping::{composite_effect, is_endless};
@@ -317,10 +317,10 @@ struct Content {
     dungeons: Vec<Dungeon>,
     #[serde(skip)]
     template: Vec<u8>,
-    /// (definition, guid, home, linked starter) per field enemy row: the quest pin's lookup, which must
-    /// outlive `take_shared_fields` moving the live rows into the shared field.
+    /// (definition, guid, home, linked starter, event) per field enemy row: the quest pin's lookup,
+    /// which must outlive `take_shared_fields` moving the live rows into the shared field.
     #[serde(skip)]
-    field_sites: Vec<(i32, u64, [f32; 3], Option<u64>)>,
+    field_sites: Vec<(i32, u64, [f32; 3], Option<u64>, Option<String>)>,
     /// (placed figure, event) per field enemy row that names both: the figure is away while its
     /// fighting double stands in its place.
     #[serde(skip)]
@@ -1064,6 +1064,9 @@ impl EncounterEngine {
                 // L1187 (lead): a paced battle row brings its roster back after a gap (F2's
                 // pacing); the debug win plays the waiting rounds out now instead of stopping.
                 let Some(due) = self.round_due() else {
+                    if total.kills.is_empty() {
+                        total.feedback = Some("Nobody is there to defeat right now.".into());
+                    }
                     break;
                 };
                 let mut round = EncounterOutcome::default();
@@ -1399,6 +1402,8 @@ impl EncounterEngine {
         } else if fighting && self.run.run.is_none() {
             // A relog (or any reload) into a running fight whose run is not in memory.
             self.run_resume(now_ms, &mut out);
+        } else if directed {
+            self.panel_reloaded();
         }
         self.enemies_spawned(&guids, now_ms, &mut out);
         self.present_results(now_ms, &mut out);

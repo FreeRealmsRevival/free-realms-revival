@@ -51,6 +51,11 @@ kinds=" $(lipo -archs "$app/Contents/Resources/osfr-launcher") "
 sealed
 codesign -dv "$app" 2>&1 | tee "$results/codesign.txt"
 grep -q 'Signature=adhoc' "$results/codesign.txt"
+for kind in arm64 x86_64; do # or macOS asks about the microphone while the game stands black (packaging/macos/build.sh)
+    codesign -dv --arch "$kind" --entitlements - "$app/Contents/Resources/osfr-launcher" >"$results/launcher-$kind.txt" 2>&1
+    grep -q 'flags=.*runtime' "$results/launcher-$kind.txt"
+    if grep -q 'audio-input' "$results/launcher-$kind.txt"; then exit 1; fi
+done
 
 say 'Gatekeeper as for a downloaded app (it must refuse: there is no Apple developer account)'
 xattr -w com.apple.quarantine '0083;00000000;Safari;' "$app"

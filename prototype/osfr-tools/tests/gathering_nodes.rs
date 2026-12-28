@@ -66,7 +66,8 @@ const REGION_OUTPUTS: [(i32, [i32; 4]); 3] = [
 const VALUES: [u16; 4] = [601, 602, 603, 604];
 const FILLER: i32 = 1195;
 const COPPER_RECIPE: i32 = 4;
-const WORLD_FORGE: [f32; 3] = [-2631.933, 0.03999766, -216.5819];
+/// In front of the Sunstone Forge.
+const WORLD_FORGE: [f32; 3] = [574.93256, 88.93266, 1978.0752];
 static NEXT: AtomicU64 = AtomicU64::new(0);
 
 #[derive(Clone, Copy)]
