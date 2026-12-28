@@ -88,11 +88,13 @@ final class DownloadController: UIViewController {
     private var note: String?
     /// The files are all there, and yet the game does not open.
     private var broken: Bool
-    /// The player's answer about mobile data. It is for this download, so it outlives the app being ended, but not the
-    /// download nor this version of the app.
-    private var mobileData = UserDefaults.standard.string(forKey: mobileDataKey) == build {
-        didSet { UserDefaults.standard.set(mobileData ? Self.build : nil, forKey: Self.mobileDataKey) }
+    /// The player's answer about mobile data. It outlives the app being ended, but counts only for the same files, the
+    /// same version of the app, and until the player pauses.
+    private var mobileData = false {
+        didSet { UserDefaults.standard.set(mobileData ? agreed : nil, forKey: Self.mobileDataKey) }
     }
+    /// What the answer is for.
+    private let agreed: String
     private static let mobileDataKey = "downloadOverMobileData"
     private static let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"
     private var network: NWPath?
@@ -149,6 +151,10 @@ final class DownloadController: UIViewController {
         broken = lacks == nil && !foreign && download.current != nil
         update = lacks == nil && !foreign && download.outdated
         patch = update && download.olderPlays
+        agreed = Self.build + "|" + (lacks == nil ? "" : own?.path ?? "")
+        // A check of files that were complete is another download.
+        if repair { UserDefaults.standard.removeObject(forKey: Self.mobileDataKey) }
+        mobileData = UserDefaults.standard.string(forKey: Self.mobileDataKey) == agreed
         fr_fetch_bring(download.fetch, lacks == nil ? nil : own?.path)
         super.init(nibName: nil, bundle: nil)
         modalPresentationStyle = .fullScreen
@@ -270,6 +276,7 @@ final class DownloadController: UIViewController {
             show()
         } else if running {
             UserDefaults.standard.set(false, forKey: Self.runningKey)
+            mobileData = false
             fr_fetch_pause(download.fetch)
         } else if !mobileData, network?.isExpensive == true || network?.isConstrained == true {
             ask()
@@ -286,12 +293,11 @@ final class DownloadController: UIViewController {
         // The files so far stay for another time.
         fr_fetch_pause(download.fetch)
         UserDefaults.standard.set(false, forKey: Self.runningKey)
+        mobileData = false
         if pauses {
             paused = CACurrentMediaTime()
-            return show()
-        }
-        mobileData = false
-        if let lacks {
+            show()
+        } else if let lacks {
             download.playWithout(lacks)
             leave(.without)
         } else if patch {
