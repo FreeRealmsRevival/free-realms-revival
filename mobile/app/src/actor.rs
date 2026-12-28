@@ -112,7 +112,7 @@ impl Rig {
 
 /// One model of an outfit.
 struct Piece {
-    skinned: Skinned,
+    skinned: Arc<Skinned>,
     /// The joint that moves each bone, the bone's inverse bind matrix, and the room of what it moves, as
     /// the bone sees it.
     bones: Vec<(Option<usize>, Mat4, Room)>,
@@ -194,7 +194,7 @@ impl Character {
                     if carrier.is_none() {
                         height = f32::max(height, model.geometry.model.max[1]);
                     }
-                    pieces.push(Piece { bones, skinned: library.skinned(model) });
+                    pieces.push(Piece { bones, skinned: Arc::new(library.skinned(model)) });
                 }
                 Err(error) => library.failed(&format!("{who}, part {i}"), &nameless(&error)),
             }
@@ -339,7 +339,42 @@ impl Character {
     }
 
     pub fn pieces(&self) -> impl Iterator<Item = &Skinned> {
+        self.skins().map(|skin| &**skin)
+    }
+
+    /// The same, to be shared.
+    pub fn skins(&self) -> impl Iterator<Item = &Arc<Skinned>> {
         self.pieces.iter().map(|p| &p.skinned)
+    }
+
+    /// Another body of this look in this pose, for somebody who goes on alone.
+    pub fn twin(&self, library: &Library) -> Self {
+        let own = |piece: &Piece| {
+            Piece { skinned: Arc::new(library.skinned(piece.skinned.model.clone())), bones: piece.bones.clone() }
+        };
+        Self {
+            rig: self.rig.clone(),
+            pieces: self.pieces.iter().map(own).collect(),
+            height: self.height,
+            sounds: self.sounds.clone(),
+            slot: self.slot.clone(),
+            clip: self.clip.clone(),
+            once: self.once,
+            time: self.time,
+            old: self.old.clone(),
+            standing: self.standing.clone(),
+            moments: self.moments.clone(),
+        }
+    }
+
+    /// Whether its pose changes with time.
+    pub fn moves(&self) -> bool {
+        !self.settled() || self.clip.as_ref().is_some_and(|c| c.clip.duration > 0.0)
+    }
+
+    /// Whether nothing is left of the pose before.
+    pub fn settled(&self) -> bool {
+        self.old.1 <= 0.0
     }
 }
 

@@ -6,7 +6,7 @@ use crate::{
     hud::{Color, Hud, Rect},
     icons::{Icon, Icons, Picture},
     library::{Library, Look},
-    scene::{self, Camera, PaintVertex, Sphere},
+    scene::{self, Camera, Instance, PaintVertex},
 };
 use glam::{Mat4, Vec2, Vec3};
 use std::{
@@ -209,11 +209,6 @@ fn tidy(known: &mut HashMap<Key, Known>) {
     known.values_mut().for_each(|one| one.used = false);
 }
 
-/// How much the longest direction of a placement grows.
-fn growth(place: &Mat4) -> f32 {
-    [place.x_axis, place.y_axis, place.z_axis].map(|axis| axis.truncate().length()).into_iter().fold(0.0, f32::max)
-}
-
 #[derive(Default)]
 pub struct Stage {
     /// Who points the camera, and where.
@@ -223,7 +218,7 @@ pub struct Stage {
     pub paint: Paint,
     models: Option<Models>,
     /// The marks' models at their places of this frame.
-    pub instances: Vec<scene::Instance>,
+    pub instances: Vec<Instance>,
 }
 
 impl Stage {
@@ -261,7 +256,7 @@ impl Stage {
                 if place.is_finite()
                     && let Some(model) = self.models.as_mut().and_then(|models| models.get(look))
                 {
-                    self.instances.push(instance(model, *place));
+                    self.instances.push(Instance::of(model, *place, None));
                 }
                 continue;
             }
@@ -277,7 +272,7 @@ impl Stage {
                 Shape::Model { file, yaw, scale } => {
                     let look = Look { actor: file.clone(), ..Look::default() };
                     let Some(model) = self.models.as_mut().and_then(|models| models.get(&look)) else { continue };
-                    self.instances.push(instance(model, stand(foot, *yaw, *scale)));
+                    self.instances.push(Instance::of(model, stand(foot, *yaw, *scale), None));
                 }
                 Shape::Icon(..) | Shape::Text(..) | Shape::Body { .. } => {}
             }
@@ -309,14 +304,6 @@ impl Stage {
             }
         }
     }
-}
-
-fn instance(model: Arc<scene::Model>, place: Mat4) -> scene::Instance {
-    let bounds = Sphere {
-        center: place.transform_point3(model.bounds.center),
-        radius: model.bounds.radius * growth(&place),
-    };
-    scene::Instance { model, placement: scene::placement(place), bounds, id: 0 }
 }
 
 /// Where a mark's owner stands, and the top of its head.

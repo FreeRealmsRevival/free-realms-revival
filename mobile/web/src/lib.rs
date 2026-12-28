@@ -55,6 +55,8 @@ mod effects {
         pub key: u64,
         pub place: glam::Mat4,
         pub rows: Vec<fr_assets::effects::Row>,
+        /// The demo has no furniture.
+        pub on: Option<()>,
     }
 
     #[derive(Default)]

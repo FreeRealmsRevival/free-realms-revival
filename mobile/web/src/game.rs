@@ -297,7 +297,7 @@ impl Demo {
             let model = library.dressed(&library.actor(&name).map_err(text)?, &look, 0).map_err(text)?;
             let transform = Mat4::from_scale_rotation_translation(Vec3::splat(scale), Quat::from_rotation_y(turn), at);
             let bounds = Sphere { center: transform.transform_point3(model.bounds.center), radius: model.bounds.radius * scale };
-            Ok(Instance { model, placement: scene::placement(transform), bounds, id })
+            Ok(Instance { model, placement: scene::placement(transform), bounds, id, skin: None })
         };
         let mut lamp_at = Vec3::ZERO;
         for (id, thing) in (1..).zip(island::things()) {

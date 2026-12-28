@@ -1564,7 +1564,7 @@ impl App {
             let alone = self.desk.stage.shot.is_some_and(|(_, shot)| shot.alone.is_some());
             if !alone {
                 frame.characters = cast.draw(&self.gpu, frame.camera.eye, &frustum);
-                frame.instances.extend(&self.desk.stage.instances);
+                frame.instances.extend(cast.still().iter().chain(&self.desk.stage.instances));
                 // No ring under somebody who speaks.
                 frame.paint = Some(&self.desk.stage.paint).filter(|_| !self.desk.talks());
             }

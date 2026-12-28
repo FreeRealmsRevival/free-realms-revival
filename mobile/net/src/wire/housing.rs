@@ -18,6 +18,12 @@ pub fn is_surface(guid: u64) -> bool {
     guid >> 56 == 0x7e
 }
 
+/// Whether a guid is that of an actor which the server puts down for a piece of furniture, an open door or the
+/// tool shed (`housing_service::fixture_actor_guid` and `OPEN_DOORS`).
+pub fn is_piece(guid: u64) -> bool {
+    matches!(guid >> 55, 0x01 | 0xff)
+}
+
 /// Where a piece stands: metres, and radians of turn, pitch and roll.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Place {

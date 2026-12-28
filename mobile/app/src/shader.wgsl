@@ -275,23 +275,30 @@ struct ModelOut {
     @location(3) @interpolate(flat) lamps: u32,
 }
 
-@vertex fn model_vs(
-    in: ModelIn,
+struct Place {
     // Rows of the placement matrix.
     @location(5) row0: vec4f,
     @location(6) row1: vec4f,
     @location(7) row2: vec4f,
     @location(8) lamps: u32,
-) -> ModelOut {
-    let p = vec4f(in.position, 1.0);
+}
+
+@vertex fn model_vs(in: ModelIn, place: Place) -> ModelOut {
+    return put(in.position, in.normal.xyz, in.uv, place);
+}
+
+fn put(position: vec3f, n: vec3f, uv: vec4f, place: Place) -> ModelOut {
+    let row0 = place.row0;
+    let row1 = place.row1;
+    let row2 = place.row2;
+    let p = vec4f(position, 1.0);
     let world = vec3f(dot(row0, p), dot(row1, p), dot(row2, p));
     // The cofactors turn a normal rightly when the axes are scaled differently; the length is mended
     // after the interpolation.
-    let n = in.normal.xyz;
     let c0 = cross(row1.xyz, row2.xyz);
     let mirrored = select(1.0, -1.0, dot(row0.xyz, c0) < 0.0);
     let normal = mirrored * vec3f(dot(c0, n), dot(cross(row2.xyz, row0.xyz), n), dot(cross(row0.xyz, row1.xyz), n));
-    return ModelOut(g.view_proj * vec4f(world, 1.0), world, normal, in.uv, lamps);
+    return ModelOut(g.view_proj * vec4f(world, 1.0), world, normal, uv, place.lamps);
 }
 
 @group(2) @binding(0) var<uniform> palette: array<mat4x4f, 128>;
@@ -308,10 +315,20 @@ fn reaching_character() -> u32 {
     return lamps;
 }
 
-@vertex fn skin_vs(in: ModelIn) -> ModelOut {
+fn bone_of(in: ModelIn) -> mat4x4f {
     // Bytes rarely add up to exactly 1, and in world coordinates a 1/255 is metres.
     let w = in.weights / dot(in.weights, vec4f(1.0));
-    let bone = palette[in.bones.x] * w.x + palette[in.bones.y] * w.y + palette[in.bones.z] * w.z + palette[in.bones.w] * w.w;
+    return palette[in.bones.x] * w.x + palette[in.bones.y] * w.y + palette[in.bones.z] * w.z + palette[in.bones.w] * w.w;
+}
+
+// Many that share one pose, each in a place of its own.
+@vertex fn herd_vs(in: ModelIn, place: Place) -> ModelOut {
+    let bone = bone_of(in);
+    return put((bone * vec4f(in.position, 1.0)).xyz, (bone * vec4f(in.normal.xyz, 0.0)).xyz, in.uv, place);
+}
+
+@vertex fn skin_vs(in: ModelIn) -> ModelOut {
+    let bone = bone_of(in);
     let world = (bone * vec4f(in.position, 1.0)).xyz;
     let normal = (bone * vec4f(in.normal.xyz, 0.0)).xyz;
     return ModelOut(g.view_proj * vec4f(world, 1.0), world, normal, in.uv, reaching_character());

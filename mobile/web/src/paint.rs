@@ -236,7 +236,7 @@ fn standing(gpu: &Gpu, vertices: &[ModelVertex], indices: &[u32], kind: dme::Kin
     let model = dme::Model { materials: Vec::new(), min: min.to_array(), max: max.to_array(), meshes: Vec::new(), bones: Vec::new() };
     let part = Part { mesh: 0, indices: vec![0..indices.len() as u32], kind, shades: false, z_range: 0.0, material, _textures: textures };
     let model = Model { geometry: Arc::new(Geometry { model, meshes: vec![mesh] }), parts: vec![part], bounds };
-    Instance { model: Arc::new(model), placement: scene::placement(Mat4::IDENTITY), bounds, id }
+    Instance { model: Arc::new(model), placement: scene::placement(Mat4::IDENTITY), bounds, id, skin: None }
 }
 
 /// Grass and flowers, a model for each part of the island so that what is behind one is not drawn.

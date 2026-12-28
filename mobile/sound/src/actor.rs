@@ -32,6 +32,13 @@ pub struct ActorSounds {
     pub animations: HashMap<String, Vec<Moment>>,
 }
 
+impl ActorSounds {
+    /// Whether anything can be heard of it.
+    pub fn any(&self) -> bool {
+        !self.always.is_empty() || !self.animations.is_empty()
+    }
+}
+
 /// Those that count entries (254) carry nothing else.
 fn entries(bytes: &[u8]) -> Result<impl Iterator<Item = (u8, &[u8])>> {
     Ok(records(bytes)?.into_iter().filter(|(kind, _)| *kind != 254))
