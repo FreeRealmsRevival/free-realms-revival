@@ -295,7 +295,8 @@
      "say": {
       "text_id": 7486606,
       "how": "bubble"
-     }
+     },
+     "wait_ms": 500
     },
     {
      "say": {
