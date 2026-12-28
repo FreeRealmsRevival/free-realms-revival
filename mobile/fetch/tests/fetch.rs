@@ -237,6 +237,7 @@ impl Game {
             key: self.key.verifying_key().to_bytes(),
             free: None,
             full: None,
+            again: Duration::from_secs(1),
             clones: true,
         }
     }
@@ -668,6 +669,33 @@ fn another_network_or_the_player_brings_the_next_try_at_once() {
     fetcher.hurry();
     until(&fetcher, 5, |status| status.phase == Phase::Ready);
     assert_eq!(fetcher.reason(), None);
+}
+
+/// The page may stay open longer than a host is in trouble.
+#[test]
+fn a_page_that_stays_open_brings_the_next_try_by_itself() {
+    let (game, mut fetcher) = Game::listed("page");
+    game.host.set(Mood::Cuts);
+    fetcher.start(false, false);
+    let mut look = |seconds: u64, done: &dyn Fn(&Status) -> bool| {
+        let since = Instant::now();
+        let mut seen = vec![fetcher.look()];
+        while !done(seen.last().unwrap()) {
+            assert!(since.elapsed() < Duration::from_secs(seconds), "{:?}", seen.last());
+            std::thread::sleep(Duration::from_millis(20));
+            seen.push(fetcher.look());
+        }
+        (seen, fetcher.reason())
+    };
+    look(90, &|status| status.phase == Phase::Failed);
+    game.host.asked();
+    let since = Instant::now();
+    // While nothing comes, the page does not change.
+    let (seen, reason) = look(9, &|_| since.elapsed() > Duration::from_secs(4));
+    assert!(seen.iter().all(|status| (status.phase, status.problem) == (Phase::Failed, Problem::Host)));
+    assert!(!game.host.asked().is_empty() && reason.is_some());
+    game.host.set(Mood::Honest);
+    look(20, &|status| status.phase == Phase::Ready);
 }
 
 /// The same first half over and over is no progress, however many bytes it is.

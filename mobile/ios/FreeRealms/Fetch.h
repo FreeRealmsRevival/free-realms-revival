@@ -35,7 +35,7 @@ void fr_fetch_start(FRFetch *fetch, bool mobile_data, bool repair);
 void fr_fetch_pause(FRFetch *fetch);
 void fr_fetch_hurry(const FRFetch *fetch); // try again now
 const char *fr_fetch_reason(FRFetch *fetch); // which host failed how, or null
-FRFetchStatus fr_fetch_status(const FRFetch *fetch);
+FRFetchStatus fr_fetch_status(FRFetch *fetch); // may try again by itself
 void fr_fetch_tidy(FRFetch *fetch);
 void fr_fetch_end(FRFetch *fetch);
 

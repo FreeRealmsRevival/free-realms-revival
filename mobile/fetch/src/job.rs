@@ -253,6 +253,10 @@ pub struct Fetcher {
     disk: u64,
     /// The player's own folder, if that is what is made whole.
     own: Option<PathBuf>,
+    /// When [`Self::look`] first saw that no host answers.
+    failed: Option<Instant>,
+    /// What is still shown while it tries again by itself, until [`Shared::flowed`] is no longer this.
+    still: Option<(Status, u32)>,
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -285,7 +289,7 @@ impl Fetcher {
         let ([done, total], disk) = shared.survey();
         let phase = if shared.current().is_some() { Phase::Ready } else { Phase::Idle };
         *lock(&shared.status) = Status { phase, done, total, ..Status::default() };
-        Ok(Self { shared: Arc::new(shared), worker: None, disk, own: None })
+        Ok(Self { shared: Arc::new(shared), worker: None, disk, own: None, failed: None, still: None })
     }
 
     /// Whether `own`, a folder that the player copied, has the content of another release than the
@@ -389,6 +393,7 @@ impl Fetcher {
     pub fn start(&mut self, mobile_data: bool, repair: bool) {
         self.pause();
         self.wait();
+        (self.failed, self.still) = (None, None);
         let shared = self.shared.clone();
         shared.stop.store(false, Relaxed);
         shared.mobile_data.store(mobile_data, Relaxed);
@@ -439,12 +444,38 @@ impl Fetcher {
 
     /// Which host did not give what, in a few words for whoever helps the player.
     pub fn reason(&self) -> Option<String> {
-        let told = lock(&self.shared.status).problem == Problem::Host;
+        let told = self.status().problem == Problem::Host;
         lock(&self.shared.miss).filter(|_| told).map(|miss| miss.to_string())
+    }
+
+    /// [`Self::status`] for a page that is on the screen and asks again and again. If no host answered, the download
+    /// tries again by itself now and then, and the page goes on saying so until something comes.
+    pub fn look(&mut self) -> Status {
+        let status = self.status();
+        let real = *lock(&self.shared.status);
+        if (real.phase, real.problem) != (Phase::Failed, Problem::Host) {
+            self.failed = None;
+        } else if self.failed.get_or_insert_with(Instant::now).elapsed() >= self.shared.sources.again {
+            let miss = *lock(&self.shared.miss);
+            let flowed = self.shared.flowed.load(Relaxed);
+            self.start(self.shared.mobile_data.load(Relaxed), false);
+            let mut now = lock(&self.shared.miss);
+            *now = now.or(miss);
+            self.still = Some((status, flowed));
+        }
+        status
     }
 
     pub fn status(&self) -> Status {
         let mut status = Status { disk: self.disk, ..*lock(&self.shared.status) };
+        let tries = !matches!(status.phase, Phase::Idle | Phase::Ready | Phase::Failed);
+        if let Some((still, flowed)) = self.still
+            && tries
+            && matches!(status.problem, Problem::None | Problem::Host)
+            && self.shared.flowed.load(Relaxed) == flowed
+        {
+            return still;
+        }
         if status.phase == Phase::Idle {
             status.need = self.disk + reserve(self.disk);
         }

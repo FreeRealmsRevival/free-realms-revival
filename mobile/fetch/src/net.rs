@@ -7,9 +7,8 @@ use std::{
         Arc,
         atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering},
     },
+    time::Duration,
 };
-#[cfg(target_vendor = "apple")]
-use std::time::Duration;
 
 /// At most this many at once, to one host or to both.
 pub const CONNECTIONS: usize = 3;
@@ -39,6 +38,8 @@ pub struct Sources {
     pub free: Option<Arc<AtomicU64>>,
     /// Asked before each write: pretend that it finds the disk full.
     pub full: Option<Arc<dyn Fn() -> bool + Send + Sync>>,
+    /// (R) After this long a download that no host answered is tried again, see `Fetcher::look`.
+    pub again: Duration,
     /// Whether a copy of a file takes no space until it is written to, as on Apple's file system.
     pub clones: bool,
 }
@@ -53,6 +54,7 @@ impl Default for Sources {
             key: release::release_key(),
             free: None,
             full: None,
+            again: Duration::from_secs(60),
             clones: cfg!(target_vendor = "apple"),
         }
     }

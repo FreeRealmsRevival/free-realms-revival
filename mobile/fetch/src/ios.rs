@@ -180,14 +180,14 @@ pub unsafe extern "C" fn fr_fetch_reason(fetch: *mut Fetch) -> *const c_char {
     }
 }
 
-/// How it goes.
+/// How it goes, for the page on the screen: see [`Fetcher::look`].
 ///
 /// # Safety
 /// `fetch` came from [`fr_fetch_new`].
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn fr_fetch_status(fetch: *const Fetch) -> FetchStatus {
+pub unsafe extern "C" fn fr_fetch_status(fetch: *mut Fetch) -> FetchStatus {
     // SAFETY: the caller's promise.
-    let status = unsafe { fetch.as_ref() }.map(|fetch| fetch.fetcher.status()).unwrap_or_default();
+    let status = unsafe { fetch.as_mut() }.map(|fetch| fetch.fetcher.look()).unwrap_or_default();
     FetchStatus {
         phase: status.phase as u32,
         problem: status.problem as u32,
