@@ -1000,7 +1000,7 @@ fn every_priced_housing_fixture_lists_under_housing_at_its_item_cost() {
     assert!(
         // B2 (event audits): about forty fixtures went back to the Coin Shop (fanbyte: Coin Shop
         // only), and 54 that nobody can see are off sale, so a little over 1,000 stay.
-        listed >= 1_050 && moved >= 1_000,
+        listed >= 1_000 && moved >= 950,
         "the Housing category lists the original fixtures, not the old handful: {listed} listed, {moved} moved"
     );
     // The unpriced fixture (no Legacy Cost) is untouched and refused without changing anything.
