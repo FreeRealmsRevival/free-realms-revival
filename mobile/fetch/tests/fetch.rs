@@ -523,14 +523,16 @@ fn a_hostile_host_gets_nothing_in() {
     drop(fetcher);
     // A wrong part of a file that was begun.
     let version = versions(&game.root).remove(0);
-    fs::write(version.join("server/terrain/zone_0.obs.part"), vec![5; 1000]).unwrap();
+    let long = format!("/releases/v1.0.0/{}", &sha(&vec![5; 300_000])[..12]);
+    fs::write(version.join("server/terrain/zone_0.obs.part"), vec![6; 1000]).unwrap();
     game.host.set(Mood::WrongRange);
     let (fetcher, status) = game.run(&sources);
-    assert_eq!((status.phase, status.problem), (Phase::Failed, Problem::Damaged));
-    drop(fetcher);
-    game.host.set(Mood::Honest);
-    let (fetcher, status) = game.run(&sources);
-    assert_eq!(status.phase, Phase::Ready);
+    // The host cannot go on from there, so the file comes from its start, and nothing of the part is in it.
+    assert_eq!((status.phase, status.problem), (Phase::Ready, Problem::None));
+    let asked = game.host.asked();
+    let places: Vec<_> = asked.iter().filter_map(|line| line.strip_prefix(&long)).collect();
+    assert_eq!(places, [" 1000", " 0"], "{asked:?}");
+    assert_eq!(read(&fetcher.folder().unwrap(), "server/terrain/zone_0.obs"), vec![5; 300_000]);
     // A file that lost its end afterwards is not played, and comes again alone.
     let folder = fetcher.folder().unwrap();
     fs::write(folder.join("server/content/a.json"), "{}").unwrap();
@@ -683,7 +685,12 @@ fn a_disk_that_is_full_for_a_moment_costs_nothing_fetched() {
     }));
     let status = game.run(&sources).1;
     let all = 800_000 + b"<blue/>".len() as u64 + 7 + 300_000;
-    assert_eq!((status.problem, status.need), (Problem::NoSpace, (50 << 20) + all));
+    // What came of them takes its room already.
+    let begun: u64 = fs::read_dir(game.root.join("pieces")).unwrap().map(|piece| piece.unwrap().metadata().unwrap().len()).sum();
+    // Which of them were begun at that moment is up to the threads.
+    let most = (50 << 20) + all;
+    assert!(begun > 0 && status.problem == Problem::NoSpace);
+    assert!((most - begun..=most).contains(&status.need), "{status:?}, {begun} begun");
 }
 
 /// Every download begins with the release's list. A line that breaks off ten times, but later each time, brings it.

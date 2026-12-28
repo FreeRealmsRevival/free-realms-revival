@@ -88,7 +88,13 @@ final class DownloadController: UIViewController {
     private var note: String?
     /// The files are all there, and yet the game does not open.
     private var broken: Bool
-    private var mobileData = false
+    /// The player's answer about mobile data. It is for this download, so it outlives the app being ended, but not the
+    /// download nor this version of the app.
+    private var mobileData = UserDefaults.standard.string(forKey: mobileDataKey) == build {
+        didSet { UserDefaults.standard.set(mobileData ? Self.build : nil, forKey: Self.mobileDataKey) }
+    }
+    private static let mobileDataKey = "downloadOverMobileData"
+    private static let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"
     private var network: NWPath?
     private let monitor = NWPathMonitor()
     private var timer: Timer?
@@ -282,8 +288,10 @@ final class DownloadController: UIViewController {
         UserDefaults.standard.set(false, forKey: Self.runningKey)
         if pauses {
             paused = CACurrentMediaTime()
-            show()
-        } else if let lacks {
+            return show()
+        }
+        mobileData = false
+        if let lacks {
             download.playWithout(lacks)
             leave(.without)
         } else if patch {
@@ -302,7 +310,10 @@ final class DownloadController: UIViewController {
             title: "Use cellular data?",
             message: "You're not on regular Wi-Fi. There's up to \(size) left to download, and your carrier may charge you for it.",
             preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "Wait for Wi-Fi", style: .cancel) { [weak self] _ in self?.start() })
+        alert.addAction(UIAlertAction(title: "Wait for Wi-Fi", style: .cancel) { [weak self] _ in
+            self?.mobileData = false
+            self?.start()
+        })
         alert.addAction(UIAlertAction(title: "Use cellular data", style: .default) { [weak self] _ in
             self?.mobileData = true
             self?.start()
@@ -406,6 +417,7 @@ final class DownloadController: UIViewController {
         if finished { return }
         let status = download.status
         if status.phase == FRFetchReady, !broken, !ready {
+            mobileData = false
             UserDefaults.standard.set(false, forKey: Self.runningKey)
             if timer != nil { if fetched { finish() } else { leave(lacks == nil ? .done : .filled) } }
             return

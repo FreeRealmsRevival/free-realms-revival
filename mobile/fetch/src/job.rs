@@ -467,6 +467,10 @@ impl Fetcher {
     /// [`Self::status`] for a page that is on the screen and asks again and again. If no host answered, the download
     /// tries again by itself now and then, and the page goes on saying so until something comes.
     pub fn look(&mut self) -> Status {
+        // A thread that ended says how. If this one did not, it broke down, and the page would wait for ever.
+        if self.worker.as_ref().is_some_and(|worker| worker.is_finished()) && lock(&self.shared.status).phase.runs() {
+            self.wait();
+        }
         let status = self.status();
         let real = *lock(&self.shared.status);
         // Not after a pause either: the player may be choosing files of their own.
@@ -1121,11 +1125,9 @@ impl Shared {
         Ok(true)
     }
 
-    /// What an item still takes on disk: the start of a large file may be there already.
+    /// What an item still takes on disk: the start of it may be there already.
     fn rest(&self, version: &Version, item: usize) -> u64 {
-        let size = self.size(Some(version), item);
-        let Some(n) = item.checked_sub(self.sources.plan.chunks.len()) else { return size };
-        size.saturating_sub(fs::metadata(version.part(&version.files[n])).map_or(0, |part| part.len()))
+        self.size(Some(version), item).saturating_sub(self.begun(version, item))
     }
 
     /// See [`Self::need`].
@@ -1139,7 +1141,7 @@ impl Shared {
             }
             for (file, parts) in files {
                 let holes = version.client(plan, file).map_or(0, |path| plan.files[file].size.saturating_sub(taken_up(&path)));
-                need -= parts.saturating_sub(holes);
+                need = need.saturating_sub(parts.saturating_sub(holes));
             }
         }
         self.need(&version.folder, need, spare)
@@ -1374,7 +1376,7 @@ impl Shared {
             };
             let url = format!("{base}/{tag}/{}", entry.asset);
             let mut end = u64::MAX;
-            net::get(&self.ask(&url, have, Some(entry.size), entry.size), |place, new| {
+            let got = net::get(&self.ask(&url, have, Some(entry.size), entry.size), |place, new| {
                 if place != end {
                     file.set_len(place)?;
                 }
@@ -1382,7 +1384,12 @@ impl Shared {
                 end = place + new.len() as u64;
                 self.arrives(lane, end);
                 Ok::<(), Trouble>(())
-            })?;
+            });
+            // It may be the start here that the host cannot go on from.
+            if matches!(got, Err(Trouble::Net(Fault::Damaged))) {
+                fs::remove_file(&part)?;
+            }
+            got?;
         }
         self.write(|| file.sync_all())?;
         if hash_file(&part)? != entry.sha256 {
@@ -1412,11 +1419,19 @@ impl Piece {
                 begun.clear();
             }
         }
-        let file = fs::create_dir_all(folder).and_then(|()| OpenOptions::new().write(true).create(true).truncate(false).open(&path));
-        let mut piece = Self { path, file: None, size: begun.len() as u64 };
-        // One that cannot be made as long as `begun` is of no use.
-        piece.file = file.and_then(|mut file| at(&mut file, 0)?.write_all(begun).and_then(|()| file.set_len(piece.size)).map(|()| file)).ok();
-        piece
+        let size = begun.len() as u64;
+        let file = || {
+            fs::create_dir_all(folder)?;
+            let mut file = OpenOptions::new().write(true).create(true).truncate(false).open(&path)?;
+            // Without a network this comes again every other second, and mostly the file has it all.
+            if file.metadata()?.len() != size {
+                file.set_len(0)?;
+                file.write_all(begun)?;
+            }
+            Ok::<_, io::Error>(file)
+        };
+        let file = file().ok();
+        Self { path, file, size }
     }
 
     fn add(&mut self, place: u64, new: &[u8]) {
