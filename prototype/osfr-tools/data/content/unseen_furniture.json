@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "notes": "What the players' game can't show: furniture, three pets, pet clothes and pet toys whose original model files are in no pack the launcher installs. A piece would be placed or worn but never seen. The shops skip these rows (coin_shop::StoreCatalogue::load) and no other source may name one (tests/unseen_furniture.rs). Whoever owns one keeps it. If the files of a piece are ever found, delete its row here and it's on sale again. Checked one by one on 2026-12-27, from the .adr to its .dme.",
+  "notes": "What the players' game can't show: furniture, pets, pet clothes and pet toys whose original model files or main texture are in no pack the launcher installs. A piece would be placed or worn but never seen, or only as a plain slab. The shops skip these rows (coin_shop::StoreCatalogue::load) and no other source may name one (tests/unseen_furniture.rs). Whoever owns one keeps it. If the files of a piece are ever found, delete its row here and it's on sale again. Checked one by one on 2026-12-27, from the .adr to its .dme; the main textures on 2026-12-28, in the packs and on the asset host.",
   "items": [
     {
       "item_id": 873,
@@ -11,6 +11,11 @@
       "item_id": 875,
       "model": "flyingdisc_basic.adr",
       "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 2152,
+      "model": "dragon_m_basic.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dragon_m_basic_spots.dds"
     },
     {
       "item_id": 2167,
@@ -121,6 +126,11 @@
       "item_id": 16028,
       "model": "hsg_picnic_table_01.adr",
       "reason": "the players' packs have its .adr but not the mesh, and no effect, light or sound of its own"
+    },
+    {
+      "item_id": 16828,
+      "model": "hsg_brazier_01.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_brazier_01.dds"
     },
     {
       "item_id": 16832,
@@ -278,6 +288,11 @@
       "reason": "the players' packs have its .adr but not the mesh, and no effect, light or sound of its own"
     },
     {
+      "item_id": 18121,
+      "model": "hsg_firehydrant_01.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_firehydrant_01.dds"
+    },
+    {
       "item_id": 18122,
       "model": "hsg_fireworks_01.adr",
       "reason": "the players' packs have its .adr but not the mesh, and no effect, light or sound of its own"
@@ -301,6 +316,16 @@
       "item_id": 18127,
       "model": "hsg_floral_lamp_01.adr",
       "reason": "the players' packs have its .adr but not the mesh, and no effect, light or sound of its own"
+    },
+    {
+      "item_id": 18129,
+      "model": "hsg_hedgemaze_blocker_01.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_hedgemaze_blocker_01.dds"
+    },
+    {
+      "item_id": 18130,
+      "model": "hsg_hedgemaze_blocker_02.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_hedgemaze_blocker_01.dds"
     },
     {
       "item_id": 18149,
@@ -531,6 +556,181 @@
       "item_id": 25713,
       "model": "pet_cat_<descriptor>_head_baseballhat.adr",
       "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 26941,
+      "model": "pet_dog_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 26942,
+      "model": "pet_dog_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 26943,
+      "model": "pet_dog_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 26944,
+      "model": "pet_dog_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 26945,
+      "model": "pet_dog_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 26946,
+      "model": "pet_dog_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 26947,
+      "model": "pet_dog_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 26948,
+      "model": "pet_dog_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 26949,
+      "model": "pet_dog_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 26950,
+      "model": "pet_dog_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 26951,
+      "model": "pet_dog_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 26952,
+      "model": "pet_dog_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 26953,
+      "model": "pet_dog_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 26954,
+      "model": "pet_dog_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 26955,
+      "model": "pet_dog_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 26956,
+      "model": "pet_dog_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 26957,
+      "model": "pet_dog_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 26958,
+      "model": "pet_dog_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 26959,
+      "model": "pet_dog_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 26960,
+      "model": "pet_dog_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 26961,
+      "model": "pet_dog_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 26962,
+      "model": "pet_dog_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 26963,
+      "model": "pet_dog_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 26964,
+      "model": "pet_dog_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 26965,
+      "model": "pet_dog_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 26966,
+      "model": "pet_dog_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 26967,
+      "model": "pet_dog_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 26968,
+      "model": "pet_dog_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 26969,
+      "model": "pet_dog_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 26970,
+      "model": "pet_dog_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 26971,
+      "model": "pet_dog_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 26972,
+      "model": "pet_dog_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 26973,
+      "model": "pet_dog_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 26974,
+      "model": "pet_dog_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 26975,
+      "model": "pet_dog_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
     },
     {
       "item_id": 27223,
@@ -1933,6 +2133,531 @@
       "reason": "the players' packs have its .adr but not the mesh"
     },
     {
+      "item_id": 29186,
+      "model": "pet_cat_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 29187,
+      "model": "pet_cat_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 29188,
+      "model": "pet_cat_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 29189,
+      "model": "pet_cat_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 29190,
+      "model": "pet_cat_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 29191,
+      "model": "pet_cat_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 29192,
+      "model": "pet_cat_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 29193,
+      "model": "pet_cat_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 29194,
+      "model": "pet_cat_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 29195,
+      "model": "pet_cat_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 29196,
+      "model": "pet_cat_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 29197,
+      "model": "pet_cat_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 29198,
+      "model": "pet_cat_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 29199,
+      "model": "pet_cat_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 29200,
+      "model": "pet_cat_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 29201,
+      "model": "pet_cat_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 29202,
+      "model": "pet_cat_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 29203,
+      "model": "pet_cat_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 29204,
+      "model": "pet_cat_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 29205,
+      "model": "pet_cat_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 29206,
+      "model": "pet_cat_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 29207,
+      "model": "pet_cat_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 29208,
+      "model": "pet_cat_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 29209,
+      "model": "pet_cat_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 29210,
+      "model": "pet_cat_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 29211,
+      "model": "pet_cat_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 29212,
+      "model": "pet_cat_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 29213,
+      "model": "pet_cat_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 29214,
+      "model": "pet_cat_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 29215,
+      "model": "pet_cat_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 29216,
+      "model": "pet_cat_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 29217,
+      "model": "pet_cat_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 29218,
+      "model": "pet_cat_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 29219,
+      "model": "pet_cat_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 29220,
+      "model": "pet_cat_<descriptor>_chest_tshirt.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_chest_tshirt_casual-cuffed.dds"
+    },
+    {
+      "item_id": 29396,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-cherries.dds"
+    },
+    {
+      "item_id": 29397,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-cherries.dds"
+    },
+    {
+      "item_id": 29398,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-cherries.dds"
+    },
+    {
+      "item_id": 29399,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-cherries.dds"
+    },
+    {
+      "item_id": 29400,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-cherries.dds"
+    },
+    {
+      "item_id": 29401,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-cherries.dds"
+    },
+    {
+      "item_id": 29402,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-cherries.dds"
+    },
+    {
+      "item_id": 29403,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-cherries.dds"
+    },
+    {
+      "item_id": 29404,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-cherries.dds"
+    },
+    {
+      "item_id": 29405,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-cherries.dds"
+    },
+    {
+      "item_id": 29406,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-cherries.dds"
+    },
+    {
+      "item_id": 29407,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-cherries.dds"
+    },
+    {
+      "item_id": 29408,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-cherries.dds"
+    },
+    {
+      "item_id": 29409,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-cherries.dds"
+    },
+    {
+      "item_id": 29410,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-cherries.dds"
+    },
+    {
+      "item_id": 29411,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-cherries.dds"
+    },
+    {
+      "item_id": 29412,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-cherries.dds"
+    },
+    {
+      "item_id": 29413,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-cherries.dds"
+    },
+    {
+      "item_id": 29414,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-cherries.dds"
+    },
+    {
+      "item_id": 29415,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-cherries.dds"
+    },
+    {
+      "item_id": 29416,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-cherries.dds"
+    },
+    {
+      "item_id": 29417,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-cherries.dds"
+    },
+    {
+      "item_id": 29418,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-cherries.dds"
+    },
+    {
+      "item_id": 29419,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-cherries.dds"
+    },
+    {
+      "item_id": 29420,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-cherries.dds"
+    },
+    {
+      "item_id": 29421,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-cherries.dds"
+    },
+    {
+      "item_id": 29422,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-cherries.dds"
+    },
+    {
+      "item_id": 29423,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-cherries.dds"
+    },
+    {
+      "item_id": 29424,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-cherries.dds"
+    },
+    {
+      "item_id": 29425,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-cherries.dds"
+    },
+    {
+      "item_id": 29426,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-cherries.dds"
+    },
+    {
+      "item_id": 29427,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-cherries.dds"
+    },
+    {
+      "item_id": 29428,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-cherries.dds"
+    },
+    {
+      "item_id": 29429,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-cherries.dds"
+    },
+    {
+      "item_id": 29430,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-cherries.dds"
+    },
+    {
+      "item_id": 29431,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-skull.dds"
+    },
+    {
+      "item_id": 29432,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-skull.dds"
+    },
+    {
+      "item_id": 29433,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-skull.dds"
+    },
+    {
+      "item_id": 29434,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-skull.dds"
+    },
+    {
+      "item_id": 29435,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-skull.dds"
+    },
+    {
+      "item_id": 29436,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-skull.dds"
+    },
+    {
+      "item_id": 29437,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-skull.dds"
+    },
+    {
+      "item_id": 29438,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-skull.dds"
+    },
+    {
+      "item_id": 29439,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-skull.dds"
+    },
+    {
+      "item_id": 29440,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-skull.dds"
+    },
+    {
+      "item_id": 29441,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-skull.dds"
+    },
+    {
+      "item_id": 29442,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-skull.dds"
+    },
+    {
+      "item_id": 29443,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-skull.dds"
+    },
+    {
+      "item_id": 29444,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-skull.dds"
+    },
+    {
+      "item_id": 29445,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-skull.dds"
+    },
+    {
+      "item_id": 29446,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-skull.dds"
+    },
+    {
+      "item_id": 29447,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-skull.dds"
+    },
+    {
+      "item_id": 29448,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-skull.dds"
+    },
+    {
+      "item_id": 29449,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-skull.dds"
+    },
+    {
+      "item_id": 29450,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-skull.dds"
+    },
+    {
+      "item_id": 29451,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-skull.dds"
+    },
+    {
+      "item_id": 29452,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-skull.dds"
+    },
+    {
+      "item_id": 29453,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-skull.dds"
+    },
+    {
+      "item_id": 29454,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-skull.dds"
+    },
+    {
+      "item_id": 29455,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-skull.dds"
+    },
+    {
+      "item_id": 29456,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-skull.dds"
+    },
+    {
+      "item_id": 29457,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-skull.dds"
+    },
+    {
+      "item_id": 29458,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-skull.dds"
+    },
+    {
+      "item_id": 29459,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-skull.dds"
+    },
+    {
+      "item_id": 29460,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-skull.dds"
+    },
+    {
+      "item_id": 29461,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-skull.dds"
+    },
+    {
+      "item_id": 29462,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-skull.dds"
+    },
+    {
+      "item_id": 29463,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-skull.dds"
+    },
+    {
+      "item_id": 29464,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-skull.dds"
+    },
+    {
+      "item_id": 29465,
+      "model": "pet_cat_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, dog_feet_shoes_casual-skull.dds"
+    },
+    {
       "item_id": 29466,
       "model": "pet_cat_<descriptor>_head_baseballhat.adr",
       "reason": "the players' packs have its .adr but not the mesh"
@@ -2808,9 +3533,264 @@
       "reason": "the players' packs have its .adr but not the mesh"
     },
     {
+      "item_id": 36136,
+      "model": "hsg_dining_table_01.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_dining_table_01_smooth.dds"
+    },
+    {
+      "item_id": 36447,
+      "model": "hsg_bed_large_01.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_bed_large_01_70stripes.dds"
+    },
+    {
+      "item_id": 36449,
+      "model": "hsg_bed_large_01.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_bed_large_01_hearts.dds"
+    },
+    {
+      "item_id": 36451,
+      "model": "hsg_bed_large_01.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_bed_large_01_victorian.dds"
+    },
+    {
+      "item_id": 36475,
+      "model": "hsg_bookcase_03.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_bookcase_03_chip_wood.dds"
+    },
+    {
+      "item_id": 36478,
+      "model": "hsg_bookcase_03.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_bookcase_03_wood_dark.dds"
+    },
+    {
+      "item_id": 36480,
+      "model": "hsg_bookcase_04.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_bookcase_04_stone.dds"
+    },
+    {
+      "item_id": 36482,
+      "model": "hsg_bookcase_04.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_bookcase_04_stone_wood_dark.dds"
+    },
+    {
+      "item_id": 36486,
+      "model": "hsg_coffee_table_02.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_coffee_table_02_mozaic_large.dds"
+    },
+    {
+      "item_id": 36487,
+      "model": "hsg_coffee_table_02.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_coffee_table_02_mozaic_small.dds"
+    },
+    {
+      "item_id": 36492,
+      "model": "hsg_coffee_table_03.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_coffee_table_03_mozaic_x.dds"
+    },
+    {
+      "item_id": 36495,
+      "model": "hsg_coffee_table_04.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_coffee_table_04_metal_wood.dds"
+    },
+    {
+      "item_id": 36496,
+      "model": "hsg_coffee_table_04.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_coffee_table_04_old_stone.dds"
+    },
+    {
+      "item_id": 36497,
+      "model": "hsg_coffee_table_04.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_coffee_table_04_rusty.dds"
+    },
+    {
+      "item_id": 36503,
+      "model": "hsg_coffee_table_05.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_coffee_table_05_slatestone.dds"
+    },
+    {
+      "item_id": 36508,
+      "model": "hsg_coffee_table_06.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_coffee_table_06_stone_square.dds"
+    },
+    {
+      "item_id": 36512,
+      "model": "hsg_dining_chair_03.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_dining_chair_03_blue_stone_dark.dds"
+    },
+    {
+      "item_id": 36517,
+      "model": "hsg_dining_chair_04.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_dining_chair_04_rusty.dds"
+    },
+    {
+      "item_id": 36518,
+      "model": "hsg_dining_chair_04.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_dining_chair_04_wood_dark.dds"
+    },
+    {
+      "item_id": 36519,
+      "model": "hsg_dining_chair_04.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_dining_chair_04_wood_light.dds"
+    },
+    {
+      "item_id": 36522,
+      "model": "hsg_dining_chair_05.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_dining_chair_05_grey_stone.dds"
+    },
+    {
+      "item_id": 36526,
+      "model": "hsg_dining_chair_06.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_dining_chair_06_brown_wood_dark.dds"
+    },
+    {
+      "item_id": 36528,
+      "model": "hsg_dining_chair_06.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_dining_chair_06_green_wood.dds"
+    },
+    {
+      "item_id": 36529,
+      "model": "hsg_dining_chair_06.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_dining_chair_06_teal_wood.dds"
+    },
+    {
+      "item_id": 36533,
+      "model": "hsg_dining_chair_07.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_dining_chair_07_red_wood.dds"
+    },
+    {
+      "item_id": 36537,
+      "model": "hsg_dining_chair_08.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_dining_chair_08_brown_wood_light.dds"
+    },
+    {
+      "item_id": 36538,
+      "model": "hsg_dining_chair_08.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_dining_chair_08_purple_wood.dds"
+    },
+    {
+      "item_id": 36539,
+      "model": "hsg_dining_chair_08.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_dining_chair_08_teal_wood.dds"
+    },
+    {
+      "item_id": 36541,
+      "model": "hsg_dining_chair_09.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_dining_chair_09_brown_wood.dds"
+    },
+    {
+      "item_id": 36542,
+      "model": "hsg_dining_chair_09.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_dining_chair_09_brown_wood_light.dds"
+    },
+    {
+      "item_id": 36543,
+      "model": "hsg_dining_chair_09.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_dining_chair_09_green_wood.dds"
+    },
+    {
+      "item_id": 36548,
+      "model": "hsg_dining_table_03.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_dining_table_03_stone_dark.dds"
+    },
+    {
+      "item_id": 36552,
+      "model": "hsg_dining_table_04.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_dining_table_04_rusty.dds"
+    },
+    {
+      "item_id": 36554,
+      "model": "hsg_dining_table_04.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_dining_table_04_wood.dds"
+    },
+    {
+      "item_id": 36556,
+      "model": "hsg_loveseat_03.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_loveseat_03_blue_wood.dds"
+    },
+    {
+      "item_id": 36557,
+      "model": "hsg_loveseat_03.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_loveseat_03_brown_wood.dds"
+    },
+    {
+      "item_id": 36558,
+      "model": "hsg_loveseat_03.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_loveseat_03_brown_wood_dark.dds"
+    },
+    {
+      "item_id": 36559,
+      "model": "hsg_loveseat_03.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_loveseat_03_purple_wood.dds"
+    },
+    {
+      "item_id": 36560,
+      "model": "hsg_painting_01.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_painting_01_chugawug.dds"
+    },
+    {
+      "item_id": 36566,
+      "model": "hsg_rug_rectangle_02.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_rug_rectangle_02_spiral.dds"
+    },
+    {
+      "item_id": 36567,
+      "model": "hsg_rug_rectangle_02.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_rug_rectangle_02_striped.dds"
+    },
+    {
+      "item_id": 36571,
+      "model": "hsg_rug_round_03.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_rug_round_03_rune.dds"
+    },
+    {
+      "item_id": 36573,
+      "model": "hsg_rug_square_03.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_rug_square_03_cross.dds"
+    },
+    {
+      "item_id": 36577,
+      "model": "hsg_rug_square_03.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_rug_square_03_waves.dds"
+    },
+    {
+      "item_id": 36581,
+      "model": "hsg_side_table_02.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_side_table_02_wood_runestone.dds"
+    },
+    {
+      "item_id": 36587,
+      "model": "hsg_side_table_03.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_side_table_03_wood_x.dds"
+    },
+    {
+      "item_id": 36589,
+      "model": "hsg_sofa_01.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_sofa_01_hearts.dds"
+    },
+    {
+      "item_id": 36592,
+      "model": "hsg_sofa_02.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_sofa_02_hearts.dds"
+    },
+    {
+      "item_id": 36601,
+      "model": "hsg_stereo_02.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_stereo_02_rune_stone.dds"
+    },
+    {
+      "item_id": 36602,
+      "model": "hsg_stereo_02.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, hsg_stereo_02_rusty.dds"
+    },
+    {
       "item_id": 70430,
       "model": "turtle.adr",
       "reason": "the players' packs have no .adr of this name, and it isn't a housing fixture, so it can't even be placed"
+    },
+    {
+      "item_id": 76614,
+      "model": "triceratops_m_basic.adr",
+      "reason": "the players' packs and the asset host don't have its main texture, triceratops_m_basic_711-p.dds"
     },
     {
       "item_id": 911299,

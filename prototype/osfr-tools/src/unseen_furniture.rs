@@ -1,6 +1,6 @@
-//! Furniture, pets, pet clothes and pet toys whose model files are in no pack the players have
-//! (`unseen_furniture.json`, with the reason for each). They would be placed or worn but never seen,
-//! so nothing gives a new one. What players already own stays in the save, the bag and the tray.
+//! Furniture, pets, pet clothes and pet toys whose model files or main texture are in no pack the
+//! players have (`unseen_furniture.json`, with the reason for each). They would be placed or worn
+//! but never seen, so nothing gives a new one. What players already own stays in the save, the bag and the tray.
 
 use serde::Deserialize;
 use std::{collections::BTreeSet, io, path::Path};

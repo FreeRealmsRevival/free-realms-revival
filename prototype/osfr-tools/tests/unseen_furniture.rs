@@ -30,13 +30,15 @@ fn json_files(directory: &Path, found: &mut Vec<PathBuf>) {
 }
 
 /// True for a key whose numbers are items: its own name or its parent's says so, and it isn't a
-/// text, picture, effect or model of the item.
+/// text, picture, effect, model or price of the item.
 fn names_items(parent: &str, key: &str) -> bool {
     const ITEMS: [&str; 12] = [
         "item", "reward", "prize", "wheel", "output", "pack_contents", "loot", "gift", "kit",
         "ingredient", "definition", "drop",
     ];
-    const OTHERS: [&str; 8] = ["name", "string", "text", "description", "icon", "effect", "model", "previous_offer"];
+    const OTHERS: [&str; 10] = [
+        "name", "string", "text", "description", "icon", "effect", "model", "previous_offer", "price", "cost",
+    ];
     ITEMS.iter().any(|word| key.contains(word) || parent.contains(word))
         && !OTHERS.iter().any(|word| key.contains(word))
 }
@@ -70,7 +72,7 @@ fn sources(value: &Value, parent: &str, key: &str, unseen: &BTreeSet<i32>, found
 fn furniture_nobody_can_see_is_neither_sold_nor_won() {
     let content = data().join("content");
     let unseen = unseen_furniture::load(&content).unwrap();
-    assert_eq!(unseen.len(), 563);
+    assert_eq!(unseen.len(), 759);
 
     // The search finds a prize, a pack and a plain list, and leaves an effect or a name alone.
     let example = serde_json::json!({
@@ -125,7 +127,7 @@ fn furniture_nobody_can_see_is_neither_sold_nor_won() {
     // or play with.
     usable.extend([18_112, 70_430]);
     let for_pets = unseen.iter().filter(|&&id| !usable.contains(&i64::from(id))).count();
-    assert_eq!(for_pets, 494, "490 caps and shoes, two hats, a bone and a frisbee");
+    assert_eq!(for_pets, 634, "630 caps, shoes and T-shirts, two hats, a bone and a frisbee");
     for &id in &unseen {
         assert!(shop.sc_catalogue().listing(id as u32).is_none(), "{id} is in the Marketplace");
         shop.open_merchant(vec![id], false);
@@ -138,7 +140,7 @@ fn furniture_nobody_can_see_is_neither_sold_nor_won() {
         assert!(shop.inventory().has_definition(id), "{id}");
     }
     // A neighbour on the shelf that can be seen is still for sale.
-    assert!(shop.sc_catalogue().listing(16_828).is_some());
+    assert!(shop.sc_catalogue().listing(2_709).is_some());
     // So are the pet clothes with a body: the Doggy Turban and the Kitty Plain Shoes.
     for id in [2_163, 25_399] {
         shop.open_merchant(vec![id], false);

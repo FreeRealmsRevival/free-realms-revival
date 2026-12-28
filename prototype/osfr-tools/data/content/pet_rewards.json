@@ -145,14 +145,14 @@
    "basis": "(R) the Yule reindeer in every coat (fanbyte wiki harvest 2026-11-02, Special Pets (FR): a Snow Days pet)."
   },
   {
-   "key": "pet#2152",
+   "key": "pet#70365",
    "counter": "dungeon",
    "at": 1,
-   "item_id": 2152,
-   "name": "Spaz",
+   "item_id": 70365,
+   "name": "Iggy (green)",
    "goal": "Clear 1 dungeons",
    "kind": "reconstructed",
-   "basis": "(R) dragons, dinosaurs, wolves and the undead: dungeon trophies, after the Shrouded Gloam boss-chest pets (fanbyte wiki harvest 2026-11-02, Special Pets (FR))."
+   "basis": "(R) a small dinosaur, one of the dungeon trophies. It takes the place of Spaz, whose coat has no texture in the packs; the other goals stay where they were."
   },
   {
    "key": "pet#2274",
@@ -2467,6 +2467,10 @@
  ],
  "unwired": [
   {
+   "item_id": 2152,
+   "reason": "Nobody can see it: the packs hold no texture for its coat (unseen_furniture.json). Whoever owns one keeps it."
+  },
+  {
    "item_id": 10353,
    "reason": "Creepy Construct is already the reward of collection 298 (collection_catalogue.json); the bag search turns that reward item into the pet."
   },
@@ -2557,10 +2561,6 @@
   {
    "item_id": 70359,
    "reason": "The same pet in the same colour as item 17859 (a second client row)."
-  },
-  {
-   "item_id": 70365,
-   "reason": "The same pet in the same colour as item 17867 (a second client row)."
   },
   {
    "item_id": 70374,
