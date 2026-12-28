@@ -70,6 +70,7 @@ pub mod creative;
 mod farm_tools;
 mod farming;
 pub use farming::FarmDone;
+pub(crate) mod stored;
 mod surfaces;
 mod teleport;
 pub(crate) use teleport::Teleporters;
@@ -122,7 +123,7 @@ pub const SERVICE_SCHEMA_VERSION: u32 = 3;
 /// RECONSTRUCTED bound on the lots one character snapshot may carry.
 pub const MAX_STATE_LOTS: usize = 64;
 /// RECONSTRUCTED bound on the placed fixtures one character snapshot may carry.
-pub const MAX_STATE_FIXTURES: usize = 4_096;
+pub const MAX_STATE_FIXTURES: usize = 16_384;
 /// RECONSTRUCTED bound for one housing content document.
 const MAX_HOUSING_CONTENT_BYTES: usize = 1024 * 1024;
 /// RECONSTRUCTED bound on one fixture-configuration table.
@@ -1542,8 +1543,8 @@ pub struct HousingService {
     dominos: Staged<BTreeMap<i32, creative::Domino>>,
     launch_pads: Staged<BTreeMap<i32, creative::LaunchPad>>,
     edges: Staged<BTreeMap<i32, creative::Edge>>,
-    /// `creative::piece_limit`; content too.
-    piece_limit: usize,
+    /// Content too.
+    limits: creative::Limits,
     /// The farm table; content too. `None` without `farm.json`.
     farm: Option<Arc<crate::farm::FarmContent>>,
     /// The farm tool each actor holds, until they leave the farm or decorate, and whether the client
@@ -1572,7 +1573,7 @@ impl HousingService {
             dominos: Staged::default(),
             launch_pads: Staged::default(),
             edges: Staged::default(),
-            piece_limit: creative::PIECE_LIMIT,
+            limits: creative::Limits::default(),
             farm: None,
             tools: BTreeMap::new(),
         }
@@ -1751,22 +1752,28 @@ impl HousingService {
         self.click_animations.get(&model).copied().unwrap_or(0)
     }
 
-    pub fn with_piece_limit(mut self, pieces: usize) -> Self {
-        self.piece_limit = pieces;
+    pub fn with_limits(mut self, limits: creative::Limits) -> Self {
+        self.limits = limits;
         self
     }
 
-    /// Refuse a piece above `piece_limit`, or topsoil above the farm's own limit, before anything is
+    pub(crate) fn save_reserve(&self) -> usize {
+        self.limits.reserve
+    }
+
+    /// Refuse a piece above the limits, or topsoil above the farm's own limit, before anything is
     /// taken from the bag. Pieces that already stand are never touched.
-    fn room_for(&self, definition: i32) -> Result<(), ServiceError> {
-        let lots = self.state().lots;
-        if lots.iter().map(|lot| lot.fixtures.len()).sum::<usize>() >= self.piece_limit {
-            return Err(ServiceError::Refused("You can't place any more items. Put some away first."));
+    fn room_for(&self, house: u64, definition: i32) -> Result<(), ServiceError> {
+        let own = || self.housing.piece_lists().filter(|(lot, _)| !self.has_foreign_lot(*lot));
+        let here = own().find(|(lot, _)| *lot == house).map_or(0, |(_, pieces)| pieces.len());
+        if here >= self.limits.house || own().map(|(_, pieces)| pieces.len()).sum::<usize>() >= self.limits.all {
+            return Err(ServiceError::Refused("You've reached the limit for items in your houses."));
         }
-        let farm = self.farm.as_ref().filter(|farm| farm.soil_fixture == definition);
-        let soil = lots.iter().flat_map(|lot| &lot.fixtures);
-        let soil = soil.filter(|piece| piece.fixture_definition_id == definition).count();
-        if farm.is_some_and(|farm| soil >= farm.soil_limit) {
+        let Some(farm) = self.farm.as_ref().filter(|farm| farm.soil_fixture == definition) else {
+            return Ok(());
+        };
+        let soil = own().flat_map(|(_, pieces)| pieces.values());
+        if soil.filter(|piece| piece.fixture_definition_id == definition).count() >= farm.soil_limit {
             return Err(ServiceError::Refused("You can't lay any more topsoil. Take some away first."));
         }
         Ok(())
@@ -2664,6 +2671,11 @@ impl HousingService {
         })
     }
 
+    /// The instance numbers of all placed pieces.
+    fn placed_ids(&self) -> impl Iterator<Item = u32> {
+        self.housing.piece_lists().flat_map(|(_, pieces)| pieces.values()).map(|piece| piece.item_instance_id)
+    }
+
     fn place(
         &mut self,
         actor_guid: u64,
@@ -2681,7 +2693,7 @@ impl HousingService {
         let mut split = false;
         let (definition_id, tint_id, instance_id) = match catalog {
             Some(item) => {
-                let placed = creative::next_placed_id(&self.housing.snapshot_lots())
+                let placed = creative::next_placed_id(self.placed_ids())
                     .ok_or(HousingError::InvalidPlacement)?;
                 (item, 0, placed)
             }
@@ -2696,11 +2708,7 @@ impl HousingService {
                 split = instance.count > 1;
                 let unit = if split {
                     // Above every id a lot holds too: an old save's counter may be behind them.
-                    let lots = self.housing.snapshot_lots();
-                    let held = lots.iter().flat_map(|lot| &lot.fixtures);
-                    let held = held
-                        .map(|fixture| fixture.item_instance_id)
-                        .filter(|&id| !creative::is_reserved_id(id));
+                    let held = self.placed_ids().filter(|&id| !creative::is_reserved_id(id));
                     stock
                         .first_free_instance_id()?
                         .max(held.max().unwrap_or(0) + 1)
@@ -2712,7 +2720,7 @@ impl HousingService {
         };
         let row = self.config.row_for_item_definition(definition_id)?;
         let fixture_definition_id = row.fixture_definition_id;
-        self.room_for(fixture_definition_id)?;
+        self.room_for(house_guid, fixture_definition_id)?;
         let mut transform = transform;
         if self.upright_models.contains(&row.model_id) {
             transform.rotation =
@@ -2842,11 +2850,8 @@ impl HousingService {
         let mut removed = Vec::with_capacity(shown.fixtures.len());
         let mut actors = fixture_removals(&shown);
         for fixture in &shown.fixtures {
-            let outcome =
-                staged.pickup_fixture(actor_guid, house_guid, fixture.fixture_guid, &mut ledger)?;
-            let StagedChange::Return(proposal) = outcome.staged else {
-                return Err(ServiceError::Housing(HousingError::UnknownFixture));
-            };
+            let (_, proposal) =
+                staged.take_fixture(actor_guid, house_guid, fixture.fixture_guid, &mut ledger)?;
             if !creative::is_placed_id(proposal.instance_id)
                 && !self.used_up(house_guid, fixture.fixture_guid)
             {

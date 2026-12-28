@@ -2722,7 +2722,7 @@ fn commit_trade_parties(
     ));
     let entries: Vec<_> = staged.iter().map(|(_, _, path, gateway, _)| TradeJournalEntry {
         path: path.clone(),
-        snapshot: gateway.snapshot(),
+        snapshot: gateway.snapshot().fitted(),
     }).collect();
     if !trade_paths_match(&journal, &entries) {
         return Ok(None);

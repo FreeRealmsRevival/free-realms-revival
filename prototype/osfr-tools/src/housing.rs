@@ -697,7 +697,8 @@ impl Lot {
 pub struct Housing {
     properties: Arc<BTreeMap<i32, PropertyDefinition>>,
     grants: BTreeMap<u64, (u64, i32)>,
-    lots: BTreeMap<u64, Lot>,
+    /// Shared until somebody edits: the service is cloned for every housing message.
+    lots: BTreeMap<u64, Arc<Lot>>,
 }
 
 impl Default for Housing {
@@ -779,7 +780,7 @@ impl Housing {
         self.grants.insert(lot_guid, owner_property);
         self.lots.insert(
             lot_guid,
-            Lot {
+            Arc::new(Lot {
                 owner_guid: grant.owner_guid,
                 property_id,
                 lot_guid,
@@ -794,7 +795,7 @@ impl Housing {
                 surfaces: BTreeMap::new(),
                 farm: None,
                 permissions: BTreeMap::new(),
-            },
+            }),
         );
         Ok(())
     }
@@ -806,7 +807,7 @@ impl Housing {
     pub fn saved_fixtures(&self, house_guid: u64) -> Result<LotSnapshot, HousingError> {
         self.lots
             .get(&house_guid)
-            .map(Lot::snapshot)
+            .map(|lot| lot.snapshot())
             .ok_or(HousingError::LotNotFound)
     }
 
@@ -833,10 +834,7 @@ impl Housing {
         property
             .validate()
             .map_err(|_| HousingError::CorruptSnapshot)?;
-        let lot = self
-            .lots
-            .get_mut(&house_guid)
-            .ok_or(HousingError::LotNotFound)?;
+        let lot = self.lot_mut(house_guid)?;
         if lot.lot_guid != snapshot.lot_guid
             || lot.owner_guid != snapshot.owner_guid
             || lot.property_id != property.property_id
@@ -916,10 +914,7 @@ impl Housing {
         house_guid: u64,
         locked: bool,
     ) -> Result<(), HousingError> {
-        let lot = self
-            .lots
-            .get_mut(&house_guid)
-            .ok_or(HousingError::LotNotFound)?;
+        let lot = self.lot_mut(house_guid)?;
         if lot.owner_guid != actor_guid {
             return Err(HousingError::NotPropertyOwner);
         }
@@ -934,7 +929,7 @@ impl Housing {
         house_guid: u64,
         change: impl FnOnce(&mut HouseOptions),
     ) -> Result<(), HousingError> {
-        let lot = (self.lots.get_mut(&house_guid)).ok_or(HousingError::LotNotFound)?;
+        let lot = self.lot_mut(house_guid)?;
         if lot.owner_guid != actor_guid {
             return Err(HousingError::NotPropertyOwner);
         }
@@ -949,10 +944,7 @@ impl Housing {
         guid: u64,
         level: i32,
     ) -> Result<(), HousingError> {
-        let lot = self
-            .lots
-            .get_mut(&house_guid)
-            .ok_or(HousingError::LotNotFound)?;
+        let lot = self.lot_mut(house_guid)?;
         if lot.owner_guid != owner_guid {
             return Err(HousingError::NotPropertyOwner);
         }
@@ -968,8 +960,7 @@ impl Housing {
     /// accepted placement for the same lot and instance is deterministic across a retry. The fixture
     /// definition participates because an owned instance id and a fixture definition together are
     /// the lot-unique identity.
-    fn mint_fixture_guid(
-        &self,
+    pub(crate) fn mint_fixture_guid(
         house_guid: u64,
         fixture_definition_id: i32,
         item_instance_id: u32,
@@ -1002,7 +993,7 @@ impl Housing {
         actor: u64,
         house: u64,
     ) -> Result<(i32, &mut BTreeMap<Surface, SurfaceFinish>), HousingError> {
-        let lot = self.lots.get_mut(&house).ok_or(HousingError::LotNotFound)?;
+        let lot = self.lot_mut(house)?;
         if actor == 0 || lot.owner_guid != actor {
             return Err(HousingError::NotPropertyOwner);
         }
@@ -1015,7 +1006,7 @@ impl Housing {
 
     /// Only the owner farms.
     pub(crate) fn owner_farm(&mut self, actor: u64, house: u64) -> Result<&mut Farm, HousingError> {
-        let lot = self.lots.get_mut(&house).ok_or(HousingError::LotNotFound)?;
+        let lot = self.lot_mut(house)?;
         if actor == 0 || lot.owner_guid != actor {
             return Err(HousingError::NotPropertyOwner);
         }
@@ -1041,7 +1032,7 @@ impl Housing {
     /// Drop the notes of plants and teleporters that are gone: an older release picks the piece up
     /// and leaves its note.
     pub(crate) fn drop_stale_notes(&mut self, house: u64) {
-        if let Some(Lot { farm: Some(farm), fixtures, .. }) = self.lots.get_mut(&house) {
+        if let Ok(Lot { farm: Some(farm), fixtures, .. }) = self.lot_mut(house) {
             farm.plants.retain(|guid, _| fixtures.contains_key(guid));
             farm.pads.retain(|guid| fixtures.contains_key(guid));
         }
@@ -1049,7 +1040,7 @@ impl Housing {
 
     /// A teleporter was put down, by the owner or by somebody who may build here.
     pub(crate) fn note_pad(&mut self, house: u64, fixture: u64) {
-        if let Some(lot) = self.lots.get_mut(&house) {
+        if let Ok(lot) = self.lot_mut(house) {
             lot.farm.get_or_insert_default().pads.push(fixture);
         }
     }
@@ -1059,7 +1050,7 @@ impl Housing {
         let farm = self.owner_farm(actor, house)?;
         farm.beds.remove(&fixture);
         farm.plants.remove(&fixture);
-        let lot = self.lots.get_mut(&house).ok_or(HousingError::LotNotFound)?;
+        let lot = self.lot_mut(house)?;
         lot.fixtures.remove(&fixture).map(|_| ()).ok_or(HousingError::UnknownFixture)
     }
 
@@ -1145,7 +1136,7 @@ impl Housing {
         let mut staged_inventory = inventory.clone();
         staged_inventory.stage(instance)?;
         let placed = PlacedFixture {
-            fixture_guid: self.mint_fixture_guid(
+            fixture_guid: Self::mint_fixture_guid(
                 house_guid,
                 fixture_definition_id,
                 item_instance_id,
@@ -1165,10 +1156,7 @@ impl Housing {
             placed_by: owner_guid,
             ..SavedFixture::from(placed.clone())
         };
-        let lot = self
-            .lots
-            .get_mut(&house_guid)
-            .ok_or(HousingError::LotNotFound)?;
+        let lot = self.lot_mut(house_guid)?;
         if lot.fixtures.contains_key(&fixture.fixture_guid) {
             // A guid collision must never overwrite an existing fixture.
             return Err(HousingError::DuplicateFixture);
@@ -1191,24 +1179,35 @@ impl Housing {
         fixture_guid: u64,
         inventory: &mut FixtureItemLedger,
     ) -> Result<PickupOutcome, HousingError> {
-        let staged_lot = self.clone_lot(house_guid)?;
-        self.permission_for(&staged_lot, owner_guid)?;
+        let (removed, proposal) = self.take_fixture(owner_guid, house_guid, fixture_guid, inventory)?;
+        Ok(PickupOutcome {
+            removed,
+            staged: StagedChange::Return(proposal),
+            saved: self.saved_fixtures(house_guid)?,
+        })
+    }
+
+    /// `pickup_fixture` without the copy of the lot, for a caller that takes many. A refusal
+    /// changes nothing.
+    pub(crate) fn take_fixture(
+        &mut self,
+        owner_guid: u64,
+        house_guid: u64,
+        fixture_guid: u64,
+        inventory: &mut FixtureItemLedger,
+    ) -> Result<(PlacedFixture, InventoryProposal), HousingError> {
+        let lot = self.lots.get(&house_guid).ok_or(HousingError::LotNotFound)?;
+        self.permission_for(lot, owner_guid)?;
         // The lock keeps others out; the owner still decorates.
-        if staged_lot.locked && staged_lot.owner_guid != owner_guid {
+        if lot.locked && lot.owner_guid != owner_guid {
             return Err(HousingError::LotLocked);
         }
-        let fixture = staged_lot
-            .fixtures
-            .get(&fixture_guid)
-            .cloned()
-            .ok_or(HousingError::UnknownFixture)?;
-        let instance = FixtureInstance {
+        let fixture = lot.fixtures.get(&fixture_guid).cloned().ok_or(HousingError::UnknownFixture)?;
+        let proposal = InventoryProposal {
             instance_id: fixture.item_instance_id,
             definition_id: fixture.fixture_definition_id,
             tint_id: fixture.transform.tint_id,
         };
-        let mut staged_inventory = inventory.clone();
-        staged_inventory.restore(instance)?;
         let removed = PlacedFixture {
             fixture_guid: fixture.fixture_guid,
             house_guid,
@@ -1217,26 +1216,15 @@ impl Housing {
             transform: fixture.transform,
         };
         removed.validate()?;
-        let lot = self
-            .lots
-            .get_mut(&house_guid)
-            .ok_or(HousingError::LotNotFound)?;
+        inventory.restore(proposal.instance())?;
+        let lot = self.lot_mut(house_guid)?;
         lot.fixtures.remove(&fixture_guid);
         if let Some(farm) = &mut lot.farm {
             farm.beds.remove(&fixture_guid);
             farm.plants.remove(&fixture_guid);
             farm.pads.retain(|pad| *pad != fixture_guid);
         }
-        *inventory = staged_inventory;
-        Ok(PickupOutcome {
-            removed,
-            staged: StagedChange::Return(InventoryProposal {
-                instance_id: instance.instance_id,
-                definition_id: instance.definition_id,
-                tint_id: instance.tint_id,
-            }),
-            saved: lot.snapshot(),
-        })
+        Ok((removed, proposal))
     }
 
     /// Client evidence identifies fixture-update reply 127/40. Stable identity across moves is
@@ -1263,10 +1251,7 @@ impl Housing {
             return Err(HousingError::OutsideBuildArea);
         }
         let mut staged_inventory = inventory.clone();
-        let fixture = self
-            .lots
-            .get_mut(&house_guid)
-            .ok_or(HousingError::LotNotFound)?
+        let fixture = self.lot_mut(house_guid)?
             .fixtures
             .get_mut(&fixture_guid)
             .ok_or(HousingError::UnknownFixture)?;
@@ -1312,10 +1297,7 @@ impl Housing {
             if !in_build_area(&staged_lot.build_areas, command.placed.transform.position) {
                 return Err(HousingError::OutsideBuildArea);
             }
-            let fixture = self
-                .lots
-                .get_mut(&command.house_guid)
-                .ok_or(HousingError::LotNotFound)?
+            let fixture = self.lot_mut(command.house_guid)?
                 .fixtures
                 .get_mut(&command.placed.fixture_guid)
                 .ok_or(HousingError::UnknownFixture)?;
@@ -1334,7 +1316,7 @@ impl Housing {
             return Err(HousingError::OutsideBuildArea);
         }
         let fixture_guid = if command.placed.fixture_guid == 0 {
-            self.mint_fixture_guid(
+            Self::mint_fixture_guid(
                 command.house_guid,
                 command.placed.fixture_definition_id,
                 command.placed.item_instance_id,
@@ -1349,10 +1331,7 @@ impl Housing {
         placed.house_guid = command.house_guid;
         // Likewise the placer is the authorized actor, never a caller-supplied guid.
         placed.placed_by = command.owner_guid;
-        let lot = self
-            .lots
-            .get_mut(&command.house_guid)
-            .ok_or(HousingError::LotNotFound)?;
+        let lot = self.lot_mut(command.house_guid)?;
         if lot.fixtures.contains_key(&fixture_guid) {
             return Err(HousingError::DuplicateFixture);
         }
@@ -1411,7 +1390,7 @@ impl Housing {
     /// Path-free snapshot rows. This is the seam the lead serializes into the single canonical
     /// save document; it never chooses a file, so housing cannot write a second ledger.
     pub fn snapshot_lots(&self) -> Vec<LotSnapshot> {
-        self.lots.values().map(Lot::snapshot).collect()
+        self.lots.values().map(|lot| lot.snapshot()).collect()
     }
 
     /// Path-free restore of the rows above. Every row is validated before any live state is
@@ -1474,7 +1453,7 @@ impl Housing {
                 .lots
                 .values()
                 .filter(|lot| self.grants.contains_key(&lot.lot_guid))
-                .map(Lot::snapshot)
+                .map(|lot| lot.snapshot())
                 .collect(),
         };
         let bytes =
@@ -1503,7 +1482,7 @@ impl Housing {
         self.restore_lots(document.properties)
     }
 
-    fn rebuild(&self, document: SnapshotDocument) -> Result<BTreeMap<u64, Lot>, HousingError> {
+    fn rebuild(&self, document: SnapshotDocument) -> Result<BTreeMap<u64, Arc<Lot>>, HousingError> {
         let mut lots = BTreeMap::new();
         for snapshot in document.properties {
             let expected = snapshot.count as usize;
@@ -1548,7 +1527,7 @@ impl Housing {
                     .map(|permission| (permission.guid, permission.level))
                     .collect(),
             };
-            if lots.insert(snapshot.lot_guid, lot).is_some() {
+            if lots.insert(snapshot.lot_guid, Arc::new(lot)).is_some() {
                 // Two rows for one lot would otherwise drop the first lot and its fixtures silently.
                 return Err(HousingError::CorruptSnapshot);
             }
@@ -1579,7 +1558,16 @@ impl Clone for Lot {
 }
 
 impl Housing {
-    fn clone_lot(&self, house_guid: u64) -> Result<Lot, HousingError> {
+    /// The lots with the pieces in each, without a copy of any.
+    pub(crate) fn piece_lists(&self) -> impl Iterator<Item = (u64, &BTreeMap<u64, SavedFixture>)> {
+        self.lots.iter().map(|(guid, lot)| (*guid, &lot.fixtures))
+    }
+
+    fn lot_mut(&mut self, house_guid: u64) -> Result<&mut Lot, HousingError> {
+        self.lots.get_mut(&house_guid).map(Arc::make_mut).ok_or(HousingError::LotNotFound)
+    }
+
+    fn clone_lot(&self, house_guid: u64) -> Result<Arc<Lot>, HousingError> {
         self.lots
             .get(&house_guid)
             .cloned()

@@ -45,7 +45,7 @@ impl HousingSession {
         if !path.is_file() {
             return Ok(None);
         }
-        let (content, config, creative, upright, clicks, loops, doors, finales, dominos, pads, edges, pieces, farm) = cloned(directory, "housing", || {
+        let (content, config, creative, upright, clicks, loops, doors, finales, dominos, pads, edges, limits, farm) = cloned(directory, "housing", || {
             let content = HousingContent::load(&path).map_err(|e| invalid(format!("{e:?}")))?;
             // The generated table (T518) when the content directory ships it; the historical captured
             // rows stay the fallback for content packages without one.
@@ -73,10 +73,10 @@ impl HousingSession {
                 .map_err(|e| invalid(format!("{e:?}")))?;
             let edges = crate::housing_service::creative::edges(directory)
                 .map_err(|e| invalid(format!("{e:?}")))?;
-            let pieces = crate::housing_service::creative::piece_limit(directory)
+            let limits = crate::housing_service::creative::Limits::load(directory)
                 .map_err(|e| invalid(format!("{e:?}")))?;
             let farm = crate::farm::FarmContent::load(directory)?;
-            Ok((content, config, creative, upright, clicks, loops, doors, finales, dominos, pads, edges, pieces, farm))
+            Ok((content, config, creative, upright, clicks, loops, doors, finales, dominos, pads, edges, limits, farm))
         })?;
         let service = match saved {
             Some(state) => {
@@ -91,7 +91,7 @@ impl HousingSession {
             service: service
                 .with_creative_catalog(creative)
                 .with_farm(farm)
-                .with_piece_limit(pieces)
+                .with_limits(limits)
                 .with_upright_models(upright)
                 .with_click_animations(clicks)
                 .with_click_loops(loops)
@@ -312,7 +312,16 @@ impl Gameplay {
                     pads.note_new(&before.service, &mut session.service, character.guid, house);
                 }
             }
-            result
+            match result {
+                Ok(done) if done.changed && matches!(request, Ok(Request::Place { .. }))
+                    && !self.save_has_room(character, &session, &inventory) =>
+                {
+                    Err(crate::housing_service::ServiceError::Refused(
+                        "Your houses can't hold any more items. Pick something up first.",
+                    ))
+                }
+                result => result,
+            }
         };
         let outcome = match result {
             Ok(outcome) => outcome,
@@ -422,6 +431,25 @@ impl Gameplay {
             self.placed_soil(&mut out)?;
         }
         Ok(Some(out))
+    }
+
+    /// Whether the character's save still keeps its reserve free after a piece was placed.
+    fn save_has_room(
+        &self,
+        character: &CharacterState,
+        session: &HousingSession,
+        inventory: &crate::inventory::Inventory,
+    ) -> bool {
+        let mut game = self.state();
+        game.housing = session.state();
+        game.inventory = inventory.state().clone();
+        let snapshot = crate::game_store::Snapshot {
+            character: character.clone(),
+            gameplay: Some(game),
+            pets: self.pets_document(),
+        };
+        crate::game_store::least_size(snapshot) + session.service.save_reserve()
+            <= crate::game_store::MAX_SNAPSHOT_BYTES
     }
 
     /// Past the edge of the lot: back to its entrance, with everything the player has and rides.

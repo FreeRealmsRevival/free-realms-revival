@@ -3279,7 +3279,7 @@ fn creative_refusals_change_nothing() {
         place_from_catalog(&mut service, &mut stock, BLOCK_ITEM, at(500.0)).unwrap_err(),
         ServiceError::Housing(HousingError::OutsideBuildArea)
     );
-    let placed = housing_service::creative::next_placed_id(&service.state().lots).unwrap();
+    let placed = housing_service::creative::next_placed_id(std::iter::empty()).unwrap();
     assert_eq!(
         service
             .handle(OWNER, &place_request_frame(placed), &mut stock)
@@ -3324,7 +3324,7 @@ fn creative_ids_never_alias_an_item_the_character_owns() {
     assert_eq!(selector(-5), None);
     assert_eq!(selected_item(INSTANCE), None);
     assert_eq!(selected_item(SELECTOR_BASE), None);
-    let first = next_placed_id(&[]).unwrap();
+    let first = next_placed_id(std::iter::empty()).unwrap();
     assert!(is_placed_id(first) && is_reserved_id(first) && selected_item(first).is_none());
     assert!(!is_placed_id(INSTANCE) && !is_reserved_id(INSTANCE));
 

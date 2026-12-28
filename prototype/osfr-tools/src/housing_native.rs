@@ -26,7 +26,7 @@
 use std::io;
 
 pub const MAX_STRING: usize = 4096;
-pub const MAX_COUNT: usize = 4096;
+pub const MAX_COUNT: usize = 16_384;
 
 pub const SUB_PLACE: u16 = 2;
 pub const SUB_INSTANCE_DATA: u16 = 28;
