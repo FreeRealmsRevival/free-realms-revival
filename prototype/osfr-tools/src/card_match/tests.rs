@@ -222,7 +222,7 @@ fn a_computer_player_takes_its_time_and_only_the_time_it_is_given() {
     let (hers, his) = (tables(&matches, ANNA), tables(&matches, BEN));
     assert_eq!((hers.len(), his.len()), (2, 2));
     let names: Vec<_> = hers.iter().map(|id| matches.tables[id].seats[0].name.as_str()).collect();
-    assert_eq!(names, ["Computer Player (Mixed)", "Computer Player (Random)"]);
+    assert_eq!(names, ["Computer (Mixed)", "Computer (Random)"]);
     assert!(matches.tables[&hers[0]].shown.iter().eq([&ANNA]), "Ben has his own");
     matches.command(0, BEN, &join(hers[0]), SEED);
     assert!(!matches.is_seated(BEN));

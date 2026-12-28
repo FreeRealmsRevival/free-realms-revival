@@ -54,7 +54,8 @@ const BROKEN: &str = "The match ended because of a server problem. Nobody won.";
 const CANCEL_AFTER_MS: u64 = 2_000;
 const NO_COMPUTER: &str = "The computer players are all busy. Try again in a few minutes.";
 /// (R) How a computer player's name begins, and the first of its numbers, above any account's; the match's own is added.
-const COMPUTER: &str = "Computer Player";
+/// The lobby shows two short lines of a name: with a third word before it, the deck is not seen there.
+const COMPUTER: &str = "Computer";
 const COMPUTER_ACCOUNT: i32 = 2_000_000_000;
 const NO_PASSWORDS: &str = "You can't set a password for matches. Choose friends only instead.";
 
