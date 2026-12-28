@@ -247,7 +247,7 @@
 				ARCHS = arm64;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 13;
+				CURRENT_PROJECT_VERSION = 14;
 				FR_LIBRARY_DIR = "$(SRCROOT)/../target/aarch64-apple-ios/release";
 				"FR_LIBRARY_DIR[sdk=iphonesimulator*]" = "$(SRCROOT)/../target/aarch64-apple-ios-sim/release";
 				GENERATE_INFOPLIST_FILE = YES;
