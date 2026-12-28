@@ -87,6 +87,12 @@ pub enum Phase {
     Failed,
 }
 
+impl Phase {
+    fn runs(self) -> bool {
+        !matches!(self, Self::Idle | Self::Ready | Self::Failed)
+    }
+}
+
 #[repr(u32)]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Problem {
@@ -391,6 +397,11 @@ impl Fetcher {
 
     /// Fetch what is missing, on a thread of its own. `repair` first reads all that is there.
     pub fn start(&mut self, mobile_data: bool, repair: bool) {
+        // A try that began by itself, see [`Self::look`], becomes the player's own instead of beginning again.
+        let runs = lock(&self.shared.status).phase.runs() && !self.shared.stopped();
+        if self.still.take().is_some() && runs && !repair && self.shared.mobile_data.load(Relaxed) == mobile_data {
+            return self.hurry();
+        }
         self.pause();
         self.wait();
         (self.failed, self.still) = (None, None);
@@ -469,9 +480,8 @@ impl Fetcher {
 
     pub fn status(&self) -> Status {
         let mut status = Status { disk: self.disk, ..*lock(&self.shared.status) };
-        let tries = !matches!(status.phase, Phase::Idle | Phase::Ready | Phase::Failed);
         if let Some((still, flowed)) = self.still
-            && tries
+            && status.phase.runs()
             && matches!(status.problem, Problem::None | Problem::Host)
             && self.shared.flowed.load(Relaxed) == flowed
         {

@@ -698,6 +698,29 @@ fn a_page_that_stays_open_brings_the_next_try_by_itself() {
     look(20, &|status| status.phase == Phase::Ready);
 }
 
+/// Back in the app, or at a press, the page starts what may have begun by itself a moment ago.
+#[test]
+fn a_start_takes_over_the_try_that_began_by_itself() {
+    let (game, mut fetcher) = Game::listed("over");
+    game.host.set(Mood::Cuts);
+    fetcher.start(false, false);
+    until(&fetcher, 90, |status| status.phase == Phase::Failed);
+    game.host.set(Mood::Silent);
+    fetcher.look();
+    std::thread::sleep(Duration::from_millis(1100));
+    fetcher.look();
+    std::thread::sleep(Duration::from_millis(500));
+    assert_eq!(fetcher.look().phase, Phase::Failed);
+    fetcher.start(false, false);
+    assert_eq!(fetcher.look().phase, Phase::Downloading);
+    std::thread::sleep(Duration::from_millis(500));
+    let mut asked = game.host.asked();
+    let all = asked.len();
+    asked.sort();
+    asked.dedup();
+    assert!(all > 0 && asked.len() == all, "{asked:?}");
+}
+
 /// The player went to choose files of their own, and comes back after a while.
 #[test]
 fn a_page_that_was_left_does_not_try_again_by_itself() {
