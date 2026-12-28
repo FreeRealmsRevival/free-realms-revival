@@ -244,6 +244,7 @@ impl HousingService {
     ) -> Result<FarmDone, ServiceError> {
         stock.return_instance(item, 0)?;
         self.housing.clear_soil(actor, house, guid)?;
+        self.show_tool_again(actor);
         let lot = self.lot(house)?;
         let outcome = ServiceOutcome {
             replies: vec![

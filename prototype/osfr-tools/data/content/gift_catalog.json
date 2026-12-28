@@ -3372,7 +3372,8 @@
         {
           "item_id": 911298,
           "count": 1,
-          "name_id": 435935
+          "name_id": 435935,
+          "previous_offer_id": 911299
         }
       ],
       "source": "promotional",
@@ -3381,7 +3382,7 @@
       "repeatable": false,
       "repeat_hours": null,
       "live_event": null,
-      "tradeable": true,
+      "tradeable": false,
       "enabled": true,
       "stock_per_event": null,
       "per_player": null,
