@@ -37694,7 +37694,7 @@
       "services_reason": "The regional row lists no distinct service.",
       "position": [-800.0, -4.7, 696.0],
       "position_w": null,
-      "rotation": [0.0, 0.149438, 0.0, 0.988771],
+      "rotation": [0.0, 0.963558, 0.0, 0.267499],
       "placement": "unanchored",
       "placement_source": "reconstructed_unanchored_default",
       "placement_confidence": "low",
@@ -37966,7 +37966,7 @@
         ],
         "model_id": [{"kind": "reconstructed", "evidence": "(R) Models.txt 392, male Flying Dragon ninja; the client names Rokuro's clan, not an exact costume."}],
         "model_file_name": [{"kind": "reconstructed", "evidence": "(R) Models.txt 392."}],
-        "heading": [{"kind": "reconstructed", "evidence": "(R) Face into the camp, beside Kazuo."}],
+        "heading": [{"kind": "reconstructed", "evidence": "(R) Turned away from the railing, which hid him in his conversations (seen in the game)."}],
         "quest_gate": [{"kind": "client", "evidence": "Global.Text 418515, 418517 and 418549: he leaves for Seaside, goes missing, and is back in Lakeshore afterwards."}, {"kind": "reconstructed", "evidence": "(R) Away from his farewell to his rescue."}],
         "greeting_reason": [
           {
@@ -37975,7 +37975,7 @@
           }
         ]
       },
-      "heading": 0.3,
+      "heading": 2.6,
       "quest_gate": {"away_after": 3958771, "away_goal": 2, "back_after": 3958785, "back_goal": 4},
       "greeting_reason": "Rokuro's lines follow Kazuo's rescue and cure quest by quest. No separate greeting identified."
     },
