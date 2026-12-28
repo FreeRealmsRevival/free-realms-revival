@@ -675,16 +675,6 @@
    "basis": "(R) farm and forest animals: earned by harvesting and mining."
   },
   {
-   "key": "pet#17543",
-   "counter": "gather",
-   "at": 300,
-   "item_id": 17543,
-   "name": "Firefly",
-   "goal": "Gather 300 resources",
-   "kind": "reconstructed",
-   "basis": "(R) farm and forest animals: earned by harvesting and mining."
-  },
-  {
    "key": "pet#17545",
    "counter": "gather",
    "at": 320,
@@ -905,16 +895,6 @@
    "basis": "(R) miniatures of the world's own creatures: earned by fighting them."
   },
   {
-   "key": "pet#17527",
-   "counter": "kill",
-   "at": 225,
-   "item_id": 17527,
-   "name": "Bear Cub",
-   "goal": "Defeat 225 enemies",
-   "kind": "reconstructed",
-   "basis": "(R) miniatures of the world's own creatures: earned by fighting them."
-  },
-  {
    "key": "pet#17528",
    "counter": "kill",
    "at": 250,
@@ -971,16 +951,6 @@
    "item_id": 17539,
    "name": "Swamp Cray",
    "goal": "Defeat 375 enemies",
-   "kind": "reconstructed",
-   "basis": "(R) miniatures of the world's own creatures: earned by fighting them."
-  },
-  {
-   "key": "pet#17542",
-   "counter": "kill",
-   "at": 400,
-   "item_id": 17542,
-   "name": "Faerie Drake",
-   "goal": "Defeat 400 enemies",
    "kind": "reconstructed",
    "basis": "(R) miniatures of the world's own creatures: earned by fighting them."
   },
@@ -2503,6 +2473,18 @@
   {
    "item_id": 14184,
    "reason": "Thumper is a standing gift in the Claim window (gift_catalog.json)."
+  },
+  {
+   "item_id": 17527,
+   "reason": "Nobody can see it: the packs hold no body for its model (unseen_furniture.json). Whoever owns one keeps it."
+  },
+  {
+   "item_id": 17542,
+   "reason": "Nobody can see it: the packs hold no body for its model (unseen_furniture.json). Whoever owns one keeps it."
+  },
+  {
+   "item_id": 17543,
+   "reason": "Nobody can see it: the packs hold no body for its model (unseen_furniture.json). Whoever owns one keeps it."
   },
   {
    "item_id": 17844,

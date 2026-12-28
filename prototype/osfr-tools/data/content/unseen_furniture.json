@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "notes": "Furniture the players' game can't show: the original model files are in no pack the launcher installs, so the piece would be placed but never seen. The shops skip these rows (coin_shop::StoreCatalogue::load) and no other source may name one (tests/unseen_furniture.rs). Whoever owns one keeps it. If the files of a piece are ever found, delete its row here and it's on sale again. Checked one by one on 2026-12-27, from the .adr to its .dme.",
+  "notes": "Furniture, and three pets, the players' game can't show: the original model files are in no pack the launcher installs, so the piece would be placed but never seen. The shops skip these rows (coin_shop::StoreCatalogue::load) and no other source may name one (tests/unseen_furniture.rs). Whoever owns one keeps it. If the files of a piece are ever found, delete its row here and it's on sale again. Checked one by one on 2026-12-27, from the .adr to its .dme.",
   "items": [
     {
       "item_id": 3067,
@@ -191,6 +191,21 @@
       "item_id": 16874,
       "model": "hsg_ramp_small_02.adr",
       "reason": "the players' packs have no .adr of this name"
+    },
+    {
+      "item_id": 17527,
+      "model": "bearcub_m.adr",
+      "reason": "a pet; the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 17542,
+      "model": "faeriedrake.adr",
+      "reason": "a pet; the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 17543,
+      "model": "firefly.adr",
+      "reason": "a pet; the players' packs have no .adr of this name"
     },
     {
       "item_id": 18097,

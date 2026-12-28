@@ -1027,13 +1027,13 @@
       "single_use": true,
       "effect": {
         "transform": {
-          "model_id": 434,
+          "model_id": 88,
           "poof_effect_id": 21,
           "duration_ms": 1800000,
           "icon_id": 3843
         }
       },
-      "source": "B1 codes: item text 'change the player into an Animated Plant'; model 434 maneatingplant_greenpurple.adr (BubbaJoeX fork ItemAbilities.json ability 1980); 30 minutes (R). Client item table: Id 2957 NameId 252 DescriptionId 2717 ActivatableAbilityId 1980 SingleUse true; Sanctuary-main@10f129e Consumables.json has no row for it; Legacy@9e08202 ClientItemDefinitions agrees. Recast 1800000 ms, the effect length (R)."
+      "source": "B1 codes: item text 'change the player into an Animated Plant'; model 88 maneatingplant.adr (R: the original 434 maneatingplant_greenpurple.adr is in no pack) (BubbaJoeX fork ItemAbilities.json ability 1980); 30 minutes (R). Client item table: Id 2957 NameId 252 DescriptionId 2717 ActivatableAbilityId 1980 SingleUse true; Sanctuary-main@10f129e Consumables.json has no row for it; Legacy@9e08202 ClientItemDefinitions agrees. Recast 1800000 ms, the effect length (R)."
     },
     {
       "definition": 2958,
@@ -6150,13 +6150,13 @@
       "single_use": false,
       "effect": {
         "transform": {
-          "model_id": 1386,
+          "model_id": 1385,
           "poof_effect_id": 21,
           "duration_ms": 900000,
           "icon_id": 3843
         }
       },
-      "source": "C3 item_behaviour: client name 'Illusion: Cloudy Meatball  - 15 minutes' (locale 147628); model 1386 cloudy_meatball_01.adr. Client item table: Id 911312 NameId 147628 DescriptionId 0 ActivatableAbilityId 0 SingleUse false; Sanctuary-main@10f129e Consumables.json has no row for it; Legacy@9e08202 ClientItemDefinitions has no Id 911312. Recast 900000 ms, the effect length (R). DescriptionId 0: the confirm window's body is the item's name (R)."
+      "source": "C3 item_behaviour: client name 'Illusion: Cloudy Meatball  - 15 minutes' (locale 147628); model 1385 meatball.adr (R: the original 1386 cloudy_meatball_01.adr has no mesh in the packs). Client item table: Id 911312 NameId 147628 DescriptionId 0 ActivatableAbilityId 0 SingleUse false; Sanctuary-main@10f129e Consumables.json has no row for it; Legacy@9e08202 ClientItemDefinitions has no Id 911312. Recast 900000 ms, the effect length (R). DescriptionId 0: the confirm window's body is the item's name (R)."
     },
     {
       "definition": 911313,

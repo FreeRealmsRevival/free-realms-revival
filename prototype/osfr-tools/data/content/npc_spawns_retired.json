@@ -13,7 +13,7 @@
       100000013030,
       100000013031
     ],
-    "reason": "sh_forge_02.adr (model 1733): crafting_stations.json binds model 1733 as the Miner smelting station and these three are its only world spawns. They stay live in npc_spawns_extra.json until the lead chooses a real forge placement."
+    "reason": "sh_forge_02.adr (model 1733; since 2026-12-27 drawn as 484 sh_forge_01.adr, which has a mesh): crafting_stations.json binds both models as the Miner smelting station. They stay live in npc_spawns_extra.json until the lead chooses a real forge placement."
   },
   "records": [
     {

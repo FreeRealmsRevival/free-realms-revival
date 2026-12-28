@@ -124,7 +124,7 @@ fn shipped_rows_are_the_nine_cakes_with_sources_and_bounds() {
         assert_eq!(row.spawn_effect_ids, [21]);
         assert!(row.one_shot.is_none());
     }
-    assert_eq!(models(catalogue.get(7967).unwrap()), [750, 749]);
+    assert_eq!(models(catalogue.get(7967).unwrap()), [750, 2066]);
     for item in REGIONAL.into_iter().chain([BOSS]) {
         let row = catalogue.get(item).expect("row");
         assert!(!row.source.is_empty(), "{item} names its source");

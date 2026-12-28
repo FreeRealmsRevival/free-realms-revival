@@ -53,7 +53,8 @@ fn sources(value: &Value, parent: &str, key: &str, unseen: &BTreeSet<i32>, found
             values.iter().for_each(|value| sources(value, parent, key, unseen, found));
         }
         Value::Object(fields) => {
-            for (name, value) in fields {
+            // `unwired` (pet_rewards.json) says why an item is not given.
+            for (name, value) in fields.iter().filter(|(name, _)| *name != "unwired") {
                 if names_items(parent, key) && name.parse().is_ok_and(listed) {
                     found.push(format!("{parent}/{key}: {name}"));
                 }
@@ -68,7 +69,7 @@ fn sources(value: &Value, parent: &str, key: &str, unseen: &BTreeSet<i32>, found
 fn furniture_nobody_can_see_is_neither_sold_nor_won() {
     let content = data().join("content");
     let unseen = unseen_furniture::load(&content).unwrap();
-    assert_eq!(unseen.len(), 64);
+    assert_eq!(unseen.len(), 67);
 
     // The search finds a prize, a pack and a plain list, and leaves an effect or a name alone.
     let example = serde_json::json!({
@@ -87,7 +88,8 @@ fn furniture_nobody_can_see_is_neither_sold_nor_won() {
     let mut files = Vec::new();
     json_files(&data(), &mut files);
     let described = [
-        "housing_fixtures.json", "item-table.json", "item-table-supplement.json", unseen_furniture::FILE,
+        "housing_fixtures.json", "item-table.json", "item-table-supplement.json", "pets.json",
+        unseen_furniture::FILE,
     ];
     files.retain(|path| !described.iter().any(|name| path.ends_with(name)));
     assert!(files.len() > 100, "the shipped content");
@@ -109,9 +111,12 @@ fn furniture_nobody_can_see_is_neither_sold_nor_won() {
         CoinShop::new(&release, inventory, catalogue, usize::MAX, None, Wallet::default()).unwrap();
     shop.follow_events(|_| Some(1));
     let fixtures = read(&content.join("housing_fixtures.json"));
-    let placeable: BTreeSet<i64> = (fixtures["rows"].as_array().unwrap().iter())
-        .map(|row| row["item_definition_id"].as_i64().unwrap())
-        .collect();
+    let pets = read(&content.join("pets.json"));
+    let ids = |rows: &Value, key: &str| -> BTreeSet<i64> {
+        rows.as_array().unwrap().iter().map(|row| row[key].as_i64().unwrap()).collect()
+    };
+    let mut usable = ids(&fixtures["rows"], "item_definition_id");
+    usable.extend(ids(&pets["items"], "item_id"));
     for &id in &unseen {
         assert!(shop.sc_catalogue().listing(id as u32).is_none(), "{id} is in the Marketplace");
         shop.open_merchant(vec![id], false);
@@ -120,9 +125,35 @@ fn furniture_nobody_can_see_is_neither_sold_nor_won() {
             matches!(result, coin_shop::RESULT_INVALID_ITEM | coin_shop::RESULT_SERVICE_UNAVAILABLE),
             "{id} sells for coins: {result}"
         );
-        // An owner's piece is still an item, and still one that can be placed.
-        assert!(shop.inventory().has_definition(id) && placeable.contains(&i64::from(id)), "{id}");
+        // What an owner has is still an item, and still furniture or a pet.
+        assert!(shop.inventory().has_definition(id) && usable.contains(&i64::from(id)), "{id}");
     }
     // A neighbour on the shelf that can be seen is still for sale.
     assert!(shop.sc_catalogue().listing(16_828).is_some());
+}
+
+/// Models without a body in the packs, where a player would look at them.
+#[test]
+fn crops_forges_and_disguises_have_a_body() {
+    const GONE: [i64; 10] = [3506, 3485, 3500, 3470, 3509, 3459, 434, 1386, 749, 1025];
+    fn models(value: &Value, found: &mut Vec<i64>) {
+        match value {
+            Value::Array(values) => values.iter().for_each(|value| models(value, found)),
+            Value::Object(fields) => {
+                found.extend(["model", "model_id"].iter().filter_map(|key| fields.get(*key)?.as_i64()));
+                fields.values().for_each(|value| models(value, found));
+            }
+            _ => {}
+        }
+    }
+    let content = data().join("content");
+    for file in ["farm.json", "consumables.json", "placed_cakes.json"] {
+        let mut found = Vec::new();
+        models(&read(&content.join(file)), &mut found);
+        assert!(!found.is_empty() && !found.iter().any(|model| GONE.contains(model)), "{file}");
+    }
+    // 1733 has only its fire: right where the terrain has a forge, and nowhere else.
+    let spawns = read(&content.join("npc_spawns_extra.json"));
+    let forges = spawns["records"].as_array().unwrap().iter().filter(|row| row["model_id"] == 1733);
+    assert!(forges.into_iter().all(|row| row["terrain_object_id"].is_u64()));
 }

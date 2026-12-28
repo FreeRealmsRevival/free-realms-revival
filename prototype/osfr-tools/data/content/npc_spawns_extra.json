@@ -53479,8 +53479,8 @@
     {
       "spawn_guid": 100000004582,
       "legacy_npc_id": 4582,
-      "model_id": 1733,
-      "model_file_name": "sh_forge_02.adr",
+      "model_id": 484,
+      "model_file_name": "sh_forge_01.adr",
       "name": null,
       "name_string_id": null,
       "position": [
@@ -53493,7 +53493,7 @@
       "source": [
         {
           "kind": "legacy-data",
-          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3217; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4582 (ModelId=1733, ModelFileName=sh_forge_02.adr, NameId=None)."
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3217; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4582 (ModelId=1733, ModelFileName=sh_forge_02.adr, NameId=None). (R) 484 sh_forge_01.adr stands in: no pack has a mesh for 1733, so only its fire showed."
         }
       ],
       "position_w": null
@@ -58750,8 +58750,8 @@
     {
       "spawn_guid": 100000013030,
       "legacy_npc_id": 13030,
-      "model_id": 1733,
-      "model_file_name": "sh_forge_02.adr",
+      "model_id": 484,
+      "model_file_name": "sh_forge_01.adr",
       "name": null,
       "name_string_id": null,
       "position": [
@@ -58764,7 +58764,7 @@
       "source": [
         {
           "kind": "legacy-data",
-          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3856; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=13030 (ModelId=1733, ModelFileName=sh_forge_02.adr, NameId=None)."
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3856; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=13030 (ModelId=1733, ModelFileName=sh_forge_02.adr, NameId=None). (R) 484 sh_forge_01.adr stands in: no pack has a mesh for 1733, so only its fire showed."
         }
       ],
       "position_w": null
@@ -58772,8 +58772,8 @@
     {
       "spawn_guid": 100000013031,
       "legacy_npc_id": 13031,
-      "model_id": 1733,
-      "model_file_name": "sh_forge_02.adr",
+      "model_id": 484,
+      "model_file_name": "sh_forge_01.adr",
       "name": null,
       "name_string_id": null,
       "position": [
@@ -58786,7 +58786,7 @@
       "source": [
         {
           "kind": "legacy-data",
-          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3857; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=13031 (ModelId=1733, ModelFileName=sh_forge_02.adr, NameId=None)."
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3857; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=13031 (ModelId=1733, ModelFileName=sh_forge_02.adr, NameId=None). (R) 484 sh_forge_01.adr stands in: no pack has a mesh for 1733, so only its fire showed."
         }
       ],
       "position_w": null
