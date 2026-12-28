@@ -791,7 +791,12 @@ fn apply_take(
         };
         if pending.via == Via::Offer {
             for (slot, item) in pending.items.iter_mut().enumerate() {
-                *item = gift.offer_item(slot, *item);
+                let current = gift.offer_item(slot, *item);
+                if current != *item {
+                    // The chat line names what the player gets, not what once waited.
+                    *item = current;
+                    pending.name.clone_from(&gift.name);
+                }
             }
         }
         let run = gift.run(rules.events);
@@ -899,6 +904,8 @@ mod tests {
         let shipped = Catalog::load(&dir).unwrap();
         assert!(shipped.gifts.len() >= 90, "{}", shipped.gifts.len());
         assert!(shipped.by_code("getspooky").is_some_and(|g| g.name == "Robgoblin Costume"));
+        let owl = shipped.get("profile-turtle").unwrap();
+        assert_eq!(owl.offer_item(0, (70430, 1)), (16043, 1), "a waiting Turtle becomes the Owl Totem");
         let mut bad = catalog(vec![gift("a")]);
         bad.gifts[0].repeatable = true;
         assert!(bad.validate().is_err(), "repeatable needs its hours");
@@ -914,6 +921,7 @@ mod tests {
         let mut replacement = old.clone();
         replacement.items[0].previous_offer_id = Some(old.items[0].item_id);
         replacement.items[0].item_id = 10520;
+        replacement.name = "New name".into();
         let catalog = catalog(vec![replacement, gift("other")]);
         let rules = Rules {
             catalog: &catalog,
@@ -932,6 +940,7 @@ mod tests {
 
         let mut expected = saved.pending.clone();
         expected[0].items[0].0 = 10520;
+        expected[0].name = "New name".into();
         for (pending, shown) in saved.pending.iter().zip(&expected) {
             assert!(pending.claim_items(&catalog).eq(shown.items.iter().copied()));
         }
