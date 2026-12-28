@@ -40,8 +40,15 @@ use std::{
     time::{Duration, Instant, SystemTime},
 };
 
-/// (R) Space to leave free, for the save and for the phone itself.
+/// (R) Space to leave free, for the save and for the phone itself. A small update asks for less: with the older files
+/// the phone was full enough to play, and without the update there may be no playing at all.
 const RESERVE: u64 = 300 << 20;
+const LEAST_RESERVE: u64 = 50 << 20;
+
+/// What stays free beside a download of so many bytes on disk.
+fn reserve(bytes: u64) -> u64 {
+    bytes.clamp(LEAST_RESERVE, RESERVE)
+}
 /// (R) How often in a row the host may fail on one connection, while the others get nothing either: about a minute,
 /// and three if it is silent. Below [`HICCUPS`] nobody is told, for the next try mostly works.
 const HOST_TRIES: u32 = 7;
@@ -419,7 +426,7 @@ impl Fetcher {
     pub fn status(&self) -> Status {
         let mut status = Status { disk: self.disk, ..*lock(&self.shared.status) };
         if status.phase == Phase::Idle {
-            status.need = self.disk + RESERVE;
+            status.need = self.disk + reserve(self.disk);
         }
         if matches!(status.phase, Phase::Downloading | Phase::Waiting) {
             status.done += self.shared.moving.iter().map(|bytes| bytes.load(Relaxed)).sum::<u64>();
@@ -735,14 +742,14 @@ impl Shared {
         for round in 0.. {
             let missing = journal.missing();
             if !missing.is_empty() {
-                self.room_for(&version, &missing)?;
+                let spare = self.room_for(&version, &missing, None)?;
                 let (done, total) = journal.progress(self, &version);
                 *lock(&self.status) = Status { phase: Phase::Downloading, done, total, ..Status::default() };
                 let shared = Mutex::new(&mut journal);
                 self.pool(&missing, |lane, item| {
                     // Other apps use the space too. Say what all the rest needs, not just this file.
-                    if self.room_for(&version, &[item]).is_err() {
-                        self.room_for(&version, &lock(&shared).missing())?;
+                    if self.room_for(&version, &[item], Some(spare)).is_err() {
+                        self.room_for(&version, &lock(&shared).missing(), Some(spare))?;
                     }
                     self.furthest[lane].store(0, Relaxed);
                     let mut begun = Vec::new();
@@ -843,7 +850,7 @@ impl Shared {
         }
         // What an earlier try brought.
         let missing = self.unlike(&version, Phase::Comparing, items.clone())?;
-        self.room_for(&version, &missing)?;
+        self.room_for(&version, &missing, None)?;
         self.count(Phase::Downloading, missing.iter().map(|&item| self.wire(Some(&version), item)).sum());
         self.pool(&missing, |lane, item| {
             self.furthest[lane].store(0, Relaxed);
@@ -902,7 +909,7 @@ impl Shared {
         }
         let donors = self.donors(Some(version));
         if !self.sources.clones {
-            self.need(&self.root, self.takes(Some(version), &donors))?;
+            self.need(&self.root, self.takes(Some(version), &donors), None)?;
         }
         let new = !version.folder.exists();
         let mut copies = Vec::new();
@@ -1024,7 +1031,8 @@ impl Shared {
         size.saturating_sub(fs::metadata(version.part(&version.files[n])).map_or(0, |part| part.len()))
     }
 
-    fn room_for(&self, version: &Version, missing: &[usize]) -> Result<(), End> {
+    /// See [`Self::need`].
+    fn room_for(&self, version: &Version, missing: &[usize], spare: Option<u64>) -> Result<u64, End> {
         let mut need = missing.iter().map(|&item| self.rest(version, item)).sum::<u64>();
         if !self.sources.clones {
             // Where a copy has taken its space, writing over it takes none.
@@ -1037,18 +1045,20 @@ impl Shared {
                 need -= parts.saturating_sub(holes);
             }
         }
-        self.need(&version.folder, need)
+        self.need(&version.folder, need, spare)
     }
 
-    /// Whether so much more fits on the disk beside the reserve.
-    fn need(&self, folder: &Path, bytes: u64) -> Result<(), End> {
-        let need = bytes + RESERVE;
+    /// Whether so much more fits on the disk beside the reserve: `spare`, or what suits so many bytes. Gives the
+    /// reserve, for the parts of the same download.
+    fn need(&self, folder: &Path, bytes: u64, spare: Option<u64>) -> Result<u64, End> {
+        let spare = spare.unwrap_or_else(|| reserve(bytes));
+        let need = bytes + spare;
         match self.sources.free.or_else(|| net::free_space(folder)) {
             Some(free) if free < need => {
                 lock(&self.status).need = need - free;
                 Err(End::Failed(Problem::NoSpace))
             }
-            _ => Ok(()),
+            _ => Ok(spare),
         }
     }
 

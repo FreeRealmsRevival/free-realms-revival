@@ -356,9 +356,10 @@ fn an_update_moves_what_stays_and_can_be_given_up() {
     let before = all.map(|path| read(&old, path));
     let versions = || fs::read_dir(&game.root).unwrap().flatten().filter(|entry| entry.path().is_dir()).count();
 
-    // The sky alone needs room. Without it nothing is touched, and the amount is named.
+    // The sky alone needs room, and so small an update asks for little beside it. Without that nothing is touched, and
+    // the amount is named.
     let mut second = costly("v1.0.1", b"<green/>");
-    second.free = Some((300 << 20) + 7);
+    second.free = Some((50 << 20) + 7);
     let (fetcher, status) = game.run(&second);
     assert_eq!((status.phase, status.problem, status.need), (Phase::Failed, Problem::NoSpace, 1));
     assert_eq!((fetcher.older(), fetcher.older_plays(), versions()), (Some(old.clone()), true, 1));
@@ -366,7 +367,7 @@ fn an_update_moves_what_stays_and_can_be_given_up() {
     drop(fetcher);
 
     // With just enough the pack moves, and the update stops where the sky should come.
-    second.free = Some((300 << 20) + 8);
+    second.free = Some((50 << 20) + 8);
     game.host.set(Mood::Damages);
     let (mut fetcher, status) = game.run(&second);
     assert_eq!((status.phase, status.problem), (Phase::Failed, Problem::Damaged));
