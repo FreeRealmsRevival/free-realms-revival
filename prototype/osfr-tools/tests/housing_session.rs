@@ -798,16 +798,22 @@ fn a_click_on_a_piece_that_can_do_something_plays_it() {
 }
 
 /// A click on a jukebox starts the next song for everybody near, the last step is silence, and who
-/// enters the house while a song plays hears it.
+/// enters the house while a song plays hears it. A house of its own, as the songs of all houses of
+/// the program are shared.
 #[test]
 fn a_jukebox_goes_through_its_songs_and_plays_on_for_the_next_visitor() {
     // The kit's block stands in for the jukebox.
     let content = Content::with_houses();
     let settings = r#"{"schema_version":1,"creative_catalog":false,"click_loops":{"1926":[2100,2110,2190]}}"#;
     fs::write(content.0.join("housing_settings.json"), settings).unwrap();
+    let me = CharacterState { guid: 4_100, ..character() };
     let mut game = content.game();
-    decorating(&mut game);
-    game.handle_in_world(&edit(false), &character(), 6_000).unwrap();
+    let granted = game.handle_in_world(&GRANT, &me, 1_000).unwrap();
+    let lot = starter_record(&only_list(&granted.replies).records).instance_guid;
+    game.handle_in_world(&enter(lot), &me, 2_000).unwrap();
+    game.initialize_world(&me, 3_000).unwrap();
+    game.handle_in_world(&edit(true), &me, 4_000).unwrap();
+    game.handle_in_world(&edit(false), &me, 6_000).unwrap();
     let block = fixture_actor_guid(standing(&game)[0].fixture_guid);
     let click = [vec![26, 0, 8, 0], block.to_le_bytes().to_vec(), vec![0]].concat();
     // 35/8: the actor, the animation, a word and the flag for the base animation.
@@ -817,15 +823,14 @@ fn a_jukebox_goes_through_its_songs_and_plays_on_for_the_next_visitor() {
         Some(i32::from_le_bytes(play[12..16].try_into().unwrap()))
     };
     let played = [20_000, 20_500, 21_000, 22_000, 23_000].map(|now| {
-        song(&game.handle_in_world(&click, &character(), now).unwrap().nearby)
+        song(&game.handle_in_world(&click, &me, now).unwrap().nearby)
     });
     assert_eq!(played, [Some(2100), None, Some(2110), Some(2190), Some(2100)]);
 
     // Out and in again, as another player who comes to visit would.
-    let lot = game.visiting_house().unwrap();
-    game.handle_in_world(&LEAVE, &character(), 24_000).unwrap();
-    game.handle_in_world(&enter(lot), &character(), 25_000).unwrap();
-    let loaded = game.initialize_world(&character(), 26_000).unwrap();
+    game.handle_in_world(&LEAVE, &me, 24_000).unwrap();
+    game.handle_in_world(&enter(lot), &me, 25_000).unwrap();
+    let loaded = game.initialize_world(&me, 26_000).unwrap();
     assert_eq!(song(&loaded.replies), Some(2100), "the song plays on");
 }
 
