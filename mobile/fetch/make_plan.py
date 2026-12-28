@@ -31,7 +31,7 @@ from client_files import HERE, blocks
 
 SOUND = (".mp3", ".ogg", ".wav")
 # The server release this app's own server matches.
-RELEASE = "v0.8.1"
+RELEASE = "v1.0.0"
 RELEASES = "https://github.com/{}/releases/download/{}/server-manifest.json"
 repository = HERE.parents[1]
 sha = lambda data: hashlib.sha256(data).hexdigest()
