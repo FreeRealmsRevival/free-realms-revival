@@ -7,11 +7,13 @@
 //! | | Lock | Alone | Shared |
 //! |---|---|---|---|
 //! | 0 | `run/lock` (`freerealms-server`), `savesync.lock` (`savesync`) | one `run`, `backup` or `restore`; one transfer | |
-//! | 1 | `state.lock` | a realm's gateway and `Solo::start` ([`take`]); `backup`, `restore`, `setup --import` ([`hold`]); `savesync` | gateways without accounts, which may share a folder |
+//! | 1 | `state.lock` | a realm's gateway and `Solo::start` ([`take`]); `backup`, `restore`, `setup --import` ([`hold`]); `savesync` | gateways without accounts, which may share a folder; copies of a realm ([`take_with_copies`]) |
 //! | 2 | `state.accounts.lock` | [`hold`]; `savesync` | every change of the accounts, codes or shop counters, for the moment it takes ([`accounts`], in `AccountStoreLock`): `osfr-login`, `osfr-account`, the gateway, `freerealms-server`, `Solo` |
 //! | 3 | `state/characters/.osfr-gateway.lock` | as 1 | as 1 |
-//! | 4 | `state/character.json.gateway.lock` | as 1, and each gateway without accounts | |
+//! | 4 | `state/character.json.gateway.lock` | as 1, and each gateway without accounts | copies of a realm |
 //! | 5 | `state/identity.accounts.json.lock`, and beside the codes and shop counters (`save_moves::change_locks`) | every change of that file (`AccountStoreLock`) | |
+//!
+//! Copies of a realm have more locks after these, one for each character: `playing`.
 //!
 //! So accounts can change while a server runs, which does not take 2, but not while the folder is
 //! copied or replaced. Whoever changes accounts takes only 2 and 5. The gateway does so while it holds
@@ -65,6 +67,17 @@ impl Unfinished {
 /// anything is made in it, and then the look for an unfinished transfer ([`Unfinished`]). The two
 /// inside stay: programs before `state.lock` know only those.
 pub fn take(state: &Path, realm: bool) -> io::Result<Vec<File>> {
+    take_as(state, realm, realm)
+}
+
+/// [`take`] for one of several realm gateways that share a world (`playing`): the same three locks, all
+/// shared, so that a gateway which wants the folder for itself, a backup and a transfer stay out. Who has
+/// which character is then decided by the locks of `playing`.
+pub fn take_with_copies(state: &Path) -> io::Result<Vec<File>> {
+    take_as(state, true, false)
+}
+
+fn take_as(state: &Path, realm: bool, alone: bool) -> io::Result<Vec<File>> {
     let mut held = Vec::new();
     let folder = state.parent().filter(|path| !path.as_os_str().is_empty());
     if let Some(folder) = folder.filter(|folder| folder.file_name().is_some()) {
@@ -74,17 +87,17 @@ pub fn take(state: &Path, realm: bool) -> io::Result<Vec<File>> {
         // Without the lock: a host may let the server write only inside its folders, and then
         // nothing else can replace the folder there either.
         if let Some(file) = open_lock(&beside(folder, LOCK))? {
-            held.push(claim(file, realm)?);
+            held.push(claim(file, alone)?);
         }
         Unfinished::look(folder)?;
     }
     let folder = folder.unwrap_or(Path::new("."));
     let directory = if realm { folder.join("characters") } else { folder.to_path_buf() };
     fs::create_dir_all(&directory)?;
-    held.push(claim(open(&directory.join(".osfr-gateway.lock"))?, realm)?);
+    held.push(claim(open(&directory.join(".osfr-gateway.lock"))?, alone)?);
     let mut name = state.as_os_str().to_owned();
     name.push(".gateway.lock");
-    held.push(claim(open(Path::new(&name))?, true)?);
+    held.push(claim(open(Path::new(&name))?, alone || !realm)?);
     Ok(held)
 }
 
@@ -185,6 +198,12 @@ mod tests {
         let second = take(&root.join("state/other.json"), false).unwrap();
         assert!(take(&state, false).is_err(), "one save, one host");
         drop((first, second));
+        let copies = [(); 2].map(|_| take_with_copies(&state).unwrap());
+        assert!(take(&state, true).is_err() && hold(&root.join("state")).is_err(), "copies keep the others out");
+        drop(copies);
+        let alone = take(&state, true).unwrap();
+        assert!(take_with_copies(&state).is_err(), "and one that is alone keeps copies out");
+        drop(alone);
         // A transfer that was cut off between its two moves: nothing is made in the gap.
         fs::rename(root.join("state"), root.join("state.replaced")).unwrap();
         assert!(Unfinished::is(&take(&state, true).unwrap_err()));

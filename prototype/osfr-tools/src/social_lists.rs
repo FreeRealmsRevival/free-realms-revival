@@ -334,6 +334,8 @@ pub const GROUP_RETURN_MS: u64 = 5 * 60 * 1000;
 pub struct SocialService {
     profiles: BTreeMap<u64, SocialLists>,
     online: BTreeSet<u64>,
+    /// In other copies of this world (`playing`): shown as online, but not here.
+    elsewhere: BTreeSet<u64>,
     max_group_members: usize,
     /// Who lost the connection while in a party, and when: a login within `group_return_ms` puts
     /// them back. The last one left when a party ends this way is listed too, so two can meet again.
@@ -377,6 +379,7 @@ impl SocialService {
         }
         Ok(Self {
             profiles: BTreeMap::new(),
+            elsewhere: BTreeSet::new(),
             online: BTreeSet::new(),
             max_group_members,
             dropped: BTreeMap::new(),
@@ -423,6 +426,29 @@ impl SocialService {
         self.profiles.get_mut(&guid)
     }
 
+    /// Drop the profile of somebody who is not in, so that the next use reads the file again. For servers that
+    /// share their world (`playing`). Whoever is online, in a group or invited to one stays.
+    pub fn forget(&mut self, guid: u64) {
+        let invited = self.group_invites.iter().any(|(target, invite)| *target == guid || invite.inviter_guid == guid);
+        if !self.online.contains(&guid) && !self.member_group.contains_key(&guid) && !invited {
+            self.profiles.remove(&guid);
+        }
+    }
+
+    /// Who plays in the other copies of this world now. Answers what their friends here must be told.
+    pub fn set_elsewhere(&mut self, now: BTreeSet<u64>) -> Result<Vec<SocialMessage>, SocialError> {
+        let before = std::mem::replace(&mut self.elsewhere, now);
+        let mut out = Vec::new();
+        for guid in before.symmetric_difference(&self.elsewhere).filter(|guid| !self.online.contains(guid)) {
+            for (&friend, profile) in self.profiles.iter().filter(|(friend, _)| self.online.contains(friend)) {
+                let Some(name) = profile.friends.get(guid) else { continue };
+                let there = self.elsewhere.contains(guid);
+                out.push(message(friend, if there { encode_friend_online(*guid, name)? } else { encode_friend_offline(*guid) }));
+            }
+        }
+        Ok(out)
+    }
+
     pub fn is_online(&self, guid: u64) -> bool {
         self.online.contains(&guid)
     }
@@ -440,7 +466,7 @@ impl SocialService {
         let friends = profile.friends.clone();
         let ignores = profile.ignored.clone();
         let mut out = vec![
-            message(guid, encode_friend_list(&friends, &self.online)?),
+            message(guid, encode_friend_list(&friends, &(&self.online | &self.elsewhere))?),
             message(guid, encode_ignore_list(&ignores)?),
         ];
         for friend_guid in friends.keys().filter(|friend| self.online.contains(friend)) {

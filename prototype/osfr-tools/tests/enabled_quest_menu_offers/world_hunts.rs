@@ -16,12 +16,20 @@ const GRAVE: u32 = 3_020_042;
 const DRAKE: u32 = 1_415_905;
 pub(crate) const HAMMERING: u32 = 3_020_039;
 const GUARD: u32 = 1_415_906;
+const RUFFIAN: u32 = 1_415_908;
+const THIEF: u32 = 1_415_909;
+const DIGGER: u32 = 1_415_910;
+/// Tom Hammer's practice partner, in a task that sends the player to two people afterwards.
+pub(super) const DUMMY: u32 = 1_415_911;
 
 pub(super) const ROUTES: &[(u32, &[u32])] = &[
     (3957433, &[KABOOMER]),
     (3958640, &[ROUGHRIDER]),
     (3958643, &[AMBUSHER]),
     (3958647, &[LOYAL, AMARAN]),
+    (3_958_861, &[RUFFIAN]),
+    (3_958_867, &[THIEF]),
+    (3_958_877, &[DIGGER]),
 ];
 
 #[test]
@@ -153,7 +161,9 @@ impl Client {
             ROUGHRIDER => 6,
             AMBUSHER => 20,
             LOYAL => 2,
-            AMARAN => 1,
+            AMARAN | DUMMY => 1,
+            RUFFIAN => 3,
+            THIEF | DIGGER => 4,
             story_lines::THUG => 8,
             story_lines::HUNTER => 20,
             _ => unreachable!(),

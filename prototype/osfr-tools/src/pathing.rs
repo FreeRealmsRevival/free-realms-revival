@@ -51,7 +51,7 @@
 //! (R) Stall retry, reconstructed: no client message reports arrival, so the server can only
 //! notice a stall on the next ask. After a kind-2 reply it remembers the target, the player's
 //! position and the time; on the next kind-2 ask for the same target, a player still more than
-//! 10 m from it who has moved less than 2 m is stalled and gets a different line — the straight
+//! 4 m from it who has moved less than 2 m is stalled and gets a different line — the straight
 //! route, with its final anchor shifted 3 m to the side when that repeats the last reply.
 use crate::{
     obstacles::Work,
@@ -89,6 +89,8 @@ const SEARCH_EVERY_MS: u64 = 2_000;
 /// (R) How long a stretch without a way is remembered, and how near its start counts as the same.
 const NO_WAY_MS: u64 = 30_000;
 const SAME_START_M: f32 = 5.0;
+/// (R) How far from the last way around things a walker still counts as being on it.
+const ON_WAY_M: f32 = 1.5;
 /// Hard cap on points per reply; 300 m / `STEP` + 1 = 61 never reaches it.
 pub const MAX_POINTS: usize = 80;
 /// (R) Answered requests per second per session. The client sends one every 5 s as the
@@ -97,14 +99,17 @@ pub const MAX_PER_SECOND: u32 = 4;
 const WINDOW_MS: u64 = 1_000;
 
 /// (R) Metres from the target that counts as arrived; a walker still beyond it has not
-/// arrived. The tester asked the server to check the character really got there.
-const ARRIVAL_M: f32 = 10.0;
+/// arrived. The tester asked the server to check the character really got there. Beyond 50 m the
+/// target is a point of the client's own road, which can be near: 10 m hid walkers stuck there.
+const ARRIVAL_M: f32 = 4.0;
 /// (R) Metres of movement that counts as still moving. The client re-asks every 5 s while
 /// the route is open, so a blocked walker moves less than this between asks.
 const STALL_M: f32 = 2.0;
 /// (R) Metres to shift the final anchor sideways when the straight line repeats the last
 /// reply, so the stalled walker gets a different attempt.
 const OFFSET_M: f32 = 3.0;
+/// (R) How many things that stopped a walker one after the other are remembered.
+const MAX_STOPPED: usize = 4;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Refusal {
@@ -219,8 +224,16 @@ struct Search {
     at_ms: u64,
     /// All work ever done, for the trace.
     total: usize,
-    /// The last stretches without a way: zone, from, to and when that was found.
-    no_way: Vec<(u32, [f32; 4], [f32; 4], u64)>,
+    /// The last stretches without a way: zone, from, to, when that was found and whether it was
+    /// for a stopped walker, who may squeeze out.
+    no_way: Vec<(u32, [f32; 4], [f32; 4], u64, bool)>,
+    /// The last ways around things: zone, goal, corners. The objective's breadcrumb and Take Me
+    /// There can have a goal each.
+    ways: Vec<(u32, [f32; 4], Vec<[f32; 4]>)>,
+}
+
+fn within(a: [f32; 4], b: [f32; 4], metres: f32) -> bool {
+    (a[0] - b[0]).hypot(a[2] - b[2]) <= metres
 }
 
 impl Search {
@@ -229,39 +242,65 @@ impl Search {
         let earned = now_ms.saturating_sub(self.at_ms).saturating_mul(ANSWER_WORK as u64) / SEARCH_EVERY_MS;
         self.spent = self.spent.saturating_sub(usize::try_from(earned).unwrap_or(usize::MAX));
         self.at_ms = now_ms;
-        self.no_way.retain(|(.., at)| now_ms.saturating_sub(*at) < NO_WAY_MS);
+        self.no_way.retain(|(.., at, _)| now_ms.saturating_sub(*at) < NO_WAY_MS);
         Work((2 * ANSWER_WORK).saturating_sub(self.spent).min(ANSWER_WORK))
+    }
+
+    /// The rest of the last way, for a walker who is on it. A new search from every place they
+    /// ask at can find another way as good, back where they came from, and so for ever.
+    fn rest_of_way(&self, zone: u32, from: [f32; 4], to: [f32; 4]) -> Option<Vec<[f32; 4]>> {
+        let (.., way) = self.ways.iter().find(|(z, goal, _)| *z == zone && within(*goal, to, 1.0))?;
+        let off = |pair: &[[f32; 4]]| {
+            let [a, b] = [pair[0], pair[1]].map(|p| [p[0], p[1], p[2]]);
+            let on = beside(a, b, from);
+            (on[0] - from[0]).hypot(on[2] - from[2])
+        };
+        let (next, off) = (1..way.len()).map(|at| (at, off(&way[at - 1..=at]))).min_by(|a, b| a.1.total_cmp(&b.1))?;
+        (off <= ON_WAY_M).then(|| std::iter::once(from).chain(way[next..].iter().copied()).collect())
     }
 
     /// Lead the first and the last stretch (the client's own points to and from the road, or the
     /// whole straight line) around what stands in the way. The roads between are free.
-    fn around_things(&mut self, terrain: &Terrain, zone: u32, mut anchors: Vec<[f32; 4]>, now_ms: u64) -> Vec<[f32; 4]> {
+    /// `stopped`: what the walker stands before and could not pass.
+    fn around_things(
+        &mut self, terrain: &Terrain, zone: u32, mut anchors: Vec<[f32; 4]>, stopped: &[[f32; 4]], now_ms: u64,
+    ) -> Vec<[f32; 4]> {
         let mut work = self.allowance(now_ms);
         let given = work.0;
         // The first stretch has the first call on the work: the walker is there now.
         let stretches = BTreeSet::from([1, anchors.len() - 1]);
         let ways: Vec<_> = stretches.into_iter().map(|at| {
             let (from, to) = (anchors[at - 1], anchors[at]);
-            let same = |a: [f32; 4], b: [f32; 4], within: f32| (a[0] - b[0]).hypot(a[2] - b[2]) <= within;
-            if self.no_way.iter().any(|(z, a, b, _)| *z == zone && same(*a, from, SAME_START_M) && same(*b, to, 1.0)) {
+            let stopped = if at == 1 { stopped } else { &[] };
+            if self.no_way.iter().any(|(z, a, b, _, squeezed)| {
+                *z == zone && within(*a, from, SAME_START_M) && within(*b, to, 1.0) && (*squeezed || stopped.is_empty())
+            }) {
                 return (at, detour::Way::None);
             }
             let whole = work.0 == ANSWER_WORK;
-            let way = detour::around(terrain, zone, from, to, &mut work);
+            let way = detour::around(terrain, zone, from, to, stopped, &mut work);
             // Only a search that had the whole allowance says anything about the place.
             if matches!(way, detour::Way::None) && (whole || work.0 > 0) {
                 self.no_way.truncate(3);
-                self.no_way.insert(0, (zone, from, to, now_ms));
+                self.no_way.insert(0, (zone, from, to, now_ms, !stopped.is_empty()));
             }
             (at, way)
         }).collect();
         self.spent += given - work.0;
         self.total = self.total.wrapping_add(given - work.0);
+        let found = ways.iter().any(|(_, way)| matches!(way, detour::Way::Around(_)))
+            && !ways.iter().any(|(_, way)| matches!(way, detour::Way::None));
         // The last stretch first: its corners do not move the first one's place.
         for (at, way) in ways.into_iter().rev() {
             if let detour::Way::Around(corners) = way {
                 anchors.splice(at..at, corners);
             }
+        }
+        let goal = anchors[anchors.len() - 1];
+        self.ways.retain(|(z, other, _)| *z == zone && !within(*other, goal, 1.0));
+        if found {
+            self.ways.truncate(1);
+            self.ways.insert(0, (zone, goal, anchors.clone()));
         }
         anchors
     }
@@ -277,6 +316,24 @@ struct LastWalk {
     at_ms: u64,
     /// Stalled asks in a row for this target; each gets a line unlike the one before.
     stalls: u32,
+    /// The first points after the walker's own.
+    next: Vec<[f32; 4]>,
+    /// What has stopped the walker since they last moved: a metre ahead of them each time.
+    stopped: Vec<[f32; 4]>,
+}
+
+impl LastWalk {
+    /// All that stopped this walker, now that they stand at `from` again.
+    fn stopped_at(&self, from: [f32; 4]) -> Vec<[f32; 4]> {
+        let start = [self.player[0], self.player[1], self.player[2], 1.0];
+        let far = |a: [f32; 4], b: [f32; 4]| (a[0] - b[0]).hypot(a[2] - b[2]);
+        let mut all = self.stopped.clone();
+        if let Some(next) = self.next.iter().find(|next| far(**next, start) > far(from, start) + 0.5) {
+            let part = 1.0 / far(*next, from).max(1.0);
+            all.push(std::array::from_fn(|k| from[k] + (next[k] - from[k]) * part));
+        }
+        all.split_off(all.len().saturating_sub(MAX_STOPPED))
+    }
 }
 
 struct Request {
@@ -393,6 +450,7 @@ impl Pathing {
             Some(last) if stalled => last.stalls.saturating_add(1),
             _ => 0,
         };
+        let stopped = self.last_walk.as_ref().filter(|_| stalled).map(|last| last.stopped_at(from)).unwrap_or_default();
         let lines = if stalled {
             // Skip the road graph: the straight line between the client's own two points.
             let straight = route_anchors(None, zone, from, to);
@@ -407,9 +465,10 @@ impl Pathing {
         } else {
             road_anchors
         };
+        let rest = if stalled { None } else { self.search.rest_of_way(zone, from, to) };
         // Also for a stalled walker: a player who only paused in front of a tent stalls too.
-        let plain = lines.len();
-        let anchors = self.search.around_things(terrain, zone, lines, now_ms);
+        let plain = if rest.is_some() { 0 } else { lines.len() };
+        let anchors = rest.unwrap_or_else(|| self.search.around_things(terrain, zone, lines, &stopped, now_ms));
         let step = if anchors.len() > plain { DETOUR_STEP } else { STEP };
         let points = sample(grid, &anchors, step);
         // Remember this kind-2 reply so the next ask can tell a stalled walker from one
@@ -420,6 +479,8 @@ impl Pathing {
                 player,
                 at_ms: now_ms,
                 stalls,
+                next: points[1..].iter().take(3).copied().collect(),
+                stopped,
             }));
         }
         Ok(reply(request.kind, request.aux, &points))
@@ -550,6 +611,23 @@ mod tests {
     use super::*;
     use crate::{obstacles::{CELL_M, ZoneObstacles}, terrain::HeightGrid};
 
+    /// A walker on the last way gets the rest of it and no new search, which could lead back.
+    #[test]
+    fn a_walker_on_the_way_keeps_it() {
+        let point = |x: f32, z: f32| [x, 0.0, z, 1.0];
+        let way = vec![point(0.0, 0.0), point(0.0, 10.0), point(20.0, 10.0), point(20.0, 0.0)];
+        let goal = point(20.0, 0.0);
+        let search = Search { ways: vec![(7, goal, way.clone())], ..Search::default() };
+        let here = point(12.0, 11.0);
+        assert_eq!(search.rest_of_way(7, here, goal), Some(vec![here, way[2], way[3]]));
+        assert_eq!(search.rest_of_way(7, point(12.0, 13.0), goal), None, "off the way");
+        assert_eq!(search.rest_of_way(7, here, point(0.0, 0.0)), None, "another goal");
+        assert_eq!(search.rest_of_way(8, here, goal), None, "another zone");
+        // The breadcrumb's way to another goal leaves this one.
+        let two = Search { ways: vec![(7, point(0.0, 0.0), way.clone()), (7, goal, way.clone())], ..Search::default() };
+        assert_eq!(two.rest_of_way(7, here, goal), Some(vec![here, way[2], way[3]]));
+    }
+
     /// A goal behind walls on all sides, and much low clutter round the start: every search looks
     /// until its work is used up. One answer, and one session, still cost no more than allowed.
     #[test]
@@ -576,7 +654,7 @@ mod tests {
             let mut search = Search::default();
             let mut ask = |x: f32, now_ms: u64| {
                 let line = vec![[0.0, 0.0, 0.0, 1.0], [x, 0.0, 0.0, 1.0]];
-                assert_eq!(search.around_things(&terrain, 7, line.clone(), now_ms), line, "the straight line stands");
+                assert_eq!(search.around_things(&terrain, 7, line.clone(), &[], now_ms), line, "the straight line stands");
                 search.spent
             };
             assert_eq!(ask(49.0, 10_000), ANSWER_WORK);

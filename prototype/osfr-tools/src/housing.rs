@@ -1022,9 +1022,43 @@ impl Housing {
         Ok(lot.farm.get_or_insert_default())
     }
 
-    /// Clear used-up topsoil away: the piece is gone, and its bed with it.
+    /// Where a piece stands, and its scale.
+    pub(crate) fn fixture_place(&self, house: u64, fixture: u64) -> Option<([f32; 3], f32)> {
+        let at = &self.lots.get(&house)?.fixtures.get(&fixture)?.transform;
+        Some((at.position, at.scale))
+    }
+
+    /// The Jackpot Plants that stand on the lots of `owner`.
+    pub(crate) fn plants_of(&self, owner: u64) -> impl Iterator<Item = (u64, &crate::coin_plant::Plant)> {
+        (self.lots.values().filter(move |lot| lot.owner_guid == owner))
+            .filter_map(|lot| Some((lot, lot.farm.as_ref()?)))
+            .flat_map(|(lot, farm)| {
+                farm.plants.iter().filter(move |(guid, _)| lot.fixtures.contains_key(guid))
+            })
+            .map(|(guid, plant)| (*guid, plant))
+    }
+
+    /// Drop the notes of plants and teleporters that are gone: an older release picks the piece up
+    /// and leaves its note.
+    pub(crate) fn drop_stale_notes(&mut self, house: u64) {
+        if let Some(Lot { farm: Some(farm), fixtures, .. }) = self.lots.get_mut(&house) {
+            farm.plants.retain(|guid, _| fixtures.contains_key(guid));
+            farm.pads.retain(|guid| fixtures.contains_key(guid));
+        }
+    }
+
+    /// A teleporter was put down, by the owner or by somebody who may build here.
+    pub(crate) fn note_pad(&mut self, house: u64, fixture: u64) {
+        if let Some(lot) = self.lots.get_mut(&house) {
+            lot.farm.get_or_insert_default().pads.push(fixture);
+        }
+    }
+
+    /// Clear used-up topsoil or an old Jackpot Plant away: the piece is gone, and its bed with it.
     pub(crate) fn clear_soil(&mut self, actor: u64, house: u64, fixture: u64) -> Result<(), HousingError> {
-        self.owner_farm(actor, house)?.beds.remove(&fixture);
+        let farm = self.owner_farm(actor, house)?;
+        farm.beds.remove(&fixture);
+        farm.plants.remove(&fixture);
         let lot = self.lots.get_mut(&house).ok_or(HousingError::LotNotFound)?;
         lot.fixtures.remove(&fixture).map(|_| ()).ok_or(HousingError::UnknownFixture)
     }
@@ -1190,6 +1224,8 @@ impl Housing {
         lot.fixtures.remove(&fixture_guid);
         if let Some(farm) = &mut lot.farm {
             farm.beds.remove(&fixture_guid);
+            farm.plants.remove(&fixture_guid);
+            farm.pads.retain(|pad| *pad != fixture_guid);
         }
         *inventory = staged_inventory;
         Ok(PickupOutcome {

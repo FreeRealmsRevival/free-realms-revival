@@ -52,6 +52,7 @@ use std::{
 
 const COBBLESTONE_GUIDE: &str = "notes/Build Guides/Content/NPCs/NPCs - Cobblestone Village.md";
 const CRACKED_CLAW_GUIDE: &str = "notes/Build Guides/Content/Dungeons/Cracked Claw Caverns.md";
+const PET_TRAINER_GUIDE: &str = "notes/Build Guides/Content/Jobs/Pet Trainer.md";
 const POSTMAN_GUIDE: &str = "notes/Build Guides/Content/Jobs/Postman.md";
 const MINER_GUIDE: &str = "notes/Build Guides/Content/Jobs/Miner.md";
 const ADVENTURER_GUIDE: &str = "notes/Build Guides/Content/Jobs/Adventurer.md";
@@ -323,6 +324,66 @@ const BINDINGS: &[Binding] = &[
         guide_row: "| **Call The Crew!** |",
         proof: Proof::GuideQuote,
         quest: None,
+    },
+    Binding {
+        npc_id: 9000000184,
+        name: "Roscoe",
+        file: "sanctuary.json",
+        greeting: 90029,
+        hash: 4191996113,
+        dat_line: 110759,
+        guide: PET_TRAINER_GUIDE,
+        guide_line: 89,
+        guide_row: "| 5 | **Pet Trainer: To Sanctuary!** |",
+        proof: Proof::QuestClosing {
+            title: "Pet Trainer: To Sanctuary!",
+        },
+        quest: Some(("pet_trainer.json", 3120006)),
+    },
+    Binding {
+        npc_id: 9000000228,
+        name: "Verill Shiverwings",
+        file: "highroad_junction.json",
+        greeting: 90061,
+        hash: 3541407939,
+        dat_line: 93752,
+        guide: PET_TRAINER_GUIDE,
+        guide_line: 109,
+        guide_row: "| 13 | **Pet Trainer: All Aboard to Highroad Junction** |",
+        proof: Proof::QuestClosing {
+            title: "Pet Trainer: All Aboard to Highroad Junction",
+        },
+        quest: Some(("pet_trainer.json", 3120016)),
+    },
+    Binding {
+        npc_id: 9000000153,
+        name: "Moanna",
+        file: "seaside.json",
+        greeting: 90094,
+        hash: 362986422,
+        dat_line: 9655,
+        guide: PET_TRAINER_GUIDE,
+        guide_line: 120,
+        guide_row: "| 18 | **Pet Trainer: Down by the Bay** |",
+        proof: Proof::QuestClosing {
+            title: "Pet Trainer: Down by the Bay",
+        },
+        quest: Some(("pet_trainer.json", 3120022)),
+    },
+    Binding {
+        npc_id: 9000000130,
+        name: "Kirill Moonrunner",
+        file: "sanctuary.json",
+        greeting: 90104,
+        hash: 1998188128,
+        dat_line: 52629,
+        guide: PET_TRAINER_GUIDE,
+        guide_line: 127,
+        guide_row: "| 20 | **Pet Trainer: Seek the Master** |",
+        proof: Proof::QuestClosing {
+            title: "Pet Trainer: Seek the Master",
+        },
+        quest: Some(("pet_trainer.json", 3120024)),
     },
 ];
 
@@ -971,12 +1032,18 @@ fn in_world_talk(
 ) -> (Vec<u8>, Vec<u8>, u64) {
     let record = npc_record(file, npc_id);
     // The client clicks the runtime actor: a legacy_data row uses its NPC key,
-    // an extra spawn uses its spawn GUID. The router maps both back to the
-    // content key before reading the greeting row.
+    // an extra spawn uses its spawn GUID, and a regional row with a body of its own
+    // (a model and a name: Verill, Moanna, Kirill) stands under its NPC key too. The
+    // router maps each back to the content key before reading the greeting row, and
+    // answers nothing for an actor the world does not draw.
     let runtime_guid = if record["placement"].as_str() == Some("legacy_data") {
         npc_id
     } else {
+        let own_body = ["model_id", "name_string_id"]
+            .iter()
+            .all(|field| record[*field].as_u64().is_some_and(|id| id > 0));
         extra_spawn_guid(npc_id)
+            .or(own_body.then_some(npc_id))
             .unwrap_or_else(|| panic!("NPC {npc_id} in {file}: no runtime extra spawn"))
     };
     let character = character_at(npc_position(&record, npc_id));

@@ -717,15 +717,69 @@
     },
     {
       "id": 3090007,
-      "title_string_id": null,
+      "job": 11,
+      "min_level": 5,
+      "repeatable": true,
+      "repeat_hours": 24,
+      "title_string_id": 388660,
+      "intro_text_string_id": 388659,
+      "description_string_id": 388661,
+      "end_text_string_id": 388662,
       "giver_npc_id": 9000000023,
       "prerequisite_quest_ids": [
         3090006
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 388277,
+          "in_fight": 12301,
+          "count": 5,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388277 'Defeat Bixie Warriors', 388278 'These bixies wander the area around Queensfields'."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The same Bixie Warriors and count as Surgical Precision (3090008): field battle 12301, any of its bixies."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 103235,
+          "model_id": 1294,
+          "count": 5,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388276 'As a Medic, defeat bixies near Queensfield and Robgoblin Pondblasters near Stillwater Crossing!'; goal line 103235 'Defeat Robgoblin Pondblasters'."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Count 5, like the bixies. The Pondblaster (1294) in field_enemies.json already names this quest."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 388281,
+          "npc_id": 9000000023,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388281 'Return to Beth Callahan'."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 20,
           "items": [],
           "job_xp": {
             "11": 75
@@ -734,6 +788,10 @@
             {
               "kind": "wiki",
               "evidence": "L926: job XP 75 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/medic.json, record 3090007)"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 20 coins: no source names them; Beth's contract at level 10 (3090014) pays 45."
             }
           ]
         }
@@ -757,10 +815,6 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
@@ -768,11 +822,15 @@
           "evidence": "(R) source explicitly says after row 6; mapped that page label to the preceding batch content key"
         },
         {
+          "kind": "client",
+          "evidence": "Global.Text 388659-388660 and 388662: Beth's offer, 'Contract: Local Problems' and her thanks. 388661 is the description all her contracts share."
+        },
+        {
           "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          "evidence": "(R) Level 5 follows the prerequisite. Repeatable every 24 hours, as Contract: Beth's Tasks (3090014)."
         }
       ],
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3090008,
@@ -2351,13 +2409,73 @@
     },
     {
       "id": 3090022,
-      "title_string_id": null,
+      "job": 11,
+      "min_level": 15,
+      "repeatable": true,
+      "repeat_hours": 24,
+      "title_string_id": 388673,
+      "intro_text_string_id": 388672,
+      "description_string_id": 388661,
+      "end_text_string_id": 388675,
       "giver_npc_id": 9000000023,
       "prerequisite_quest_ids": [
         3090021
       ],
-      "objectives": [],
-      "rewards": [],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 388326,
+          "in_fight": 13019,
+          "kinds": [
+            950009,
+            950010,
+            1301901
+          ],
+          "count": 20,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388326 'Defeat the Changelings', 388327 'There are numerous changelings located in the Forgotten Caves'."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Count 20 Marauders, Berserkers and Arcanuses, under half of one visit to the Forgotten Caves (13019). Amoranth and the bats do not count."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 388281,
+          "npc_id": 9000000023,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388281 'Return to Beth Callahan'."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 45,
+          "items": [],
+          "job_xp": {
+            "11": 250
+          },
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 250 Medic XP: no source names it; between Beth's contracts at level 10 (175) and level 20 (350)."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 45 coins: no source names them; Beth's contract at level 10 (3090014) pays 45."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -2377,10 +2495,6 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
@@ -2388,11 +2502,15 @@
           "evidence": "(R) source explicitly says after row 21; mapped that page label to the preceding batch content key"
         },
         {
+          "kind": "client",
+          "evidence": "Global.Text 388672-388673 and 388675: Beth's offer, 'Contract: Forgotten Favor' and her thanks. 388661 is the description all her contracts share."
+        },
+        {
           "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          "evidence": "(R) Level 15 follows the prerequisite. Repeatable every 24 hours, as Contract: Beth's Tasks (3090014)."
         }
       ],
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3090023,
@@ -2967,15 +3085,70 @@
     },
     {
       "id": 3090028,
-      "title_string_id": null,
+      "job": 11,
+      "min_level": 20,
+      "repeatable": true,
+      "repeat_hours": 24,
+      "title_string_id": 388677,
+      "intro_text_string_id": 388676,
+      "description_string_id": 388661,
+      "end_text_string_id": 388679,
       "giver_npc_id": 9000000023,
       "prerequisite_quest_ids": [
         3090027
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 388378,
+          "model_id": 930011,
+          "count": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388378 'Defeat a Grave Elemental', 388379 'Grave Elementals can be found in the graveyards of Blackspore'."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) One, as the line says. Any Grave Elemental (930011) counts: Bone Bog Cemetery, Grave Danger! or Haunted by the Past."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 388380,
+          "in_fight": 14072,
+          "model_id": 1407202,
+          "count": 10,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388380 'Defeat Hatched Stalkerlings', 388381 'These baby spiders are all over the Haunted Mines in Blackspore'."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The hatched spiders of the Haunted Mines (14072) are its Baby Black Widows (1407202). Count 10, half of one visit."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 388281,
+          "npc_id": 9000000023,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388281 'Return to Beth Callahan'."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 60,
           "items": [],
           "job_xp": {
             "11": 350
@@ -2984,6 +3157,10 @@
             {
               "kind": "wiki",
               "evidence": "L926: job XP 350 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/medic.json, record 3090028)"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 60 coins: no source names them; Beth's contract at level 10 (3090014) pays 45."
             }
           ]
         }
@@ -3007,10 +3184,6 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
@@ -3018,11 +3191,15 @@
           "evidence": "(R) source explicitly says after row 27; mapped that page label to the preceding batch content key"
         },
         {
+          "kind": "client",
+          "evidence": "Global.Text 388676-388677 and 388679: Beth's offer, 'Contract: Cheap Clients' and her thanks. 388661 is the description all her contracts share."
+        },
+        {
           "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          "evidence": "(R) Level 20 follows the prerequisite. Repeatable every 24 hours, as Contract: Beth's Tasks (3090014)."
         }
       ],
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3090029,

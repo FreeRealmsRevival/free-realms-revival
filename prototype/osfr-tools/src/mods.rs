@@ -147,6 +147,9 @@ fn json_files(root: &Path) -> io::Result<Vec<PathBuf>> {
     fn walk(root: &Path, at: &Path, depth: usize, out: &mut Vec<PathBuf>) -> io::Result<()> {
         for entry in fs::read_dir(root.join(at))? {
             let entry = entry?;
+            if entry.file_name().to_str().is_some_and(basics::left_by_the_system) {
+                continue;
+            }
             let (kind, name) = (entry.file_type()?, at.join(entry.file_name()));
             if kind.is_dir() && depth < MAX_DEPTH {
                 walk(root, &name, depth + 1, out)?;
@@ -419,6 +422,9 @@ pub fn text(folder: &Path) -> io::Result<Text> {
     }
     for entry in fs::read_dir(&root)? {
         let name = entry?.file_name().to_string_lossy().into_owned();
+        if basics::left_by_the_system(&name) {
+            continue;
+        }
         if !basics::is_text_file(&name) {
             return Err(wrong(&name, "this folder takes en_us.json, de_de.json, es_es.json and fr_fr.json".into()));
         }
@@ -453,6 +459,9 @@ pub fn things(folder: &Path) -> io::Result<Things> {
     if tables.is_dir() {
         for entry in fs::read_dir(&tables)? {
             let name = entry?.file_name().to_string_lossy().into_owned();
+            if basics::left_by_the_system(&name) {
+                continue;
+            }
             let bytes = read(&tables.join(&name), basics::MAX_TABLE_FILE)?;
             let read = match name.as_str() {
                 basics::MODELS => basics::parse_models(&bytes).map(|rows| things.models = rows),
@@ -660,6 +669,9 @@ pub fn pack(folder: &Path) -> io::Result<Vec<u8>> {
         entries.sort_by_key(fs::DirEntry::file_name);
         for entry in entries {
             let name = entry.file_name().into_string().map_err(|_| bad("a file name is not readable text"))?;
+            if basics::left_by_the_system(&name) {
+                continue; // the launchers refuse it in a pack
+            }
             let (kind, name) = (entry.file_type()?, format!("{at}/{name}"));
             if kind.is_dir() && at.split('/').count() < MAX_DEPTH {
                 walk(root, &name, out, total)?;
@@ -1191,6 +1203,31 @@ mod tests {
         let holds = |name: &[u8]| zip.windows(name.len()).filter(|part| *part == name).count();
         assert_eq!((holds(b"client/sky/sun.dds"), holds(b"stores.json")), (2, 0));
         assert_eq!(crc32(b"123456789"), 0xCBF4_3926);
+        for name in LEFT {
+            fs::write(folder.join("client/sky").join(name), b"x").unwrap();
+        }
+        assert_eq!(pack(&folder).unwrap(), zip, "without what the system left");
+    }
+
+    const LEFT: [&str; 4] = [".DS_Store", "Thumbs.db", "desktop.ini", "._en_us.json"];
+
+    #[test]
+    fn what_the_system_leaves_in_a_folder_is_passed_over() {
+        let scratch = Scratch::new("left");
+        let folder = scratch.make("one");
+        scratch.put("mods/one/mod.json", json!({"format": 4, "id": "one", "name": "one", "version": "1"}));
+        scratch.put("mods/one/text/en_us.json", json!({"7000001": "Hello"}));
+        scratch.put("mods/one/tables/voices.json", json!({"voices": [{"text": 7000001, "file": "one_1.mp3", "ms": 900}]}));
+        fs::create_dir_all(folder.join("server")).unwrap();
+        for at in ["text", "tables", "server"] {
+            for name in LEFT {
+                fs::write(folder.join(at).join(name), b"x").unwrap();
+            }
+            scratch.build(std::slice::from_ref(&folder)).unwrap();
+        }
+        assert_eq!((text(&folder).unwrap().len(), things(&folder).unwrap().voices.len()), (1, 1));
+        fs::write(folder.join("text/notes.txt"), b"x").unwrap();
+        assert!(text(&folder).is_err(), "anything else is still named");
     }
 
     #[test]

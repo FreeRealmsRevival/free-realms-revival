@@ -422,7 +422,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 86 by longest normalized whole-name score 15; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "(R) Chosen POI id 86 by longest normalized whole-name score 15; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Not drawn: the same Admiral Fishfinder stands at the recovered place of the originals (briarwood.json 9500000083), and this guessed second one stood inside the palisade, 3.7 m from the door of Tanglewood Fort.",
       "source": [
         {
           "kind": "client",
@@ -773,8 +773,8 @@
           }
         ]
       },
-      "model_id": 2116,
-      "model_file_name": "fairy_f_pirate_01.agr"
+      "model_id": null,
+      "model_file_name": null
     },
     {
       "npc_id": 9500000548,
@@ -10509,11 +10509,18 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:703; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1945 (ModelId=754, ModelFileName=cray_m_crabcake.adr, NameId=5101601)."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Crabcake's lines (5100923 to 5100932, 5101416) follow the pearls and the Cray step by step. No separate greeting identified."
+          }
         ]
       },
       "heading": 1.917425,
       "model_id": 754,
-      "model_file_name": "cray_m_crabcake.adr"
+      "model_file_name": "cray_m_crabcake.adr",
+      "greeting_reason": "Crabcake's lines (5100923 to 5100932, 5101416) follow the pearls and the Cray step by step. No separate greeting identified."
     },
     {
       "npc_id": 9500000569,
@@ -12188,8 +12195,23 @@
       "location_evidence": [
         "Merry Vale"
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 2606,
+          "title": "A Hop, Skip, and a Bounce",
+          "title_string_id": 442855,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 442855, 442861, 442867 and 442873; the journal's sticker page names quest 2606 (data/content/startup/snapshot.json)."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        2606
+      ],
       "quests_given_text": [
         "Legendary Seaside Coin hunt: \"Help Diana Jones find the Legendary Seaside Coin somewhere in Seaside\" (3848255152, 2498771021, 1039560827; title 821104648 \"Legendary Seaside Coin\"); the earlier coin hunt is under Sanctuary (3782462027)"
       ],
@@ -12200,16 +12222,16 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -1181.926802,
-        -34.879,
-        -425.802902
+        -134.0,
+        -45.19,
+        -1206.9
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.6954169800098072,
+        -0.7187888529438387,
         0.0,
-        0.7186064457782433
+        0.6952284407902778
       ],
       "placement": "poi_anchor",
       "placement_source": "reconstructed_poi_name_match",
@@ -12222,7 +12244,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 14 by longest normalized whole-name score 10; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "(R) On the northern shore of Seaside: 442867 'I've already started searching the northern portion of the area' and 5101786 'I'll keep checking around here'. The exact spot is ours, beside the road. The body is the client's Models.txt 321, human_f_diana.adr.",
       "source": [
         {
           "kind": "client",
@@ -12234,6 +12256,24 @@
         }
       ],
       "field_sources": {
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) faces the road; not recorded"
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Models.txt 321 = human_f_diana.adr, the body with her name"
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Models.txt 321 = human_f_diana.adr, the body with her name"
+          }
+        ],
         "npc_id": [
           {
             "kind": "client",
@@ -12483,8 +12523,18 @@
             "kind": "reconstructed",
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 442867 and 442873 are the legendary coin's offer and thanks, not a separate greeting."
+          }
         ]
-      }
+      },
+      "heading": -1.6041,
+      "model_id": 321,
+      "model_file_name": "human_f_diana.adr",
+      "greeting_reason": "Global.Text 442867 and 442873 are the legendary coin's offer and thanks, not a separate greeting."
     },
     {
       "npc_id": 9000000070,
@@ -12556,12 +12606,25 @@
               "evidence": "Bucket O'Fish (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_bucket_o_fish_503c93)."
             }
           ]
+        },
+        {
+          "quest_id": 2605,
+          "title": "Quality Ingredients",
+          "title_string_id": 442854,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 442854, 442860, 442866 and 442872; the journal's sticker page names quest 2605 (data/content/startup/snapshot.json)."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
         3951668,
         3951724,
-        3954516
+        3954516,
+        2605
       ],
       "quests_given_text": [
         "Farewell Feast (title 3030398973, a feast for Jolly Roger's retiring pirate crew, 2493573445); Hasty Food Delivery (title 1798567334, a dish for Seaspray); Bucket O'Fish (title 211779048, repeatable; \"Collect buckets of fish from the Seaside beach\", 740224499); Helping the Local Chef (title 2980787396, repeatable); appears in Touring Seaside, Forcing the Food (title 1601016891), Craving Something Tasty (title 811105456), Hungry Hungry Troll (title 254473930), Cakey Clue (title 2930939421) and the event quest Birthday Cake Bake-off (title 2440607895; client: help cook Crispy Choychoy Delight, 2224135702). Clams from the Cray Caves (853566351, 614981641, 947918158; title not found). Diggy's Shopping List (title 1746864794): harvest Rainleaf, Gummyfruit and Spiralmint from Queensfields and Farnum's Farm (185453723) [inferred]. See Chef"
@@ -14777,8 +14840,23 @@
       "location_evidence": [
         "Near the Seaside Post Office (2554331766)"
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 2602,
+          "title": "Truth, Ore, Dare",
+          "title_string_id": 442851,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 442851, 442857, 442863 and 442869; the journal's sticker page names quest 2602 (data/content/startup/snapshot.json)."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        2602
+      ],
       "quests_given_text": [
         "Finding the Raiders (title 3524069531; night Snatching Snapper raids, Snatching Snappers); Truth, Ore, Dare (title 3258523625; find the Rare Metal Vein and return the ore to Duane, Miner); autograph target (3301340280)"
       ],
@@ -15156,11 +15234,18 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:637; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1879 (ModelId=780, ModelFileName=human_sanctuary_m.adr, NameId=100250)."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 5101031 answers the question about the Cray and sends the player on to Alonzo: a step of Cray Investigation, not a greeting."
+          }
         ]
       },
       "heading": -1.445332,
       "model_id": 780,
-      "model_file_name": "human_sanctuary_m.adr"
+      "model_file_name": "human_sanctuary_m.adr",
+      "greeting_reason": "Global.Text 5101031 answers the question about the Cray and sends the player on to Alonzo: a step of Cray Investigation, not a greeting."
     },
     {
       "npc_id": 9500000577,
@@ -28320,11 +28405,18 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:796; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2040 (ModelId=547, ModelFileName=human_f_freestyle_05.agr, NameId=94400)."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 5101035 answers the question about the Cray and sends the player on to Seaspray. The beach lines 94416, 94421 and 94422 are in townsfolk_lines.json."
+          }
         ]
       },
       "heading": -1.62796,
       "model_id": 547,
-      "model_file_name": "human_f_freestyle_05.agr"
+      "model_file_name": "human_f_freestyle_05.agr",
+      "greeting_reason": "Global.Text 5101035 answers the question about the Cray and sends the player on to Seaspray. The beach lines 94416, 94421 and 94422 are in townsfolk_lines.json."
     },
     {
       "npc_id": 9500000601,
@@ -30344,10 +30436,21 @@
             "kind": "reconstructed",
             "evidence": "(R) stand-in body: the most common model of drawn human female NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AMoanna"
           }
+        ],
+        "greeting_string_id": [
+          {
+            "kind": "client",
+            "evidence": "T378: en_us_data.dat Global.Text.90094, JenkinsLookup2 hash 362986422, line 9655; Moanna's own welcome, the closing line of 'Pet Trainer: Down by the Bay' (data/content/quests/pet_trainer.json quest 3120022). notes/Build Guides/Content/Jobs/Pet Trainer.md line 120."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) T378: use this recovered speaker line as the fixed default Talk greeting. The original server greeting/phase binding is not recovered; no text is invented and a later quest phase does not change the body."
+          }
         ]
       },
       "model_id": 7,
-      "model_file_name": "humanchild_f_skirtandtunic.adr"
+      "model_file_name": "humanchild_f_skirtandtunic.adr",
+      "greeting_string_id": 90094
     },
     {
       "npc_id": 9500000604,
@@ -37591,7 +37694,7 @@
       "services_reason": "The regional row lists no distinct service.",
       "position": [-800.0, -4.7, 696.0],
       "position_w": null,
-      "rotation": [0.0, 0.149438, 0.0, 0.988771],
+      "rotation": [0.0, 0.963558, 0.0, 0.267499],
       "placement": "unanchored",
       "placement_source": "reconstructed_unanchored_default",
       "placement_confidence": "low",
@@ -37863,11 +37966,18 @@
         ],
         "model_id": [{"kind": "reconstructed", "evidence": "(R) Models.txt 392, male Flying Dragon ninja; the client names Rokuro's clan, not an exact costume."}],
         "model_file_name": [{"kind": "reconstructed", "evidence": "(R) Models.txt 392."}],
-        "heading": [{"kind": "reconstructed", "evidence": "(R) Face into the camp, beside Kazuo."}],
-        "quest_gate": [{"kind": "client", "evidence": "Global.Text 418515, 418517 and 418549: he leaves for Seaside, goes missing, and is back in Lakeshore afterwards."}, {"kind": "reconstructed", "evidence": "(R) Away from his farewell to his rescue."}]
+        "heading": [{"kind": "reconstructed", "evidence": "(R) Turned away from the railing, which hid him in his conversations (seen in the game)."}],
+        "quest_gate": [{"kind": "client", "evidence": "Global.Text 418515, 418517 and 418549: he leaves for Seaside, goes missing, and is back in Lakeshore afterwards."}, {"kind": "reconstructed", "evidence": "(R) Away from his farewell to his rescue."}],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Rokuro's lines follow Kazuo's rescue and cure quest by quest. No separate greeting identified."
+          }
+        ]
       },
-      "heading": 0.3,
-      "quest_gate": {"away_after": 3958771, "away_goal": 2, "back_after": 3958785, "back_goal": 4}
+      "heading": 2.6,
+      "quest_gate": {"away_after": 3958771, "away_goal": 2, "back_after": 3958785, "back_goal": 4},
+      "greeting_reason": "Rokuro's lines follow Kazuo's rescue and cure quest by quest. No separate greeting identified."
     },
     {
       "npc_id": 9500000620,

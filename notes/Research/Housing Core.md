@@ -253,7 +253,7 @@ them with properties.
 | 4 | `icon_hsg_mkt_briarfalls_emptylot_64.dds` | `hsg_emptylot_briarfalls_01` | enabled (R) |
 | 5 | `icon_hsg_mkt_briarwood_emptylot_64.dds` | `hsg_emptylot_briarwood_01` | enabled (R) |
 | 6 | `icon_hsg_mkt_briarwoodtowers_emptylot_64.dds` | `hsg_emptylot_bw_towers_01` | enabled (R) |
-| 7 | `icon_hsg_mkt_generic_emptylot_64.dds` | — | disabled: its scene is `hsg_emptylot_castle_01`, but the client packs have none of its `.gck2` chunks or castle models |
+| 7 | `icon_hsg_mkt_generic_emptylot_64.dds` | — | disabled: its scene is `hsg_emptylot_castle_01`, but neither the client packs nor the asset host (`launcher/assets/unavailable.txt`) have its 16 `.gck2` chunks or the meshes of its two towers and its large crenellated wall |
 | 8 | `icon_hsg_mkt_gl_staircase_emptylot_64.dds` | `hsg_emptylot_gl_staircase_01` | enabled (R) |
 | 9 | `icon_hsg_mkt_shrouded_glade_emptylot_64.dds` | `hsg_emptylot_gl_valley_01` | enabled (R, Lxzxrus zone file; T516 replaced the duplicated gloam scene) |
 | 10 | `icon_hsg_mkt_island_emptylot_64.dds` | `hsg_emptylot_island_01` | enabled (R) |

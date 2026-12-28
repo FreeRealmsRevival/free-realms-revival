@@ -591,3 +591,19 @@ fn provenance_and_policy_tags_are_present() {
         );
     }
 }
+
+/// Two branches can each take the next free number and still merge without a conflict; the server
+/// then refuses to start ("duplicate node spawn id"). The message names both owners.
+#[test]
+fn no_node_file_gives_one_number_to_two_nodes() {
+    for name in [FILE, "harvest_nodes.json", "mining_nodes.json", "quest_nodes.json"] {
+        let content = HarvestNodesContent::load_from(data_file(name)).unwrap_or_else(|error| panic!("{name}: {error}"));
+        let mut owner = HashMap::new();
+        for spawn in &content.spawns {
+            if let Some(first) = owner.insert(spawn.id, &spawn.pool_key) {
+                panic!("{name}: node {} belongs to {first} and to {}", spawn.id, spawn.pool_key);
+            }
+        }
+        assert!(!owner.is_empty(), "{name} has no nodes");
+    }
+}

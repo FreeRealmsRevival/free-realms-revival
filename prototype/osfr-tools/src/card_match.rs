@@ -45,6 +45,9 @@ const NO_LONGER_WATCHING: &str = "You can't watch this match anymore.";
 const ENOUGH_WATCHERS: &str = "This match already has as many watchers as it can take.";
 const TOO_MANY_REFUSED: &str = "Your card window closed because it sent too many moves that aren't allowed. Open your cards again to continue the match.";
 const BROKEN: &str = "The match ended because of a server problem. Nobody won.";
+/// (R) "Cancel" names no match. One that comes this soon after an event's match was made was meant for
+/// the match before; if not, the time for the deck ends this one.
+const CANCEL_AFTER_MS: u64 = 2_000;
 const NO_PASSWORDS: &str = "You can't set a password for matches. Choose friends only instead.";
 
 /// The waits that end a match, tunable in `card_game.json` (`launch.matches`).
@@ -229,6 +232,8 @@ struct Table {
     invited: Option<i32>,
     /// A match of an event, which nobody else sees: until when its players may choose a deck.
     event: Option<u64>,
+    /// When an event made this match.
+    paired_ms: u64,
     /// The maker first. Once the game runs: in playing order.
     seats: Vec<Seat>,
     game: Option<Running>,
@@ -277,6 +282,8 @@ pub struct Matches {
     closing: Vec<i32>,
     /// Players who did not take up an event's match.
     absent: Vec<i32>,
+    /// The last match an event made for each player here.
+    paired: BTreeMap<i32, i32>,
 }
 
 /// Runs a match's engine. `None`: it panicked, and nothing it holds may be used again. That ends
@@ -340,6 +347,7 @@ impl Matches {
         if self.here.remove(&account).is_none() {
             return;
         }
+        self.paired.remove(&account);
         for table in self.tables.values_mut() {
             table.shown.remove(&account);
         }
@@ -436,8 +444,11 @@ impl Matches {
             }
             ADD_GROUPS => wire::new_match(body).map(|wanted| self.make(account, &wanted)),
             events::DONT_PLAY => {
-                if let Some(table) = self.table_of(account) {
-                    self.no_show(table, &[account]);
+                let meant = |table: &Table| now_ms >= table.paired_ms.saturating_add(CANCEL_AFTER_MS);
+                if let Some(id) = self.table_of(account)
+                    && self.tables.get(&id).is_some_and(meant)
+                {
+                    self.no_show(id, &[account]);
                 }
                 Ok(())
             }
@@ -503,6 +514,7 @@ impl Matches {
             watchable: wanted.watchable,
             invited,
             event: None,
+            paired_ms: 0,
             seats: vec![Seat::new(player)],
             game: None,
             over: false,
@@ -581,6 +593,7 @@ impl Matches {
             watchable: false,
             invited: None,
             event: Some(now_ms + u64::from(seconds) * 1_000),
+            paired_ms: now_ms,
             seats,
             game: None,
             over: false,
@@ -592,6 +605,7 @@ impl Matches {
         self.tables.insert(id, table);
         self.publish();
         for account in pair {
+            self.paired.insert(account, id);
             self.stop_watching(account);
             self.welcome(id, account);
         }
@@ -612,17 +626,16 @@ impl Matches {
         };
         let players = table.accounts();
         self.absent.extend(missing);
+        let mut present = players.iter().copied().filter(|account| !missing.contains(account));
+        let winner = present.next().filter(|_| present.next().is_none());
         for to in &players {
-            for quitter in missing {
-                self.say(*to, events::does_not_play(*quitter));
-            }
+            let loser = missing.first().copied().unwrap_or(0);
+            self.say(*to, events::match_ended(*to, id, winner.unwrap_or(0), loser));
             for account in &players {
                 self.say(*to, wire::left(*account, id));
             }
         }
         if let Ok(players) = <[i32; 2]>::try_from(players) {
-            let mut present = players.into_iter().filter(|account| !missing.contains(account));
-            let winner = present.next().filter(|_| present.next().is_none());
             let event = self.event_spheres(id);
             let loss = Some(Loss::GaveUp);
             // Both had a deck and it still did not start: a fault, not a lost game.
@@ -717,8 +730,8 @@ impl Matches {
         let start = [
             wire::match_state(account, id, wire::RUNNING),
             wire::launch(account, id),
+            wire::only_watches(account, id),
             wire::setup(WATCHER, players, id, minutes * 60),
-            wire::only_watches(id),
             wire::catching_up(account, true),
         ];
         for body in start.into_iter().chain(bodies).chain([wire::catching_up(account, false)]) {
@@ -817,8 +830,15 @@ impl Matches {
     }
 
     fn choose(&mut self, id: i32, account: i32, name: &str) {
-        let waiting = |table: &Table| !table.started() && table.seat(account).is_some();
-        if !self.tables.get(&id).is_some_and(waiting) {
+        let Some(table) = self.tables.get(&id).filter(|table| table.seat(account).is_some()) else {
+            // The other player left while this one still chose. Outside events the deck comes with the
+            // join, which has its own answer.
+            if self.paired.get(&account) == Some(&id) {
+                self.refuse(account, GONE);
+            }
+            return;
+        };
+        if table.started() {
             return;
         }
         let good = self.deck(account, name).is_some();
@@ -866,7 +886,9 @@ impl Matches {
             return;
         };
         let deck = table.seats[seat].deck.clone();
-        let ready = ready && self.deck(account, &deck).is_some();
+        // In an event the window says it is ready as it sits down, before it asks for a deck.
+        let early = table.event.is_some() && deck.is_empty();
+        let ready = ready && !early && self.deck(account, &deck).is_some();
         self.set_ready(id, account, ready);
         let all = |table: &Table| table.seats.len() == 2 && table.seats.iter().all(|seat| seat.ready);
         if self.tables.get(&id).is_some_and(all) {

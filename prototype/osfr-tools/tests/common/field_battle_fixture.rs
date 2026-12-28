@@ -70,6 +70,16 @@ static RUNTIME_INVENTORY: OnceLock<Inventory> = OnceLock::new();
 // Production-shaped session fixture.
 // ---------------------------------------------------------------------------
 
+/// A world folder in `root` whose events are switched by hand: `toggles` is its
+/// `event_overrides.json`. The content folder's own is not read here.
+#[allow(dead_code)]
+pub fn world_with_toggles(root: &Path, toggles: &str) -> PathBuf {
+    let world = root.join("world");
+    fs::create_dir_all(&world).unwrap();
+    fs::write(world.join("event_overrides.json"), toggles).unwrap();
+    world
+}
+
 pub struct Fixture {
     pub root: PathBuf,
     pub reference: PathBuf,
@@ -102,6 +112,25 @@ impl Fixture {
             content: runtime_content(),
             version,
         }
+    }
+
+    /// `files` (name and text) over a copy of the content that is this fixture's own.
+    pub fn lay_over(&mut self, files: &[(String, String)]) {
+        if files.is_empty() {
+            return;
+        }
+        let content = self.root.join("content");
+        fs::create_dir_all(content.join("fights")).unwrap();
+        for entry in fs::read_dir(&self.content).unwrap() {
+            let entry = entry.unwrap();
+            fs::hard_link(entry.path(), content.join(entry.file_name()))
+                .or_else(|_| fs::copy(entry.path(), content.join(entry.file_name())).map(|_| ()))
+                .unwrap();
+        }
+        for (name, text) in files {
+            fs::write(content.join(name), text).unwrap();
+        }
+        self.content = content;
     }
 
     pub fn login(&self, gateway: &mut Gateway) -> GatewayOutcome {

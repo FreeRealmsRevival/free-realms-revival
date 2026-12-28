@@ -111,6 +111,7 @@ impl State {
             let (instance, game) = (offered.instance, offered.id as i32);
             if started {
                 out.replies.push(minigame::state_remove_packet(instance, game));
+                out.replies.extend(minigame::world_bars_packet());
             } else {
                 out.replies.extend(minigame::unstarted_end_packets(instance, game));
             }

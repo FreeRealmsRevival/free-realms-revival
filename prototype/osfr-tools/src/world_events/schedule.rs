@@ -829,7 +829,10 @@ mod tests {
             .collect();
         assert_eq!(
             keys,
-            ["bruce_snowhill", "bruce_wugachug", "halloween_dance_off"]
+            [
+                "bruce_snowhill", "bruce_wugachug", "halloween_dance_off",
+                "pumpkin_prince_snowhill", "pumpkin_prince_bristlewood", "pumpkin_prince_stillwater"
+            ]
         ); // T493
     }
 }

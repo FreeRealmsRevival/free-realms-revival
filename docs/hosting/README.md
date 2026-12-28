@@ -56,6 +56,10 @@ reason once at startup (`card_rules_unavailable`). Make the file again and insta
 `tcg/data/archetypes` from your game (six files, under 2 MB) to any folder the server can read, and set that folder in the
 server's environment: `FREEREALMS_CARD_SCRIPTS=/path/to/archetypes`.
 
+The **card tournaments** (the Events button) keep `card_events.json` beside the character saves: names and results of the
+running event, the two-week Top Duelist board and the prizes that still wait. Within a minute a deleted character is taken
+out of it, and a banned one is hidden until the ban ends and gets no place in an event that ends during the ban.
+
 ## 3. Make your key
 
 You sign in to your server with a key file instead of a password. In the same window:
@@ -140,7 +144,7 @@ new_accounts_per_address = 10
 
 Without this line, the number is three. Players who already have an account never have to wait. If you ever go back to version
 0.7.1 or older yourself, delete this line first: those versions don't know it and won't start. The same goes
-for the line `listed` with version 0.7.4 or older.
+for the line `listed` with version 0.7.4 or older, and for `solo_achievements`, `worlds` and `worlds_port` with 0.8.0 or older.
 
 All other commands are in [Host a server from the command line](../Host-from-the-command-line.md).
 
@@ -148,7 +152,7 @@ All other commands are in [Host a server from the command line](../Host-from-the
 settings. If the new version doesn't start, or a lost connection or a restart interrupts the update, the old version comes back with your players.
 There's one exception: if the power fails in the first few minutes after a new version starts, and that version never runs, the old one doesn't come back. Your players are safe
 in the backup, and the next release fixes it.
-**The first update from 0.7.4 or older to 0.8.0 needs the new installer,** because the new version asks you to accept the
+**The first update from 0.7.4 or older to 0.8.0 or newer needs the new installer,** because the new version asks you to accept the
 [terms for running a server](../Server-operator-terms.md) and your old update command does not know that. Type this once:
 
 ```sh
@@ -161,7 +165,7 @@ It shows the terms and asks before it stops anything. If you do not accept, the 
 the old version came back with your players. Nothing is lost: type the two lines above. In a script, without a window to type in, add
 `--accept-terms` and the date of the terms, after you have read them.
 
-The first start of 0.8.0 saves one more copy of your world as the older version left it: `backups/freerealms-from-0.7-or-older-...`. It's
+If your world comes from 0.7.4 or older, the first start of 0.8.0 or newer saves one more copy of it as the older version left it: `backups/freerealms-from-0.7-or-older-...`. It's
 never deleted automatically. If you ever go back to 0.7.4 or older yourself, restore that whole folder as described below, never single
 files. Anything played since then is lost. A server with fewer than about 150 accounts can also
 [go back with its present world](../Host-from-the-command-line.md#backups); older versions can't read a longer list of accounts.
@@ -205,9 +209,9 @@ Restoring a copy from your PC to a new server? Set up the new server first, copy
 
 ## Staying safe
 
-- Only four ports should be open to everyone: **UDP 20041**, **UDP 20042**, **TCP 20043** and **TCP 17782** (the card game). Port 22 (SSH) is only for you, so allow
+- Only four ports should be open to everyone: **UDP 20041**, **UDP 20042**, **TCP 20043** and **TCP 17782** (the card game and High Scores). Port 22 (SSH) is only for you, so allow
   only your own home address. If your home address changes, change that rule.
-- Was your server set up with version 0.6.1 or older? Then TCP 17782 is still closed, and players who join can't play cards. Open it in
+- Was your server set up with version 0.6.1 or older? Then TCP 17782 is still closed, and players who join can't play cards or see High Scores. Open it in
   your provider's firewall, and on the server with `sudo ufw allow 17782/tcp` (not on Oracle Cloud: see [its page](Oracle-Cloud.md)).
 - Only people you invite can make an account.
 - The game's traffic isn't encrypted, so someone between you and your players could read the chat. See
@@ -247,6 +251,8 @@ There were three runs, each with one minute of measuring after all 100 were in. 
   while people play.
   A file without this line means 40 players, and one without `max_accounts` means 1000 accounts (up to 0.7.4 it was 16 and 64). Numbers you have
   set yourself stay as they are.
+- **More than one world on the same computer:** possible, but only useful on a large one. See
+  [Several worlds](../Host-from-the-command-line.md#several-worlds). **On a computer from the table above it gains nothing.**
 - **Traffic to the players:** about 12 MB per player for each hour in the same test with 100 simulated players. An older test, on 23 December with ten
   who walked and chatted, used 20 to 40 MB, so plan on 40. Ten players for three hours a day then use about 40 GB per month. Most
   providers include that much. Google Cloud charges for all of it. AWS and Azure charge when it's a lot.

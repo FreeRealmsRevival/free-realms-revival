@@ -16,8 +16,6 @@
 mod npc_greetings;
 #[path = "support/npc_quest_chain.rs"]
 mod npc_quest_chain;
-#[path = "support/quest_records.rs"]
-mod quest_records;
 
 use npc_quest_chain::{
     CHARACTER, Fixture, assert_no_offer, character_at_for, content_dir, content_position,
@@ -263,28 +261,10 @@ fn eligibility() -> CharacterEligibility {
     }
 }
 
-// Wellington's Game Face (3040039) went live with his second deck, game 697.
-const CARD_DUELIST_STILL_OFF: [u32; 1] = [3_040_053];
-
 #[test]
-fn held_quests_stay_disabled_and_heweys_escape_requires_brawler() {
-    let quests = quest_records::read_quests(&content_dir());
-    // The Card Duelist quests still waiting on a mechanic (the rest went live behind the job-120
-    // gate, 2026-11-08; Poe's Planted Cards 3040010 followed in d7b0b831, 2026-11-09; Dark Deal
-    // 3040044 and In Search of The Baron 3040045 went live behind Tracking down Tyrone 3040064
-    // in the round-4 batch).
-    let disabled = CARD_DUELIST_STILL_OFF;
-    for id in &disabled {
-        assert!(
-            !quest_records::find_quest(&quests, *id).enabled,
-            "{id} is enabled"
-        );
-    }
+fn heweys_escape_requires_brawler_and_sam_potts_a_card_duelist() {
     let mut engine = QuestEngine::from_split_content(&content_dir(), CHARACTER, eligibility(), None)
         .expect("the shipped quest content loads");
-    for id in disabled {
-        assert!(!engine.is_enabled(id), "{id} is offered");
-    }
     let refused = engine.offer(3_030_010, 9_000_000_402);
     assert_eq!(refused.denial, Some(osfr_tools::quest_engine::QuestDenial::Job));
     assert!(!refused.changed && refused.outbound.is_empty());

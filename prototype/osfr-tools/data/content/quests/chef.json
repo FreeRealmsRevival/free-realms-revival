@@ -44,6 +44,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Checked for 1.0 on 2026-12-27: stays off. Title 42125 'Chef Express'. A quest of the old Sacred Glade tutorial, which the opening at the Farnum farm replaced. Its giver has no row in npcs/, and the wiki marks that tutorial as no longer in the game."
         }
       ],
       "description_string_id": 42126,
@@ -95,6 +99,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Checked for 1.0 on 2026-12-27: stays off. Title 42173 'Stewing to Success'. A quest of the old Sacred Glade tutorial, which the opening at the Farnum farm replaced. Its giver has no row in npcs/, and the wiki marks that tutorial as no longer in the game."
         }
       ],
       "description_string_id": 42174,
@@ -146,6 +154,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Checked for 1.0 on 2026-12-27: stays off. Title 42120 'Party Payback'. A quest of the old Sacred Glade tutorial, which the opening at the Farnum farm replaced. Its giver has no row in npcs/, and the wiki marks that tutorial as no longer in the game. Its offer text 42119 reads '[Placeholder]'."
         }
       ],
       "description_string_id": 42121,
@@ -328,6 +340,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) 49/1 offer line (ShowQuestStartScreen 0x00a94be0 formats it as QuestNpcIntroTextMessage; 0 shows the client's default 'Can you help me?' 8125): (R) the client's string block [intro, title, description, end] around title 4420053, as the nearest quests with a known intro (lab/reports/locale-id-to-text.json)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Checked for 1.0 on 2026-12-27: stays off. Same quest as 3000006: title 4420053 'Farming 101' and the same giver. The opening plays it in stage 910004."
         }
       ],
       "description_string_id": 4420054,

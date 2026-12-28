@@ -108,7 +108,9 @@
     "dodge_pct": 5,
     "energy_refill": 1,
     "heal_pct": 2,
-    "spider_chance_pct": 10
+    "spider_chance_pct": 10,
+    "gleam_health_pct": 10,
+    "gloam_shield_pct": 10
   },
   "player": {
     "damage_multiplier": 1.0,
@@ -321,6 +323,11 @@
       "field": "equipment",
       "kind": "reconstructed",
       "evidence": "(R) Apply one effect per worn slot, using the final-era names sharing each passive ID, not obsolete item flavor text. Bark Skin's missing steps approximate 1% of basic_rider. Unquantified jewelry borrows comparable job traits (Precision, Reflexes, Magical Shielding, High Morale). Second Wind and Vampire use Combat Medicine's heal size, Vampire on landed attacks. Use kit rider odds and status durations; extra damage follows the half-basic rider ladder. Spider-Bite uses p12 4075's 10 as proc percent, not damage; triggered 4074's amount was not captured."
+    },
+    {
+      "field": "equipment",
+      "kind": "client",
+      "evidence": "Global.Text 5102990 'Gleam Strength [+10% Health]' and 5102992 'Gloam Power [+10% Dmg Red]', PassiveAbilityId 6245 and 6246 of the HeroRealms chest items, during HeroRealms Month only (5103043, 5103044)."
     },
     {
       "field": "player",

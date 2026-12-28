@@ -28,6 +28,7 @@ mod battle_items;
 mod duel;
 pub use duel::{DuelArena, Duelist};
 mod card;
+mod cave;
 mod behaviour;
 pub mod brain;
 pub mod combat_rules;
@@ -76,7 +77,7 @@ pub use self::wire::{animation, zone_begin_packet};
 use self::wire::{
     attack_processed, boss_display, combat_flag, encounter_header, encounter_state,
     enemy_health, enemy_hp, game_over, header, menu, minigame, movement, objective,
-    objective_complete, player_hp, relevance, instance_relevance, remove, replace_string, respawn_hide, rules,
+    objective_complete, player_hp, relevance, instance_relevance, remove, remove_at_once, replace_string, respawn_hide, rules,
     left_unfinished, spawn_actor,
 };
 use self::looping::{composite_effect, is_endless};
@@ -316,10 +317,14 @@ struct Content {
     dungeons: Vec<Dungeon>,
     #[serde(skip)]
     template: Vec<u8>,
-    /// (definition, guid, home, linked starter) per field enemy row: the quest pin's lookup, which must
-    /// outlive `take_shared_fields` moving the live rows into the shared field.
+    /// (definition, guid, home, linked starter, event) per field enemy row: the quest pin's lookup,
+    /// which must outlive `take_shared_fields` moving the live rows into the shared field.
     #[serde(skip)]
-    field_sites: Vec<(i32, u64, [f32; 3], Option<u64>)>,
+    field_sites: Vec<(i32, u64, [f32; 3], Option<u64>, Option<String>)>,
+    /// (placed figure, event) per field enemy row that names both: the figure is away while its
+    /// fighting double stands in its place.
+    #[serde(skip)]
+    event_doubles: Vec<(u64, String)>,
     #[serde(skip)]
     opening_starters: BTreeMap<u64, u32>,
     /// Owner 2026-11-12: an `interactable` world object's guid -> (its position, the starter or
@@ -360,6 +365,9 @@ struct FieldActor {
     /// T879: this enemy's combat marker; absent follows the file's shared row.
     #[serde(default)]
     combat_marker: MarkerSetting,
+    /// The placed figure this row was taken from; with a `live_event` it is that figure's double.
+    #[serde(default)]
+    reference_spawn_guid: Option<u64>,
     #[serde(default)]
     #[allow(dead_code)]
     source: serde_json::Value,
@@ -465,6 +473,10 @@ struct FieldBattle {
     /// A field body already draws the clickable actor; never draw a second marker.
     #[serde(skip)]
     field_only: bool,
+    /// For a `field_only` battle, the event keys of the enemies that share it; any one opens it.
+    /// Empty when one of them stands all year.
+    #[serde(skip)]
+    events: Vec<String>,
     id: u32,
     title_id: i32,
     description_id: i32,
@@ -627,6 +639,8 @@ pub struct EncounterEngine {
     // The player's max health and weapon damage multiplier at the active
     // job's level (set by gameplay; level 1 = the base health and x1).
     max_health: u32,
+    /// The same without anything worn.
+    base_health: u32,
     damage_scale: f32,
     // Crit chance of the active job (0 until gameplay sets the job) and a
     // small deterministic generator for the rolls.
@@ -651,6 +665,8 @@ pub struct EncounterEngine {
     // Remove presents the original results screen. Keep the finished server
     // encounter until the player closes it; the client's 39/7 is only an ack.
     results_presented: bool,
+    /// When Darkthorne calls for help in the opening cave (`cave`; session only).
+    cave_call: Option<u64>,
     // (R) Metadata only after World takes ownership. No local HP copy remains.
     shared_fields: Option<Arc<BTreeSet<u64>>>,
     shared_sender: Option<u64>,
@@ -1048,6 +1064,9 @@ impl EncounterEngine {
                 // L1187 (lead): a paced battle row brings its roster back after a gap (F2's
                 // pacing); the debug win plays the waiting rounds out now instead of stopping.
                 let Some(due) = self.round_due() else {
+                    if total.kills.is_empty() {
+                        total.feedback = Some("Nobody is there to defeat right now.".into());
+                    }
                     break;
                 };
                 let mut round = EncounterOutcome::default();
@@ -1352,7 +1371,7 @@ impl EncounterEngine {
             let (count, goal) = if d.completion_only {
                 (i32::from(active.phase == EncounterPhase::Won), 1)
             } else {
-                goal_progress(d, active)
+                cave::shown_progress(d, active)
             };
             out.replies.extend(card::goal_opened(&card::own_goal(d, goal)));
             out.replies.extend(card::goal_counted(d.objective_id, count));
@@ -1379,9 +1398,12 @@ impl EncounterEngine {
         }
         if loading {
             self.run_begin(now_ms, &mut out);
+            self.cave_opens(now_ms, &mut out);
         } else if fighting && self.run.run.is_none() {
             // A relog (or any reload) into a running fight whose run is not in memory.
             self.run_resume(now_ms, &mut out);
+        } else if directed {
+            self.panel_reloaded();
         }
         self.enemies_spawned(&guids, now_ms, &mut out);
         self.present_results(now_ms, &mut out);
@@ -1689,6 +1711,7 @@ impl EncounterEngine {
         // down, the fight is not armed yet, or less than a tick has passed.
         let mut energy = EncounterOutcome::default();
         self.run_tick(position, now_ms, &mut energy);
+        self.cave_calls(now_ms, &mut energy);
         if self
             .state
             .active

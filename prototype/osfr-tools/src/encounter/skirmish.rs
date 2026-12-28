@@ -79,6 +79,15 @@ impl Rules {
             actor.name.clone_from(&p.name);
             actor.name_id = p.name_id;
         }
+        // One battle for every enemy of this kind and level: who stands all year keeps it open all
+        // year, and otherwise the event of any of them opens it.
+        if let Some(row) = rows.get_mut(&id) {
+            match &actor.live_event {
+                None => row.events.clear(),
+                Some(key) if !row.events.is_empty() => row.events.push(key.clone()),
+                Some(_) => {}
+            }
+        }
         rows.entry(id).or_insert_with(|| {
             let mut spawner = actor.clone();
             spawner.guid = 0x534B_0000_0000_0000 | (u64::from(id) << 8);
@@ -93,7 +102,7 @@ impl Rules {
             let objective_id = pack.map_or(self.objective_id, |p| p.objective_id);
             let difficulty = combat_rules::difficulty_of(actor.level);
             FieldBattle {
-                field_only: true, id, title_id: pack.map_or(actor.name_id, |p| p.title_id),
+                field_only: true, events: actor.live_event.iter().cloned().collect(), id, title_id: pack.map_or(actor.name_id, |p| p.title_id),
                 description_id: objective_id, objective_id, difficulty, required_combat_level: 0,
                 completion_only: false,
                 spawner, enemies, zone: self.zone.clone(), marker: None, combat_marker: Default::default(),

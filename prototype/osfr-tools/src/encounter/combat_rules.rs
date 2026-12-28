@@ -142,7 +142,8 @@ pub struct CombatRules {
     pub death_delay_ms: DeathDelay,
     pub pay: Pay,
     pub exit: ExitDoor,
-    /// (R) By difficulty 1..5: how many enemies may swing at once at a player who came alone.
+    /// (R) By difficulty 1..5: how many enemies may swing at once at a player who is alone
+    /// in the battle, in a shared run too unless it is a team dungeon's.
     /// 0 sets no limit.
     pub alone_attackers: [u32; 5],
     /// P1's switch: `true` sends a player hit in the live shape (36/3, 36/4, 35/35, 36/14),
@@ -225,8 +226,13 @@ impl CombatRules {
         f64::from(self.crit.numerator) / f64::from(self.crit.denominator)
     }
 
-    pub(super) fn death_delay(&self, field: bool) -> u32 {
-        if field {
+    /// How long the body of a beaten enemy lies before it fades. Only the client waits: here the
+    /// enemy is gone at once. (R) A hut, or an actor tagged `no_fall`, has no clip to fall with
+    /// and would stand there whole.
+    pub(super) fn death_delay(&self, field: bool, actor: &Actor) -> u32 {
+        if actor.rank == Some(Rank::Object) || actor.tags.iter().any(|tag| tag == "no_fall") {
+            0
+        } else if field {
             self.death_delay_ms.field
         } else {
             self.death_delay_ms.battle
@@ -249,8 +255,8 @@ mod tests {
     }
 
     /// The shipped file is the defaults. These are the 2014 values the captures settle
-    /// (gate 650 ms, energy +4 a second, one health curve, crit 3 %); the knockout timers and
-    /// death delays are still the engine's constants from before the combat seam.
+    /// (gate 650 ms, energy +4 a second, one health curve, crit 3 %, how long a body lies); the
+    /// knockout timers are still the engine's constants from before the combat seam.
     #[test]
     fn the_shipped_file_equals_the_built_in_defaults() {
         let shipped = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
@@ -292,8 +298,8 @@ mod tests {
                 auto_ms: 15_000,
             },
             death_delay_ms: DeathDelay {
-                field: 0,
-                battle: 0,
+                field: 5_000,
+                battle: 2_000,
             },
             pay: rules.pay.clone(),
             exit: rules.exit.clone(),

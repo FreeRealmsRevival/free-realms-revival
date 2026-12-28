@@ -20,6 +20,7 @@ pub(in crate::encounter) use rehearsal::Rehearsal;
 pub mod run;
 pub mod team;
 
+pub(in crate::encounter) use self::bind::compile;
 pub use self::fight::{Catalogue, Fight};
 pub use self::run::{Life, Run, ScoreCard};
 
@@ -175,6 +176,10 @@ pub(super) struct Seen {
     settings: bool,
     /// Goal rows this client has on its list, whatever became of the goal since.
     opened: BTreeSet<usize>,
+    /// Those of them in its Goals panel: a full panel starts over (`goal_panel_afresh`).
+    panel: BTreeSet<usize>,
+    /// When the emptied panel is drawn again.
+    draw_panel_at: Option<u64>,
     /// A team dungeon's room: told that it starts again, and the tries brought to this client.
     pub(super) wiping: bool,
     /// This player's first step in the run is done.

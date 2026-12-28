@@ -9,7 +9,7 @@
 //! the hearts taken and the knockouts prints with `--nocapture`.
 use osfr_tools::{
     character_store::CharacterState,
-    encounter::{EncounterEngine, pacing::PacingTable, sim::SimEnd},
+    encounter::{EncounterEngine, SharedArena, pacing::PacingTable, sim::SimEnd},
     opening_abilities::OpeningAbilities,
 };
 use serde_json::Value;
@@ -193,20 +193,38 @@ fn pixie_hunters_keeps_its_solo_clear_budget_with_independent_attackers() {
     }
 }
 
-/// Bristlewood Glade goes easier on a player alone, never on a group (`alone_damage_percent`).
+/// Bristlewood Glade goes easier on a player alone, never on two (`alone_damage_percent`): a friend
+/// who joins ends it, knocked out or not, and it is back once the friend has left.
 #[test]
 fn a_battle_is_eased_for_a_player_alone_only() {
     let mut fight = engine();
     fight.set_player_job(BRAWLER, 5);
     fight.begin(13007, home(), BRAWLER).unwrap();
     fight.on_zone_ready(BRAWLER, 0).unwrap();
-    let full = fight.player_health().0;
-    fight.receive_arena_damage(100, 100);
-    assert_eq!(fight.player_health().0, full - 75, "alone");
-    let arena = fight.open_arena(1).unwrap();
-    assert!(fight.enter_arena(&arena, 1));
-    fight.receive_arena_damage(100, 200);
-    assert_eq!(fight.player_health().0, full - 175, "in a group");
+    let mut friend = fight.clone();
+    let hit = |fight: &mut EncounterEngine, now| {
+        let before = fight.player_health().0;
+        fight.receive_arena_damage(100, now);
+        before - fight.player_health().0
+    };
+    assert_eq!(hit(&mut fight, 100), 75, "alone");
+    let mut arena = fight.open_arena(1).unwrap();
+    let shared = |fight: &mut EncounterEngine, arena: &mut SharedArena, now| {
+        assert!(fight.enter_arena(arena, 1));
+        let lost = hit(fight, now);
+        fight.leave_arena(arena);
+        lost
+    };
+    assert_eq!(shared(&mut fight, &mut arena, 200), 75, "alone in a shared run");
+    arena.members.insert(2);
+    assert_eq!(shared(&mut fight, &mut arena, 300), 100, "a friend joined");
+    assert!(friend.enter_arena(&arena, 2));
+    friend.receive_arena_damage(u32::MAX, 400);
+    friend.leave_arena(&mut arena);
+    assert_eq!(friend.player_health().0, 0, "the friend is knocked out");
+    assert_eq!(shared(&mut fight, &mut arena, 500), 100, "a knocked-out friend is still there");
+    arena.members.remove(&2);
+    assert_eq!(shared(&mut fight, &mut arena, 600), 75, "the friend left");
 }
 
 #[test]

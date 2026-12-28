@@ -223,6 +223,11 @@ fn choose(config: &mut Config, args: &Arguments, input: &mut Input) -> Result<()
         let dir = std::path::absolute(dir).map_err(|error| format!("--programs: {error}"))?;
         config.programs = Some(dir);
     }
+    if let Some(text) = args.get("--worlds") {
+        let most = osfr_tools::playing::MOST_COPIES as u16;
+        config.worlds = text.parse().ok().filter(|n| (1..=most).contains(n)).ok_or(format!("--worlds takes a number from 1 to {most}."))?;
+        super::doctor::room_for_worlds(config)?;
+    }
     for (port, flag) in config.ports.iter_mut().zip(["--game-port", "--login-port", "--account-port"]) {
         if let Some(text) = args.get(flag) {
             *port = text.parse().map_err(|_| format!("{flag} takes a port number."))?;
@@ -257,6 +262,7 @@ fn rules(rules: &mut ServerRules, args: &Arguments, input: &mut Input) -> Result
             "Most players in one team dungeon, 1 to 10",
             "Duels between players who both agree: on, off, or even (a low level has the same chance as a high one)",
             "High Scores pages with the best runs of your players: on or off",
+            "Group achievements of dungeons also without a full group: on or off",
         ];
         for ((key, ask), now) in server_rules::KEYS.iter().zip(asks).zip(rules.values()).filter(|_| change) {
             let now = if now.is_empty() { "game".into() } else { now };
@@ -496,10 +502,11 @@ mod tests {
 
     #[test]
     fn rules_are_asked_only_when_wanted_and_flags_set_single_ones() {
-        let asked = answers("\n\nyes\nmaybe\non\n500\n2000000\n0\n\n300\noff\n6\noff\noff\n", &[]).unwrap().rules;
+        let asked = answers("\n\nyes\nmaybe\non\n500\n2000000\n0\n\n300\noff\n6\noff\noff\non\n", &[]).unwrap().rules;
         let wanted = ServerRules {
             cheats: true, starting_coins: Some(500), starting_station_cash: Some(0), coin_rate: 100, xp_rate: 300,
             team_dungeons: false, team_size: 6, duels: server_rules::DuelRule::Off, leaderboards: false,
+            solo_achievements: true,
         };
         assert_eq!(asked, wanted);
         let one = answers("\n\n", &["--starting-coins", "250"]).unwrap().rules;

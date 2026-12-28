@@ -92,6 +92,13 @@ mod minigame_credit;
 mod movie;
 mod harley;
 mod mitch;
+mod house_dominos;
+pub use house_dominos::due_dominos;
+mod house_doors;
+pub use house_doors::{due_doors, note_houses};
+mod house_music;
+pub use house_music::dance_floors;
+mod house_race;
 mod noggle_pads;
 mod npc;
 mod npc_quests;
@@ -354,7 +361,8 @@ pub struct Gameplay {
     mitch: Option<Box<mitch::Disguise>>,
     quest_escort: Option<Box<quest_pickups::QuestEscort>>,
     grexan: Option<Box<quest_pickups::grexan::Rescues>>,
-    noggle_flight: Option<noggle_pads::Flight>,
+    pad_flight: Option<noggle_pads::Flight>,
+    house_race: Option<house_race::Race>,
     /// (R) World-model station rules. Opening actors and current placements are
     /// resolved at use so a placement reload cannot leave stale coordinates.
     world_station_rules: Staged<Vec<crate::recipe_book::WorldStationRule>>,
@@ -383,6 +391,8 @@ pub struct Gameplay {
     /// Quest offered as a dialog choice: (runtime guid, content key, quest id).
     pending_quest_choice: Option<(u64, u64, u32)>,
     direct_quests: bool,
+    /// The opening quest whose giver has replaced lost things since the login (`opening_resupply`).
+    resupplied_quest: u32,
     /// T543: this session's open quest conversation, if a Talk started one. Never saved:
     /// a reconnect restarts the step's conversation at its first line.
     quest_conversation: Option<crate::quest_dialogue::OpenConversation>,
@@ -1245,6 +1255,7 @@ impl Gameplay {
             last_npc_dialogue: None,
             pending_quest_choice: None,
             direct_quests: false,
+            resupplied_quest: 0,
             quest_conversation: None,
             pending_choice_packets: Vec::new(),
             bank_target: None,
@@ -1365,7 +1376,8 @@ impl Gameplay {
             mitch: None,
             quest_escort: None,
             grexan: None,
-            noggle_flight: None,
+            pad_flight: None,
+            house_race: None,
             world_station_rules: population.station_rules.clone().into(),
             game_clock: crate::game_clock::GameClock::load(npc_content)?,
             group_credit: None,
@@ -1678,7 +1690,7 @@ impl Gameplay {
         }
         self.quest_escort = None;
         self.grexan = None;
-        self.noggle_flight = None;
+        (self.pad_flight, self.house_race) = (None, None);
         self.pending_chest = None;
         self.forging_tick_ms = None;
         self.type8_tick_ms = None;
@@ -1854,9 +1866,13 @@ impl Gameplay {
         if let Some(encounter) = &mut self.encounter {
             encounter.set_player_guid(character.guid);
         }
-        self.noggle_flight = None;
+        (self.pad_flight, self.house_race) = (None, None);
         self.harley = None;
+        self.forget_rampage_steps();
         self.quest_markers.spawned.clear();
+        if self.direct_quests && let Some(engine) = &mut self.npc_quests {
+            engine.drop_open_offer();
+        }
         // Login catch-up is not a new in-world celebration.
         self.achievement_session.player = None;
         if let Some(replies) = self.housing_loaded().or_else(|| self.minigame_scene_loaded(now_ms)) {
@@ -1999,13 +2015,18 @@ impl Gameplay {
 
     pub fn on_location(&mut self, character: &CharacterState, now_ms: u64) -> io::Result<Outcome> {
         self.check_bank_reach(character);
-        if self.in_rehearsal() || self.blocks(|gates| gates.location) {
-            return Ok(Outcome::default());
-        }
         let mut out = Outcome::default();
+        if self.in_rehearsal() || self.blocks(|gates| gates.location) {
+            if self.visiting_house().is_some() {
+                self.step_on_pad(character, now_ms, &mut out);
+                self.run_house_race(character, now_ms, &mut out);
+                self.tell_turned_back(&mut out);
+            }
+            return Ok(out);
+        }
         self.sync_activity_list(&mut out);
         self.achievement_session.player = Some(character.guid);
-        self.step_on_noggle_pad(character, now_ms, &mut out);
+        self.step_on_pad(character, now_ms, &mut out);
         self.step_mitch(character, now_ms, &mut out)?;
         self.visit_warpstones(&self.warp_context(character), &mut out);
         self.visit_collection_places(character, &mut out)?;
@@ -2068,6 +2089,7 @@ impl Gameplay {
             out.replies.extend(view.refresh()?);
         }
         self.tick_snowman(now_ms, &mut out)?;
+        self.tick_rampage(character, now_ms, &mut out);
         self.tick_gathering_nodes(now_ms, &mut out)?;
         self.tick_live_placements(now_ms, &mut out); // world visibility only, never saved
         self.tick_farm(character.guid, &mut out)?;
@@ -2287,10 +2309,10 @@ impl Gameplay {
                         .map(|station| station.position)
                 })
         };
-        let enemy = |kind: u32, starter| self.encounter.as_ref()?.field_enemy_site(kind, starter);
+        let enemy = |kind: u32, starter| self.enemy_place(kind, starter);
         let poi = |id: u32| engine.poi_location(id);
         let battle = |id: u32| self.encounter.as_ref()?.battle_marker(id);
-        let battle_enemy = |kind: u32| self.encounter.as_ref()?.battle_marker_for_enemy(kind);
+        let battle_enemy = |kind: u32| self.battle_place_of_enemy(kind);
         let places = crate::quest_journal::Places {
             npc: &npc,
             enemy: &enemy,
@@ -3196,14 +3218,15 @@ impl Gameplay {
     }
 
     /// L039: `c` at the nearest warpstone when its saved pose is off the map or deep under the
-    /// terrain (`WarpRegistry::recover_login_pose`); `None` when no terrain is loaded for the zone.
+    /// terrain (`WarpRegistry::recover_login_pose`), or in a fall, which needs no terrain.
     pub fn recover_login_pose(&self, c: &CharacterState) -> Option<(CharacterState, &'static str)> {
         if self.zone_rescued {
             return Some((c.clone(), "unclaimed_zone"));
         }
-        let grid = self.terrain.as_ref()?.grid(c.zone_id)?;
-        let (ctx, ground) = (self.warp_context(c), |x, z| grid.height_at(x, z));
-        let (to, reason) = self.warp.recover_login_pose(&ctx, &ground)?;
+        let grid = self.terrain.as_ref().and_then(|t| t.grid(c.zone_id));
+        let ground = |x, z| grid?.height_at(x, z);
+        let (to, reason) =
+            self.warp.recover_login_pose(&self.warp_context(c), grid.is_some().then_some(&ground as _))?;
         let mut moved = c.clone();
         (moved.position, moved.rotation) = (to.position, to.rotation);
         Some((moved, reason))
@@ -3621,6 +3644,7 @@ impl Gameplay {
     }
 
     fn save_marks(&self, marks: Vec<Mark>) -> io::Result<()> {
+        crate::playing::may_build()?;
         let file = MarkFile {
             schema_version: 1,
             marks,
@@ -3812,7 +3836,7 @@ impl Gameplay {
             out.replies.push(
                 // The u16 "prefix" variants (W72 v5) are gone: the client header
                 // has no such field (native run 142216).
-                quest_offer_packet_with(engine, quest_id, *intro)
+                quest_offer_packet_with(engine, quest_id, self.quest_item_rows(quest_id), *intro)
                     .map_err(|_| invalid("NPC quest offer could not be encoded"))?,
             );
         }
@@ -4088,6 +4112,7 @@ impl Gameplay {
                         out.replies.push(self.opening_window_packet(&window, character.guid)?);
                         return Ok(out);
                     }
+                    self.opening_resupply(guid, &mut out)?;
                     let gather_before = match actor.action {
                         Some(OpeningTrigger::Gather { resource_id }) => {
                             Some((resource_id, self.gather_count(resource_id)))
@@ -4343,7 +4368,11 @@ impl Gameplay {
             self.settle_new_job_level(level, out)?;
             self.npc_quest_profiles_changed(out)?;
         }
-        out.changed |= self.settle_opening_twins(result.completed_title_ids);
+        if !result.completed_title_ids.is_empty() {
+            out.changed |= self.settle_opening_twins(result.completed_title_ids);
+            // The stage has its row in the journal's chapters, its twin one among the stickers.
+            out.replies.extend(self.finished_quests_packet());
+        }
         Ok(())
     }
 

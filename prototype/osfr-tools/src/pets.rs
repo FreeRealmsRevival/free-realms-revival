@@ -1556,6 +1556,8 @@ pub struct PetService {
     /// Session only: never saved and never sent. `Some` means no pet is active, because a summon
     /// and a dismiss both clear it; `reset_session` drops it with the connection.
     remembered: Option<u32>,
+    /// Session only: how often each pet was called, for the guid of its next actor (`summon`).
+    calls: std::collections::BTreeMap<u32, u8>,
     /// T531: seeds the idle choices of the next summon (`set_idle_seed`).
     idle_seed: u64,
     /// T533: the treasure generator and the live chest (session only).
@@ -1582,6 +1584,7 @@ impl PetService {
             trial: None,
             ui_mode: 0,
             remembered: None,
+            calls: Default::default(),
             idle_seed: IDLE_SEED,
             treasure: treasure::State::new(),
             happy: None,
@@ -1600,6 +1603,7 @@ impl PetService {
             trial: None,
             ui_mode: 0,
             remembered: None,
+            calls: Default::default(),
             idle_seed: IDLE_SEED,
             treasure: treasure::State::new(),
             happy: None,
@@ -1618,6 +1622,7 @@ impl PetService {
             trial: None,
             ui_mode: 0,
             remembered: None,
+            calls: Default::default(),
             idle_seed: IDLE_SEED,
             treasure: treasure::State::new(),
             happy: None,
@@ -1714,8 +1719,8 @@ impl PetService {
     /// (R) The id never comes from the client. The pet id is part of it: every pet owns its own
     /// actor, so summoning another pet is an actor creation for the client rather than a
     /// remove-and-add of an id it still holds (T830: its camera, pet window and trick bar bind to
-    /// the actor, and a switch left them on the old pet). The same pet keeps its id, so a
-    /// dismiss, a zone change or a reconnect re-summons the actor the client already knows.
+    /// the actor, and a switch left them on the old pet). This is the guid of a pet's first call;
+    /// `summon` gives every further one of the session its own.
     pub fn pet_guid(owner_guid: u64, pet_id: u32) -> u64 {
         owner_guid ^ PET_GUID_TAG ^ (u64::from(pet_id) << 32)
     }
@@ -1804,7 +1809,7 @@ impl PetService {
         inventory: &Inventory,
     ) -> Vec<startup_world::NpcAttachment> {
         self.pet(pet_id)
-            .map_or_else(Vec::new, |pet| worn_rows(&pet.equipment, inventory))
+            .map_or_else(Vec::new, |pet| worn_rows(pet, inventory))
     }
 
     /// T530: every instance id a pet wears or holds, for the trade gate. Only ids the bag still
@@ -1827,6 +1832,7 @@ impl PetService {
         self.trial = None;
         self.ui_mode = 0;
         self.remembered = None;
+        self.calls.clear();
         self.happy = None;
         self.earn.reset();
         // T533: a chest belongs to one connection; the pet's cooldown stays in the roster.
@@ -2017,6 +2023,16 @@ impl PetService {
         Ok(())
     }
 
+    /// The pet window's list lets a player pick the pet that is out.
+    fn is_out(&self, pet_id: u32) -> bool {
+        self.active_pet_id() == Some(pet_id)
+    }
+
+    /// Calling the pet that is already out only names it again (`53/9`), which opens its window.
+    /// `actor_guid` is the guid of the pet's first call (`pet_guid`). A later call takes the next of
+    /// 16 (R): `00985340` makes no actor while one of that guid is still there, and our graceful
+    /// remove (`0092f460` at `009307dd`) only marks the old one to go. Seen when a pet was dismissed
+    /// and called again within two seconds: an empty pet camera, then the owner under the world.
     /// T530: `attachments` are the AddNpc rows the pet's fitted clothes put on its actor; the
     /// caller resolves them from the live inventory (`worn_attachments`), so the actor is dressed
     /// from its first frame.
@@ -2060,7 +2076,17 @@ impl PetService {
                 tint_alias.to_owned(),
             )
         };
+        if let Some(out) = self.active.filter(|out| out.pet_id == pet_id) {
+            return Ok(PetTransition {
+                owner_message: pet_active_packet(pet_id, out.actor_guid),
+                broadcasts: Vec::new(),
+                changed: false,
+            });
+        }
         self.advance_time(now)?;
+        let calls = self.calls.entry(pet_id).or_default();
+        let actor_guid = actor_guid ^ (u64::from(*calls % 16) << 56);
+        *calls = calls.wrapping_add(1);
         let mut broadcasts = Vec::new();
         if let Some(active) = self.active {
             broadcasts.push(PetPresenceEvent::Despawn {
@@ -2288,7 +2314,12 @@ impl PetService {
     ) -> io::Result<PetWire> {
         // T485: replacing the active pet ends its feed (nothing more is consumed). T488: a
         // grooming session. T489: a trick (the unlocks).
-        let care_end = self.care_end_packets();
+        // The pet that is already out stays, and so does what it is doing.
+        let care_end = if self.is_out(pet_id) {
+            Vec::new()
+        } else {
+            self.care_end_packets()
+        };
         let mut next = self.clone();
         next.rebase_clock(now);
         let applied = next.summon(
@@ -2845,8 +2876,13 @@ impl PetService {
         // T530: the owner's and the viewers' pet actor swaps the attachment on the same slot. An
         // unsummoned pet has no actor to change; the next summon carries the rows in its AddNpc.
         if let Some(active) = self.active.filter(|active| active.pet_id == pet_id) {
-            let attachment = next.and_then(|id| inventory.attachment(id, wire_slot));
-            wire.attachment_change(active.actor_guid, wire_slot, next, attachment.as_ref());
+            // A piece the player has no files for shows as an empty slot, as in the next AddNpc.
+            let piece = next.filter(|&id| {
+                self.pet(pet_id)
+                    .is_some_and(|pet| has_files(pet, id, wire_slot, inventory))
+            });
+            let attachment = piece.and_then(|id| inventory.attachment(id, wire_slot));
+            wire.attachment_change(active.actor_guid, wire_slot, piece, attachment.as_ref());
         }
         wire
     }
@@ -3809,15 +3845,43 @@ fn fitted_item<'a>(
 /// (head, chest, feet, collar, toy). An instance the bag no longer holds is skipped (the same
 /// stale-save rule as the record's equipped list), and so is a definition that draws nothing: the
 /// client's attachment add (`00b5ce60` case 11 -> `sub_95A1C0`) ignores an empty model.
-fn worn_rows(equipment: &PetEquipment, inventory: &Inventory) -> Vec<startup_world::NpcAttachment> {
+/// A piece whose files no player has is left out too: the client shows no body at all for a pet
+/// that arrives in one (seen with items 27433 and 29396). The pet still owns and wears it.
+fn worn_rows(pet: &Pet, inventory: &Inventory) -> Vec<startup_world::NpcAttachment> {
     WEARABLE_SLOTS
         .iter()
         .filter_map(|&(slot, wire)| {
-            let id = equipment.worn(slot)?;
+            let id = pet.equipment.worn(slot)?;
+            if !has_files(pet, id, wire, inventory) {
+                return None;
+            }
             let row = inventory.attachment(id, wire)?;
             (!row.model_name.is_empty()).then_some(row)
         })
         .collect()
+}
+
+/// Dogs whose Models.txt row has an empty DESCRIPTOR column (2151, the Balloon Animal).
+const NO_DESCRIPTOR: [&str; 1] = ["dog_large_balloondog.adr"];
+
+/// The Kitty Turban is on the unseen list because only its long-haired mesh is there, and a shop
+/// can't tell which cat it's for. Here the cat is known.
+const LONGHAIR_TURBAN: i32 = 2167;
+
+/// Whether players have the files of the worn instance `id` on this pet. The client puts the
+/// pet's DESCRIPTOR ("large", "longhair") into the piece's model name (`0070cbac`, `0072823d`),
+/// so on a pet without one the name is of a file in no pack.
+fn has_files(pet: &Pet, id: i32, wire: i32, inventory: &Inventory) -> bool {
+    let Some(item) = inventory.state().items.iter().find(|item| item.id == id) else {
+        return false;
+    };
+    let longhair_turban =
+        item.definition_id == LONGHAIR_TURBAN && pet.model.starts_with("cat_longhair");
+    (longhair_turban || !crate::unseen_furniture::bundled().contains(&item.definition_id))
+        && !(NO_DESCRIPTOR.contains(&pet.model.as_str())
+            && inventory
+                .attachment(id, wire)
+                .is_some_and(|row| row.model_name.contains("<descriptor>")))
 }
 
 fn clear_equipped_instance(equipment: &mut PetEquipment, item_instance_id: i32) {
@@ -3879,6 +3943,8 @@ impl PetPresence {
             is_interactable: 0,
             interact_range: 0,
             attachments: self.attachments.clone(),
+            // The client keeps the rows but puts none on while this is 0 (`00968c80`, at `0096929d`).
+            has_attachments: u8::from(!self.attachments.is_empty()),
             ..world::content_spawn_template()
         };
         world::unframe_tunnel(&startup_world::build_add_npc(&npc)).ok()

@@ -3999,6 +3999,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+        },
+        {
+          "kind": "client",
+          "evidence": "Checked for 1.0 on 2026-12-27: stays off. Global.Text 395278 'Kart Driver: Dominating and Thunder Falls' is a mistyped second title of the live 3080032 'Kart Driver: Dominating at Thunder Falls' (3579)."
         }
       ],
       "enabled": false
@@ -5899,6 +5903,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Checked for 1.0 on 2026-12-27: stays off. Global.Text 3526 'Kart Driver: Sacred Grove Gup: Frost Ridge' is most likely the old title of the live 3080046 'Kart Driver: SG Tour 400: Frost Ridge' (395343): the same tour and the same track."
         }
       ],
       "enabled": false

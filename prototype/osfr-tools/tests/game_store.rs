@@ -28,6 +28,37 @@ fn corrupt_names(dir: &Path) -> Vec<String> {
         .collect()
 }
 
+/// Whoever fills their houses to the limit of a save isn't thrown out with the next change: the save
+/// goes on without its indentation, and gets it back once it fits again.
+#[test]
+fn a_save_too_large_with_its_indentation_is_written_without_it() {
+    let dir = std::env::temp_dir().join(format!("osfr-game-store-full-{}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    let path = dir.join("state.json");
+    let holding = |rows: usize| Snapshot {
+        character: initial(),
+        gameplay: None,
+        pets: Some(serde_json::json!(vec![[1.5, 2.5, 3.5, 4.5]; rows])),
+    };
+    let written = || {
+        let bytes = fs::read(&path).unwrap();
+        (bytes.len(), bytes.contains(&b'\n'))
+    };
+    save(&path, &holding(10)).unwrap();
+    assert!(written().1);
+    let full = holding(20_000);
+    assert!(serde_json::to_vec_pretty(&full).unwrap().len() > MAX_SNAPSHOT_BYTES);
+    save(&path, &full).unwrap();
+    assert!(written().0 <= MAX_SNAPSHOT_BYTES && !written().1);
+    assert_eq!(load_or_create(&path, initial()).unwrap(), full);
+    let before = fs::read(&path).unwrap();
+    assert!(save(&path, &holding(100_000)).is_err(), "the limit itself stays");
+    assert_eq!(fs::read(&path).unwrap(), before);
+    save(&path, &holding(10)).unwrap();
+    assert!(written().1);
+    fs::remove_dir_all(&dir).unwrap();
+}
+
 #[test]
 fn version_one_migrates_without_changing_coordinates_and_corruption_is_preserved() {
     let dir = std::env::temp_dir().join(format!("osfr-game-store-{}", std::process::id()));

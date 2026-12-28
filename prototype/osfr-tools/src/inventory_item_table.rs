@@ -62,7 +62,11 @@ struct Table {
     /// Wield type per item class, from captured rows; a class that is absent reads 0 (R).
     wield_by_class: BTreeMap<i32, i32>,
     #[serde(default)]
-    pc_name_ids: NameOverrides,
+    pc_name_ids: PcIds,
+    #[serde(default)]
+    pc_description_ids: PcIds,
+    #[serde(default)]
+    pc_image_ids: PcIds,
     rows: Vec<Row>,
 }
 
@@ -136,10 +140,13 @@ pub(super) fn apply_trade_locks(
     Ok(())
 }
 
-pub(super) type NameOverrides = BTreeMap<i32, [i32; 2]>;
+/// `[original, PC]` per item.
+type PcIds = BTreeMap<i32, [i32; 2]>;
+/// Item, byte offset of the id in its row, original id, PC id.
+pub(super) type PcOverrides = Vec<(i32, usize, i32, i32)>;
 
 /// Every definition in a table file, bounded like the lab catalogue.
-pub(super) fn load(bytes: &[u8]) -> io::Result<(BTreeMap<i32, Definition>, NameOverrides)> {
+pub(super) fn load(bytes: &[u8]) -> io::Result<(BTreeMap<i32, Definition>, PcOverrides)> {
     let table: Table = serde_json::from_slice(bytes).map_err(invalid)?;
     if table.schema_version != 1
         || table.columns != COLUMNS
@@ -185,5 +192,9 @@ pub(super) fn load(bytes: &[u8]) -> io::Result<(BTreeMap<i32, Definition>, NameO
             return Err(invalid("duplicate item table row"));
         }
     }
-    Ok((definitions, table.pc_name_ids))
+    let at = |offset: usize, ids: PcIds| ids.into_iter().map(move |(id, [original, pc])| (id, offset, original, pc));
+    let overrides = at(4, table.pc_name_ids)
+        .chain(at(8, table.pc_description_ids))
+        .chain(at(12, table.pc_image_ids));
+    Ok((definitions, overrides.collect()))
 }

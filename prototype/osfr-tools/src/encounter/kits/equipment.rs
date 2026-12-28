@@ -2,6 +2,11 @@
 //! Numeric sources and reconstructions are in combat_scale.json, field `equipment`.
 use super::*;
 
+/// The two sides of HeroRealms Month, on its chest items. The caller leaves them out for the rest
+/// of the year.
+pub(crate) const GLEAM_STRENGTH: i32 = 6245;
+pub(crate) const GLOAM_POWER: i32 = 6246;
+
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(in crate::encounter) struct Tuning {
@@ -19,6 +24,11 @@ pub(in crate::encounter) struct Tuning {
     energy_refill: u32,
     heal_pct: u32,
     spider_chance_pct: u32,
+    /// Both missing in world content from before 0.8.1, which this server must still start with.
+    #[serde(default)]
+    gleam_health_pct: u32,
+    #[serde(default)]
+    gloam_shield_pct: u32,
 }
 
 impl Tuning {
@@ -26,7 +36,8 @@ impl Tuning {
         [self.vitality, self.regen, self.absorb, self.energy, self.tool, self.extra_damage]
             .iter().flatten().all(|&value| value <= 10_000)
             && [self.power_pct, self.speed_pct, self.crit_pct, self.shield_pct, self.dodge_pct,
-                self.energy_refill, self.heal_pct, self.spider_chance_pct]
+                self.energy_refill, self.heal_pct, self.spider_chance_pct,
+                self.gleam_health_pct, self.gloam_shield_pct]
                 .iter().all(|&pct| pct <= 100)
     }
 }
@@ -77,6 +88,7 @@ impl EncounterEngine {
         self.damage_scale = self.scale.tier_factor(self.job_level);
         let passive = &mut self.skills.kit.passive;
         let mut max = (self.scale.level_health(self.job_level) as f32 * health * passive.health).round() as u32;
+        self.base_health = max;
         let mut gear = Gear::default();
         let mut tool = None;
         if let Some(t) = &self.scale.equipment {
@@ -96,6 +108,8 @@ impl EncounterEngine {
                 let step = |first: i32| (id - first + 1) as usize;
                 match (slot, id) {
                     (1..=6, 312) => pieces += 1,
+                    (3, GLEAM_STRENGTH) => max += max * t.gleam_health_pct / 100,
+                    (3, GLOAM_POWER) => passive.taken *= 1.0 - t.gloam_shield_pct as f32 / 100.0,
                     (7, 4075) => gear.spider_bite = true,
                     (8, 4503) | (12, 4513) => gear.regen += t.regen[0],
                     (8, 4534..=4537) => gear.regen += t.regen[step(4534)],
@@ -229,6 +243,42 @@ mod tests {
         e.state.player_health = 0;
         e.set_player_job(43, 8);
         assert_eq!(e.player_health(), (0, base));
+    }
+
+    /// The host's rule `even` weighs jobs and levels, not what a duelist wears.
+    #[test]
+    fn a_hero_chest_and_a_health_jewel_do_not_weaken_an_even_duelist() {
+        let (dir, mut plain) = engine();
+        fs::remove_dir_all(dir).unwrap();
+        let mut rich = plain.clone();
+        plain.set_player_job(43, 8);
+        rich.set_worn_job(43, 8, true, [(3, GLEAM_STRENGTH), (8, 4543)].into_iter(), &mut Vec::new());
+        let foe = |e: &EncounterEngine| e.duelist(1, String::new(), [0.0; 3]);
+        assert!(foe(&rich).max_health > foe(&plain).max_health);
+        assert_eq!((rich.even_share(&foe(&plain)), plain.even_share(&foe(&rich))), (1.0, 1.0));
+        rich.set_player_job(43, 20);
+        assert!(rich.even_share(&foe(&plain)) < 1.0, "the higher level hits softer");
+    }
+
+    /// The buff's share comes on top of the level's health, not of a jewel's; anywhere but on the
+    /// chest the ids do nothing.
+    #[test]
+    fn a_hero_chest_gives_a_tenth_more_health_or_a_tenth_less_damage() {
+        let (dir, mut e) = engine();
+        fs::remove_dir_all(dir).unwrap();
+        e.set_player_job(43, 8);
+        let (_, base) = e.player_health();
+        let plain = e.skills.mitigation();
+        let step = e.scale.equipment.as_ref().unwrap().vitality[2];
+        let mut replies = Vec::new();
+        e.set_worn_job(43, 8, true, [(3, GLEAM_STRENGTH), (8, 4543)].into_iter(), &mut replies);
+        assert_eq!(e.player_health().1, base + base / 10 + step);
+        assert_eq!(e.skills.mitigation(), plain);
+        e.set_worn_job(43, 8, true, [(3, GLOAM_POWER)].into_iter(), &mut replies);
+        assert_eq!(e.player_health().1, base);
+        assert!((e.skills.mitigation() / plain - 0.9).abs() < 0.001);
+        e.set_worn_job(43, 8, true, [(4, GLEAM_STRENGTH), (4, GLOAM_POWER)].into_iter(), &mut replies);
+        assert_eq!((e.player_health().1, e.skills.mitigation()), (base, plain));
     }
 
     #[test]

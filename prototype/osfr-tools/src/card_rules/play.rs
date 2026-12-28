@@ -140,11 +140,17 @@ impl Duel {
         }
     }
 
-    /// The match as it stands.
+    /// The match as it stands, or as it ended.
     #[cfg(test)]
     pub(super) fn here(&self) -> Run {
         let mut run = self.start.clone();
-        if let Now::Turn { seat, .. } = self.now {
+        let seat = match self.now {
+            Now::Turn { seat, .. } => Some(seat),
+            // Its last turn; the seats take turns from the first one on.
+            Now::Over(_) if run.world.turn < LAST_TURN => Some(run.world.turn as usize % 2),
+            _ => None,
+        };
+        if let Some(seat) = seat {
             let _ = run.turn(seat, &self.chosen);
         }
         run
@@ -476,7 +482,8 @@ mod tests {
 
     #[test]
     fn a_card_window_never_learns_the_other_players_cards() {
-        let sent = play(&mut duel(), 6);
+        let mut duel = duel();
+        let sent = play(&mut duel, 6);
         for (seat, bodies) in sent.iter().take(2).enumerate() {
             let own = DECKS[seat]..DECKS[seat] + 45;
             let other = DECKS[1 - seat]..DECKS[1 - seat] + 45;
@@ -489,6 +496,7 @@ mod tests {
         assert!(!all.iter().any(|value| DECKS.iter().any(|first| (*first..first + 45).contains(value))));
         let choices = |bodies: &Vec<Vec<u8>>| bodies.iter().filter(|body| [59, 60, 62].contains(&class_id(body).unwrap())).count();
         assert_eq!(choices(&sent[WATCHER]), choices(&sent[0]) + choices(&sent[1]));
+        assert_eq!(duel.resume(WATCHER).unwrap(), sent[WATCHER], "who comes later learns no more");
         // The third turn is player 1's; the other window is told the turn, not the player.
         assert!(sent[1].contains(&wire::button(1, 1, [FIRST_BUTTON, 3, PLAYING])));
     }

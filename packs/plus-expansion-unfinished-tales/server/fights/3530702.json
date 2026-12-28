@@ -335,7 +335,7 @@
    "id": "met",
    "when": {
     "fight_started": {
-     "after_ms": 3500
+     "after_ms": 6200
     }
    },
    "once": true,
@@ -517,14 +517,7 @@
     },
     {
      "phase": {
-      "n": 0
-     }
-    },
-    {
-     "on": "actor:darkthorne",
-     "say": {
-      "text_id": 7490615,
-      "how": "bubble"
+      "n": 5
      }
     },
     {
@@ -552,6 +545,40 @@
      "say": {
       "text_id": 7490616,
       "how": "notice_green"
+     }
+    },
+    {
+     "signal": {
+      "name": "answer_one"
+     },
+     "wait_ms": 3300
+    }
+   ]
+  },
+  {
+   "id": "answer_one",
+   "when": {
+    "signal": {
+     "name": "answer_one"
+    }
+   },
+   "if": [
+    {
+     "phase": 5
+    },
+    {
+     "tag_alive": {
+      "tag": "actor:boss",
+      "min": 1
+     }
+    }
+   ],
+   "do": [
+    {
+     "on": "actor:darkthorne",
+     "say": {
+      "text_id": 7490615,
+      "how": "bubble"
      }
     }
    ]
@@ -776,14 +803,7 @@
     },
     {
      "phase": {
-      "n": 0
-     }
-    },
-    {
-     "on": "actor:darkthorne",
-     "say": {
-      "text_id": 7490621,
-      "how": "bubble"
+      "n": 7
      }
     },
     {
@@ -811,6 +831,40 @@
      "say": {
       "text_id": 7490622,
       "how": "notice_green"
+     }
+    },
+    {
+     "signal": {
+      "name": "answer_two"
+     },
+     "wait_ms": 2400
+    }
+   ]
+  },
+  {
+   "id": "answer_two",
+   "when": {
+    "signal": {
+     "name": "answer_two"
+    }
+   },
+   "if": [
+    {
+     "phase": 7
+    },
+    {
+     "tag_alive": {
+      "tag": "actor:boss",
+      "min": 1
+     }
+    }
+   ],
+   "do": [
+    {
+     "on": "actor:darkthorne",
+     "say": {
+      "text_id": 7490621,
+      "how": "bubble"
      }
     }
    ]
@@ -960,5 +1014,6 @@
    "kind": "reconstructed",
    "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game. Waves, boss, texts and rewards are ours; coins and experience stay within the shipped battles' own range."
   }
- ]
+ ],
+ "loot_tier": 5
 }

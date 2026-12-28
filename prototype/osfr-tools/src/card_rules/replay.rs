@@ -264,9 +264,13 @@ fn card_games_of_chance_come_to_an_end() {
         let mut step = duel.act(1, &ready).unwrap();
         let mut made = 0;
         let mut open = BTreeSet::new();
-        while step.result.is_none() {
+        loop {
             let told = told_too_much(&duel, &step.to, &mut open);
             assert_eq!(told, None, "match {match_number} after {made} choices");
+            // Only now: the last choice tells the windows something too.
+            if step.result.is_some() {
+                break;
+            }
             let seat = step.waiting.iter().position(|waits| *waits).unwrap();
             let tried = guesses(&duel, seat, &mut dice);
             let mut act = |choice: &(i32, Vec<i32>)| duel.act(seat, &body(choice.0, 3, seat as i32 + 1, &choice.1));

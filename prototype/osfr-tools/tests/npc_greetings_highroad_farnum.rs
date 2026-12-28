@@ -159,8 +159,12 @@ const T246_GREETINGS: [(&str, u64, u32); 8] = [
     ("highroad_junction.json", 9000000019, 431140),
 ];
 
-/// Bound after this suite was written (T894 Sammy "The Shark"); expected, not a regression.
-const LATER_GREETINGS: [(&str, u64, u32); 1] = [("highroad_junction.json", 9500000337, 436638)];
+/// Bound after this suite was written (T894 Sammy "The Shark"; Verill Shiverwings, pinned in
+/// `tests/npc_greetings_enabled_quests.rs`); expected, not a regression.
+const LATER_GREETINGS: [(&str, u64, u32); 2] = [
+    ("highroad_junction.json", 9500000337, 436638),
+    ("highroad_junction.json", 9000000228, 90061),
+];
 
 /// The 19 W126 bindings across the NPC content; this slice must not touch one.
 const W126_GREETINGS: [(&str, u64, u32); 19] = [

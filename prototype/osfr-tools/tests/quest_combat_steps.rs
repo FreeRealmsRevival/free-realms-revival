@@ -661,6 +661,33 @@ fn remain_vigilant_shows_one_tracker_but_needs_two_different_bosses() {
     }
 }
 
+/// The rebel bixies flee one after the other. The one line for all four stays the one that is
+/// open and counted, also for a player who comes back in the middle.
+#[test]
+fn an_errand_in_order_shows_one_line_for_all_its_people() {
+    use osfr_tools::quest_engine::{OutboundMessage::Quest, QuestMessage::*};
+    const ID: u32 = 3_958_853;
+    let caught = |n: u32| QuestEvent::DialogueFinished { quest_id: ID, objective_id: n, npc_id: 9_500_006_067 + u64::from(n) };
+    let mut engine = shipped_engine_at(ID, 0);
+    for n in 1..=3 {
+        let out = engine.on_event(caught(n)).unwrap();
+        assert!(matches!(out.outbound.as_slice(), [Quest(ObjectiveUpdate { objective_id: 1, current, .. })] if *current == n), "{n}: {:?}", out.outbound);
+        let saved = serde_json::from_slice(&serde_json::to_vec(engine.state()).unwrap()).unwrap();
+        engine = QuestEngine::from_split_content(&content_dir(), A, eligibility(), Some(saved)).unwrap();
+        let read = |p: &[u8], offset: usize| u32::from_le_bytes(p[offset..offset + 4].try_into().unwrap());
+        // One open goal of four (49/8) and its count (49/9), both under the key of the line.
+        let shown: Vec<_> = engine.active_login_packets(&BTreeSet::new()).iter().filter(|p| read(p, 6) == ID)
+            .map(|p| (p[2], read(p, 10), read(p, 14))).collect();
+        assert_eq!(shown, [(8, 1, 4), (9, 1, n)]);
+    }
+    let out = engine.on_event(caught(4)).unwrap();
+    assert!(matches!(out.outbound.as_slice(), [
+        Quest(ObjectiveUpdate { objective_id: 1, current: 4, .. }),
+        Quest(ObjectiveComplete { objective_id: 1, .. }),
+        Quest(ObjectiveActivated { objective_id: 5, .. }),
+    ]), "{:?}", out.outbound);
+}
+
 #[test]
 fn jarvies_blocker_is_the_local_geomancer_on_a_wizard_only() {
     let mut engine = shipped_engine_at(3160014, 2);

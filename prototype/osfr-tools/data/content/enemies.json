@@ -1269,6 +1269,32 @@
       "source": "(R) Model association and all combat policy are reconstructed. (R) Stats, AI, level, and rewards are prototype defaults."
     },
     {
+      "id": "w58b_three_of_three",
+      "kind": "Three of Three",
+      "actor_kind_id": 930085,
+      "definition_id": 930085,
+      "model_id": 4563,
+      "name_string_id": 5102448,
+      "texture_alias": "",
+      "level": null,
+      "max_health": 180,
+      "damage": 15,
+      "move_speed": 3.0,
+      "aggro_radius": 40.0,
+      "leash_radius": 40.0,
+      "attack_range": 2.5,
+      "attack_cooldown_ms": 1000,
+      "respawn_ms": 30000,
+      "boss": false,
+      "reward": {
+        "coins": 0,
+        "xp": 0,
+        "items": [],
+        "source": "(R) No original per-enemy loot table or reward was verified; grant no per-kill reward."
+      },
+      "source": "(R) Model association and all combat policy are reconstructed. (R) Stats, AI, level, and rewards are prototype defaults."
+    },
+    {
       "id": "w58b_stompenmugg",
       "kind": "Stompenmugg",
       "actor_kind_id": 930043,
@@ -3771,7 +3797,7 @@
       "kind": "Geomancer Hailstorm",
       "actor_kind_id": 950011,
       "definition_id": 950011,
-      "model_id": 254,
+      "model_id": 234,
       "name_string_id": 16000,
       "texture_alias": "",
       "level": null,
@@ -3790,7 +3816,7 @@
         "items": [],
         "source": "(R) No original per-enemy loot table or reward was verified; grant no per-kill reward."
       },
-      "source": "[reference] BJX fork Npcs.json Id 46045: Name 'Geomancer Hailstorm', NameId 16000, ModelId 254 (changeling_elder_m_01.adr), disposition 0, scale 1.3; a row the fork added (its model choice, not a captured one). [client] Global.Text 16000 'Geomancer Hailstorm' (lab/reports/locale-id-to-text.json): the name exists in the 2014 client. [wiki] https://fr.fanbyte.com/wiki/fr_mob:Geomancer_Hailstorm (types Boss; zones Briarheart Caverns; battles none):  [quest-lines] lab/references/quest-lines/enemies.json 'Geomancer Hailstorm' (final): zones ['Briarwood'], level band None, boss True. [reconstructed] (R) rank 'dungeon_boss', behaviour, speeds (design 5.3 small-enemy row) and tags are local; definition id: (R) local kill-credit id from the free block 950001+. Health and damage come from rank and tier (design 5.2, 5.3). (R) max_health 1020 and damage 62 are the level-one baseline of the shipped rows of this rank; fights and the catalogue take the rank's numbers instead.",
+      "source": "[reference] BJX fork Npcs.json Id 46045: Name 'Geomancer Hailstorm', NameId 16000, ModelId 254 (changeling_elder_m_01.adr), disposition 0, scale 1.3; a row the fork added (its model choice, not a captured one). (R) Drawn as Models.txt 234 changeling_m_mage.adr, because 254 has no mesh and no standing clip in the client's packs or on the asset host. [client] Global.Text 16000 'Geomancer Hailstorm' (lab/reports/locale-id-to-text.json): the name exists in the 2014 client. [wiki] https://fr.fanbyte.com/wiki/fr_mob:Geomancer_Hailstorm (types Boss; zones Briarheart Caverns; battles none):  [quest-lines] lab/references/quest-lines/enemies.json 'Geomancer Hailstorm' (final): zones ['Briarwood'], level band None, boss True. [reconstructed] (R) rank 'dungeon_boss', behaviour, speeds (design 5.3 small-enemy row) and tags are local; definition id: (R) local kill-credit id from the free block 950001+. Health and damage come from rank and tier (design 5.2, 5.3). (R) max_health 1020 and damage 62 are the level-one baseline of the shipped rows of this rank; fights and the catalogue take the rank's numbers instead.",
       "rank": "dungeon_boss",
       "speeds": {
         "walk": 4.5,

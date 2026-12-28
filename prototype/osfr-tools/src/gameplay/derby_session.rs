@@ -341,9 +341,15 @@ impl Gameplay {
         use crate::derby::DerbyPhase;
         let phase = derby.phase();
         let waited = phase == Some(DerbyPhase::Lobby);
-        let starting = matches!(
+        let started = matches!(
             phase,
-            Some(DerbyPhase::Starting | DerbyPhase::WaitingForState(_) | DerbyPhase::Countdown)
+            Some(
+                DerbyPhase::Starting
+                    | DerbyPhase::WaitingForState(_)
+                    | DerbyPhase::Countdown
+                    | DerbyPhase::Running
+                    | DerbyPhase::Results
+            )
         );
         let removals = derby.cancel(inner)?;
         if removals.is_empty() {
@@ -351,9 +357,9 @@ impl Gameplay {
         }
         let previous_job = self.job_before_game.take().filter(|_| waited).or(derby.exit());
         out.replies = removals;
-        if starting {
-            // Started (39/17) but without results, 39/19 alone brought the player back with no
-            // bars and dead keys (native 2026-12-27).
+        if started {
+            // Started (39/17) and not closed by its results, 39/19 alone brought the player back
+            // with no bars and dead keys (native 2026-12-27).
             out.replies.extend(crate::minigame::world_bars_packet());
         }
         self.leave_activity_job(previous_job, character.guid, &mut out)?;

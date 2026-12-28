@@ -122,6 +122,13 @@ pub struct Content {
     pub countdown_seconds: u32,
     /// (R) Seconds a phase waits for the client's report before it moves on anyway.
     pub report_timeout_seconds: u32,
+    /// (R) Seconds the arena may take to load while nobody has loaded it yet. From the first player
+    /// in it, the others have `report_timeout_seconds` left.
+    #[serde(default = "load_timeout_seconds")]
+    pub load_timeout_seconds: u32,
+    /// (R) Seconds a player has the start screen from their own load, however late that was.
+    #[serde(default = "start_card_seconds")]
+    pub start_card_seconds: u32,
     /// (R) Seconds the results board stays up if the player never closes it.
     pub results_timeout_seconds: u32,
     /// (R) Seconds the end screen (the wheel) may hold the arena before the player is sent back
@@ -748,10 +755,13 @@ impl Content {
         let timings = [
             f64::from(content.countdown_seconds),
             f64::from(content.report_timeout_seconds),
+            f64::from(content.load_timeout_seconds),
+            f64::from(content.start_card_seconds),
             f64::from(content.results_timeout_seconds),
             play,
         ];
         if content.schema_version != 1
+            || u64::from(content.start_card_seconds) * 1000 < crate::minigame::OFFER_MARGIN_MS
             || content.arenas.is_empty()
             || !content.arenas.iter().all(arena_ok)
             || !content.zone_config.keys().all(|key| known(key))
@@ -785,6 +795,13 @@ pub struct Match {
     play_ms: u64,
     timeout_ms: u64,
     results_ms: u64,
+    load_ms: u64,
+    card_ms: u64,
+    /// When the arena of the first player still in had loaded: only from then on does a slower one
+    /// hold anybody up.
+    first_ms: Option<u64>,
+    /// The players are not counted before this, for one still on a fresh start screen.
+    hold_until: u64,
 }
 
 impl Match {
@@ -799,6 +816,10 @@ impl Match {
             play_ms: (play * 1000.0) as u64,
             timeout_ms: u64::from(content.report_timeout_seconds) * 1000,
             results_ms: u64::from(content.results_timeout_seconds) * 1000,
+            load_ms: u64::from(content.load_timeout_seconds) * 1000,
+            first_ms: None,
+            card_ms: u64::from(content.start_card_seconds) * 1000,
+            hold_until: 0,
         }
     }
 
@@ -807,11 +828,16 @@ impl Match {
         self.since_ms.filter(|_| self.state == PLAYING)
     }
 
-    /// How long a player still has to come aboard; `None` before the match's clock runs.
-    pub fn boarding_left(&self, now_ms: u64) -> Option<u64> {
-        let since = self.since_ms?;
-        let open = if self.state == WAITING_FOR_CLIENTS { self.timeout_ms } else { 0 };
-        Some(since.saturating_add(open).saturating_sub(now_ms))
+    /// Whether the match still waits for clients that load: one report time from the first player
+    /// in the arena, or the whole loading time while nobody is.
+    fn loading_open(&self, now_ms: u64) -> bool {
+        let over = self.since_ms.is_some_and(|since| {
+            let until = self.first_ms.map_or(since.saturating_add(self.load_ms), |first| {
+                first.max(since).saturating_add(self.timeout_ms)
+            });
+            now_ms >= until
+        });
+        self.state == WAITING_FOR_CLIENTS && !over
     }
 
     pub fn state(&self) -> u32 {
@@ -836,7 +862,12 @@ impl Match {
             let waited = now_ms.saturating_sub(since);
             let gate = |bit: u32| self.reported & bit != 0 || waited >= self.timeout_ms;
             let next = match self.state {
-                WAITING_FOR_CLIENTS if gate(0x2) => WAITING_FOR_ASSETS,
+                WAITING_FOR_CLIENTS
+                    if self.reported & 0x2 != 0
+                        || (!self.loading_open(now_ms) && now_ms >= self.hold_until) =>
+                {
+                    WAITING_FOR_ASSETS
+                }
                 WAITING_FOR_ASSETS if gate(0x8) => WAITING_FOR_PHYSICS,
                 WAITING_FOR_PHYSICS if gate(0x10) => COUNTDOWN_READY,
                 COUNTDOWN_READY => COUNTDOWN,
@@ -871,6 +902,14 @@ impl Match {
 
 fn invalid(error: impl ToString) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, error.to_string())
+}
+
+fn load_timeout_seconds() -> u32 {
+    120
+}
+
+fn start_card_seconds() -> u32 {
+    15
 }
 
 /// How one ZoneConfig field is written.
@@ -1976,6 +2015,11 @@ impl Plunder {
         out
     }
 
+    /// Lets go the captains whose hold is over, for when they no longer sail.
+    pub(crate) fn release_crew(&mut self, now_ms: u64) -> Vec<Vec<u8>> {
+        self.crew.iter_mut().filter_map(|bot| bot.release(now_ms)).collect()
+    }
+
     /// After the whistle only resolve visual splashes. No late kills, drops or changes to
     /// placement between the first and last player's quest settlements.
     pub(crate) fn landings(&mut self, now_ms: u64, content: &Content, out: &mut Vec<Vec<u8>>) {
@@ -2654,6 +2698,7 @@ mod tests {
         let content = content();
         let mut game = Match::new(&content);
         game.loaded(0);
+        game.first_ms = Some(0);
         let timeout = u64::from(content.report_timeout_seconds) * 1000;
         assert_eq!(game.advance(timeout), [WAITING_FOR_ASSETS]);
         assert_eq!(game.advance(2 * timeout), [WAITING_FOR_PHYSICS]);
@@ -3093,7 +3138,8 @@ mod tests {
         assert_eq!(round.refloat(7, 9_000, &place, &content), None, "still going down");
         let home = place.docks[0].bank;
         assert_eq!(round.release(7, 9_100), None, "a sunk ship must refloat first");
-        assert_eq!(round.refloat(7, 9_100, &place, &content), Some(battle::respawn(7, ship.health, home)));
+        let hidden = [ship_state(7, 1, ship.health, 0), reset_ship(7, home, 0.0)];
+        assert_eq!(round.refloat(7, 9_100, &place, &content), Some(hidden));
         assert_eq!(round.me().position, Some(home));
         let free = round.release(7, 9_100 + WHIRLPOOL_HOLD_MS);
         assert_eq!(free, Some(player_state(7, ship.health, 0)));

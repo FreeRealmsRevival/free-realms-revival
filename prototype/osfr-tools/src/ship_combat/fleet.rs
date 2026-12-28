@@ -161,6 +161,8 @@ pub struct Sailor {
     pub name: String,
     /// The report word its client has sent so far.
     reported: u32,
+    /// When its arena loaded and the start screen went up.
+    arrived: Option<u64>,
     /// Go was pressed: its start packets went out and it hears the match from now on.
     aboard: bool,
     /// It left the match, or the match left it, at this time: Exiting is its own.
@@ -202,6 +204,7 @@ impl Fleet {
                 guid: *guid,
                 name: name.clone(),
                 reported: 0,
+                arrived: None,
                 aboard: false,
                 exiting: None,
                 settled: false,
@@ -250,6 +253,30 @@ impl Fleet {
             .map(|sailor| sailor.guid)
     }
 
+    /// `guid`'s arena loaded. `true`: the seat is theirs, and so is a whole start screen's time from
+    /// now. `false`: the match stopped waiting for loading clients, so no offer goes out.
+    pub fn arrive(&mut self, guid: u64, now_ms: u64) -> bool {
+        self.set_waits();
+        let open = self.game.loading_open(now_ms);
+        let Some(sailor) = self.sailor_mut(guid).filter(|sailor| open && sailor.exiting.is_none()) else {
+            return false;
+        };
+        sailor.arrived.get_or_insert(now_ms);
+        true
+    }
+
+    /// Whom the count of the players waits for, from those still in: the loading time runs from the
+    /// first of them who loaded, and one who loaded and is not ready yet has a start screen's time.
+    /// (R) At most the report time and one start screen after that first one, whoever comes last.
+    fn set_waits(&mut self) {
+        let still = || self.sailors.iter().filter(|sailor| sailor.exiting.is_none());
+        let first = still().filter_map(|sailor| sailor.arrived).min();
+        let unready = still().filter(|sailor| sailor.reported & 0x2 == 0);
+        let last = unready.filter_map(|sailor| sailor.arrived).max();
+        self.game.first_ms = first;
+        self.game.hold_until = last.map_or(0, |at| at.saturating_add(self.game.card_ms));
+    }
+
     /// `guid` pressed Go. The first Go starts the match's clock; a player who comes after the
     /// players were counted has lost the seat (`false`).
     pub fn aboard(&mut self, guid: u64, now_ms: u64) -> bool {
@@ -261,6 +288,7 @@ impl Fleet {
             return false;
         }
         sailor.aboard = true;
+        sailor.arrived.get_or_insert(now_ms);
         self.game.loaded(now_ms);
         true
     }
@@ -297,9 +325,7 @@ impl Fleet {
                 sailor.exiting = Some(now_ms);
             }
         }
-        let all = self.all_reported();
-        let moved = self.game.report(all, now_ms);
-        self.after(moved, now_ms)
+        self.advance(now_ms)
     }
 
     /// The gate bits every player still in has reported; a player not yet aboard has none.
@@ -313,10 +339,12 @@ impl Fleet {
         })
     }
 
-    /// The match's states due now, for every listener; the players who never came aboard by the
-    /// time the players were counted lose their seat (their own sessions send them home).
+    /// The match's states due now, for every listener. A player still loading when the loading time
+    /// is over loses their seat, and so does one who has not pressed Go when the players are
+    /// counted (their own sessions send them home).
     pub fn advance(&mut self, now_ms: u64) -> Vec<u32> {
         // A departure can release the last readiness gate without another report.
+        self.set_waits();
         let moved = self.game.report(self.all_reported(), now_ms);
         self.after(moved, now_ms)
     }
@@ -324,9 +352,11 @@ impl Fleet {
     /// Who the states `moved` leave behind or send home; the states the listeners hear (Exiting is
     /// each player's own).
     fn after(&mut self, moved: Vec<u32>, now_ms: u64) -> Vec<u32> {
-        if self.game.state() != WAITING_FOR_CLIENTS {
+        let counted = self.game.state() != WAITING_FOR_CLIENTS;
+        if !self.game.loading_open(now_ms) {
             for sailor in &mut self.sailors {
-                if !sailor.aboard && sailor.exiting.is_none() {
+                let out = if counted { !sailor.aboard } else { sailor.arrived.is_none() && !sailor.aboard };
+                if out && sailor.exiting.is_none() {
                     sailor.exiting = Some(now_ms);
                     if self.plunder.unseat(sailor.guid).is_some() {
                         self.departed.push(sailor.guid);
@@ -516,6 +546,54 @@ mod tests {
         assert_eq!(fleet.advance(start), [PLAYING]);
         assert_eq!(fleet.state_of(1), PLAYING);
         assert_eq!(fleet.state_of(2), PLAYING);
+    }
+
+    /// From the first player in the arena the others have a while to load. Whoever loads in it has
+    /// a whole start screen; one still loading after it holds nobody up.
+    #[test]
+    fn a_late_loader_has_a_whole_start_screen_and_a_later_one_no_seat() {
+        let content = content();
+        let mut fleet = Fleet::new(&content, 0, &players(3)).unwrap();
+        fleet.game.loaded(0);
+        let load = u64::from(content.report_timeout_seconds) * 1000;
+        let card = u64::from(content.start_card_seconds) * 1000;
+        let first = u64::from(content.load_timeout_seconds) * 1000 - 1;
+        assert!(fleet.advance(first).is_empty(), "nobody is in the arena yet: nobody waits");
+        assert!(fleet.arrive(1, first) && fleet.aboard(1, first + 500));
+        assert!(fleet.report(1, GATES, first + 600).is_empty());
+        let last = first + load - 1;
+        assert!(fleet.arrive(2, last));
+        assert!(fleet.advance(first + load).is_empty(), "player 2 reads the start screen");
+        assert_eq!(fleet.state_of(3), EXITING, "still loading: the seat goes now");
+        assert!(!fleet.arrive(3, first + load), "and no offer follows");
+        assert!(fleet.advance(last + card - 1).is_empty());
+        let mut idle = fleet.clone();
+        assert!(fleet.aboard(2, last + card - 1), "Go in the last moment");
+        assert!(fleet.report(2, GATES, last + card - 1).contains(&COUNTDOWN));
+        assert_eq!(idle.advance(last + card), [WAITING_FOR_ASSETS], "nobody waits longer than that");
+        assert_eq!(idle.state_of(2), EXITING);
+    }
+
+    /// The loading time runs from the first player still in, and from the start while none is.
+    #[test]
+    fn a_player_who_left_no_longer_hurries_a_loader() {
+        let content = content();
+        let load = u64::from(content.report_timeout_seconds) * 1000;
+        let limit = u64::from(content.load_timeout_seconds) * 1000;
+        let mut fleet = Fleet::new(&content, 0, &players(3)).unwrap();
+        fleet.game.loaded(0);
+        assert!(fleet.arrive(1, 5_000));
+        fleet.quit(1, 6_000);
+        fleet.advance(5_000 + load);
+        let mut late = fleet.clone();
+        assert!(fleet.arrive(2, 60_000), "nobody waited for player 2");
+        fleet.advance(60_000 + load - 1);
+        assert_eq!(fleet.state_of(3), WAITING_FOR_CLIENTS);
+        fleet.advance(60_000 + load);
+        assert_eq!(fleet.state_of(3), EXITING, "player 2 waits no longer than for anybody");
+        late.advance(limit);
+        assert!(!late.arrive(2, limit) && !late.arrive(3, limit), "everybody later than the limit");
+        assert!(late.all_out());
     }
 
     /// The board's close is each player's own; the match ends for all once everyone has closed.

@@ -243,12 +243,20 @@ impl Book {
             #[cfg(unix)]
             fs::set_permissions(dir, std::os::unix::fs::PermissionsExt::from_mode(0o700))?;
         }
-        remove_leftovers(file)?;
         let heard = Heard::new(&limits);
-        let book = Self { file: file.into(), limits, heard, sent: HashMap::new(), looked: now };
-        book.forget(now)?;
-        // Before anybody is told that this server takes reports.
-        book.store(None, |_| true)?;
+        let mut book = Self { file: file.into(), limits, heard, sent: HashMap::new(), looked: now };
+        match crate::playing::alone("reports") {
+            Ok(_copies) => {
+                // With the lock: another world's file that is just being written looks like one.
+                remove_leftovers(&book.file)?;
+                book.forget(now)?;
+                // Before anybody is told that this server takes reports.
+                book.store(None, |_| true)?;
+            }
+            // Another world has the file just now, so it can be written, and is not touched here: `tick` looks at once.
+            Err(error) if error.kind() == io::ErrorKind::WouldBlock => book.looked = 0,
+            Err(error) => return Err(error),
+        }
         Ok(book)
     }
 
@@ -302,7 +310,7 @@ impl Book {
     pub fn tick(&mut self, now: u64) {
         if now.abs_diff(self.looked) >= HOUR {
             self.looked = now;
-            if let Err(error) = self.forget(now) {
+            if let Err(error) = crate::playing::alone("reports").and_then(|_copies| self.forget(now)) {
                 eprintln!("player reports: {error}");
             }
         }
@@ -310,7 +318,7 @@ impl Book {
 
     /// Delete what is too old, but only if an earlier look saw nearly the same date: an hour ago or longer, and at
     /// most a third of the days a report is kept. A clock that jumps ahead therefore deletes nothing at once. The
-    /// time of the last look is in a file, for servers that never run for an hour.
+    /// time of the last look is in a file, for servers that never run for an hour. The caller holds the file's lock.
     fn forget(&self, now: u64) -> io::Result<()> {
         let mark = self.file.with_file_name("last-look");
         let last = fs::read_to_string(&mark).ok().and_then(|text| text.trim().parse::<u64>().ok());
@@ -326,6 +334,7 @@ impl Book {
 
     /// Behind the others while there is room, so the game does not wait for a large file to be read and written.
     fn add(&self, report: &Report) -> io::Result<()> {
+        let _copies = crate::playing::alone("reports")?;
         let row = serde_json::to_vec(report)?;
         let mut file = fs::OpenOptions::new().read(true).append(true).create(true).open(&self.file)?;
         let long = file.metadata()?.len();
@@ -346,8 +355,8 @@ impl Book {
         written
     }
 
-    /// The file is read again each time, so what the host deletes in it stays deleted. Rows that cannot be read
-    /// stay as they are, whatever their age.
+    /// The caller holds the file's lock. The file is read again each time, so what the host deletes in it stays deleted.
+    /// Rows that cannot be read stay as they are, whatever their age.
     fn store(&self, new: Option<&Report>, keep: impl Fn(&Report) -> bool) -> io::Result<()> {
         let old = match fs::read(&self.file) {
             Err(error) if error.kind() == io::ErrorKind::NotFound => Vec::new(),

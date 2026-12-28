@@ -468,12 +468,16 @@ pub fn codes_path(account_store: &Path) -> PathBuf {
     account_store.with_file_name("redeem-codes.json")
 }
 
-// Mail and gifts share the claim journal and this process lock. Code writers take
+// Mail and gifts share the claim journal and this lock. Code writers take
 // their code lock first; receipt commit and recovery never call a locking update.
 static LOCK: Mutex<()> = Mutex::new(());
 
-pub(crate) fn guard() -> MutexGuard<'static, ()> {
-    LOCK.lock().unwrap_or_else(PoisonError::into_inner)
+/// The one between game servers goes first, then the one inside this process.
+pub(crate) struct Guard(#[expect(dead_code, reason = "held until the drop")] crate::playing::GiftLock, #[expect(dead_code, reason = "held until the drop")] MutexGuard<'static, ()>);
+
+pub(crate) fn guard() -> Guard {
+    let inside = LOCK.lock().unwrap_or_else(PoisonError::into_inner);
+    Guard(crate::playing::gift_lock(), inside)
 }
 
 /// A gift box as stored; a missing file is an empty box.
@@ -787,7 +791,12 @@ fn apply_take(
         };
         if pending.via == Via::Offer {
             for (slot, item) in pending.items.iter_mut().enumerate() {
-                *item = gift.offer_item(slot, *item);
+                let current = gift.offer_item(slot, *item);
+                if current != *item {
+                    // The chat line names what the player gets, not what once waited.
+                    *item = current;
+                    pending.name.clone_from(&gift.name);
+                }
             }
         }
         let run = gift.run(rules.events);
@@ -895,6 +904,8 @@ mod tests {
         let shipped = Catalog::load(&dir).unwrap();
         assert!(shipped.gifts.len() >= 90, "{}", shipped.gifts.len());
         assert!(shipped.by_code("getspooky").is_some_and(|g| g.name == "Robgoblin Costume"));
+        let owl = shipped.get("profile-turtle").unwrap();
+        assert_eq!(owl.offer_item(0, (70430, 1)), (16043, 1), "a waiting Turtle becomes the Owl Totem");
         let mut bad = catalog(vec![gift("a")]);
         bad.gifts[0].repeatable = true;
         assert!(bad.validate().is_err(), "repeatable needs its hours");
@@ -910,6 +921,7 @@ mod tests {
         let mut replacement = old.clone();
         replacement.items[0].previous_offer_id = Some(old.items[0].item_id);
         replacement.items[0].item_id = 10520;
+        replacement.name = "New name".into();
         let catalog = catalog(vec![replacement, gift("other")]);
         let rules = Rules {
             catalog: &catalog,
@@ -928,6 +940,7 @@ mod tests {
 
         let mut expected = saved.pending.clone();
         expected[0].items[0].0 = 10520;
+        expected[0].name = "New name".into();
         for (pending, shown) in saved.pending.iter().zip(&expected) {
             assert!(pending.claim_items(&catalog).eq(shown.items.iter().copied()));
         }

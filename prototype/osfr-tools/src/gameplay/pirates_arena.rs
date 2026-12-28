@@ -14,11 +14,6 @@ static NEXT_RUN: AtomicI32 = AtomicI32::new(63_000_001);
 
 /// (R) The line a player reads when the match went on before they pressed Go.
 pub const PIRATES_SEAT_LOST: &str = "The match started without you.";
-/// The least boarding time an offer needs (R, tunable). An offer whose removal follows at once
-/// leaves the client half in the game: its map stays black, and the first window it closes puts
-/// it in the game's screen, where J does nothing (native 2026-12-27). An offer that stood for
-/// some seconds is taken away cleanly.
-const OFFER_MARGIN_MS: u64 = 5_000;
 /// (R) The line a player reads on joining the line for a match.
 pub const PIRATES_QUEUED: &str = "You're in line for Pirate's Plunder.";
 
@@ -374,17 +369,12 @@ impl Gameplay {
     }
 
     /// After the arena loads: the offer, once. Go sends the start packets. A player who loaded
-    /// past the boarding time, or to its last moments, hears why instead, and
-    /// `supervise_pirates` takes them home when the match counts its players.
+    /// past the loading time hears why instead, and `supervise_pirates` takes them home.
     pub(super) fn pirates_arena_loaded(&mut self, now_ms: u64) -> Option<Vec<Vec<u8>>> {
         let arena = self.pirates.as_mut()?;
         let offer = arena.offer.take()?;
         let me = arena.me();
-        let late = arena.fleet.as_ref().is_none_or(|fleet| {
-            fleet.exiting(me).is_some()
-                || fleet.game.boarding_left(now_ms).is_some_and(|left| left < OFFER_MARGIN_MS)
-        });
-        if late {
+        if !arena.fleet.as_mut().is_some_and(|fleet| fleet.arrive(me, now_ms)) {
             arena.told_exit = true;
             return Some(vec![chat::system(PIRATES_SEAT_LOST)]);
         }
@@ -826,15 +816,17 @@ impl Gameplay {
                 told.extend(fleet.plunder.volleys(now_ms, &content, chart));
             } else {
                 fleet.plunder.landings(now_ms, &content, &mut told);
+                told.extend(fleet.plunder.release_crew(now_ms));
             }
         }
         let mut guns = None;
         if !arena.waiting_go && fleet.exiting(me).is_none() {
             if let Some(place) = place.filter(|_| playing) {
                 told.extend(fleet.plunder.refloat(me, now_ms, place, &content).into_iter().flatten());
-                told.extend(fleet.plunder.release(me, now_ms));
             }
             if flying {
+                // Also after the whistle: a ship on its pad must not stay hidden behind the results.
+                told.extend(fleet.plunder.release(me, now_ms));
                 let (states, own) = fleet.plunder.report(me, now_ms);
                 told.extend(states);
                 guns = own;

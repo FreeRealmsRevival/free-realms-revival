@@ -47,7 +47,12 @@ pub fn put_string(out: &mut Vec<u8>, value: &str) {
 
 /// The class header for every level of a command: `(id, version)` three times.
 pub fn put_headers(out: &mut Vec<u8>, id: i32, version: i32) {
-    for _ in 0..HEADER_LEVELS {
+    put_levels(out, HEADER_LEVELS, id, version);
+}
+
+/// The class headers of a command whose family has its own number of levels.
+pub fn put_levels(out: &mut Vec<u8>, levels: usize, id: i32, version: i32) {
+    for _ in 0..levels {
         put_int(out, id);
         put_int(out, version);
     }
@@ -112,8 +117,13 @@ impl<'a> Reader<'a> {
     /// The headers of every class level (`1019def0`); returns the first (most-derived)
     /// version, the one versioned readers branch on.
     pub fn headers(&mut self, id: i32) -> io::Result<i32> {
+        self.levels(HEADER_LEVELS, id)
+    }
+
+    /// The headers of a command whose family has its own number of levels.
+    pub fn levels(&mut self, levels: usize, id: i32) -> io::Result<i32> {
         let mut first = None;
-        for _ in 0..HEADER_LEVELS {
+        for _ in 0..levels {
             if self.int()? != id {
                 return Err(invalid("card command has the wrong class id"));
             }
@@ -502,12 +512,6 @@ pub fn root_join(account: i32, lobby: &crate::card_game::Lobby, name: &str) -> V
     join_with_flags(account, lobby.group_id, lobby.role, name, flags)
 }
 
-/// The answer to a Join of the events lobby, a group in the root like the casual one.
-pub fn events_lobby(account: i32, root: &crate::card_game::Lobby, name: &str) -> [Vec<u8>; 3] {
-    use crate::card_events::wire::{GROUP, GROUP_TYPE};
-    group_entry(account, [root.group_id, GROUP, GROUP_TYPE], root.role, name)
-}
-
 /// The group "Play a Game" joins (`WALobbyChooser`; (R) the first group under the root).
 pub const CASUAL_GROUP: i32 = 2;
 /// Its type: the lobby screen gives only 2 and 9-19 their Practice and Two-Player buttons
@@ -517,6 +521,12 @@ const CASUAL_TYPE: i32 = 2;
 /// The answer to a Join of [`CASUAL_GROUP`]: the same three bodies, for a group in the root.
 pub fn casual_lobby(account: i32, root: &crate::card_game::Lobby, name: &str) -> [Vec<u8>; 3] {
     group_entry(account, [root.group_id, CASUAL_GROUP, CASUAL_TYPE], root.role, name)
+}
+
+/// The answer to a Join of the events lobby, a group in the root like the casual one and (R) of its type.
+/// Type 8 is a group whose members build a deck: joining one opens the deck page (`10371cd0`).
+pub fn events_lobby(account: i32, root: &crate::card_game::Lobby, name: &str) -> [Vec<u8>; 3] {
+    group_entry(account, [root.group_id, crate::card_events::wire::GROUP, CASUAL_TYPE], root.role, name)
 }
 
 /// Defines a group, joins it and shows it; `place` is its containing group, id and type.

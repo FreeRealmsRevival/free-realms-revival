@@ -3377,6 +3377,84 @@ fn the_catalog_setting_reads_housing_settings_json() {
     }
 }
 
+#[test]
+fn the_click_animations_name_placeable_models_and_a_count_the_client_knows() {
+    use housing_service::creative::click_animations;
+    let shipped = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content");
+    let counts = click_animations(&shipped).unwrap();
+    let config = housing_service::FixtureConfig::load(&shipped.join("housing_fixtures.json")).unwrap();
+    for model in counts.keys() {
+        assert!(config.rows.iter().any(|row| row.model_id == *model), "{model} is no furniture");
+    }
+    assert_eq!(counts.get(&1920), Some(&5), "the Stone Head's five noises");
+    assert_eq!(counts.get(&1925), Some(&1), "the Rocket Ship's way back is not in the client");
+    let scratch = scratch::Scratch::new("click-animations");
+    assert!(click_animations(scratch.path()).unwrap().is_empty());
+    for count in [0, 11] {
+        let text = format!(r#"{{"schema_version":1,"creative_catalog":false,"click_animations":{{"1920":{count}}}}}"#);
+        fs::write(scratch.path().join("housing_settings.json"), text).unwrap();
+        assert!(click_animations(scratch.path()).is_err(), "{count}");
+    }
+}
+
+#[test]
+fn the_click_loops_name_placeable_models_and_loops_the_client_knows() {
+    use housing_service::creative::click_loops;
+    let shipped = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content");
+    let loops = click_loops(&shipped).unwrap();
+    let config = housing_service::FixtureConfig::load(&shipped.join("housing_fixtures.json")).unwrap();
+    for model in loops.keys() {
+        assert!(config.rows.iter().any(|row| row.model_id == *model), "{model} is no furniture");
+    }
+    assert_eq!(loops[&1857].len(), 8, "the Jukebox's seven songs, and off");
+    let scratch = scratch::Scratch::new("click-loops");
+    assert!(click_loops(scratch.path()).unwrap().is_empty());
+    for bad in ["[2100]", "[2100,2100]", "[2100,2105]", "[2100,2200]"] {
+        let text = format!(r#"{{"schema_version":1,"creative_catalog":false,"click_loops":{{"1857":{bad}}}}}"#);
+        fs::write(scratch.path().join("housing_settings.json"), text).unwrap();
+        assert!(click_loops(scratch.path()).is_err(), "{bad}");
+    }
+}
+
+#[test]
+fn the_doors_name_placeable_models_and_an_open_model() {
+    use housing_service::creative::doors;
+    let shipped = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content");
+    let config = housing_service::FixtureConfig::load(&shipped.join("housing_fixtures.json")).unwrap();
+    let pairs = doors(&shipped).unwrap();
+    assert_eq!(pairs.len(), 2, "the single and the double door");
+    for model in pairs.keys() {
+        assert!(config.rows.iter().any(|row| row.model_id == *model), "{model} is no furniture");
+    }
+    let scratch = scratch::Scratch::new("doors");
+    assert!(doors(scratch.path()).unwrap().is_empty());
+    for bad in [(4086, 0, 1.0), (4086, 4086, 1.0), (0, 4087, 1.0), (4086, 4087, 0.0)] {
+        let (shut, open, half) = bad;
+        let door = format!(r#"{{"{shut}":{{"open_model":{open},"half_width":{half:?}}}}}"#);
+        let text = format!(r#"{{"schema_version":1,"creative_catalog":false,"doors":{door}}}"#);
+        fs::write(scratch.path().join("housing_settings.json"), text).unwrap();
+        assert!(doors(scratch.path()).is_err(), "{bad:?}");
+    }
+}
+
+#[test]
+fn the_dominos_and_their_finale_are_furniture() {
+    use housing_service::creative::{dominos, finales};
+    let shipped = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content");
+    let config = housing_service::FixtureConfig::load(&shipped.join("housing_fixtures.json")).unwrap();
+    let (finale, yeti) = (finales(&shipped).unwrap(), dominos(&shipped).unwrap());
+    assert_eq!(finale.keys().chain(yeti.keys()).copied().collect::<Vec<_>>(), [3077, 2713]);
+    for item in [3077, 2713] {
+        assert!(config.rows.iter().any(|row| row.item_definition_id == item), "{item} is no furniture");
+    }
+    let scratch = scratch::Scratch::new("dominos");
+    assert!(finales(scratch.path()).unwrap().is_empty() && dominos(scratch.path()).unwrap().is_empty());
+    let text = r#"{"schema_version":1,"creative_catalog":false,"finales":{"3077":0},
+        "dominos":{"2713":{"reach":0.0,"width":1.0,"delay_ms":700}}}"#;
+    fs::write(scratch.path().join("housing_settings.json"), text).unwrap();
+    assert!(finales(scratch.path()).is_err() && dominos(scratch.path()).is_err());
+}
+
 /// Hygiene pass (L115): every short or long body of the hand-decoded requests is a refusal, never
 /// a panic, and the exact-length ones still decode.
 #[test]

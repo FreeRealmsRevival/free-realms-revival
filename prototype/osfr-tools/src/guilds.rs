@@ -240,6 +240,15 @@ impl GuildStore {
         }
     }
 
+    /// The clubs as another copy of this world has just saved them (`playing`); who is in stays as it is here.
+    pub fn read_again(&mut self, path: &Path) -> io::Result<()> {
+        let saved = Self::load(path)?;
+        (self.next_guild_guid, self.guilds, self.character_refs) = (saved.next_guild_guid, saved.guilds, saved.character_refs);
+        let refs = &self.character_refs;
+        self.online.retain(|character| refs.contains_key(character));
+        Ok(())
+    }
+
     pub fn guild(&self, guild_guid: u64) -> Option<&Guild> {
         self.guilds.get(&guild_guid)
     }
@@ -1376,6 +1385,13 @@ impl GuildService {
 
     pub fn store(&self) -> &GuildStore {
         &self.store
+    }
+
+    /// [`GuildStore::read_again`]. Forgets what was changed here.
+    pub fn read_again(&mut self, path: &Path) -> io::Result<()> {
+        self.store.read_again(path)?;
+        self.dirty = false;
+        Ok(())
     }
 
     pub fn is_dirty(&self) -> bool {

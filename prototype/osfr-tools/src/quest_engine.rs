@@ -36,6 +36,27 @@ pub use repeat::{QuestRepeat, Repeats};
 
 pub(crate) const TRUFFLE_SHUFFLE: u32 = 3_958_181;
 const SMITHY_MERCHANDISE: u32 = 3_020_003;
+/// Show Promoter and Nature's Cure: the same errand to several people.
+const FLIERS: u32 = 3_958_110;
+const SNEEZING_UNICORNS: u32 = 3_958_849;
+/// The goals, by place in the list, that the journal shows as one line with one counter. The save
+/// keeps them apart, so that a second Han cannot replace Hannah (Remain Vigilant, one 20472 counter
+/// on the Vale card) and nobody counts twice in an errand to several people with the same text.
+pub fn shared_goals(quest_id: u32) -> std::ops::Range<usize> {
+    match quest_id {
+        3_010_028 => 0..2,
+        FLIERS => 1..4,
+        SNEEZING_UNICORNS => 0..5,
+        // The story lines: Gloam, Skullz, the palace guards and the rebel bixies.
+        3_958_670 => 2..5,
+        3_958_680 => 0..2,
+        3_958_683 => 1..3,
+        3_958_823 | 3_958_825 => 0..3,
+        3_958_853 => 0..4,
+        _ => 0..0,
+    }
+}
+
 const BAG_HAND_INS: [u32; 4] = [TRUFFLE_SHUFFLE, 3_010_032, 3_150_021, 3_160_034];
 
 pub(crate) fn inventory_turnin(quest_id: u32) -> bool {
@@ -747,6 +768,13 @@ impl QuestDefinition {
                 while matches!(goals.get(end).map(|g| &g.kind), Some(ObjectiveKind::CollectNode { .. })) {
                     end += 1;
                 }
+            } else if matches!(self.id, FLIERS | SNEEZING_UNICORNS)
+                && matches!(goals[first].kind, ObjectiveKind::TalkToNpc { .. })
+            {
+                // One goal for each person, in any order; nobody counts twice. The giver is last.
+                while matches!(goals.get(end).map(|g| &g.kind), Some(ObjectiveKind::TalkToNpc { npc_id }) if *npc_id != self.giver_npc_id) {
+                    end += 1;
+                }
             } else if (inventory_turnin(self.id) || (first == 0 && self.id == SMITHY_MERCHANDISE))
                 && matches!(goals[first].kind, ObjectiveKind::CollectItem { .. })
             {
@@ -774,29 +802,35 @@ impl QuestDefinition {
         first..first
     }
 
-    // Remain Vigilant saves Han and Hannah separately so a second Han cannot
-    // replace Hannah. The journal, like the Vale card, has one 20472 counter.
-    fn paired_bosses(&self) -> bool {
-        self.id == 3_010_028 && self.objectives.len() >= 2
+    // The goals [`shared_goals`] names have one line in the journal, under the first one's id.
+    fn shared_line(&self) -> std::ops::Range<usize> {
+        let shared = shared_goals(self.id);
+        if shared.end <= self.objectives.len() { shared } else { 0..0 }
     }
 
     fn journal_indices(&self) -> impl ExactSizeIterator<Item = usize> {
-        let paired = self.paired_bosses();
-        (0..self.objectives.len() - usize::from(paired))
-            .map(move |i| i + usize::from(paired && i > 0))
+        let shared = self.shared_line();
+        let hidden = shared.len().saturating_sub(1);
+        (0..self.objectives.len() - hidden)
+            .map(move |i| if i > shared.start { i + hidden } else { i })
     }
 
     fn journal_goal(&self, i: usize, counts: &[u32]) -> (u32, u32, u32) {
-        if i < 2 && self.paired_bosses() {
-            (self.objectives[0].id, counts[0] + counts[1], 2)
+        let shared = self.shared_line();
+        if shared.contains(&i) {
+            let required = self.objectives[shared.clone()].iter().map(|g| g.required).sum();
+            (self.objectives[shared.start].id, counts[shared].iter().sum(), required)
         } else {
             (self.objectives[i].id, counts[i], self.objectives[i].required)
         }
     }
 
     fn activations(&self, counts: &[u32], from: usize) -> impl Iterator<Item = QuestMessage> {
-        self.stage(counts).filter_map(move |i| {
-            if i < from || (i == 1 && self.paired_bosses()) { return None; }
+        let (stage, shared) = (self.stage(counts), self.shared_line());
+        let first = stage.start.max(shared.start);
+        stage.filter_map(move |i| {
+            // One line opens once, whichever of its goals is the next.
+            if i < from || (i != first && shared.contains(&i)) { return None; }
             let (objective_id, current, required) = self.journal_goal(i, counts);
             (current < required).then_some(QuestMessage::ObjectiveActivated {
                 quest_id: self.id, objective_id, required,
@@ -1095,6 +1129,9 @@ pub struct QuestOutcome {
     pub outbound: Vec<OutboundMessage>,
     pub rewards: Vec<QuestRewardSummary>,
     pub denial: Option<QuestDenial>,
+    /// The first goal this event finished, as the save has it: quest id and the goal's own id.
+    /// The packets name a shared line instead ([`shared_goals`]).
+    pub finished: Option<(u32, u32)>,
 }
 
 impl QuestOutcome {
@@ -2098,14 +2135,47 @@ impl QuestEngine {
     /// summed job-XP stars and counted display rows cannot drift. The bundle is
     /// display-only: sending it grants nothing.
     pub fn quest_reward_bundle(&self, quest_id: u32) -> io::Result<Vec<u8>> {
+        self.quest_reward_bundle_with(quest_id, Vec::new())
+    }
+
+    /// The same body with the entries of [`Self::announced_items`], which the inventory draws.
+    pub fn quest_reward_bundle_with(&self, quest_id: u32, items: Vec<RewardBundleRow>) -> io::Result<Vec<u8>> {
         let quest = self.definitions.get(&quest_id).ok_or_else(|| invalid("unknown quest reward"))?;
-        encode_quest_reward_bundle(&self.run_reward(quest))
+        encode_quest_reward_bundle(&self.shown_reward(quest, items))
+    }
+
+    /// The items both screens may name: what the quest itself promises. The draw of the Mystery
+    /// Reward stays a secret until it is paid.
+    pub fn announced_items(&self, quest_id: u32) -> &[rewards::ItemGrant] {
+        self.definitions.get(&quest_id).map_or(&[], |quest| &quest.reward.items)
+    }
+
+    fn shown_reward<'a>(
+        &self,
+        quest: &'a QuestDefinition,
+        items: Vec<RewardBundleRow>,
+    ) -> std::borrow::Cow<'a, RewardGrant> {
+        let mut reward = self.run_reward(quest);
+        if !items.is_empty() {
+            reward.to_mut().display.rows.extend(items);
+        }
+        reward
     }
 
     /// Build the populated quest end screen from the saved definition (R field defaults).
     pub fn quest_end_packet(&self, quest_id: u32, actor_id: u64) -> io::Result<Vec<u8>> {
+        self.quest_end_packet_with(quest_id, actor_id, Vec::new())
+    }
+
+    /// The same screen with the entries of [`Self::announced_items`].
+    pub fn quest_end_packet_with(
+        &self,
+        quest_id: u32,
+        actor_id: u64,
+        items: Vec<RewardBundleRow>,
+    ) -> io::Result<Vec<u8>> {
         let quest = self.definitions.get(&quest_id).ok_or_else(|| invalid("unknown quest end definition"))?;
-        let reward = self.run_reward(quest);
+        let reward = self.shown_reward(quest, items);
         if let Some(packet) = self.empty_end(quest_id, actor_id, &reward) {
             return Ok(packet);
         }
@@ -2125,10 +2195,27 @@ impl QuestEngine {
         ]
     }
 
+    /// 209/2 with every finished quest, those of the `opening` story included. The journal's sticker page asks this list, and nothing
+    /// else, whether a row is done (`00c98400`, `00a432a0`), and so do its chapters (`00a43f00`).
+    /// Each message replaces the whole list (`00a45d80`). The client reads only the ids: the
+    /// value is a guess (R).
+    pub fn finished_quests_packet(&self, opening: impl Iterator<Item = u32>) -> Vec<u8> {
+        let done = (self.state.quests.iter())
+            .filter(|(_, progress)| progress.status == QuestStatus::Completed)
+            .map(|(id, _)| *id);
+        let rows: Vec<_> = opening.chain(done).map(|id| (id, 1)).collect();
+        startup_messages::journal_set(&rows)
+    }
+
     /// Every item a quest pays, with its quest.
     pub fn reward_items(&self) -> impl Iterator<Item = (u32, i32)> + '_ {
         (self.definitions.values())
             .flat_map(|quest| quest.reward.items.iter().map(|item| (quest.id, item.definition_id)))
+    }
+
+    #[cfg(test)]
+    pub(crate) fn definition(&self, quest_id: u32) -> Option<&QuestDefinition> {
+        self.definitions.get(&quest_id)
     }
 
     pub fn has_completed(&self, quest_id: u32) -> bool {
@@ -2257,14 +2344,7 @@ impl QuestEngine {
     /// the stock [`STOCK_THANKS`] (A51: Clover said Clover's Crisis's offer at Tummies in
     /// Turmoil's "Speak to Clover"). `None` keeps the greeting, the quest's own closing too.
     pub fn step_dialogue_for(&self, outcome: &QuestOutcome, greeting: Option<u32>) -> Option<u32> {
-        let step = outcome.outbound.iter().find_map(|message| match message {
-            OutboundMessage::Quest(QuestMessage::ObjectiveComplete {
-                quest_id,
-                objective_id,
-                ..
-            }) => Some((*quest_id, *objective_id)),
-            _ => None,
-        })?;
+        let step = outcome.finished?;
         if let Some(line) = self.step_dialogue.get(&step) {
             return Some(*line);
         }
@@ -2562,8 +2642,9 @@ impl QuestEngine {
         }
     }
 
-    /// Forgets an offer the player walked away from: Escape closes the window with no reply,
-    /// and a window does not outlive its session, yet an open offer refuses every other.
+    /// Forgets an offer whose window is gone without a reply: it does not outlive its session or
+    /// scene, and the client drops one that comes at the end of a battle (`queststart.lua`
+    /// `AfterHideEndTween`). An open offer refuses every other. Escape sends the decline.
     pub fn drop_open_offer(&mut self) {
         if let Some(open) = self.state.pending_offer.take() {
             self.state.quests.remove(&open);
@@ -2997,6 +3078,9 @@ impl QuestEngine {
                     .saturating_add(increment)
                     .min(objective.required);
                 outcome.changed = true;
+                if progress.counts[index] == objective.required {
+                    outcome.finished.get_or_insert((quest_id, objective.id));
+                }
                 let percent = overall_progress(definition, &progress.counts);
                 let (objective_id, current, required) = definition.journal_goal(index, &progress.counts);
                 outcome.messages.push(format!(
@@ -3494,14 +3578,13 @@ fn definition_from_content(
                     ));
                 }
             }
-            ContentGoal::CompleteDungeon {
-                encounter_id,
-                source,
-                ..
-            } => {
-                if *encounter_id == 0 || source.is_empty() {
+            ContentGoal::CompleteDungeon { encounter_id, count, source, .. } => {
+                if *encounter_id == 0 && count.is_none()
+                    || !(1..=MAX_COUNT).contains(&count.unwrap_or(1))
+                    || source.is_empty()
+                {
                     return Err(invalid(
-                        "complete_dungeon objective requires a positive encounter and provenance",
+                        "complete_dungeon objective requires an encounter (or 0 with a count), count 1..=MAX_COUNT and provenance",
                     ));
                 }
             }
@@ -3872,10 +3955,10 @@ fn definition_from_content(
                 },
             },
             ContentGoal::CompleteDungeon {
-                id, encounter_id, ..
+                id, encounter_id, count, ..
             } => QuestObjective {
                 id: *id,
-                required: 1,
+                required: count.unwrap_or(1),
                 description: format!("Objective {}", id),
                 kind: ObjectiveKind::CompleteDungeon {
                     encounter_id: *encounter_id,
@@ -4112,6 +4195,10 @@ fn repair_counters(
                     }
                     _ => {}
                 }
+            }
+            if *id == FLIERS && let [picked, given @ 0..=3, back] = progress.counts[..] && definition.objectives.len() == 5 {
+                // One counter for all three people became a goal for each.
+                progress.counts = vec![picked, u32::from(given > 0), u32::from(given > 1), u32::from(given > 2), back];
             }
             if *id == 3_090_003 && progress.counts.len() == 1 && definition.objectives.len() == 3 {
                 // Legacy House Call ended at Greyli. Preserve his open reward and paid history.
@@ -4384,7 +4471,7 @@ fn valid_objective_kind(kind: &ObjectiveKind) -> bool {
             *profile_id > 0 && (1..=20).contains(level)
         }
         ObjectiveKind::EquipItem { definition_id } => *definition_id > 0,
-        ObjectiveKind::CompleteDungeon { encounter_id } => *encounter_id != 0,
+        ObjectiveKind::CompleteDungeon { .. } => true,
         ObjectiveKind::UseAbility {
             ability_id,
             target_actor_kind_id,
@@ -4682,7 +4769,7 @@ fn event_matches(kind: &ObjectiveKind, event: &QuestEvent) -> u32 {
         (
             ObjectiveKind::CompleteDungeon { encounter_id: a },
             QuestEvent::CompleteDungeon { encounter_id: b },
-        ) if a == b => 1,
+        ) if a == b || *a == 0 => 1,
         (
             ObjectiveKind::UseAbility {
                 ability_id: a,

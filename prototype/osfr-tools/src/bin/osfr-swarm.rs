@@ -11,7 +11,9 @@
 //!
 //! With `--broker ADDRESS --login ADDRESS --login-key FILE` (after `--make-store ... --keys yes`) each bot comes in as a
 //! launcher and its game do: asks, proves its key, starts the game, picks its character and only then joins. Whoever
-//! is refused tries again after five seconds, as a person would.
+//! is refused tries again after five seconds, as a person would, for 15 minutes or `--give-up SECONDS`. It joins the
+//! game server that the login server names. `--hurry 10`: starts the game and chooses ten times as fast. `--patience 5`: waits
+//! so many seconds for an answer of the game server, not 30.
 //!
 //! The plan is a list of `{"at":[x,y,z],"radius":m,"target":guid or 0}`; bot n takes row n modulo
 //! its length. A bot walks two thirds of the time and reports its pose ten times a second while it
@@ -123,6 +125,8 @@ struct FrontDoor {
     broker: std::net::SocketAddr,
     login: std::net::SocketAddr,
     transport_key: Vec<u8>,
+    give_up: Duration,
+    hurry: f32,
 }
 
 impl FrontDoor {
@@ -136,17 +140,17 @@ impl FrontDoor {
                 bot::auth_exchange(self.broker, "question", b"AUTH2\x06\0\0\0\0")?;
                 let challenge = auth_challenge(self.broker, &handle).map_err(|why| format!("challenge: {why}"))?;
                 let token = auth_prove(self.broker, &challenge, &handle, &key_of(n)).map_err(|why| format!("proof: {why}"))?;
-                std::thread::sleep(GAME_STARTS.mul_f32(1.0 + random.next()));
+                std::thread::sleep(GAME_STARTS.mul_f32((1.0 + random.next()) / self.hurry));
                 let id = 0x4000_0000 + n as u32;
                 let mut game = NativeLogin::open(self.login, &self.transport_key, token, id, true)
                     .map_err(|why| format!("character screen: {why}"))?;
                 let own = game.characters()?.into_iter().find(|row| row.status == 1).ok_or("no character")?;
-                std::thread::sleep(CHOOSES.mul_f32(1.0 + random.next()));
+                std::thread::sleep(CHOOSES.mul_f32((1.0 + random.next()) / self.hurry));
                 game.select(own.guid, own.server)
             };
             match try_once(random) {
                 Ok(handoff) => return Ok(handoff),
-                Err(why) if began.elapsed() > Duration::from_secs(15 * 60) => return Err(why),
+                Err(why) if began.elapsed() > self.give_up => return Err(why),
                 Err(why) => *refused.entry(why).or_default() += 1,
             }
             std::thread::sleep(TRY_AGAIN);
@@ -585,12 +589,15 @@ fn run(args: &BTreeMap<String, String>) -> Result<(), Box<dyn Error>> {
     let key = std::fs::read(get("--handoff-key-file")?)?;
     // The bots before this one belong to another swarm.
     let head_start = number("--first", 0.0)? as usize;
+    let patience = (number("--patience", 30.0)? * 1000.0) as u64;
     let door = args.get("--door").and(args.get("--account-store")).map(Path::new);
     let front = args.get("--broker").map(|broker| {
         Ok::<_, Box<dyn Error>>(FrontDoor {
             broker: broker.parse()?,
             login: get("--login")?.parse()?,
             transport_key: std::fs::read(get("--login-key")?)?,
+            give_up: Duration::from_secs_f32(number("--give-up", 900.0)?),
+            hurry: number("--hurry", 1.0)?.max(1.0),
         })
     }).transpose()?;
     let retries = Mutex::new(BTreeMap::<String, usize>::new());
@@ -688,14 +695,18 @@ fn run(args: &BTreeMap<String, String>) -> Result<(), Box<dyn Error>> {
                     let guid = FIRST_GUID + n as u64;
                     let entered = (|| {
                         let owner = store.account(n as u64 + 1).ok_or("no such account")?;
-                        let mut ticket = String::new();
+                        let (mut gateway, mut ticket) = (gateway, String::new());
                         if let Some(front) = front {
                             let (mut why, mut random) = (BTreeMap::new(), Random(0x9E37_79B9 + n as u64));
                             (0..8).for_each(|_| { random.next(); });
                             let handoff = front.enter(n, &mut random, &mut why);
                             let mut all = retries.lock().unwrap_or_else(PoisonError::into_inner);
                             why.into_iter().for_each(|(why, times)| *all.entry(why).or_default() += times);
-                            ticket = handoff?.ticket;
+                            let handoff = handoff?;
+                            if !handoff.gateway.ip().is_loopback() {
+                                return Err("a load test runs against this computer only".into());
+                            }
+                            (gateway, ticket) = (handoff.gateway, handoff.ticket);
                         }
                         if ticket.is_empty() {
                             ticket = login::gateway_binding_ticket(key, owner, guid);
@@ -707,7 +718,7 @@ fn run(args: &BTreeMap<String, String>) -> Result<(), Box<dyn Error>> {
                             guid,
                             ticket,
                             version: VERSION.into(),
-                            expect_timeout_ms: 30_000,
+                            expect_timeout_ms: patience,
                             quiet: true,
                         })?;
                         bot.tap = Some(Vec::new());

@@ -11,7 +11,7 @@ use osfr_tools::{
     login_auth::{AUTH_LIFETIME, Enrollment, LoginAuth, LoginFailures, failure_key, login_handle_hash},
     mods::{basics, named},
     net_policy::{Admission, Bucket, IpLimiter, KeyedBuckets, one_home},
-    places::{Closed, Coming, Report},
+    places::{Closed, Coming, Copies, Report},
     session::{clock_reflect, decode_controls},
     soe::{
         CUMULATIVE_ACK, Codec, RELIABLE_DATA, RELIABLE_FRAGMENT, ReliableReceiver, SELECTIVE_ACK,
@@ -28,7 +28,7 @@ use std::{
     net::{IpAddr, SocketAddr, TcpListener, TcpStream, UdpSocket},
     panic::{AssertUnwindSafe, catch_unwind},
     path::PathBuf,
-    sync::atomic::{AtomicBool, Ordering},
+    sync::{Arc, atomic::{AtomicBool, Ordering}},
     time::{Duration, Instant},
 };
 
@@ -43,6 +43,8 @@ struct Options {
     /// L075: `--advertise`, the public gateway address handed to every non-loopback player of a
     /// port-forwarded or hosted realm (`--allow-public`); loopback players get `gateway`.
     advertise: Option<String>,
+    /// `--copy-port`, once for the second and each further game server of this world (`playing`).
+    copies: Option<Arc<Copies>>,
     session: String,
     ticket: String,
     max_characters: u32,
@@ -112,6 +114,7 @@ impl Options {
         let (mut open_enrollment, mut enroll_handles, mut max_accounts) = (false, None, 64);
         let mut new_accounts = NEW_ACCOUNTS;
         let mut mods = Vec::new();
+        let mut copy_ports = Vec::new();
         while let Some(flag) = args.next() {
             if flag == "--allow-lan" {
                 allow_lan = true;
@@ -146,6 +149,7 @@ impl Options {
                 "--handoff-key-file" => handoff_key_file = Some(PathBuf::from(value)),
                 "--gateway" => gateway = Some(value),
                 "--advertise" => advertise = Some(value),
+                "--copy-port" => copy_ports.push(value.parse()?),
                 "--listing-key-file" => listing_key_file = Some(PathBuf::from(value)),
                 "--mod-list" => mod_list = Some(PathBuf::from(value)),
                 "--mod" => mods.push(PathBuf::from(value)),
@@ -238,12 +242,18 @@ impl Options {
             return Err("handoff key must contain at least 16 bytes".into());
         }
         let identity = identity.ok_or("--identity required")?;
+        if !copy_ports.is_empty() && !authenticated {
+            return Err("--copy-port needs --account-store".into());
+        }
+        let state = state.unwrap_or_else(|| identity.with_extension("state.json"));
+        let account_store = account_store.unwrap_or_else(|| identity.with_extension("accounts.json"));
+        let copies = (!copy_ports.is_empty()).then(|| Arc::new(Copies::new(account_store.clone(), state.clone(), copy_ports)));
         Ok(Self {
+            copies,
             bind,
             tables: Resources::load(&resources.ok_or("--resources required")?)?,
-            state: state.unwrap_or_else(|| identity.with_extension("state.json")),
-            account_store: account_store
-                .unwrap_or_else(|| identity.with_extension("accounts.json")),
+            state,
+            account_store,
             identity,
             key,
             handoff_key,
@@ -294,6 +304,7 @@ impl Options {
                 open_chat: self.open_chat,
             },
         )
+        .map(|service| service.with_copies(self.copies.clone()))
     }
 }
 
@@ -380,6 +391,8 @@ struct Broker {
     turned_away: Vec<([u8; 32], Instant, Closed)>,
     turned_away_told: Bucket,
     coming: Coming,
+    /// Game servers that share this world.
+    copies: u32,
     /// The host reads of it once per address and `NEW_ACCOUNT_EVERY`.
     held_told: IpLimiter,
     /// L077: signs listing checks for the server browser directory.
@@ -444,6 +457,7 @@ impl Broker {
             turned_away: Vec::new(),
             turned_away_told: Bucket::full(1.0, Instant::now()),
             coming: Coming::default(),
+            copies: options.copies.as_ref().map_or(1, |copies| copies.count()),
             listing: match &options.listing_key_file {
                 Some(path) => Some(SigningKey::from_bytes(
                     &fs::read(path)?
@@ -485,17 +499,21 @@ impl Broker {
         self.answer(path, body, peer, now).to_vec()
     }
 
-    /// Type 12, for the server list (`launcher/src/numbers.rs` reads it): 1, flags (1 too busy, 2 has packs), the players
-    /// and the places, then this version with its length before it. The usual refusal unless the host has the server
-    /// listed and the game server runs. No names, no addresses.
+    /// Type 12, for the server list (`launcher/src/numbers.rs` reads it): 1, flags (1 too busy, 2 has packs, 4 as many
+    /// accounts as the host allows), the players and the places, then this version with its length before it. The usual
+    /// refusal unless the host has the server listed and the game server runs. No names, no addresses.
     fn how_full(&mut self, path: &std::path::Path, now: Instant) -> Option<[u8; 69]> {
-        let report = Report::read(path, unix_now()).filter(|_| self.listed)?;
+        let report = playing_now(path, self.copies, unix_now()).filter(|_| self.listed)?;
         self.coming.expire(&report.here, now);
         let (players, places) = report.players(&self.coming);
         let packs = !self.packs.is_empty() || !self.mods.is_empty();
+        let no_more = self.enrollment.as_ref().is_some_and(|enrollment| {
+            AccountStore::load_shared(path).is_ok_and(|store| store.account_ids().count() >= enrollment.max_accounts)
+        });
+        let flags = u8::from(report.busy) | u8::from(packs) << 1 | u8::from(no_more) << 2;
         let version = option_env!("OSFR_RELEASE_VERSION").filter(|v| v.len() <= 32).unwrap_or_default();
         let mut reply = [0; 69];
-        (reply[0], reply[1], reply[10]) = (1, u8::from(report.busy) | u8::from(packs) << 1, version.len() as u8);
+        (reply[0], reply[1], reply[10]) = (1, flags, version.len() as u8);
         reply[2..6].copy_from_slice(&players.to_le_bytes());
         reply[6..10].copy_from_slice(&places.to_le_bytes());
         reply[11..11 + version.len()].copy_from_slice(version.as_bytes());
@@ -573,7 +591,7 @@ impl Broker {
                             return None;
                         }
                     };
-                    let report = Report::read(path, time);
+                    let report = playing_now(path, self.copies, time);
                     self.coming.expire(report.as_ref().map_or(&BTreeSet::new(), |report| &report.here), now);
                     let staff = account.and_then(|id| store.account_role(id)).is_some_and(|role| role.is_staff());
                     let closed = report.filter(|_| !staff).and_then(|report| report.refuses(account, peer, &self.coming));
@@ -1553,6 +1571,11 @@ fn gateway_for(gateway: &str, advertise: Option<&str>, peer: IpAddr) -> String {
     }
 }
 
+/// Who plays: in all copies of the world together, if there are several.
+fn playing_now(accounts: &std::path::Path, copies: u32, now: u64) -> Option<Report> {
+    Report::together(accounts, copies, now).filter(|_| copies > 1).or_else(|| Report::read(accounts, now))
+}
+
 fn unix_now() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |time| time.as_secs())
 }
@@ -1575,6 +1598,7 @@ mod tests {
         Broker {
             listener: TcpListener::bind("127.0.0.1:0").unwrap(),
             peers: Vec::new(),
+            copies: 1,
             auth: LoginAuth::new([1; 32]),
             server_id: [1; 32],
             limits: LoginFailures::default(),
@@ -1815,7 +1839,7 @@ mod tests {
     fn a_full_server_says_so_and_takes_back_who_has_a_place() {
         let (mut door, now) = (Door::new("full-server", None), Instant::now());
         let (mut report, minute) = (Report { at: unix_now(), places: 2, ..Report::default() }, Duration::from_secs(60));
-        report.write(&door.1).unwrap();
+        report.write(&door.1, 1).unwrap();
         assert!(door.join("ann", 1, now).0 && door.join("ben", 2, now).0);
         // Both are only on their way, and still nobody takes their places. No account is made for whoever waits.
         let (entered, nonce) = door.join("cat", 3, now);
@@ -1825,13 +1849,13 @@ mod tests {
         assert_eq!(AccountStore::load(&door.1).unwrap().account_ids().count(), 2);
         // Ann plays, Ben never came: after a while his place is free.
         report.here = [1].into();
-        report.write(&door.1).unwrap();
+        report.write(&door.1, 1).unwrap();
         assert!(door.join("cat", 3, now + minute * 6).0);
         (report.busy, report.places) = (true, 9);
-        report.write(&door.1).unwrap();
+        report.write(&door.1, 1).unwrap();
         let (entered, nonce) = door.join("dan", 4, now + minute * 6);
         assert!(!entered && door.why(&nonce, 4, now + minute * 6).0 == 5);
-        Report::remove(&door.1);
+        Report::remove(&door.1, 1);
         assert!(door.join("dan", 4, now + minute * 6).0, "without word from a game server everybody may try");
     }
 
@@ -1839,7 +1863,7 @@ mod tests {
     fn only_a_listed_server_says_how_full_it_is() {
         let (mut door, now) = (Door::new("how-full", None), Instant::now());
         let mut report = Report { at: unix_now(), places: 3, here: [7].into(), ..Report::default() };
-        report.write(&door.1).unwrap();
+        report.write(&door.1, 1).unwrap();
         let refused = vec![0; 69];
         assert_eq!(door.0.reply(&door.1, HOW_FULL, [127, 0, 0, 1].into(), now), refused, "not listed");
         door.0.listed = true;
@@ -1847,10 +1871,12 @@ mod tests {
         let full = door.0.reply(&door.1, HOW_FULL, [127, 0, 0, 1].into(), now);
         assert_eq!((full.len(), &full[..10]), (69, &[1, 0, 2, 0, 0, 0, 3, 0, 0, 0][..]), "one plays, one is on the way");
         (report.busy, report.here) = (true, [1, 2, 3].into());
-        report.write(&door.1).unwrap();
+        report.write(&door.1, 1).unwrap();
         door.0.packs.push((1, "pack".into()));
         assert_eq!(door.0.reply(&door.1, HOW_FULL, [127, 0, 0, 1].into(), now)[..10], [1, 3, 3, 0, 0, 0, 3, 0, 0, 0]);
-        Report::remove(&door.1);
+        door.0.enrollment.as_mut().unwrap().max_accounts = 1;
+        assert_eq!(door.0.reply(&door.1, HOW_FULL, [127, 0, 0, 1].into(), now)[1], 7, "Ann has the only account");
+        Report::remove(&door.1, 1);
         assert_eq!(door.0.reply(&door.1, HOW_FULL, [127, 0, 0, 1].into(), now), refused, "no game server");
         // Its own limit: a login is not charged for it, and a flood of questions stops.
         let peer = [127, 0, 0, 1].into();

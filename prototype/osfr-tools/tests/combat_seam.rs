@@ -218,6 +218,8 @@ fn a_dormant_row_stays_out_of_the_fight_and_still_counts_toward_the_goal() {
     assert_eq!(out.kills.len(), 3);
     assert_eq!(out.win_completed, None, "one goal enemy is still asleep");
     assert!(out.facts.is_empty());
+    let again = engine.debug_win(2_000).unwrap();
+    assert_eq!(again.feedback.as_deref(), Some("Nobody is there to defeat right now."));
 
     content["dungeons"][0]["enemies"][0]["tags"] = serde_json::json!([""]);
     std::fs::write(dir.join("encounters.json"), content.to_string()).unwrap();

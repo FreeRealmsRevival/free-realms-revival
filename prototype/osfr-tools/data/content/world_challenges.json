@@ -3369,6 +3369,74 @@
         "(R) id 735 has no MiniGameData row: in-world Snow Days challenge using the existing timer and click actions. Throw ten anti-snowman snowballs at one Abominable Snowman (441200-441201; Fanbyte Day 12). Candi Ivy stands at the tree.",
         "Client Models.txt 1757 snowball pile, 1944 target; ActorCompositeEffectDefinitions 5236 white snowball landing. (R) 180 seconds, 32 m search, icon from Snowmen on the Loose!; one pickup per throw, no separate reward."
       ]
+    },
+    {
+      "id": 736,
+      "title": "Easy Rider",
+      "giver": 9500000866,
+      "name_id": 406805,
+      "description_id": 406806,
+      "icon_id": 9550,
+      "difficulty": 1,
+      "profile": 0,
+      "time_limit_seconds": 180,
+      "win_goal_id": 388162,
+      "stages": [
+        {
+          "kind": "race",
+          "count": 6,
+          "radius": 45.0,
+          "name_id": 100375
+        },
+        {
+          "kind": "race",
+          "count": 6,
+          "radius": 45.0,
+          "name_id": 100414
+        }
+      ],
+      "bonuses": [],
+      "coins": 0,
+      "xp": 0,
+      "pays_own_xp": true,
+      "source": [
+        "(R) id 736 has no MiniGameData row: an in-world foot race with the existing flags and clock. Global.Text 406804-07, 406957-58: Zippy Dustkicker's challenge on foot.",
+        "(R) 6 flags out and 6 back within 45 m and 180 seconds, at the pace of Running on Sunshine (242); icon from there; no reward of its own, the quest pays."
+      ]
+    },
+    {
+      "id": 737,
+      "title": "Faster Than a Speeding Biker",
+      "giver": 9500000837,
+      "name_id": 406765,
+      "description_id": 406766,
+      "icon_id": 9550,
+      "difficulty": 1,
+      "profile": 0,
+      "time_limit_seconds": 210,
+      "win_goal_id": 388162,
+      "stages": [
+        {
+          "kind": "race",
+          "count": 8,
+          "radius": 55.0,
+          "name_id": 100375
+        },
+        {
+          "kind": "race",
+          "count": 8,
+          "radius": 55.0,
+          "name_id": 100414
+        }
+      ],
+      "bonuses": [],
+      "coins": 0,
+      "xp": 0,
+      "pays_own_xp": true,
+      "source": [
+        "(R) id 737 has no MiniGameData row: an in-world foot race with the existing flags and clock. Global.Text 406764-67, 406914-15: Muller the Wolf's speed challenge.",
+        "(R) 8 flags out and 8 back within 55 m and 210 seconds, at the pace of Running on Sunshine (242); icon from there; no reward of its own, the quest pays."
+      ]
     }
   ]
 }

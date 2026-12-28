@@ -68,7 +68,7 @@
       "side": "ally",
       "nameplate": "normal",
       "scale": 1.6,
-      "overhead_effect_id": 15523,
+      "overhead_effect_id": 5486,
       "interact": {"cursor": 17, "single_use": true}
     },
     "robgoblin_guest": {
@@ -241,7 +241,7 @@
     {"kind": "wiki", "evidence": "At the end of the challenge Queen Raven appears and silences the quarrel."},
     {
       "kind": "reconstructed",
-      "evidence": "(R) No footage. One mug a round; the flavours only have their words, not their effects on the drinker. The brawl follows from the quarrel lines and from the rule not to be knocked out three times. The brewmaster as host, places, ranks, level 5 and rewards are chosen."
+      "evidence": "(R) No footage. One mug a round; the flavours only have their words, not their effects on the drinker. The brawl follows from the quarrel lines and from the rule not to be knocked out three times. The brewmaster as host, places, ranks, level 5 and rewards are chosen. (R) The light over the mugs, effect 5486, is the one of our other marks; what the original showed there is unknown."
     }
   ]
 }

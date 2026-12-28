@@ -168,17 +168,17 @@ impl Gameplay {
     }
 
     /// FRX-7: `Some(line)` when `battle` stands only during an event that is not running now:
-    /// the first `live_event` among its starter and enemies, asked through the one event gate
+    /// the `live_event` keys of [`EncounterEngine::battle_event`], asked through the one event gate
     /// (`event_running`). Every start route asks it: Go, the portal, `realm battle`, a group join.
     pub(super) fn battle_closed(&self, battle: u32) -> Option<String> {
         let engine = self.encounter.as_ref()?;
         if !self.game_rules.policy.team_dungeons && engine.is_team_fight(battle) {
             return Some("Team dungeons are turned off on this server.".into());
         }
-        if let Some((title, key)) = engine.battle_event(battle)
-            && !self.event_running(key)
+        if let Some((title, keys)) = engine.battle_event(battle)
+            && !keys.iter().any(|key| self.event_running(key))
         {
-            return Some(format!("{title} is only here during {}.", self.event_name(key)));
+            return Some(format!("{title} is only here during {}.", self.event_name(keys[0])));
         }
         if self.quest_battle_locked(battle) {
             return Some("You can't play this battle at your current quest step.".into());

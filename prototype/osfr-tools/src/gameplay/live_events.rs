@@ -29,6 +29,7 @@ use crate::world_events::WorldEventCommand;
 use std::fs;
 
 mod presents;
+mod stone_heart;
 mod truffles;
 pub(super) use truffles::Batch as TruffleBatch;
 pub use presents::Presents;
@@ -91,10 +92,17 @@ pub(super) struct EventWatch {
     unsettled: bool,
     /// A new daily quest can open at midnight without changing the active season.
     local_day: Option<i64>,
+    /// The calendar's open visits at the last tick, one bit each.
+    visits: Option<u64>,
+    /// HeroRealms Month ran when the worn items were last counted.
+    heroes: bool,
+    /// The hero side of the chest item this player's last duel began with.
+    pub(super) duel_side: Option<&'static str>,
     merchant_hour: Option<u64>,
     // PC 421164: ammunition is a temporary buff, not a tradable Snowball.
     snowballs_until: u64,
     toppling: Option<(u64, u64)>,
+    rampage: stone_heart::Rampage,
 }
 
 impl Gameplay {
@@ -245,6 +253,10 @@ impl Gameplay {
             return atlas_changed;
         };
         let (mut dropped, mut forgot, mut waiting) = (Vec::new(), false, false);
+        let sides: BTreeSet<u32> = (engine.event_quests())
+            .filter(|(_, key)| key.starts_with(duel::SIDES))
+            .map(|(id, _)| id)
+            .collect();
         for id in ended {
             match engine.state().quests.get(&id).map(|progress| progress.status.clone()) {
                 // A pending end normally survives a shutdown. Trina's receipts belong
@@ -255,6 +267,11 @@ impl Gameplay {
                     waiting = true;
                 }
                 Some(crate::quest_engine::QuestStatus::Active) if on_end.abandon_active => {
+                    if sides.contains(&id) && engine.state().quests[&id].counts.first() == Some(&1) {
+                        out.replies.push(chat::system(
+                            "Choosing Sides is over for today. The duel you won still counts for your side.",
+                        ));
+                    }
                     dropped.push((id, engine.abandon(id)));
                 }
                 Some(crate::quest_engine::QuestStatus::Completed) if on_end.forget_completed => {
@@ -296,6 +313,12 @@ impl Gameplay {
         }
     }
 
+    /// The local day the calendar is judged at.
+    pub(super) fn event_day(&self) -> Option<i64> {
+        let unix_ms = self.event_watch.clock.unwrap_or_else(unix_now_ms);
+        Some(self.event_watch.seasons.as_ref()?.local_minute(unix_ms).div_euclid(1_440))
+    }
+
     /// FRX-7: whether calendar event `key` runs now for this session — the one shared gate
     /// (`EventCalendar::is_running`) behind the gift/codes shop, the activity portal, and the
     /// field battles tagged with an event. No live world loaded means no seasons and no event
@@ -306,12 +329,34 @@ impl Gameplay {
             .is_some_and(|areas| areas.calendar().is_running(key, areas, unix_ms))
     }
 
+    /// For an enemy who visits one town after the other: where he is now, `Some(None)` while he is on
+    /// his way. `None`: this kind makes no visits.
+    fn visiting_enemy(&self, kind: u32) -> Option<Option<(u64, [f32; 3])>> {
+        let calendar = self.event_watch.seasons.as_ref()?.calendar();
+        let mut sites = self.encounter.as_ref()?.event_sites(kind).filter(|(key, _)| calendar.is_visit(key)).peekable();
+        sites.peek()?;
+        Some(sites.find(|(key, _)| self.event_running(key)).map(|(_, place)| place))
+    }
+
+    /// Where a goal's pin shows a field enemy of this kind.
+    pub(super) fn enemy_place(&self, kind: u32, starter: Option<u64>) -> Option<(u64, [f32; 3])> {
+        self.visiting_enemy(kind).unwrap_or_else(|| self.encounter.as_ref()?.field_enemy_site(kind, starter))
+    }
+
+    /// The battle that shows the way to an enemy who has no place of his own in the field.
+    pub(super) fn battle_place_of_enemy(&self, kind: u32) -> Option<(u64, [f32; 3])> {
+        if self.visiting_enemy(kind).is_some() {
+            return None;
+        }
+        self.encounter.as_ref()?.battle_marker_for_enemy(kind)
+    }
+
     /// FRX-7: an event's display name, from the calendar; without one, the key with `_` as
     /// spaces and each word capitalised (R).
     pub(crate) fn event_name(&self, key: &str) -> String {
         let hand = BTreeMap::new();
         let named = (self.event_watch.seasons.as_ref())
-            .and_then(|areas| Some(areas.calendar().describe(key, &hand)?.0.to_owned()));
+            .and_then(|areas| Some(areas.calendar().describe(areas.calendar().event_of(key), &hand)?.0.to_owned()));
         named.unwrap_or_else(|| {
             let word = |w: &str| {
                 let mut letters = w.chars();
@@ -472,6 +517,13 @@ impl Gameplay {
             if self.event_watch.local_day.replace(day) != Some(day) {
                 moved |= areas.calendar().is_running(presents::EVENT, areas, unix_ms);
             }
+            let visits = areas.calendar().open_visits(areas.local_minute(unix_ms));
+            moved |= self.event_watch.visits.replace(visits) != Some(visits);
+        }
+        let heroes = self.event_running(duel::HERO_MONTH);
+        if heroes != self.event_watch.heroes && let Some(out) = out.as_deref_mut() {
+            self.event_watch.heroes = heroes;
+            self.sync_player_level(out);
         }
         let mut refresh = rotated;
         if moved || out.is_some() && self.event_watch.unsettled {
@@ -555,6 +607,10 @@ impl Gameplay {
             ));
         };
         let path = self.events_path();
+        let _copies = match crate::playing::alone("events") {
+            Ok(copies) => copies,
+            Err(error) => return Ok(format!("Could not save {EVENTS_FILE}: {error}. Nothing changed.")),
+        };
         let mut open = match read_events(&path) {
             Ok(open) => open,
             Err(error) if error.kind() == io::ErrorKind::NotFound => BTreeSet::new(),
@@ -609,7 +665,7 @@ impl Gameplay {
         match words.next()? {
             "event" if slash => Some(words.collect()),
             "event" => (words.next() == Some("season")).then(|| words.collect()),
-            key if calendar.has_event(key) => Some(std::iter::once(key).chain(words).collect()),
+            key if calendar.has_toggle(key) => Some(std::iter::once(key).chain(words).collect()),
             _ => None,
         }
     }
@@ -709,7 +765,7 @@ impl Gameplay {
                 }
                 return lines.join("; ") + ".";
             }
-            [key] if areas.calendar().has_event(key) => return line(&view(areas), key) + ".",
+            [key] if areas.calendar().has_toggle(key) => return line(&view(areas), key) + ".",
             [key, "on"] => (*key, Some(Mode::On)),
             [key, "off"] => (*key, Some(Mode::Off)),
             [key, "calendar"] => (*key, Some(Mode::Calendar)),
@@ -719,7 +775,7 @@ impl Gameplay {
                     .into();
             }
         };
-        if !areas.calendar().has_event(key) {
+        if !areas.calendar().has_toggle(key) {
             return format!("{key} is not a calendar event; realm event season lists them.");
         }
         // On and off lapse at the event's next calendar edge; `calendar` has no edge to wait for.

@@ -105,6 +105,9 @@ pub struct ChessRow {
     /// built-in chooser even with an engine configured.
     #[serde(default)]
     pub engine: Option<crate::chess_engine::Strength>,
+    /// Absent on the two-player row: a friend could lose on purpose for the best score.
+    #[serde(default)]
+    pub score: Option<crate::minigame::BoardScore>,
 }
 
 /// `chess.json`: a bounded, strict content file.
@@ -192,6 +195,9 @@ impl ChessContent {
             }
             if row.engine.is_some_and(|strength| !strength.valid()) {
                 return Err(invalid("chess engine strength is out of range"));
+            }
+            if row.score.is_some_and(|score| !score.valid()) {
+                return Err(invalid("chess score is out of range"));
             }
             if row.success_coins > MAX_COINS_PER_WIN {
                 return Err(invalid("chess coin award exceeds the local bound"));
@@ -543,6 +549,7 @@ impl ChessService {
                         .runs
                         .current_instance_id()
                         .ok_or_else(|| invalid("chess run vanished"))?;
+                    let unplayed = self.unplayed(instance, player_id);
                     let run = self.runs.handle_client(packet)?;
                     let mut out = from_run(run);
                     if sub == 5 && out.accepted {
@@ -551,6 +558,9 @@ impl ChessService {
                         out.accepted |= playing.accepted;
                         out.changed |= playing.changed;
                     } else if sub == 6 && out.accepted {
+                        if unplayed {
+                            out.replies.extend(crate::minigame::unplayed_end_packet());
+                        }
                         self.close_table(instance);
                     }
                     return Ok(Some(out));
@@ -694,8 +704,9 @@ impl ChessService {
             .started_ms
             .map_or(0, |start| now_ms.saturating_sub(start) / 1000);
         let elapsed = u32::try_from(elapsed).unwrap_or(u32::MAX);
-        // (R) Chess score and stars were never recovered; the results page
-        // shows zero while the coin award comes from content.
+        // (R) Chess score and stars were never recovered: the score is our own and pays
+        // nothing, the results page shows no stars, and the coin award comes from content.
+        let score = row.score.filter(|_| won).map_or(0, |score| score.points(plies));
         // The daily cap is checked before the grant is staged: a capped win
         // still settles the run but pays nothing.
         let day = self.today();
@@ -718,7 +729,7 @@ impl ChessService {
                 table_id,
                 player_id,
                 &mut self.runs,
-                0,
+                score,
                 0,
                 elapsed,
                 settlement,
@@ -741,6 +752,14 @@ impl ChessService {
             }
         }
         Ok(())
+    }
+
+    /// The game runs, and this player has not moved yet.
+    fn unplayed(&self, instance: i32, player_id: u64) -> bool {
+        let id = self.hosted.unwrap_or(instance as u64);
+        self.runs.state(instance) == Some(RunState::Playing)
+            && (self.tables.as_ref().and_then(|tables| tables.table(id)))
+                .is_some_and(|table| table.moves_by(player_id) == 0 && table.result().is_none())
     }
 
     fn close_table(&mut self, instance: i32) {

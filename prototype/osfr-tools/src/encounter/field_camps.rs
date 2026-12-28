@@ -204,6 +204,7 @@ impl EncounterEngine {
                     zone_id: self.content.world.zone_id,
                     quest_ids: Vec::new(),
                     combat_marker: MarkerSetting::Shared,
+                    reference_spawn_guid: None,
                     source: serde_json::Value::Null,
                     instance_enemy: camp.instance_enemy,
                     attacks_in_overworld: camp.attacks_in_overworld,
@@ -220,7 +221,7 @@ impl EncounterEngine {
         Arc::make_mut(&mut self.content).field_sites.extend(
             field
                 .iter()
-                .map(|f| (f.actor.definition_id, f.actor.guid, f.actor.position, f.instance)),
+                .map(|f| (f.actor.definition_id, f.actor.guid, f.actor.position, f.instance, f.actor.live_event.clone())),
         );
         self.field_sim.enemies.extend(field);
         self.bind_skirmishes()?;

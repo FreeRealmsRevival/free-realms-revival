@@ -46,13 +46,13 @@
  {
   "id": "plus-dungeon-soup",
   "name": "Soup for Everyone",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "author": "Free Realms Revival",
   "description": "A short team dungeon for one to five players by the tavern: keep three soup kettles safe from ducks, goats and The Appetite. Needs server version 0.8.0 or newer. Not part of the original game. Voices made with AI.",
   "world": true,
-  "size": 201168,
-  "sha256": "cde54468636436320342460880307496ce88db70fd863b05f870be32b72b5d82",
-  "asset": "pack-plus-dungeon-soup-cde54468.zip"
+  "size": 524049,
+  "sha256": "0ead2c7269494b208bc867a96ee8d6729c068b72d5a10d56c6f183b7a269a620",
+  "asset": "pack-plus-dungeon-soup-0ead2c72.zip"
  },
  {
   "id": "plus-dungeon-tears",
@@ -79,24 +79,24 @@
  {
   "id": "plus-expansion-unfinished-tales",
   "name": "The Unfinished Tales",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "author": "Free Realms Revival",
   "description": "Made by fans, not by the makers of Free Realms: new quests and battles that carry on stories the original game left open. Voices made with AI.",
   "world": true,
-  "size": 26557389,
-  "sha256": "77389999400e99d94f09a40b027b214e788da45b029a1605299e9b075247ce76",
-  "asset": "pack-plus-expansion-unfinished-tales-77389999.zip"
+  "size": 27794644,
+  "sha256": "6e61dd8b0fa91365c825d39c7a191da4488b1fcca2a2859aa8dca37a505d91c4",
+  "asset": "pack-plus-expansion-unfinished-tales-6e61dd8b.zip"
  },
  {
   "id": "plus-foes-big-nap",
   "name": "The Big Nap",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "author": "Free Realms Revival",
   "description": "Six grumpy new foes for beginners and strong players, and a battle for one to four players: help a giant yeti fall asleep. Five quests and four new items. Not part of the original game. Voices made with AI.",
   "world": true,
-  "size": 1567519,
-  "sha256": "332bcd1c9ea2e8e0ec9816f92a92f80454280c53333fd3f53bb9c63709ff472b",
-  "asset": "pack-plus-foes-big-nap-332bcd1c.zip"
+  "size": 1915985,
+  "sha256": "8ee46b01d5316d16acbdcecc972c4f885ea0eded747cfaf3d82aa385aadaf280",
+  "asset": "pack-plus-foes-big-nap-8ee46b01.zip"
  },
  {
   "id": "plus-home-open-door",

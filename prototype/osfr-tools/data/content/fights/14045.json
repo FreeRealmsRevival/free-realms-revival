@@ -32,6 +32,7 @@
   },
   "rules": {
     "knockouts": 5,
+    "alone_damage_percent": 85,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
@@ -234,6 +235,7 @@
     {"kind": "reconstructed", "evidence": "(R) Dungeons_Battles Doc p.93 endpoints, minimap turns and collision floors constrain the route. Waypoints, follow distance, timing, boulder pile, arrow onset and holding Tuga until the blast are inferred."},
     {"kind": "video", "evidence": "ntfl7iPCKT8 minimap 89–141s: a moving file leaves the Taraz side, passes the orange crystal guards, turns near the cleared apartment around 121s, then meets the Warrior on the return. Doc p.93: three patrollers at 153.60, 14.75, 207.96. (R) Endpoints, speed and stagger fitted to those turns."},
     {"kind": "wiki", "evidence": "FR_Place_Deep_Mines: five wizards and Taraz pay 17 each. Build guide: 160 stars or less, 80 coins or five job prizes on the wheel and bonus clothing from two sets."},
-    {"kind": "reconstructed", "evidence": "(R) Pyromancer not visited on film: assign the lower side passage and male mage. Guard variants, patrol spacing, facings, Taraz model, combat balance, summon cadence and number of reserves are inferred. Star payout uses the documented ceiling."}
+    {"kind": "reconstructed", "evidence": "(R) Pyromancer not visited on film: assign the lower side passage and male mage. Guard variants, patrol spacing, facings, Taraz model, combat balance, summon cadence and number of reserves are inferred. Star payout uses the documented ceiling."},
+    {"kind": "reconstructed", "evidence": "(R) alone_damage_percent 85: tests/battle_count.rs, a careful simulated Brawler alone at level 5. At 100 it won 2 of 4 tries without potions and 3 of 4 with five; at 85, 19 of 20 and 20 of 20. Two or more in the battle take the full damage; allowed knockouts, XP and rewards are unchanged. Local balance."}
   ]
 }

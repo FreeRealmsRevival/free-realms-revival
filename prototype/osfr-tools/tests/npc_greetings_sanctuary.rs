@@ -232,12 +232,14 @@ const PRE_EXISTING: [(u64, u32); 11] = [
 /// T378 bindings recovered after T280. They are expected in `sanctuary.json`,
 /// not a T280 regression. T546 bound Kellin Warpwatcher's Snowhill Warp Tests
 /// offer line (`tests/npc_greetings_warpwatchers.rs`).
-const LATER_GREETINGS: [(u64, u32); 5] = [
+const LATER_GREETINGS: [(u64, u32); 7] = [
     (9500000435, 5102533), // T894 Abacus Coinmiser
     (9000000330, 90621),
     (9500000488, 415317),
     (9500000492, 435364), // Gulsh
     (9500000502, 385689),
+    (9000000130, 90104), // Kirill Moonrunner
+    (9000000184, 90029), // Roscoe
 ];
 
 /// A legacy-data Sanctuary trainer, merchant and non-quest greeter in the edited set.

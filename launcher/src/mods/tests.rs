@@ -204,8 +204,9 @@ fn a_zip_adds_one_mod_and_nothing_outside_it() {
     assert_eq!(fs::read_dir(scratch.mods()).unwrap().count(), 1, "nothing half added");
     // As the Finder packs a folder that was open in it.
     let mac = manifest("mac");
-    add(&[("mac/.DS_Store", b"x"), ("mac/mod.json", &mac), ("mac/client/.DS_Store", b"x"), ("mac/client/bell.mp3", b"ID3xx"), ("__MACOSX/mac/._mod.json", b"x")]).unwrap();
+    add(&[("mac/.DS_Store", b"x"), ("mac/mod.json", &mac), ("mac/client/.DS_Store", b"x"), ("mac/client/._bell.mp3", b"x"), ("mac/client/bell.mp3", b"ID3xx"), ("__MACOSX/mac/._mod.json", b"x")]).unwrap();
     assert!(!scratch.mods().join("mac/.DS_Store").exists() && !scratch.mods().join("mac/client/.DS_Store").exists());
+    assert!(!scratch.mods().join("mac/client/._bell.mp3").exists());
     // As it packs a mod.json and a client folder that were selected themselves.
     let bare = manifest("mac-bare");
     add(&[("mod.json", &bare), ("__MACOSX/._mod.json", b"x"), ("client/bell.mp3", b"ID3xx"), ("__MACOSX/client/._bell.mp3", b"x")]).unwrap();
@@ -801,7 +802,7 @@ fn a_friend_is_told_which_of_our_packs_a_server_uses() {
         ..Default::default()
     };
     let ours = ours();
-    let ids = |found: &[Found]| missing(&ours, &things, found).iter().map(|pack| pack.id.clone()).collect::<Vec<_>>();
+    let ids = |found: &[Found]| missing(&ours, &things, found).iter().map(|lost| lost.pack.id.clone()).collect::<Vec<_>>();
     assert_eq!(ids(&[]), ["plus-home-open-door"]);
     let scratch = std::env::temp_dir().join(format!("friend-packs-{}", std::process::id()));
     let folder = scratch.join("plus-home-open-door");
@@ -828,6 +829,20 @@ fn a_friend_is_told_which_of_our_packs_a_server_uses() {
     fs::remove_dir_all(&scratch).unwrap();
 }
 
+#[test]
+fn a_friend_is_told_why_nobody_speaks() {
+    let line = |file: &str| basics::Voice { text: 7_300_102, file: file.into(), ms: 900, speaker: None };
+    let voices = vec![line("plus_story_littlest_seed_voice_7300102.mp3"), line("somebody_elses_voice.mp3")];
+    let mut things = basics::Things { voices, ..Default::default() };
+    let ours = ours();
+    let lost = missing(&ours, &things, &[]);
+    assert_eq!(lost.iter().map(|lost| lost.pack.id.as_str()).collect::<Vec<_>>(), ["plus-story-littlest-seed"]);
+    assert!(lost[0].words().contains("won't hear") && !lost[0].words().contains("own things"));
+    things.models.push(basics::Model { id: 7_300_001, file: "plus_story_littlest_seed_pea.adr".into(), like: 1, scale: None });
+    let words = missing(&ours, &things, &[])[0].words();
+    assert!(words.contains("won't hear") && words.contains("own things"));
+}
+
 /// A mod with two spoken lines, of which one has its sound.
 #[test]
 fn spoken_lines_go_into_the_lists_of_sounds_and_effects() {
@@ -852,6 +867,8 @@ fn spoken_lines_go_into_the_lists_of_sounds_and_effects() {
         folder
     };
     let (pip, pop) = (make("pip"), make("pop"));
+    let row = &crate::mods::list(&scratch.mods())[0];
+    assert_eq!((row.voices, row.things), (2, 2), "the Mods page counts them by themselves");
     let first = std::slice::from_ref(&pip);
     // Without the text file of a client the words cannot go in, so the lists are looked at by themselves.
     let voices = |folder: &Path| basics::Things { text: Default::default(), ..tables::things(folder, "pip_").unwrap() };
@@ -883,7 +900,7 @@ fn spoken_lines_go_into_the_lists_of_sounds_and_effects() {
     // A number of the game, a list that is damaged and one that is not there: silent, and said.
     fs::write(&effects, own.replace("\"2\"", "\"7300102\"")).unwrap();
     add(&voices(&pip), &mut notes);
-    assert!(notes[0].contains("1 spoken lines use numbers the game already has"), "{notes:?}");
+    assert!(notes[0].contains("the game already uses some of their numbers. Left out: 1."), "{notes:?}");
     fs::write(&effects, "<Definitions>").unwrap();
     add(&voices(&pip), &mut notes);
     fs::remove_file(&effects).unwrap();

@@ -26,6 +26,9 @@ impl Gameplay {
         let (true, Some(target)) = (inner.starts_with(&[26, 0, 8, 0]), le::u64(inner, 4)) else {
             return Ok(None);
         };
+        if let Some(out) = self.rampage_click(target, character, now_ms) {
+            return Ok(Some(out));
+        }
         let key = self.content_npc_key(target);
         let in_reach = |at: [f32; 3]| {
             let reach = (at.iter().zip(character.position))

@@ -1439,7 +1439,8 @@ fn a_winner_at_the_old_exit_walks_straight_out_of_the_new_door() {
     std::fs::remove_dir_all(dir).unwrap();
 }
 
-/// Alone, a new player faces three swings at a time; a group faces the whole pack.
+/// Alone, a new player faces three swings at a time, and again once a friend who joined has left;
+/// a group faces the whole pack, and so does a single player in a team dungeon's run.
 #[test]
 fn only_a_lone_player_is_spared_the_whole_pack() {
     let mut file = battle();
@@ -1447,22 +1448,46 @@ fn only_a_lone_player_is_spared_the_whole_pack() {
     for (i, [x, z]) in [[2, 0], [-2, 0], [0, 2], [0, -2], [1, 1], [-1, -1]].into_iter().enumerate() {
         file["actors"][format!("g{i}")] = json!({"definition": "grunt", "at": [x, 0, z]});
     }
-    let (dir, mut engine) = engine_with(&[file]);
-    open_gate(&dir, &mut engine);
-    enter(&mut engine, 500, 1000);
-    let mut pair = engine.clone();
-    let arena = pair.open_arena(77).unwrap();
-    assert!(pair.enter_arena(&arena, 77));
-    let members = [([0.0; 3], 77), ([0.0, 0.0, 90.0], 78)].map(|(at, guid)| pair.arena_participant(guid, at).unwrap());
+    let entered = |file: &Value| {
+        let (dir, mut engine) = engine_with(std::slice::from_ref(file));
+        open_gate(&dir, &mut engine);
+        enter(&mut engine, 500, 1000);
+        (dir, engine)
+    };
+    // The hits of the same time in a shared run, with the friend in it or gone again.
+    let shared = |engine: &EncounterEngine, friend_stays: bool| {
+        let mut run = engine.clone();
+        let mut arena = run.open_arena(77).unwrap();
+        arena.members.insert(78);
+        assert!(run.enter_arena(&arena, 77));
+        let mut members = [([0.0; 3], 77), ([0.0, 0.0, 90.0], 78)]
+            .map(|(at, guid)| run.arena_participant(guid, at).unwrap()).to_vec();
+        if !friend_stays {
+            run.leave_arena(&mut arena);
+            arena.members.remove(&78);
+            assert!(run.enter_arena(&arena, 77));
+            members.pop();
+        }
+        (1100..2300).step_by(100)
+            .flat_map(|now| run.tick_arena_enemies(&members, now, 100))
+            .map(|hit| hit.1).sum::<u32>()
+    };
+    let (dir, mut engine) = entered(&file);
+    let (together, stayed) = (shared(&engine, true), shared(&engine, false));
+    file["rules"]["team"] = json!({});
+    let (team_dir, team) = entered(&file);
+    let in_team = shared(&team, false);
     let full = engine.player_health().0;
-    let mut together = 0;
     for now in (1100..2300).step_by(100) {
         engine.tick([0.0; 3], BRAWLER, now).unwrap();
-        together += pair.tick_arena_enemies(&members, now, 100).iter().map(|hit| hit.1).sum::<u32>();
     }
     let alone = full - engine.player_health().0;
     assert!(alone > 0 && alone < together, "{alone} alone, {together} together");
-    std::fs::remove_dir_all(dir).unwrap();
+    assert!(stayed > 0 && stayed < together, "{stayed} after the friend left, {together} together");
+    assert!(in_team > stayed, "{in_team} in a team dungeon, {stayed} in a battle");
+    for dir in [dir, team_dir] {
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 }
 
 /// A door across the arena took a new player minutes to find: it opens near the winner, says so,

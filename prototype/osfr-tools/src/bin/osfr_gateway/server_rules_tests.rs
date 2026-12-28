@@ -92,6 +92,7 @@ const ON: ServerRules =
     ServerRules {
         cheats: true, starting_coins: None, starting_station_cash: None, coin_rate: 100, xp_rate: 100,
         team_dungeons: true, team_size: 10, duels: osfr_tools::server_rules::DuelRule::On, leaderboards: true,
+        solo_achievements: false,
     };
 
 #[test]

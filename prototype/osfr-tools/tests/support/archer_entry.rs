@@ -32,6 +32,7 @@ pub const PATH: u32 = 3_010_003;
 pub const OATH: u32 = 3_010_006;
 /// T542's Jobs-window record: the trainer is its giver and one talk target, ungated.
 pub const BECOME_A_ARCHER: u32 = 3_010_035;
+pub const BEING_A_BETTER_ARCHER: u32 = 3_010_001;
 pub const ARCHER: i32 = 35;
 pub const BRAWLER: i32 = 43;
 /// `job_trainers.json` row for Lugabow (profile 35).
@@ -69,11 +70,14 @@ pub fn recruit_spawn(content_key: u64) -> (u64, [f32; 3]) {
     )
 }
 
-/// T542: Lugabow's Talk also offers the ungated Become an Archer (3010035). A chapter test
-/// completes it in the saved state, so Lugabow offers only the quests the test walks.
+/// Lugabow's Talk also offers the ungated Become an Archer (3010035) and, last, Being a Better
+/// Archer (3010001). A chapter test completes both in the saved state, so Lugabow offers only
+/// the quests the test walks.
 pub fn chapter_game(fixture: &Fixture) -> Gameplay {
     let mut state = fixture.game(None).state();
-    seed_quest(&mut state, BECOME_A_ARCHER, QuestStatus::Completed, &[1]);
+    for ungated in [BECOME_A_ARCHER, BEING_A_BETTER_ARCHER] {
+        seed_quest(&mut state, ungated, QuestStatus::Completed, &[1]);
+    }
     fixture.game(Some(state))
 }
 

@@ -401,7 +401,7 @@
       "source": [
         {
           "kind": "reconstructed",
-          "evidence": "(R) Gloamling stands in the field only during quest 3958734. Defeats count for the quest without repeatable coins or job XP; the quest pays."
+          "evidence": "(R) Gloamling stands in the field only during quests 3958734 and 3000019. Defeats count for the quest without repeatable coins or job XP; the quest pays."
         }
       ]
     },
@@ -490,6 +490,50 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) Skullz Roughrider (this body) stands in the field only during quest 3020039. Defeats count for the quest without repeatable coins or job XP; the quest pays."
+        }
+      ]
+    },
+    {
+      "definition_id": 1415908,
+      "coins": 0,
+      "job_xp": 0,
+      "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Biker Ruffian stands in the field only during quest 3958861. Defeats count for the quest without repeatable coins or job XP; the quest pays."
+        }
+      ]
+    },
+    {
+      "definition_id": 1415909,
+      "coins": 0,
+      "job_xp": 0,
+      "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Robgoblin Troublemaker (at the workshop) stands in the field only during quest 3958867. Defeats count for the quest without repeatable coins or job XP; the quest pays."
+        }
+      ]
+    },
+    {
+      "definition_id": 1415910,
+      "coins": 0,
+      "job_xp": 0,
+      "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Robgoblin Troublemaker (at the dig) stands in the field only during quest 3958877. Defeats count for the quest without repeatable coins or job XP; the quest pays."
+        }
+      ]
+    },
+    {
+      "definition_id": 1415911,
+      "coins": 0,
+      "job_xp": 0,
+      "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Combat Dummy stands in the field only during quest 3958874. Defeats count for the quest without repeatable coins or job XP; the quest pays."
         }
       ]
     }

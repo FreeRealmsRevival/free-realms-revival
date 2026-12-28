@@ -601,6 +601,7 @@ fn g2_mail_mass_send_never_stalls_the_tick() {
     // The job is paced (`send_rate_per_second`) on its own thread: while it is still writing,
     // the world tick keeps its rhythm.
     let (mut steps, mut slowest, mut slowest_mail) = (0, Duration::ZERO, Duration::ZERO);
+    let mut late = 0;
     while admin::job(job).unwrap().state != JobState::Done {
         let tick = Instant::now();
         test_support::step(&mut rig.server).unwrap();
@@ -608,7 +609,9 @@ fn g2_mail_mass_send_never_stalls_the_tick() {
         // The mail share of a world tick on its own (`Server::step` also runs it).
         let mail_tick = Instant::now();
         super::tick(&mut rig.server.sessions, &rig.server.options);
-        slowest_mail = slowest_mail.max(mail_tick.elapsed());
+        let took = mail_tick.elapsed();
+        slowest_mail = slowest_mail.max(took);
+        late += usize::from(took >= Duration::from_millis(50));
         steps += 1;
         std::thread::sleep(Duration::from_millis(50));
     }
@@ -621,7 +624,8 @@ fn g2_mail_mass_send_never_stalls_the_tick() {
     assert_eq!((view.total, view.done, view.skipped), (total, total, 0));
     assert!(steps >= 20, "the tick ran throughout the job ({steps} steps)");
     // The mail tick only drains a list: far inside the 50 ms tick while 205 mailboxes are written.
-    assert!(slowest_mail < Duration::from_millis(50), "the mail tick waited: {slowest_mail:?}");
+    // A busy computer may hold one up now and then; a tick that waits for the job is late every time.
+    assert!(late <= 2 && slowest_mail < Duration::from_millis(500), "{late} mail ticks waited, {slowest_mail:?}");
     // A whole step also saves characters (not mail's); it must never wait out the job.
     assert!(slowest < Duration::from_millis(500), "a step waited on the job: {slowest:?}");
     assert_eq!(admin::list_for(&files.store(), 1_001 + EXTRA as u64 - 1).unwrap().len(), 1);

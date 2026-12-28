@@ -194,7 +194,8 @@ impl Gameplay {
 
     fn dismiss_harley(&mut self, out: &mut Outcome) {
         if self.harley.take().is_some() {
-            out.replies.push(SharedFieldState::removal(HARLEY));
+            // The camp or Harley's home may show them again in the same update.
+            out.replies.push(SharedFieldState::out_of_sight(HARLEY));
         }
     }
 

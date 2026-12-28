@@ -42,7 +42,7 @@ This always sets up a **public** server that only invited players can join. For 
    docker compose exec server freerealms-server status
    ```
 
-Open **UDP 20041**, **UDP 20042**, **TCP 20043** and **TCP 17782** (the card game) in your provider's firewall, and nothing else. Docker bypasses `ufw`, so a rule there
+Open **UDP 20041**, **UDP 20042**, **TCP 20043** and **TCP 17782** (the card game and High Scores) in your provider's firewall, and nothing else. Docker bypasses `ufw`, so a rule there
 doesn't close a port that Docker opened.
 
 **Backup:** there are no automatic backups. Stop the server to make one:
@@ -77,7 +77,7 @@ docker compose up -d
 docker compose logs -f
 ```
 
-The first start of 0.8.0 waits until you have accepted the terms, as in step 4. Nobody can play until then.
+The first start of 0.8.0 or newer waits until you have accepted the terms, as in step 4. Nobody can play until then.
 
 The build only accepts a release signed with our key. We don't publish a ready-made image. Never publish yours with your `import` folder or
 volume, because they contain game files and secret keys.

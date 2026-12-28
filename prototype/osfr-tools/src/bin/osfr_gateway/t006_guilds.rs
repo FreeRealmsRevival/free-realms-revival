@@ -46,13 +46,31 @@ impl GuildWorld {
         })
     }
 
+    /// In the other copies of a world: the clubs again, when the first one has saved them. True when they are new.
+    pub(super) fn read_again(&mut self, seen: &mut Option<SystemTime>) -> bool {
+        let modified = fs::metadata(&self.path).and_then(|file| file.modified()).ok();
+        if osfr_tools::playing::is_first() || modified == *seen {
+            return false;
+        }
+        *seen = modified;
+        match Arc::make_mut(&mut self.service).read_again(&self.path) {
+            Ok(()) => true,
+            Err(error) => {
+                event(json!({"event": "clubs_not_read", "reason": error.to_string()}));
+                false
+            }
+        }
+    }
+
     pub(super) fn store(&self) -> &GuildStore {
         self.service.store()
     }
 
     /// Persist a staged change; an empty path keeps a unit-test world in memory.
     pub(super) fn save_changed(&mut self) -> io::Result<()> {
-        if self.service.is_dirty() && !self.path.as_os_str().is_empty() {
+        // The other copies of a world only show its clubs. A name they have newer than the file is written by the first
+        // one, when its owner is there.
+        if osfr_tools::playing::is_first() && self.service.is_dirty() && !self.path.as_os_str().is_empty() {
             Arc::make_mut(&mut self.service).save(&self.path)?;
         }
         Ok(())
@@ -275,6 +293,11 @@ impl Session {
             .responds_to(self.character_guid, &request)
         {
             return Vec::new();
+        }
+        let reads = matches!(request, GuildRequest::NameRequest { .. } | GuildRequest::MemberLocationRequest { .. });
+        if !osfr_tools::playing::is_first() && !reads {
+            let line = "Clubs can be changed only in world 1 of this server. You are in another one.";
+            return vec![Delivery { recipient: self.id, bytes: wrap_application(&osfr_tools::chat::system(line)) }];
         }
         let name = member_name(self.social_identity.as_ref());
         let eligible = self

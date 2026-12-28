@@ -30,6 +30,8 @@ const RATED_WIN: u32 = 3;
 const RATED_LOSS: u32 = 1;
 /// A win with a deck of more than half the event's sphere.
 const SPHERE_WIN: u32 = 3;
+/// (R) Seconds after which no old game holds up the prizes of its event: both clocks and then some.
+const LONGEST_GAME: i64 = 2 * 3_600;
 /// (R) Rows of a board; the client gives no number.
 const MAX_ROWS: usize = 100;
 /// (R) Prizes that wait for one player; the oldest go first.
@@ -59,6 +61,14 @@ pub struct Settings {
     pub taking_part_coins: u32,
     /// The card pack the first place opens; 0 for none.
     pub winner_pack: i32,
+    /// (R) A game given up sooner than this was not really played: over the same opponent such a win
+    /// counts once an event.
+    #[serde(default = "short_game_seconds")]
+    pub short_game_seconds: u32,
+}
+
+fn short_game_seconds() -> u32 {
+    300
 }
 
 impl Settings {
@@ -75,6 +85,7 @@ impl Settings {
             && self.place_coins.len() <= 100
             && self.place_coins.iter().chain([&self.taking_part_coins]).all(|coins| *coins <= 100_000)
             && self.winner_pack >= 0
+            && self.short_game_seconds <= 3_600
     }
 
     fn slot_seconds(&self) -> i64 {
@@ -160,7 +171,7 @@ impl Kind {
                 sphere_name(sphere)
             ),
         };
-        format!("{points} If your connection is lost for a while and your opponent leaves, you lose that game.")
+        format!("{points} Beating the same opponent again only counts if you really played. If your connection is lost for a while and your opponent leaves, you lose that game.")
     }
 }
 
@@ -258,6 +269,72 @@ struct Book {
 }
 
 impl Book {
+    /// The players of the event, best first: points, games won, points per game, who beat the other,
+    /// the strength of the opponents met, then the server's draw. Without those in `hidden`.
+    fn ranking(&self, hidden: &BTreeSet<i32>) -> Vec<i32> {
+        let scores = &self.scores;
+        let strength = |score: &Score| {
+            let met = score.met.iter().filter_map(|account| scores.get(account));
+            met.map(Score::average).sum::<u64>() / score.met.len().max(1) as u64
+        };
+        let equal = |score: &Score| (score.points, score.wins, score.average());
+        let draw = |account: i32| crate::hash::mix64(((self.session as u64) << 32) ^ account as u64);
+        let shown = scores.iter().filter(|(account, _)| !hidden.contains(account));
+        let mut order: Vec<(i32, &Score)> = shown.map(|(account, score)| (*account, score)).collect();
+        order.sort_by_key(|(account, score)| Reverse((equal(score), strength(score), draw(*account))));
+        // Who beat whom only orders two: among more it can go round in a circle.
+        let mut from = 0;
+        while from < order.len() {
+            let tied = order[from..].iter().take_while(|(_, score)| equal(score) == equal(order[from].1)).count();
+            if tied == 2 {
+                let [(one, first), (two, second)] = [order[from], order[from + 1]];
+                let wins = |score: &Score, over: i32| score.beaten.iter().filter(|beaten| **beaten == over).count();
+                if wins(second, one) > wins(first, two) {
+                    order.swap(from, from + 1);
+                }
+            }
+            from += tied;
+        }
+        order.into_iter().map(|(account, _)| account).collect()
+    }
+
+    /// What the places of the event are worth.
+    fn prizes(&self, settings: &Settings, hidden: &BTreeSet<i32>) -> Vec<(i32, Prize)> {
+        let mut prizes = Vec::new();
+        for (at, account) in self.ranking(hidden).into_iter().enumerate() {
+            let won = self.scores.get(&account).is_some_and(|score| score.points > 0);
+            let coins = settings.place_coins.get(at).copied().unwrap_or(settings.taking_part_coins);
+            let pack = if at == 0 { settings.winner_pack } else { 0 };
+            if won && (coins > 0 || pack != 0) {
+                let place = u32::try_from(at + 1).unwrap_or(u32::MAX);
+                prizes.push((account, Prize { session: self.session, place, coins, pack }));
+            }
+        }
+        prizes
+    }
+
+    fn owe(&mut self, prizes: Vec<(i32, Prize)>) {
+        for (account, prize) in prizes {
+            let owed = self.owed.entry(account).or_default();
+            owed.push(prize);
+            if owed.len() > MAX_OWED {
+                owed.remove(0);
+            }
+        }
+    }
+
+    /// [`Events::follow`] for one book.
+    fn follow(&mut self, people: &BTreeMap<i32, Option<String>>) {
+        self.forget(people);
+        let scores = self.scores.iter_mut().map(|(account, score)| (account, &mut score.name));
+        let ratings = self.ratings.iter_mut().map(|(account, rating)| (account, &mut rating.name));
+        for (account, shown) in scores.chain(ratings) {
+            if let Some(Some(name)) = people.get(account) {
+                shown.clone_from(name);
+            }
+        }
+    }
+
     /// Of a character who is not in `people` nothing stays, a prize that waits included.
     fn forget(&mut self, people: &BTreeMap<i32, Option<String>>) {
         self.scores.retain(|account, _| people.contains_key(account));
@@ -291,14 +368,28 @@ struct Guest {
     last_opponent: i32,
 }
 
+/// A match that counts for an event: when it began and who plays it. A player whose window is closed
+/// when it ends is on the boards too.
+struct Playing {
+    since: i64,
+    players: [(i32, String); 2],
+}
+
+/// An event that is over while some of its games still run; they count until the last one ends. A
+/// restart ends every game, so the file holds its prizes as they stand and not this.
+struct Late {
+    book: Book,
+    playing: BTreeMap<i32, Playing>,
+}
+
 /// The events of this server.
 pub struct Events {
     settings: Settings,
     book: Book,
     here: BTreeMap<i32, Guest>,
-    /// The matches that count for the event of the book, and who plays them: a player whose window
-    /// is closed when the match ends is on the boards too.
-    playing: BTreeMap<i32, [(i32, String); 2]>,
+    /// The matches that count for the event of the book.
+    playing: BTreeMap<i32, Playing>,
+    late: Vec<Late>,
     /// Banned players: no board names them and no place goes to them while the ban lasts.
     hidden: BTreeSet<i32>,
     next_pairing: i64,
@@ -315,6 +406,8 @@ pub struct Outcome {
     pub players: [i32; 2],
     pub spheres: [i32; 2],
     pub winner: Option<i32>,
+    /// The rules ended it. Otherwise somebody left, ran out of time or never brought a deck.
+    pub played: bool,
     /// A fault of the server ended it: it counts for nobody.
     pub broken: bool,
 }
@@ -326,6 +419,7 @@ impl Events {
             book: Book::default(),
             here: BTreeMap::new(),
             playing: BTreeMap::new(),
+            late: Vec::new(),
             hidden: BTreeSet::new(),
             next_pairing: 0,
             stale: false,
@@ -347,7 +441,11 @@ impl Events {
     /// Writes the book if it changed. A failed write is tried again at the next call.
     pub fn save(&mut self, path: &Path) -> io::Result<()> {
         if self.unsaved {
-            crate::character_store::replace_bytes(path, &serde_json::to_vec(&self.book)?)?;
+            let mut book = self.book.clone();
+            for late in &self.late {
+                book.owe(late.book.prizes(&self.settings, &self.hidden));
+            }
+            crate::character_store::replace_bytes(path, &serde_json::to_vec(&book)?)?;
             self.unsaved = false;
         }
         Ok(())
@@ -357,19 +455,12 @@ impl Events {
     /// none for a banned player's. Of a deleted character nothing stays, a prize that waits included.
     pub fn follow(&mut self, people: &BTreeMap<i32, Option<String>>) {
         let before = self.book.clone();
-        self.book.forget(people);
-        for (account, score) in &mut self.book.scores {
-            if let Some(Some(name)) = people.get(account) {
-                score.name.clone_from(name);
-            }
-        }
-        for (account, rating) in &mut self.book.ratings {
-            if let Some(Some(name)) = people.get(account) {
-                rating.name.clone_from(name);
-            }
-        }
+        self.book.follow(people);
         let hidden = people.iter().filter(|(_, name)| name.is_none()).map(|(account, _)| *account).collect();
-        self.unsaved |= self.book != before;
+        for late in &mut self.late {
+            late.book.follow(people);
+        }
+        self.unsaved |= self.book != before || !self.late.is_empty();
         self.stale |= self.book != before || self.hidden != hidden;
         self.hidden = hidden;
     }
@@ -441,16 +532,26 @@ impl Events {
             wire::Request::Day(date) => {
                 let ids = self.settings.on_day(date);
                 self.say(account, wire::sessions_on(account, date, &ids));
+                // The window shows "[Loading from Server...]" for those it does not know, and never asks.
+                for id in ids {
+                    self.say(account, wire::session(account, now, &self.settings.session(i64::from(id))));
+                }
             }
             wire::Request::Duelist => {
-                let rating = self.book.ratings.get(&account).map_or(0, |rating| rating.points);
-                self.say(account, wire::duelist(account, rating));
+                self.tell_games_left(now, account);
             }
         }
     }
 
     fn players(&self) -> usize {
         self.here.len()
+    }
+
+    fn tell_games_left(&mut self, now: i64, account: i32) {
+        let day = self.settings.at(now).day;
+        let rating = self.book.ratings.get(&account).filter(|rating| rating.day == day);
+        let left = RATED_GAMES.saturating_sub(rating.map_or(0, |rating| rating.today));
+        self.say(account, wire::duelist(account, left));
     }
 
     fn tell_state(&mut self, now: i64, account: i32) {
@@ -472,51 +573,64 @@ impl Events {
             (self.book.season, self.unsaved) = (season, true);
             self.book.ratings.clear();
         }
-        // A game that began in time still counts, for as long as the pause lasts.
-        let over = self.book.session != session.id || (!session.runs(now) && self.playing.is_empty());
-        if over && !self.book.closed {
-            self.close();
-        }
         if self.book.session != session.id {
+            if self.playing.is_empty() {
+                self.close();
+            } else {
+                // Its last games still run and count for it; the new event does not wait for them.
+                let scores = std::mem::take(&mut self.book.scores);
+                let book = Book { session: self.book.session, scores, ..Book::default() };
+                self.late.push(Late { book, playing: std::mem::take(&mut self.playing) });
+            }
             (self.book.session, self.unsaved, self.stale) = (session.id, true, true);
             self.book.closed = false;
             self.book.scores.clear();
-            self.playing.clear();
+        } else if !session.runs(now) && self.playing.is_empty() {
+            self.close();
         }
-    }
-
-    /// Gives out the prizes of the event in the book.
-    fn close(&mut self) {
-        (self.book.closed, self.unsaved, self.stale) = (true, true, true);
-        for (at, account) in self.ranking().into_iter().enumerate() {
-            let won = self.book.scores.get(&account).is_some_and(|score| score.points > 0);
-            let coins = self.settings.place_coins.get(at).copied().unwrap_or(self.settings.taking_part_coins);
-            let pack = if at == 0 { self.settings.winner_pack } else { 0 };
-            if !won || (coins == 0 && pack == 0) {
-                continue;
-            }
-            let place = u32::try_from(at + 1).unwrap_or(u32::MAX);
-            let owed = self.book.owed.entry(account).or_default();
-            owed.push(Prize { session: self.book.session, place, coins, pack });
-            if owed.len() > MAX_OWED {
-                owed.remove(0);
-            }
+        for late in &mut self.late {
+            late.playing.retain(|_, game| now.saturating_sub(game.since) < LONGEST_GAME);
         }
-    }
-
-    /// The next prize of a player whose window is open. It stays until [`Self::paid`].
-    pub fn owed(&self, account: i32) -> Option<&Prize> {
-        self.book.owed.get(&account)?.first()
-    }
-
-    pub fn paid(&mut self, account: i32) {
-        if let Some(owed) = self.book.owed.get_mut(&account) {
-            owed.remove(0);
-            if owed.is_empty() {
-                self.book.owed.remove(&account);
-            }
+        let (over, late) = std::mem::take(&mut self.late).into_iter().partition(|late| late.playing.is_empty());
+        self.late = late;
+        for late in over {
+            self.book.owe(late.book.prizes(&self.settings, &self.hidden));
             self.unsaved = true;
         }
+    }
+
+    /// Gives out the prizes of the event in the book, once.
+    fn close(&mut self) {
+        if !self.book.closed {
+            (self.book.closed, self.unsaved, self.stale) = (true, true, true);
+            self.book.owe(self.book.prizes(&self.settings, &self.hidden));
+        }
+    }
+
+    /// The next prize of a player whose window is open. It stays until [`Self::paid`]. With `no_room`
+    /// for card packs, those wait and hold up no coins.
+    pub fn owed(&self, account: i32, no_room: bool) -> Option<&Prize> {
+        self.book.owed.get(&account)?.iter().find(|prize| prize.coins > 0 || !no_room)
+    }
+
+    /// The coins are paid first and the pack by itself, as it may have to wait for room. Save the book
+    /// before the next prize of the same player: their own save only remembers the last one.
+    pub fn paid(&mut self, account: i32, prize: &Prize) {
+        let Some(owed) = self.book.owed.get_mut(&account) else {
+            return;
+        };
+        let Some(at) = owed.iter().position(|one| one == prize) else {
+            return;
+        };
+        if prize.coins > 0 && prize.pack != 0 {
+            owed[at].coins = 0;
+        } else {
+            owed.remove(at);
+        }
+        if owed.is_empty() {
+            self.book.owed.remove(&account);
+        }
+        self.unsaved = true;
     }
 
     /// Who plays whom now. Neighbours on the board meet, and not the same two again while somebody
@@ -556,9 +670,9 @@ impl Events {
     }
 
     /// The pair sits at this match.
-    pub fn started(&mut self, match_id: i32, [one, two]: [i32; 2]) {
+    pub fn started(&mut self, now: i64, match_id: i32, [one, two]: [i32; 2]) {
         let named = |account: i32| (account, self.here.get(&account).map(|guest| guest.name.clone()).unwrap_or_default());
-        self.playing.insert(match_id, [named(one), named(two)]);
+        self.playing.insert(match_id, Playing { since: now, players: [named(one), named(two)] });
         self.stale = true;
         for (account, opponent) in [(one, two), (two, one)] {
             if let Some(guest) = self.here.get_mut(&account) {
@@ -567,10 +681,19 @@ impl Events {
         }
     }
 
-    /// Counts a match. One that belongs to an earlier event, or that a fault ended, is not counted,
-    /// and (R) neither is one that nobody won.
+    /// Counts a match for the event it began in. One that a fault ended is not counted, and (R) neither
+    /// is one that nobody won.
     pub fn finished(&mut self, now: i64, over: &Outcome) {
-        let Some(names) = self.playing.remove(&over.match_id) else {
+        let mut game = self.playing.remove(&over.match_id);
+        let late = self.late.iter_mut().find(|late| late.playing.contains_key(&over.match_id));
+        let (session, scores) = match late {
+            Some(late) => {
+                game = late.playing.remove(&over.match_id);
+                (late.book.session, &mut late.book.scores)
+            }
+            None => (self.book.session, &mut self.book.scores),
+        };
+        let Some(game) = game else {
             return;
         };
         self.stale = true;
@@ -579,13 +702,18 @@ impl Events {
         }
         self.unsaved = true;
         let day = self.settings.at(now).day;
-        let kind = self.settings.session(i64::from(self.book.session)).kind;
+        let kind = self.settings.session(i64::from(session)).kind;
+        let long = now.saturating_sub(game.since) >= i64::from(self.settings.short_game_seconds);
         let [one, two] = over.players;
         for (seat, (account, opponent)) in [(one, two), (two, one)].into_iter().enumerate() {
             let won = over.winner == Some(account);
             // By account: the draw for who starts can swap the seats.
-            let name = names.iter().find(|(who, name)| *who == account && !name.is_empty());
-            let score = self.book.scores.entry(account).or_default();
+            let name = game.players.iter().find(|(who, name)| *who == account && !name.is_empty());
+            let score = scores.entry(account).or_default();
+            // Two who only give up to each other would have a point every few seconds.
+            if won && !over.played && !long && score.beaten.contains(&opponent) {
+                continue;
+            }
             score.games += 1;
             score.met.push(opponent);
             score.streak = if won { score.streak + 1 } else { 0 };
@@ -617,37 +745,8 @@ impl Events {
         }
     }
 
-    /// The players of the event, best first: points, games won, points per game, who beat the other,
-    /// the strength of the opponents met, then the server's draw.
-    fn ranking(&self) -> Vec<i32> {
-        let scores = &self.book.scores;
-        let strength = |score: &Score| {
-            let met = score.met.iter().filter_map(|account| scores.get(account));
-            met.map(Score::average).sum::<u64>() / score.met.len().max(1) as u64
-        };
-        let equal = |score: &Score| (score.points, score.wins, score.average());
-        let draw = |account: i32| crate::hash::mix64(((self.book.session as u64) << 32) ^ account as u64);
-        let shown = scores.iter().filter(|(account, _)| !self.hidden.contains(account));
-        let mut order: Vec<(i32, &Score)> = shown.map(|(account, score)| (*account, score)).collect();
-        order.sort_by_key(|(account, score)| Reverse((equal(score), strength(score), draw(*account))));
-        // Who beat whom only orders two: among more it can go round in a circle.
-        let mut from = 0;
-        while from < order.len() {
-            let tied = order[from..].iter().take_while(|(_, score)| equal(score) == equal(order[from].1)).count();
-            if tied == 2 {
-                let [(one, first), (two, second)] = [order[from], order[from + 1]];
-                let wins = |score: &Score, over: i32| score.beaten.iter().filter(|beaten| **beaten == over).count();
-                if wins(second, one) > wins(first, two) {
-                    order.swap(from, from + 1);
-                }
-            }
-            from += tied;
-        }
-        order.into_iter().map(|(account, _)| account).collect()
-    }
-
     fn standings(&self) -> Vec<wire::Row<'_>> {
-        let scores = self.ranking().into_iter().filter_map(|account| self.book.scores.get(&account));
+        let scores = self.book.ranking(&self.hidden).into_iter().filter_map(|account| self.book.scores.get(&account));
         let row = |score: &'_ Score| [score.points, score.wins, score.games];
         scores.take(MAX_ROWS).map(|score| wire::Row { name: &score.name, values: row(score) }).collect()
     }
@@ -656,7 +755,7 @@ impl Events {
         let shown = self.book.ratings.iter().filter(|(account, _)| !self.hidden.contains(account));
         let mut order: Vec<&Rating> = shown.map(|(_, rating)| rating).collect();
         order.sort_by_key(|rating| Reverse((rating.points, rating.extra, rating.wins)));
-        let row = |rating: &'_ Rating| [rating.points, rating.wins, rating.games];
+        let row = |rating: &'_ Rating| [rating.points, rating.wins, rating.games.saturating_sub(rating.wins)];
         order.into_iter().take(MAX_ROWS).map(|rating| wire::Row { name: &rating.name, values: row(rating) }).collect()
     }
 
@@ -671,6 +770,7 @@ impl Events {
         for (account, board) in boards {
             self.say(account, board);
             self.tell_state(now, account);
+            self.tell_games_left(now, account);
         }
     }
 

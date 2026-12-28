@@ -98,7 +98,8 @@ fn every_live_quest_agrees_with_the_wiki_or_names_its_reason() {
         })
         .collect();
     let calendar = json(osfr().join("data/content/event_calendar.json"));
-    let keys: BTreeSet<&str> = (calendar["events"].as_array().unwrap().iter())
+    let rows = |list: &str| calendar[list].as_array().unwrap().iter();
+    let keys: BTreeSet<&str> = rows("events").chain(rows("visits"))
         .map(|event| event["key"].as_str().unwrap())
         .collect();
     let (mut checked, mut failures, mut differing) = (0, Vec::new(), BTreeSet::new());

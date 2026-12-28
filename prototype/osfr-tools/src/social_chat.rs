@@ -1255,6 +1255,13 @@ impl ChatSettingsBook {
         });
     }
 
+    /// The character has left, and another game server on the same world may change the file: the next join reads it
+    /// again. Every change is in the file already.
+    pub fn forget(&mut self, character_guid: u64) {
+        self.settings.remove(&character_guid);
+        self.paths.remove(&character_guid);
+    }
+
     /// Apply a client 26/32, 26/33 or 26/18 for the sending character. Ok(true) means the
     /// state changed; an error changed nothing and is a silent drop for the caller (R).
     pub fn handle(&mut self, character_guid: u64, inner: &[u8]) -> Result<bool, ChatError> {

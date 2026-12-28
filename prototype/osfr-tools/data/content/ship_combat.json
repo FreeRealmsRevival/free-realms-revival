@@ -398,6 +398,8 @@
     {"npc": 100000095462, "name": "Pirate's Plunder", "label_id": 427834, "position": [-476.307739, -45.008854, -1329.798462], "arena": 0}
   ],
   "report_timeout_seconds": 20,
+  "load_timeout_seconds": 120,
+  "start_card_seconds": 15,
   "results_timeout_seconds": 60,
   "end_screen_timeout_seconds": 900,
   "win_coins": 10,

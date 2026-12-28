@@ -99,15 +99,18 @@ impl EncounterEngine {
                 }
             }
         }
+        let double = |f: &FieldActor| Some((f.reference_spawn_guid?, f.actor.live_event.clone()?));
+        let event_doubles = enemies.iter().filter_map(double).collect();
         let mut guids = self.claimed_guids();
         let mut field = Vec::with_capacity(enemies.len());
         let mut areas = BTreeSet::new();
         for f in enemies {
             field.push(self.build_field_enemy(f, &mut guids, &mut areas, combat_marker)?);
         }
+        Arc::make_mut(&mut self.content).event_doubles = event_doubles;
         Arc::make_mut(&mut self.content).field_sites = field
             .iter()
-            .map(|f| (f.actor.definition_id, f.actor.guid, f.actor.position, f.instance))
+            .map(|f| (f.actor.definition_id, f.actor.guid, f.actor.position, f.instance, f.actor.live_event.clone()))
             .collect();
         self.field_sim.enemies = shared::CopyOnWrite(Arc::new(field));
         self.paid_revive_cost = paid_revive_cost;
@@ -234,7 +237,14 @@ impl EncounterEngine {
             .iter()
             .filter(|site| site.0 == definition_id && (starter.is_none() || site.3 == starter))
             .min_by_key(|site| site.1)
-            .map(|&(_, guid, home, _)| (guid, home))
+            .map(|&(_, guid, home, ..)| (guid, home))
+    }
+
+    /// The places of an enemy of this kind that come and go with an event: the event and the place.
+    pub(crate) fn event_sites(&self, definition_id: u32) -> impl Iterator<Item = (&str, (u64, [f32; 3]))> {
+        (self.content.field_sites.iter())
+            .filter(move |site| u32::try_from(site.0) == Ok(definition_id))
+            .filter_map(|(_, guid, home, _, event)| Some((event.as_deref()?, (*guid, *home))))
     }
 
     /// Pin the visible starter. A dungeon door may replace the field spawner

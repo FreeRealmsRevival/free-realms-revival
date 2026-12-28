@@ -39,6 +39,13 @@ pub(super) const WAKE_TAG: i32 = 4;
 /// A repeated cast replaces only its own visual, never a pose, marker or emergence.
 const CAST_TAG: i32 = 5;
 const PROTECTION_TAG: i32 = 6;
+/// Rows the client's Goals panel shows at once; it scrolls from the seventh on, and each change
+/// puts it back at the top.
+const PANEL_ROWS: usize = 6;
+/// (R) How long the Goals panel stays empty before it is drawn again. The client reports the
+/// emptied list to its own script a moment after 47/5; a panel drawn before that is cleared by
+/// the report (`BaseClient_ObjectiveHelper_OnDataUpdate`) and stays away (real client, 12-27).
+const PANEL_REDRAW_MS: u64 = 1_000;
 /// (R) What the client's window counts down for a player whose team has no lives left.
 pub(super) const NO_LIVES_S: u32 = 600;
 
@@ -158,7 +165,7 @@ fn pose_of(fight: &Fight, i: usize) -> Option<&Pose> {
 }
 
 /// The enemies of a fight as the engine's roster, in roster order.
-fn compile(fight: &Fight) -> Vec<Actor> {
+pub(in crate::encounter) fn compile(fight: &Fight) -> Vec<Actor> {
     (0..fight.roster.len())
         .filter(|&i| fight.roster[i].side == Side::Enemy)
         .filter_map(|i| actor_of(fight, i, 1))
@@ -209,6 +216,24 @@ pub(super) fn compile_row(
 // p12: Exit at 546306.664, minimap-only 35/10 at 546308.110. The blue dot also
 // appears after the kill in both Cemetery runs (PYhpPJQbdXs 327.6, TjpDl22Lwpk 339.8).
 const EXIT_MARKER_DELAY_MS: u64 = 1_450;
+
+/// The Goals panel emptied and filled again with the goals still open, so that the current one is
+/// never below the edge; `None` when none is open. Clearing also ends the panel's updates, and
+/// only `ObjectiveWindow:ObjectiveListPopulate` draws the rows and starts them again: `tell` sends
+/// it `PANEL_REDRAW_MS` later. The card's list and the score keep every goal.
+fn goal_panel_afresh(run: &Run) -> Option<(BTreeSet<usize>, Vec<Vec<u8>>)> {
+    let open: BTreeSet<usize> = (0..run.goals.len())
+        .filter(|&i| run.def.objectives[i].text_id > 0 && run.goals[i].state == GoalState::Active)
+        .collect();
+    let mut packets = crate::minigame::goal_panel_clear_packets();
+    for &i in &open {
+        let (row, goal) = (&run.def.objectives[i], &run.goals[i]);
+        let [line, _] = card::goal_opened(&card::goal_row(row.text_id, row.bonus, goal.of as i32));
+        let [count, _] = card::goal_counted(row.text_id, goal.done as i32);
+        packets.extend([line, count]);
+    }
+    (!open.is_empty()).then_some((open, packets))
+}
 
 fn exit_marker(guid: u64) -> Vec<u8> {
     way_marker(guid, EXIT_NAME_ID, false)
@@ -461,8 +486,8 @@ impl EncounterEngine {
         if !joined {
             Self::guardian_links(run, None, out);
         }
-        // What the others already see: the door and the allies.
-        for &guid in &run.bind.shown {
+        // The door and the allies. A member who joins has them from run_goals, too.
+        for &guid in run.bind.shown.iter().filter(|_| !joined) {
             self.send_extra(run, guid, out);
         }
         if self.held_power_up.is_none() {
@@ -522,6 +547,17 @@ impl EncounterEngine {
         }
         Self::guardian_links(run, None, out);
         true
+    }
+
+    /// A reload put the row of every goal that no longer waits back into the panel; the next step
+    /// starts a full one over.
+    pub(in crate::encounter) fn panel_reloaded(&mut self) {
+        let Some(run) = self.run.run.as_ref() else {
+            return;
+        };
+        let told = |i: &usize| run.goals.get(*i).is_some_and(|g| g.state != GoalState::Waiting);
+        let seen = &mut self.fight_state.seen;
+        seen.panel = seen.opened.iter().copied().filter(told).collect();
     }
 
     fn guardian_links(run: &Run, appeared: Option<&[u64]>, out: &mut EncounterOutcome) {
@@ -869,7 +905,7 @@ impl EncounterEngine {
                 let previous = run.bind.rolling.insert(i, (at, pass));
                 if previous.is_some_and(|(_, old)| old != pass) {
                     self.arena.remove_floor_source(guid);
-                    out.replies.push(remove(guid));
+                    out.replies.push(remove_at_once(guid));
                     self.send_extra(run, guid, out);
                 }
                 if run.bind.walking.insert(i) {
@@ -1695,8 +1731,8 @@ impl EncounterEngine {
                 }) {
                     out.replies.push(wire::hover(guid, interact.cursor));
                 }
-                // The light over a mark or a thing to use. It ends when the actor is removed.
-                if let Some(effect) = ally.overhead_effect_id {
+                // The light over a mark or a thing to use. It ends with its task, or when the actor is removed.
+                if let Some(effect) = ally.overhead_effect_id.filter(|_| !run.task_done(i)) {
                     out.replies.push(wire::attach(guid, wire::OVERHEAD_TAG, effect, 0));
                 }
                 if animation > 0 {
@@ -1733,6 +1769,13 @@ impl EncounterEngine {
                 if run.bind.shown.contains(&guid) {
                     out.replies.push(wire::clear_hover(guid));
                 }
+            }
+        }
+        for i in 0..def.roster.len() {
+            if def.resolved[&def.roster[i].kind].overhead_effect_id.is_some() && def.roster[i].side == Side::Ally
+                && run.task_done(i) && run.bind.unlit.insert(i) && run.bind.shown.contains(&def.guid(Some(i)))
+            {
+                out.replies.push(wire::detach(def.guid(Some(i)), wire::OVERHEAD_TAG));
             }
         }
         let wake: Vec<u64> = self.state.active.as_ref().map_or_else(Vec::new, |active| {
@@ -1934,9 +1977,14 @@ impl EncounterEngine {
                 of: goal.of,
             });
             if row.text_id > 0 {
+                let opened = card::goal_opened(&card::goal_row(row.text_id, row.bonus, goal.of as i32));
                 if seen.opened.insert(i) {
-                    let opened = card::goal_row(row.text_id, row.bonus, goal.of as i32);
-                    out.replies.extend(card::goal_opened(&opened));
+                    seen.panel.insert(i);
+                    out.replies.extend(opened);
+                } else if goal.state == GoalState::Active && seen.panel.insert(i) {
+                    // Open again after a room started over, and gone from the panel since.
+                    let [line, _] = opened;
+                    out.replies.push(line);
                 }
                 out.replies
                     .extend(card::goal_counted(row.text_id, goal.done as i32));
@@ -1944,6 +1992,18 @@ impl EncounterEngine {
                     out.replies.extend(card::goal_met(row.text_id, run.def.rules.score.award(row.bonus)));
                 }
             }
+        }
+        let ended = |i: &usize| run.goals[*i].state != GoalState::Active;
+        if seen.panel.len() > PANEL_ROWS && seen.panel.iter().any(ended)
+            && let Some((open, packets)) = goal_panel_afresh(run)
+        {
+            seen.panel = open;
+            seen.draw_panel_at = Some(run.now + PANEL_REDRAW_MS);
+            out.replies.extend(packets);
+        } else if seen.draw_panel_at.is_some_and(|at| run.now >= at) {
+            seen.draw_panel_at = None;
+            let draw = crate::base_ui::execute_script("ObjectiveWindow.ObjectiveListPopulate", &[]);
+            out.replies.extend(draw.ok());
         }
         // The trophy appears with Goal Complete, not the results card. Replaying
         // a finished HUD row on join or restore must not award a clear.

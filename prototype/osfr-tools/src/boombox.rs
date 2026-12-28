@@ -171,6 +171,14 @@ const MAX_TINTS: usize = 16;
 const MAX_ALIAS: usize = 4096;
 /// The animation a dancer returns to: `loc_stand`.
 const IDLE_ANIMATION: i32 = 1;
+/// The row whose dances people on a house's Mega Dance Floor dance (R): each their own, as no
+/// table names the dances of the floor.
+const FLOOR_ROW: i32 = 1913;
+/// (R) The floor is about 15 m wide (its collision mesh), and a box reaches in a circle.
+const FLOOR_RANGE_M: f32 = 7.6;
+/// (R) How far under and over the floor's place the feet of a dancer may be: a jump goes on, but the
+/// storeys below and above stand still.
+const FLOOR_HEIGHT_M: std::ops::RangeInclusive<f32> = -1.0..=3.0;
 /// A dance step never lasts less than this (R), whatever the blend leaves of the clip.
 const MIN_STEP_MS: u32 = 1_000;
 
@@ -746,6 +754,17 @@ struct Placed {
     transform: Option<Transform>,
     /// EV: a permanent box's prop event; it dances only while that event runs.
     live_event: Option<String>,
+    /// A dance floor in a house: a permanent box for as long as it runs (`follow_floors`).
+    floor: bool,
+}
+
+/// A running dance floor of a house.
+#[derive(Clone, Copy, Debug)]
+pub struct Floor {
+    pub guid: u64,
+    pub zone: ZoneInstance,
+    pub position: [f32; 3],
+    pub scale: f32,
 }
 
 impl Placed {
@@ -838,6 +857,10 @@ pub struct Boomboxes {
     pet_dance: Option<Arc<PetDance>>,
     /// T537: each dancing session's summoned pet, with the time its next dance is due.
     pet_dancers: BTreeMap<SessionId, u64>,
+    /// The catalogue's row for dance floors. Without it nobody dances on them.
+    floor_row: Option<Arc<Boombox>>,
+    /// Who decorates a house now. They don't dance.
+    decorating: BTreeSet<SessionId>,
 }
 
 impl Default for Boomboxes {
@@ -850,6 +873,8 @@ impl Default for Boomboxes {
             fixed: Vec::new(),
             pet_dance: None,
             pet_dancers: BTreeMap::new(),
+            floor_row: None,
+            decorating: BTreeSet::new(),
         }
     }
 }
@@ -886,10 +911,12 @@ impl Boomboxes {
                 transform: (row.kind == Kind::Transform).then(|| Transform::new(row)),
                 dance: Dance::new(Arc::clone(row)),
                 live_event: prop.live_event.clone(),
+                floor: false,
             });
         }
         boxes.live = boxes.fixed.clone();
         boxes.pet_dance = catalogue.pet_dance().cloned();
+        boxes.floor_row = catalogue.get(FLOOR_ROW).cloned();
         Ok(boxes)
     }
 
@@ -915,6 +942,49 @@ impl Boomboxes {
         }
     }
 
+    /// Who decorates a house now: the next tick lets them go.
+    pub fn follow_decorators(&mut self, decorating: BTreeSet<SessionId>) {
+        self.decorating = decorating;
+    }
+
+    /// The dance floors that run in the houses now. The dancers of one that stopped are released,
+    /// and one that was moved goes on in its new place.
+    pub fn follow_floors(&mut self, floors: &[Floor]) {
+        let Some(row) = &self.floor_row else { return };
+        let same = |b: &Placed, floor: &Floor| b.floor && b.guid == floor.guid && b.zone == floor.zone;
+        for b in self.live.iter_mut().filter(|b| b.floor) {
+            match floors.iter().find(|floor| same(b, floor)) {
+                Some(floor) => {
+                    (b.position, b.range_m) = (floor.position, FLOOR_RANGE_M * floor.scale);
+                }
+                None => self.released.extend(b.release()),
+            }
+        }
+        self.live.retain(|b| !b.floor || floors.iter().any(|floor| same(b, floor)));
+        for floor in floors {
+            if self.live.iter().any(|b| same(b, floor)) {
+                continue;
+            }
+            self.live.push(Placed {
+                guid: floor.guid,
+                owner: 0,
+                zone: floor.zone,
+                position: floor.position,
+                tag: 0,
+                song: None,
+                add: Vec::new(),
+                ends_ms: None,
+                seen_by: BTreeSet::new(),
+                priority: row.priority,
+                range_m: FLOOR_RANGE_M * floor.scale,
+                transform: None,
+                dance: Dance::new(Arc::clone(row)),
+                live_event: None,
+                floor: true,
+            });
+        }
+    }
+
     /// Only the permanent boxes, each as freshly built: what the world runs on after a fault drops
     /// every pressed box and every dancer.
     pub fn restarted(&self) -> Self {
@@ -923,6 +993,7 @@ impl Boomboxes {
             fixed: self.fixed.clone(),
             // The `pets` block outlives a fault; the dancers it had do not.
             pet_dance: self.pet_dance.clone(),
+            floor_row: self.floor_row.clone(),
             ..Self::default()
         }
     }
@@ -983,6 +1054,7 @@ impl Boomboxes {
             transform: (row.kind == Kind::Transform).then(|| Transform::new(&row)),
             dance: Dance::new(row),
             live_event: None,
+            floor: false,
         };
         for session in players.nearby_sessions(zone, position) {
             placed.show(session, true, &mut sends);
@@ -1101,6 +1173,10 @@ impl Boomboxes {
                 if distance > placed.range_m {
                     continue;
                 }
+                let above = player.position[1] - placed.position[1];
+                if placed.floor && !FLOOR_HEIGHT_M.contains(&above) {
+                    continue;
+                }
                 // (R) Mission stealth depends on the visible Manguana disguise.
                 // Release even an existing box override via the normal restore path.
                 if player.presentation.temporary_model == 3922 {
@@ -1108,7 +1184,9 @@ impl Boomboxes {
                 }
                 let model = player.presentation.display_model();
                 if let Some(dance) = &placed.dance
-                    && (players.is_mounted(*session) || !dance.allows(model))
+                    && (players.is_mounted(*session)
+                        || self.decorating.contains(session)
+                        || !dance.allows(model))
                 {
                     continue;
                 }
@@ -1647,6 +1725,46 @@ mod tests {
                 totem.tint_id
             )
         );
+    }
+
+    #[test]
+    fn people_dance_on_a_running_floor_and_stop_with_it() {
+        const HOUSE: ZoneInstance = ZoneInstance { zone_id: 3, instance_id: 9 };
+        let directory = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+        let mut live = Boomboxes::permanent(&Catalogue::load(&directory).unwrap(), &[]).unwrap();
+        // On the floor, beside it, and at the same place in another house.
+        let next_door = ZoneInstance { instance_id: 10, ..HOUSE };
+        let who = [(1, 1, 5.0, 0.0, HOUSE), (2, 1, 9.0, 0.0, HOUSE), (3, 1, 5.0, 0.0, next_door)];
+        let mut players = world(16, &who);
+        let floor = Floor { guid: 77, zone: HOUSE, position: [0.0, 1.0, 0.0], scale: 1.0 };
+        let started = |sends: &Sends, session: u64, dancer: u64| {
+            steps(sends, session).concat().iter().any(|(guid, _)| *guid == dancer + 600)
+        };
+        live.follow_floors(&[floor]);
+        let sends = live.tick(1_000, &mut players);
+        assert!(started(&sends, 1, 1) && started(&sends, 2, 1), "the dancer and who looks on");
+        assert!(!started(&sends, 2, 2) && to(&sends, 3).is_empty());
+        live.follow_floors(&[Floor { position: [9.0, 1.0, 0.0], ..floor }]);
+        let moved = live.tick(1_100, &mut players);
+        assert!(started(&moved, 2, 2), "it was moved to the other");
+        live.follow_floors(&[]);
+        assert_eq!(idles(&live.tick(1_200, &mut players), 1), [601, 602], "both dancers stand again");
+        assert!(live.tick(9_000, &mut players).is_empty());
+        // The people stand at a height of 1 m: a storey above or below the floor nobody dances.
+        for height in [-3.0, 5.0] {
+            live.follow_floors(&[Floor { position: [0.0, height, 0.0], ..floor }]);
+            assert!(!started(&live.tick(10_000, &mut players), 1, 1), "floor at {height}");
+        }
+        live.follow_floors(&[Floor { scale: 0.5, ..floor }]);
+        assert!(!started(&live.tick(10_100, &mut players), 1, 1), "beside a small floor");
+        live.follow_floors(&[Floor { scale: 1.5, ..floor }]);
+        let wide = live.tick(10_200, &mut players);
+        assert!(started(&wide, 1, 1) && started(&wide, 1, 2), "a big floor holds both");
+        live.follow_decorators(BTreeSet::from([SessionId(2)]));
+        assert_eq!(idles(&live.tick(10_300, &mut players), 1), [602], "who decorates stands still");
+        live.follow_decorators(BTreeSet::new());
+        let back = live.tick(10_400, &mut players);
+        assert!(started(&back, 1, 2) && !started(&back, 1, 1), "and dances again afterwards");
     }
 
     #[test]

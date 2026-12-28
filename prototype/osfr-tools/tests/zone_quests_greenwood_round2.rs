@@ -43,6 +43,9 @@ const PONDBLASTER: u32 = 3_010_011;
 const DEPARTURE: u32 = 3_010_012;
 const BLACKSMITH_15: u32 = 3_020_019;
 const BETTER_WIZARD: u32 = 3_160_001;
+const BETTER_ARCHER: u32 = 3_010_001;
+const BECOME_AN_ARCHER: u32 = 3_010_035;
+const LUGABOW: u64 = 9_000_000_387;
 const EDDIE: u64 = 9_500_000_245;
 const OATH: u32 = 3_010_006;
 const EXPEDITION: u32 = 3_010_008;
@@ -213,44 +216,53 @@ fn archer_departure_visits_the_farm_then_finds_vicki_and_survives_a_reconnect() 
 }
 
 #[test]
-fn fizzlesticks_offers_being_a_better_wizard_to_any_job_once() {
-    let record = shipped_quest(BETTER_WIZARD);
+fn trainers_offer_being_better_to_any_job_once() {
+    for (id, trainer, become_one) in [
+        (BETTER_WIZARD, FIZZLESTICKS, BECOME_A_WIZARD),
+        (BETTER_ARCHER, LUGABOW, BECOME_AN_ARCHER),
+    ] {
+        being_better_is_paid_once(id, trainer, become_one);
+    }
+}
+
+fn being_better_is_paid_once(id: u32, trainer: u64, become_one: u32) {
+    let record = shipped_quest(id);
     assert!(record.enabled);
-    assert_eq!(record.giver_npc_id, FIZZLESTICKS);
+    assert_eq!(record.giver_npc_id, trainer);
     assert_eq!(
         record.job, None,
         "ungated: the client shows it on another job"
     );
-    let entry = quest(BETTER_WIZARD, FIZZLESTICKS, FIZZLESTICKS, ADVENTURER);
+    let entry = quest(id, trainer, trainer, ADVENTURER);
     assert!(entry.coins > 0, "the reward is authored, not empty");
     assert_eq!(entry.xp, 0, "no job XP for a job not learned");
 
     let fixture = Fixture::new();
-    // An Adventurer who has not learned Wizard: the Wizard-gated line stays hidden, Become a
-    // Wizard is done, so the entry quest is the one offer.
-    let mut game = player(&fixture, ADVENTURER, &[], &[(BECOME_A_WIZARD, &[1])]);
-    let at = MAP.at(CHARACTER, FIZZLESTICKS);
+    // An Adventurer who has not learned the job: its gated line stays hidden and Become a <job>
+    // is done, so the entry quest is the one offer.
+    let mut game = player(&fixture, ADVENTURER, &[], &[(become_one, &[1])]);
+    let at = MAP.at(CHARACTER, trainer);
     let mut now = 1_000;
     MAP.accept(&mut game, CHARACTER, &entry, &mut now);
-    assert_eq!(counts(&game, BETTER_WIZARD), [0]);
+    assert_eq!(counts(&game, id), [0]);
     let before = coins(&game);
     MAP.turn_in(&mut game, CHARACTER, &entry, ADVENTURER, &mut now);
-    assert_eq!(quest_status(&game, BETTER_WIZARD), QuestStatus::Completed);
+    assert_eq!(quest_status(&game, id), QuestStatus::Completed);
     assert_eq!(coins(&game), before + entry.coins);
 
     // Paid once: nothing is offered again and a replay changes nothing.
-    assert_no_offer(&mut game, &at, FIZZLESTICKS, &mut now, "after");
+    assert_no_offer(&mut game, &at, trainer, &mut now, "after");
     assert_packet_changes_nothing(
         &mut game,
         &at,
-        &quest_reply(BETTER_WIZARD, true),
+        &quest_reply(id, true),
         now,
         "a replayed 49/2",
     );
     assert_packet_changes_nothing(
         &mut game,
         &at,
-        &quest_end_reply(BETTER_WIZARD),
+        &quest_end_reply(id),
         now + 5,
         "a duplicate 49/14",
     );

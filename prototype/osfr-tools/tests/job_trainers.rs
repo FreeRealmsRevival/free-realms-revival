@@ -1810,3 +1810,30 @@ fn two_sessions(content: &Content) {
     assert_eq!(xp(&a_state, 35), 400);
     assert_eq!(xp(&b_state, 35), 300);
 }
+
+/// Whoever is refused a craft or a gathering game reads where to learn its job: the person named
+/// there must teach it.
+#[test]
+fn the_refusal_of_a_craft_names_a_trainer_of_its_job() {
+    let content = Path::new(CRATE).join("data/content");
+    let records = |path: &Path, list: &str| {
+        let file: Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+        file[list].as_array().unwrap().clone()
+    };
+    let people: Vec<Value> = fs::read_dir(content.join("npcs"))
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .filter(|path| path.extension().is_some_and(|end| end == "json"))
+        .flat_map(|path| records(&path, "records"))
+        .collect();
+    let trainers = records(&content.join("job_trainers.json"), "trainers");
+    for job in [4, 14, 16, 45] {
+        let line = osfr_tools::activity_portal::where_to_learn(job).unwrap();
+        let named = trainers.iter().filter(|row| row["profile"] == job).any(|row| {
+            let person = people.iter().find(|person| person["npc_id"] == row["npc"]).unwrap();
+            let start = format!("Visit {} in ", person["name"].as_str().unwrap());
+            line.starts_with(&start) && line.ends_with(&format!("{}!", row["job"].as_str().unwrap()))
+        });
+        assert!(named, "job {job}: {line}");
+    }
+}

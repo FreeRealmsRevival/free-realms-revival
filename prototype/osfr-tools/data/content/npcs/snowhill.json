@@ -5681,10 +5681,27 @@
               "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
             }
           ]
+        },
+        {
+          "quest_id": 3060002,
+          "title": "Advanced Demolition Derby Tutorial",
+          "title_string_id": 117326,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 117326, beside 117325, his first tutorial."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The client names no giver; he gives the first one."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
-        3060001
+        3060001,
+        3060002
       ],
       "quests_given_text": [
         "Demolition Derby Tutorial, Demo Derby: Frost Ridge Invitational host."
@@ -28093,9 +28110,16 @@
             "kind": "reference",
             "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3844 spawnNpcWithGuid(33623); src/Resources/Npcs.json Id=33623"
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 5102408 and 5102409 are the lost Meeps' offer and thanks, not a separate greeting."
+          }
         ]
       },
-      "heading": -2.37502192
+      "heading": -2.37502192,
+      "greeting_reason": "Global.Text 5102408 and 5102409 are the lost Meeps' offer and thanks, not a separate greeting."
     },
     {
       "npc_id": 9000000154,
@@ -37003,11 +37027,18 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy (9e082025391177d5a33ee18c714ddd06b457a695) src/Scripts/Zone/FabledRealms.lua:2032; src/Resources/Npcs.json Id=3289 (ModelId=33, ModelFileName=fairy_m_miner_01.adr, NameId=76995)."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 76973 thanks for the delivery; 77042, 77045 and 77165 are the ore and treasure hunter quests' own talk. No separate greeting identified."
+          }
         ]
       },
       "heading": -1.272076,
       "model_id": 33,
-      "model_file_name": "fairy_m_miner_01.adr"
+      "model_file_name": "fairy_m_miner_01.adr",
+      "greeting_reason": "Global.Text 76973 thanks for the delivery; 77042, 77045 and 77165 are the ore and treasure hunter quests' own talk. No separate greeting identified."
     },
     {
       "npc_id": 9500000768,
@@ -42280,9 +42311,16 @@
             "kind": "reference",
             "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3864 spawnNpcWithGuid(33645); src/Resources/Npcs.json Id=33645"
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 407114 accepts the invitation to the game: a quest step's answer, not a greeting."
+          }
         ]
       },
-      "heading": 0.840897975
+      "heading": 0.840897975,
+      "greeting_reason": "Global.Text 407114 accepts the invitation to the game: a quest step's answer, not a greeting."
     },
     {
       "npc_id": 9000000487,

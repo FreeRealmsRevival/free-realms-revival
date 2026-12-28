@@ -108,6 +108,7 @@ impl EncounterEngine {
                 self.field_sim.moving.remove(&guid);
                 out.replies.push(animation(guid, 1, true));
                 set_disposition(guid, YIELDED_DISPOSITION, field, out);
+                self.stands_as_a_friend(guid, field, out);
             }
             Act::Drop(table) => {
                 if let Some(at) = self.enemy(guid).map(|(_, s)| s.position) {
@@ -149,6 +150,30 @@ impl EncounterEngine {
             }
         }
         out.changed = true;
+    }
+
+    /// The client keeps an enemy's red name, empty bar and X prompt through a change of
+    /// disposition, so who gave up in a battle is drawn anew, as a friend without them. What it
+    /// said in the same step comes after that: a line goes with the actor that is taken away.
+    fn stands_as_a_friend(&self, guid: u64, field: bool, out: &mut EncounterOutcome) {
+        let Some((actor, state)) = self.enemy(guid).filter(|(_, state)| !field && state.health == 0) else { return };
+        let mut friend = actor.clone();
+        // As it stands now: the way it last turned in the fight, else toward its target.
+        let faces = (self.arena.brains.get(&guid).and_then(|memory| memory.combat_pose))
+            .filter(|(at, _)| *at == state.position)
+            .map(|(_, way)| way)
+            .or_else(|| super::arena_ai::facing(state.position, self.bearings(guid, field)?.3?));
+        if let Some([x, _, z]) = faces {
+            friend.heading = Some(x.atan2(z));
+        }
+        let (lines, before): (Vec<_>, Vec<_>) =
+            std::mem::take(&mut out.replies).into_iter().partition(|packet| wire::is_line_of(packet, guid));
+        out.replies = before;
+        out.replies.push(wire::remove_at_once(guid));
+        out.replies.push(wire::spawn_actor(
+            &self.content.template, &friend, state.position, 1, None, wire::OBJECT_REACH, wire::STANDING,
+        ));
+        out.replies.extend(lines);
     }
 
     /// `wire::say`, but a `speak` line is the actor's own chat: only here is its name known.

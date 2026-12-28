@@ -1654,9 +1654,18 @@ impl ClaimWindow {
             Err(_) => return reject(),
         };
         let grant_key = claim_grant_key(&ids);
-        let (next_rewards, reward_packets) = match apply_award(reward_state, &grant, &grant_key) {
+        if validate_reward_rows(&grant.display.rows).is_err() {
+            return reject();
+        }
+        let (next_rewards, reward_packets) = match rewards::apply_grant(reward_state, &grant, &grant_key) {
             Ok(result) => result,
-            Err(_) => return reject(),
+            Err(error) => {
+                let mut refused = reject()?;
+                if matches!(error, rewards::GrantFailure::BagFull) {
+                    refused.reward_packets.push(crate::chat::system("Your bag is full. Make room, then claim it again."));
+                }
+                return Ok(refused);
+            }
         };
         // gifts-codes: the 108/4 rows replace the client's whole list (ctor 00a00490 points the
         // packet at the manager's own array, which 00a04640 resizes), so they are the rows still
@@ -1885,11 +1894,24 @@ impl ProgressionExtras {
     }
 
     /// gifts-codes: the queued claim rows as the 108/2 list carries them, for the gift window
-    /// that lists them beside the account's gifts. A row that cannot encode is left out.
-    pub fn claim_rows(&self) -> Vec<Vec<u8>> {
-        (self.claims.pending.values())
-            .filter_map(|item| item.record.encode().ok())
-            .collect()
+    /// that lists them beside the account's gifts. Each is shown as its first item, as a gift is:
+    /// the saved record has no name. A row that cannot encode is left out.
+    pub fn claim_rows(&self, inventory: &Inventory) -> Vec<Vec<u8>> {
+        let as_u32 = |value: i32| u32::try_from(value).unwrap_or(0);
+        let shown = |item: &PendingClaim| {
+            let mut row = item.record.clone();
+            let first = row.entries.first().and_then(|entry| i32::try_from(entry.item_id).ok());
+            if let Some(first) = first.and_then(|id| inventory.presentation(id).ok()) {
+                row.name_id = as_u32(first.name_id);
+                row.description_id = as_u32(first.description_id);
+                row.icon = [as_u32(first.icon_id), as_u32(first.icon_tint)];
+            }
+            for (entry, item) in row.entries.iter_mut().zip(&item.grant.items) {
+                (entry.field_4, entry.field_14) = (0, item.count); // (R) tint and count, as in a gift's row
+            }
+            row.encode().ok()
+        };
+        self.claims.pending.values().filter_map(shown).collect()
     }
 
     pub fn achievement_state(&self) -> AchievementState {
@@ -1921,8 +1943,7 @@ impl ProgressionExtras {
 
     /// Completion is durable even when the inbox is full. A deterministic claim id
     /// is the receipt both while the award is waiting and after it has been paid.
-    fn retry_achievement_claims(&mut self, bindings: &AchievementBindings) -> bool {
-        let before = self.claims.pending_count();
+    fn retry_achievement_claims(&mut self, bindings: &AchievementBindings) {
         for binding in bindings.claim_bindings() {
             if self.claims.pending_count() >= MAX_CLAIM_ITEMS {
                 break;
@@ -1937,7 +1958,6 @@ impl ProgressionExtras {
                 eprintln!("achievement: deferred claim for {}: {error}", binding.achievement_key);
             }
         }
-        self.claims.pending_count() != before
     }
 
     /// Also repairs saves from before a title or item was bound. Never replay
@@ -2022,14 +2042,16 @@ impl ProgressionExtras {
                 Err(_) => return Ok(outcome),
             };
             if transition.accepted {
-                if self.retry_achievement_claims(bindings) {
-                    // The newly freed slot was filled before this transaction saved.
-                    transition.response_packet.truncate(9);
-                    self.claims.append_pending(&mut transition.response_packet, &[])?;
-                }
+                // Fills the newly freed slot before this transaction is saved.
+                self.retry_achievement_claims(bindings);
                 outcome.changed = true;
                 outcome.reward_state = Some(transition.reward_state);
             }
+            // The answer replaces the window's whole list, so its rows need their names too.
+            let rows = self.claim_rows(&reward_state.inventory);
+            transition.response_packet.truncate(9);
+            put_u32(&mut transition.response_packet, u32::try_from(rows.len()).unwrap_or(0));
+            transition.response_packet.extend(rows.concat());
             outcome.replies.push(transition.response_packet);
             outcome.replies.extend(transition.reward_packets);
             return Ok(outcome);

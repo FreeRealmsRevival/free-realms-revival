@@ -113,6 +113,11 @@ pub fn build_mana(current: i32, secondary: i32, flag: u8) -> Vec<u8> {
 
 /// Family 209, u32 subtype 2: the character's journal key/value set.
 pub fn build_journal_set(entries: &[(u32, u32)]) -> Vec<u8> {
+    tunnel(&journal_set(entries))
+}
+
+/// The same message for a running session, which wraps its replies itself.
+pub fn journal_set(entries: &[(u32, u32)]) -> Vec<u8> {
     let mut inner = Vec::with_capacity(10 + entries.len() * 8);
     inner.extend_from_slice(&209u16.to_le_bytes());
     inner.extend_from_slice(&2u32.to_le_bytes());
@@ -121,7 +126,7 @@ pub fn build_journal_set(entries: &[(u32, u32)]) -> Vec<u8> {
         inner.extend_from_slice(&key.to_le_bytes());
         inner.extend_from_slice(&value.to_le_bytes());
     }
-    tunnel(&inner)
+    inner
 }
 
 /// Family 38, sub-opcode 26: end of preload character data.

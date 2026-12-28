@@ -1,6 +1,9 @@
 //! Global.Text 29654–59, 440091–93; fr_quest_noggle_interrupted_f1f1c5.html:200:
 //! power the small pads to reach the large ones. The client owns steering and
 //! collision. Only socket interactions credit installations, never a landing.
+//! The launch pads and trampolines a player puts in a house (`launch_pads` in
+//! housing_settings.json) use the same jump. The client bounces players only through its
+//! map areas (`JumpHeightScalar`, 00ceaf20), and a placed piece has none.
 use super::*;
 use crate::quest_engine::QuestStatus;
 use std::time::Duration;
@@ -34,7 +37,12 @@ fn pop_up(guid: u64, height: f32) -> Vec<u8> {
 /// but the movement allowance expires even if no movement reports arrive.
 #[derive(Clone, Copy)]
 pub(super) struct Flight {
-    pad: usize,
+    zone: u32,
+    pad: [f32; 3],
+    /// Inside this distance the player has not left the pad.
+    clear: f32,
+    /// The lowest ground a player can steer down to.
+    floor: f32,
     from: [f32; 3],
     started_ms: u64,
     velocity: f32,
@@ -53,27 +61,34 @@ impl Flight {
         let early = (t - 0.8).max(0.);
         let late = t + 0.1;
         // A player can also steer back down from the large pads to the valley.
-        let low = y(early).min(y(late)).max(PADS[0][1]) - 3.;
+        let low = y(early).min(y(late)).max(self.floor) - 3.;
         let high = y(peak.clamp(early, late)) + 3.;
         (low..=high).contains(&position[1])
     }
 }
 
 impl Gameplay {
-    pub(super) fn step_on_noggle_pad(&mut self, c: &CharacterState, now_ms: u64, out: &mut Outcome) {
-        if c.zone_id != 0 {
-            self.noggle_flight = None;
-            return;
-        }
+    pub(super) fn step_on_pad(&mut self, c: &CharacterState, now_ms: u64, out: &mut Outcome) {
         let p = c.position;
-        if let Some(flight) = self.noggle_flight {
+        if let Some(flight) = self.pad_flight.filter(|flight| flight.zone == c.zone_id) {
             // A vertical return or a queued pose on the same pad is not another entry.
-            if flat_distance(PADS[flight.pad], p) <= 3. {
+            if flat_distance(flight.pad, p) <= flight.clear {
                 return;
             }
             if !flight.on_arc(p, now_ms) {
-                self.noggle_flight = None;
+                self.pad_flight = None;
             }
+        } else {
+            self.pad_flight = None;
+        }
+        if let Some((pad, reach)) = self.house_launch_pad(c) {
+            if !self.busy_outside_housing() {
+                self.launch(c, now_ms, reach.height, (pad, reach.radius + 0.75, f32::MIN), out);
+            }
+            return;
+        }
+        if c.zone_id != 0 {
+            return;
         }
         // sv_launch_pad_01_lod0.dme spans about 5.2 m, top Y +0.42.
         // (R) Stay inside the disc; don't launch someone flying overhead.
@@ -105,8 +120,16 @@ impl Gameplay {
         } else {
             80.
         };
-        self.noggle_flight = Some(Flight {
-            pad, from: p, started_ms: now_ms, velocity: (2. * GRAVITY * height).sqrt(),
+        self.launch(c, now_ms, height, (PADS[pad], 3., PADS[0][1]), out);
+    }
+
+    fn launch(
+        &mut self, c: &CharacterState, now_ms: u64, height: f32,
+        (pad, clear, floor): ([f32; 3], f32, f32), out: &mut Outcome,
+    ) {
+        self.pad_flight = Some(Flight {
+            zone: c.zone_id, pad, clear, floor, from: c.position, started_ms: now_ms,
+            velocity: (2. * GRAVITY * height).sqrt(),
         });
         out.replies.push(pop_up(c.guid, height));
     }
@@ -120,8 +143,8 @@ impl Gameplay {
         // Even the native slow bit permits 60 m in this window. The arc
         // gate independently bounds both time and reach from the takeoff.
         const BATCH: Duration = Duration::from_millis(600);
-        if let Some(flight) = self.noggle_flight
-            && elapsed < BATCH && c.zone_id == 0 && flight.on_arc(to, now_ms)
+        if let Some(flight) = self.pad_flight
+            && elapsed < BATCH && c.zone_id == flight.zone && flight.on_arc(to, now_ms)
             && flat_distance(c.position, to) <= 60.
         {
             return BATCH;

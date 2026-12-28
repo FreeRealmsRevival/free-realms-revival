@@ -431,13 +431,14 @@ pub struct CheckersTable {
 
 struct Finish {
     won: bool,
+    score: u32,
     elapsed_seconds: u32,
     moves: u32,
 }
 
 impl Activity for Finish {
     fn score(&self) -> u32 {
-        0
+        self.score
     }
     fn moves(&self) -> Option<u32> {
         Some(self.moves)
@@ -598,7 +599,11 @@ impl CheckersTable {
         let out = if packet.len() >= 3 && packet[..3] == [39, 0, 14] {
             staged.movie(instance, packet, now_ms, payer)?
         } else if lifecycle || packet == [26, 0, 42, 0] {
+            let unplayed = lifecycle && packet[2] == 6 && staged.unplayed(instance, payer);
             let mut out = TableOutcome::from_run(staged.runs.handle_client(packet)?);
+            if unplayed && out.accepted {
+                out.replies.extend(crate::minigame::unplayed_end_packet());
+            }
             if lifecycle && packet[2] == 5 && out.accepted {
                 staged.board = Some(Board::default());
                 staged.tally = Tally::default();
@@ -620,6 +625,18 @@ impl CheckersTable {
             *self = staged;
         }
         Ok(Some(out))
+    }
+
+    /// The game runs, and nobody has moved yet.
+    fn unplayed(&self, instance: i32, payer: Option<(u64, &RewardState)>) -> bool {
+        self.runs.state(instance) == Some(RunState::Playing)
+            && match (self.hosted, &self.lent, payer) {
+                (None, ..) => self.tally.turns == 0 && self.won.is_none(),
+                (Some(_), Some(game), Some((player, _))) => {
+                    game.tally(player).turns == 0 && game.won(player).is_none()
+                }
+                _ => false,
+            }
     }
 
     fn movie(
@@ -652,8 +669,10 @@ impl CheckersTable {
                 return Ok(out);
             };
             let elapsed = now_ms.saturating_sub(self.started_ms) / 1000;
+            let score = self.rewards.game(GAME_ID).and_then(|game| game.score).filter(|_| won);
             let finish = Finish {
                 won,
+                score: score.map_or(0, |score| score.points(self.tally.turns)),
                 elapsed_seconds: u32::try_from(elapsed).unwrap_or(u32::MAX),
                 moves: self.tally.turns,
             };
@@ -746,6 +765,8 @@ impl CheckersTable {
             let elapsed = now_ms.saturating_sub(self.started_ms) / 1000;
             let finish = Finish {
                 won,
+                // A friend could lose on purpose for the best score.
+                score: 0,
                 elapsed_seconds: u32::try_from(elapsed).unwrap_or(u32::MAX),
                 moves: tally.turns,
             };
@@ -1007,6 +1028,35 @@ mod tests {
         );
     }
 
+    /// Before the first move there is nothing for a results page to show: the client's page is
+    /// closed again in the same answer. After a move the page stays, and an offer never has one.
+    #[test]
+    fn leaving_before_the_first_move_closes_the_empty_results_page() {
+        let close = crate::base_ui::execute_script("ScoreScreen.ExitScreen", &[]).unwrap();
+        let quit = |table: &mut CheckersTable, instance: i32| {
+            let mut packet = vec![39, 0, 6];
+            for value in [instance, -1, -1] {
+                packet.extend(value.to_le_bytes());
+            }
+            table.route(&packet, 2_000).unwrap().unwrap().replies
+        };
+        let (mut table, instance) = opened(1);
+        let left = quit(&mut table, instance);
+        assert!(left[0].starts_with(&[39, 0, 19]));
+        assert_eq!(left[1..], [close]);
+        assert!(!table.is_active());
+
+        let (mut table, instance) = opened(1);
+        let step = payload_packet(instance, GAME_ID, "OnMoveMsg\t21\t17").unwrap();
+        assert!(table.route(&step, 1_500).unwrap().unwrap().changed);
+        assert_eq!(quit(&mut table, instance).len(), 1, "a played game keeps its page");
+
+        let mut table = CheckersTable::new(Rng::seeded(1)).unwrap();
+        let offer = table.begin().unwrap().unwrap().replies.remove(0);
+        let instance = i32::from_le_bytes(offer[3..7].try_into().unwrap());
+        assert_eq!(quit(&mut table, instance).len(), 1, "no page for an offer");
+    }
+
     #[test]
     fn taking_the_last_piece_wins_and_the_clients_game_over_settles_once() {
         let (mut table, instance) = opened(9);
@@ -1129,9 +1179,12 @@ mod tests {
     fn a_win_pays_its_coins_and_a_loss_pays_nothing() {
         let player = 7;
         let state = rewards(player);
-        for (won, coins) in [(true, WIN_COINS), (false, 0)] {
-            let (mut table, instance) = opened(9);
+        for (won, turns, coins, score) in [(true, 60, WIN_COINS, 2_400), (true, 300, WIN_COINS, 1_000), (false, 60, 0, 0)] {
+            let (table, instance) = opened(9);
+            let points = br#"{"schema_version":1,"games":[{"game_id":21,"score":{"win":1000,"per_move":10,"moves":200}}]}"#;
+            let mut table = table.with_rewards(crate::minigame::MinigameRewards::parse(points).unwrap());
             table.won = Some(won);
+            table.tally.turns = turns;
             let over = payload_packet(instance, GAME_ID, "FRServer_GameOver").unwrap();
             let out = table
                 .route_with(&over, 9_000, Some((player, &state)))
@@ -1142,6 +1195,8 @@ mod tests {
                 .map_or(0, |next| next.inventory.state().coins);
             assert_eq!(paid, coins, "won {won}");
             assert_eq!(out.reward_packets.is_empty(), !won);
+            let result = out.replies.iter().find(|p| p.starts_with(&[39, 0, 18])).unwrap();
+            assert_eq!(crate::le::i32(result, 24), Some(score), "{turns} moves, won {won}");
         }
     }
 
@@ -1236,6 +1291,8 @@ mod tests {
 
         let (won, _) = say(&mut alpha, &mut game, ALPHA, "FRServer_GameOver", &state);
         assert_eq!(won.reward_state.map(|next| next.inventory.state().coins), Some(WIN_COINS));
+        let result = won.replies.iter().find(|p| p.starts_with(&[39, 0, 18])).unwrap();
+        assert_eq!(crate::le::i32(result, 24), Some(0), "a friend's defeat is worth no points");
         assert!(!game.all_settled(), "the loser is still to finish");
         let (lost, _) = say(&mut beta, &mut game, BETA, "FRServer_GameOver", &state);
         assert!(lost.reward_state.is_none() && lost.changed, "a loss settles and pays nothing");

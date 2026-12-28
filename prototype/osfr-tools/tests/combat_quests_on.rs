@@ -685,7 +685,11 @@ fn every_enabled_fight_step_counts_from_the_kills_the_fights_report() {
                         kill(kind, fight, job)
                     }
                     "complete_dungeon" => {
-                        let id = number(&goal["encounter_id"]).unwrap();
+                        let id = match number(&goal["encounter_id"]).unwrap() {
+                            // Any won battle counts (Scrap Collector).
+                            0 => *played.keys().next().unwrap(),
+                            id => id,
+                        };
                         assert!(
                             played.contains_key(&id) || id == 411,
                             "quest {quest}: fight {id} is not a played fight"

@@ -386,9 +386,8 @@ fn npc_spawn_models_names_positions_and_capture_matches_are_valid() {
     );
 }
 
-/// T468: the 632 Legacy rows Lxzxrus 9c5ef6b removed as out-of-bounds or misplaced
-/// live in `npc_spawns_retired.json`, which `world.rs` never reads. Its `exempt`
-/// forges (crafting_stations.json model 1733) stay in the world.
+/// T468: the 635 Legacy rows Lxzxrus 9c5ef6b removed as out-of-bounds or misplaced
+/// live in `npc_spawns_retired.json`, which `world.rs` never reads.
 #[test]
 fn retired_legacy_spawns_stay_out_of_the_world() {
     let content = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
@@ -433,16 +432,7 @@ fn retired_legacy_spawns_stay_out_of_the_world() {
         );
         assert!(retired_guids.insert(guid), "retired spawn {guid} repeats");
     }
-    assert_eq!(reference_count, 632);
-    let exempt = retired["exempt"]["spawn_guids"].as_array().unwrap();
-    assert_eq!(exempt.len(), 3);
-    for guid in exempt {
-        let guid = guid.as_u64().unwrap();
-        assert!(
-            live_guids.contains(&guid),
-            "exempt forge {guid} left npc_spawns_extra.json"
-        );
-    }
+    assert_eq!(reference_count, 635);
 
     // Both approaches show the open road beside Checkers & Chess in Merry Vale.
     let mut visibility = world::NpcVisibility::load(&content).unwrap();

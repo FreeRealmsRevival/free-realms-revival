@@ -803,17 +803,8 @@ fn shipped_achievement_rules_join_every_title_by_name() {
 /// Why each `waiting:<event>` row has no trigger yet: the game, hook or data it needs does not
 /// exist. The first segment after `waiting:` is the key; a new waiting row must be listed here.
 const WAITING: &[(&str, &str)] = &[
-    ("quest_disabled", "the quest is not open yet; Sticker Fever I needs ten and has nine without Mae Farnum's stew and Cleetus' second"),
     ("enemy_missing", "no enemy of that name exists in the enemy or fight files"),
-    ("questline", "the client holds only the achievement's own text (Global.Text 441609 to 441612)"),
-    ("pvp_duel_won_with_gleam", "the Gleam Strength buff is not in the game"),
-    ("pvp_duel_won_with_gloam", "the Gloam Power buff is not in the game"),
-    ("pvp_duel_won_with_buff", "neither the Gleam Strength nor the Gloam Power buff is in the game"),
-    ("spooktacular_three_of_three", "the One/Two/Three of Three fight is not built"),
-    ("spooktacular_great_scare", "The Great Scare quest is not built"),
-    ("love_arrows_hit_stone_heart", "the Stone Heart arrow game is not built"),
     // A68: live 2014 rows with no counter yet.
-    ("lost_treasure_chest_opened", "no Lost Treasure Chest exists in the world"),
 ];
 
 #[test]
@@ -948,7 +939,7 @@ fn every_achievement_has_a_trigger_or_a_stated_reason() {
                 }
             }
             "quest_repeat_completions" => {
-                if !repeatable.contains_key(&arg.parse::<u64>().unwrap_or(0)) {
+                if !arg.split('|').all(|id| repeatable.contains_key(&id.parse::<u64>().unwrap_or(0))) {
                     problems.push(format!("{name}: quest {arg} is not repeatable"));
                 }
             }
@@ -992,6 +983,14 @@ fn every_achievement_has_a_trigger_or_a_stated_reason() {
                     problems.push(format!("{name}: kill key {key} matches no enemy"));
                 }
             }
+            "kinds_beaten" => {
+                let kinds: BTreeSet<&str> = arg.split('|').collect();
+                if threshold != Some(kinds.len() as u64)
+                    || !kinds.iter().all(|kind| enemy_names.iter().any(|n| n == kind))
+                {
+                    problems.push(format!("{name}: {key} does not name that many enemies"));
+                }
+            }
             "completed_of" => {
                 for n in arg.split('|') {
                     let n: u32 = n.parse().unwrap_or(0);
@@ -1013,7 +1012,7 @@ fn every_achievement_has_a_trigger_or_a_stated_reason() {
             | "tcg_battle_margin" | "tcg_game_turns" | "tcg_point_margin" | "join_dance_team" | "job_rank_max" | "opening_complete"
             | "pets_owned" | "mounts_owned" | "recipes_all" | "style_card_equipped"
             | "coins_rewarded" | "marketplace_visited" | "costume_shop_visited" | "cow_tipped"
-            | "rocket_launched" | "pvp_duel_won" | "house_visited" | "house_customized" | "house_items_max" => {}
+            | "rocket_launched" | "love_arrows_hit_stone_heart" | "pvp_duel_won" | "pvp_duel_won_with_gleam" | "pvp_duel_won_with_gloam" | "pvp_duel_won_with_buff" | "house_visited" | "house_customized" | "house_items_max" => {}
             other => problems.push(format!("{name}: unknown counter kind {other}")),
         }
         if threshold.is_none_or(|t| t == 0) {
@@ -1044,6 +1043,8 @@ fn item_rewards_are_queued_as_claims_for_the_items_the_tables_hold() {
             .find(|(k, _)| k.contains(&format!(":{n}:")))
             .map(|(_, v)| v.clone())
     };
+    assert_eq!(by_number("089"), Some(vec![911314])); // Hat of Hats
+    assert_eq!(by_number("242"), Some(vec![911315])); // Quester Hat
     assert_eq!(by_number("309"), Some(vec![911083])); // Mini Holiday Tree
     assert_eq!(by_number("311"), Some(vec![911084])); // Green Santa Hat
     assert_eq!(by_number("313"), Some(vec![76623])); // Lump of Coal
@@ -1153,15 +1154,12 @@ fn the_window_promises_no_achievement_that_cannot_be_earned() {
         AchievementBindings::load(&PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content"))
             .unwrap();
     let sent: BTreeSet<&str> = bindings.client_rows().iter().map(|r| r.key.as_str()).collect();
-    let mut hidden = 0;
     for rule in bindings.rules() {
         if rule.counter_key.starts_with("waiting:") {
-            hidden += 1;
             assert!(!sent.contains(rule.key.as_str()), "{} is listed", rule.key);
             assert_eq!(rule.client_id, None, "{} would send progress", rule.key);
         }
     }
-    assert!(hidden > 0);
     // The "Master of ..." sums are listed, because every one of their parts can be earned.
     let listed = |name: &str| sent.iter().any(|key| key.ends_with(name));
     for sum in ["spheres", "card-types", "battles", "turns", "destruction", "points"] {

@@ -130,7 +130,8 @@ impl Gameplay {
         if opening.is_some_and(|o| {
             o.actors().iter().any(|a| a.guid == runtime_guid)
                 && (!self.opening_twins.contains(&runtime_guid)
-                    || o.wants_actor(runtime_guid) && !world_quest_waits())
+                    || (o.wants_actor(runtime_guid) || self.opening_missing(runtime_guid).is_some())
+                        && !world_quest_waits())
         }) {
             return None;
         }
@@ -793,6 +794,13 @@ impl Gameplay {
             } else {
                 engine.decline(quest_id)
             };
+            // The client forgets its offer with the accept (`00a97d70`): a refused one kept here
+            // would hide every other '!' until the next talk. No save: a session starts without it.
+            if self.direct_quests && accept && result.denial.is_some()
+                && engine.state().pending_offer == Some(quest_id)
+            {
+                engine.drop_open_offer();
+            }
             // T418: an accept of a closed live event withdraws the offer
             // (changed, with a denial); it is not an accept.
             let accepted = accept && result.changed && result.denial.is_none();
@@ -2524,16 +2532,10 @@ fn coin_merchant_packets(
     Ok((packets, stock))
 }
 
-pub(super) fn quest_offer_packet(
-    engine: &crate::quest_engine::QuestEngine,
-    quest_id: u32,
-) -> Result<Vec<u8>, npc_interaction::NpcInteractionError> {
-    quest_offer_packet_with(engine, quest_id, None)
-}
-
 pub(super) fn quest_offer_packet_with(
     engine: &crate::quest_engine::QuestEngine,
     quest_id: u32,
+    items: Vec<crate::rewards::RewardBundleRow>,
     intro_override: Option<u32>,
 ) -> Result<Vec<u8>, npc_interaction::NpcInteractionError> {
     // The 49/1 reader's common-prefix dword is the quest ID. Subsequent fields
@@ -2563,7 +2565,7 @@ pub(super) fn quest_offer_packet_with(
         // authored coins, summed job-XP stars and counted display rows. Display only;
         // the 49/14 turn-in still pays.
         reward_bundle_body: engine
-            .quest_reward_bundle(quest_id)
+            .quest_reward_bundle_with(quest_id, items)
             .map_err(|_| npc_interaction::NpcInteractionError::InvalidPacket)?,
         trailing_dwords: [0; 2],
         trailing_float_bits: 0,
@@ -2742,7 +2744,7 @@ mod tests {
             .expect("display rows are not validated at engine construction")
         };
 
-        let offered = quest_offer_packet_with(&engine(3), 7, None).expect("entry type 3 is read");
+        let offered = quest_offer_packet_with(&engine(3), 7, Vec::new(), None).expect("entry type 3 is read");
         let decoded = crate::npc_interaction::decode_quest_offer_49_1(&offered)
             .expect("the populated offer decodes");
         let body = decoded.reward_bundle_body;
@@ -2761,7 +2763,7 @@ mod tests {
         assert_eq!(i32::from_le_bytes(body[103..107].try_into().unwrap()), 0);
 
         assert_eq!(
-            quest_offer_packet_with(&engine(2), 7, None).unwrap_err(),
+            quest_offer_packet_with(&engine(2), 7, Vec::new(), None).unwrap_err(),
             npc_interaction::NpcInteractionError::InvalidPacket
         );
     }

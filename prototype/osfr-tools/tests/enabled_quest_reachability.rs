@@ -538,7 +538,8 @@ impl Catalogue {
             }
             "complete_dungeon" => {
                 let encounter = as_u32(&goal["encounter_id"]).unwrap_or(0);
-                if !self.targets.dungeons.contains(&encounter) {
+                // 0 is any won fight.
+                if encounter != 0 && !self.targets.dungeons.contains(&encounter) {
                     violations.push(format!(
                                 "{owner} (complete_dungeon): encounter {encounter} is not a shipped field battle or dungeon id"
                             ));
@@ -909,6 +910,8 @@ fn shipped_minigame_producers_are_pinned() {
             686, 687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 710, 711, 726,
             // (R) Trina's snowball challenges in Snowhill: Calvin, the invaders and the boss.
             733, 734, 735,
+            // (R) The foot races of Zippy Dustkicker and Muller the Wolf on the Gateway mesa (3958875, 3958872).
+            736, 737,
             1026, 1030, 1032, 1033, 1034, 1036, 1037, 1038, 1040, 1042, 1044, 1047, 1076, 1077, 1078,
             1079, 1080, 1081, 1083, 1084, 1085, 1086, 1087, 1088, 1089, 1090, 1091, 1092, 1093,
             1094, 1095, 1096, 1097, 1098, 1103, 1104, 1105, 1106, 1107, 1108, 1110, 1112,

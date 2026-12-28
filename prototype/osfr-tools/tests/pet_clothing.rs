@@ -55,6 +55,14 @@ const COLLAR_DEF: i32 = 9_107;
 const FEET_DEF: i32 = 9_108;
 /// A chest piece whose catalogue row draws nothing (an empty model).
 const DRAWSLESS_DEF: i32 = 9_109;
+/// A real head piece without files in the players' packs (`unseen_furniture.json`).
+const UNSEEN_DEF: i32 = 27_433;
+
+/// A shirt as the shipped rows name it: the client fills in the pet's own descriptor.
+const BREED_DEF: i32 = 9_110;
+
+/// The Kitty Turban (`unseen_furniture.json`): only its long-haired mesh is in the packs.
+const TURBAN_DEF: i32 = 2_167;
 
 const HEAD_ITEM: i32 = 41;
 const CHEST_ITEM: i32 = 42;
@@ -65,12 +73,16 @@ const TOY_ITEM: i32 = 46;
 const COLLAR_ITEM: i32 = 47;
 const FEET_ITEM: i32 = 48;
 const DRAWSLESS_ITEM: i32 = 49;
+const UNSEEN_ITEM: i32 = 50;
+const BREED_ITEM: i32 = 51;
+const TURBAN_ITEM: i32 = 52;
 /// An instance no fixture bag holds.
 const UNOWNED_ITEM: i32 = 999;
 
 /// The shipped look of every test garment (the fixture's undyed instances use the definition
 /// default tint).
 const CHEST_MODEL: &str = "pet_dog_small_chest_tshirt.adr";
+const BREED_MODEL: &str = "pet_dog_<descriptor>_chest_tshirt.adr";
 const GARMENT_TEXTURE: &str = "casual-treelogo-P";
 const GARMENT_TINT: i32 = 263;
 
@@ -99,6 +111,9 @@ fn wearables() -> Vec<Wearable> {
         ),
         Wearable::new(FEET_DEF, FEET as i32, 31, "pet_dog_small_feet_boots.adr"),
         Wearable::new(DRAWSLESS_DEF, CHEST as i32, 31, ""),
+        Wearable::new(UNSEEN_DEF, HEAD as i32, 31, "pet_dog_small_head_cap.adr"),
+        Wearable::new(TURBAN_DEF, HEAD as i32, 61, "pet_cat_<descriptor>_head_turban.adr"),
+        Wearable::new(BREED_DEF, CHEST as i32, 31, BREED_MODEL),
     ]
 }
 
@@ -117,6 +132,9 @@ fn dressed() -> InventoryFixture {
             (COLLAR_ITEM, COLLAR_DEF, 1),
             (FEET_ITEM, FEET_DEF, 1),
             (DRAWSLESS_ITEM, DRAWSLESS_DEF, 1),
+            (UNSEEN_ITEM, UNSEEN_DEF, 1),
+            (BREED_ITEM, BREED_DEF, 1),
+            (TURBAN_ITEM, TURBAN_DEF, 1),
             (FOOD_ITEM, FOOD, 2),
         ],
         &kit,
@@ -316,6 +334,118 @@ fn a_wrong_class_slot_or_type_item_is_refused_and_changes_nothing() {
     assert_eq!(service.roster_snapshot(), roster_before);
 }
 
+/// The client puts the rows on only when the AddNpc's `has_attachments` is set (`0096929d`).
+#[test]
+fn a_call_sends_both_worn_pieces_switched_on_and_a_bare_pet_sends_none() {
+    let (mut service, mut fixture, pet_id) = summoned();
+    let bare = startup_world::parse_add_npc(&service.view(OWNER).unwrap().spawn_packet().unwrap());
+    let bare = bare.expect("the AddNpc parses");
+    assert_eq!((bare.has_attachments, bare.attachments.len()), (0, 0));
+
+    assert!(wear(&mut service, &mut fixture, false, HEAD, HEAD_ITEM, 1_000).changed);
+    assert!(wear(&mut service, &mut fixture, false, CHEST, CHEST_ITEM, 1_000).changed);
+    service.dismiss(2).unwrap();
+    let wire = send(&mut service, &mut fixture, &pet_wire::summon(pet_id), 3_000);
+    let npc = startup_world::parse_add_npc(&spawn_of(&wire)).expect("the AddNpc parses");
+    assert_eq!(npc.attachments, vec![head_row(), chest_row()]);
+    assert_eq!(npc.has_attachments, 1);
+}
+
+/// The client shows no body for a pet that arrives in a piece whose files are missing: that piece
+/// stays on the pet and in the bag, and only the call leaves it out.
+#[test]
+fn a_called_pet_arrives_without_the_piece_no_player_has_files_for() {
+    let (mut service, mut fixture, pet_id) = summoned();
+    assert!(wear(&mut service, &mut fixture, false, HEAD, UNSEEN_ITEM, 1_000).changed);
+    assert!(wear(&mut service, &mut fixture, false, CHEST, CHEST_ITEM, 1_000).changed);
+    service.dismiss(2).unwrap();
+    let wire = send(&mut service, &mut fixture, &pet_wire::summon(pet_id), 3_000);
+    let npc = startup_world::parse_add_npc(&spawn_of(&wire)).expect("the AddNpc parses");
+    assert_eq!((npc.has_attachments, npc.attachments), (1, vec![chest_row()]));
+    assert_eq!(service.pet(pet_id).unwrap().equipment.head, Some(UNSEEN_ITEM));
+
+    assert!(wear(&mut service, &mut fixture, true, CHEST, 0, 4_000).changed);
+    service.dismiss(5).unwrap();
+    let wire = send(&mut service, &mut fixture, &pet_wire::summon(pet_id), 6_000);
+    let npc = startup_world::parse_add_npc(&spawn_of(&wire)).expect("the AddNpc parses");
+    assert_eq!((npc.has_attachments, npc.attachments.len()), (0, 0));
+}
+
+/// The Balloon Animal (model 2151) has no descriptor, so a shirt named by it has no file: the slot
+/// stays empty on the body, put on while the pet is out or before the call. Other dogs show it.
+#[test]
+fn a_dog_without_a_descriptor_has_its_body_in_a_piece_named_by_it() {
+    for (model, shown) in [(364, true), (2151, false)] {
+        let (mut service, pet_id) = model_pet(content_with(|_| {}), model);
+        let mut fixture = dressed();
+        send(&mut service, &mut fixture, &pet_wire::summon(pet_id), 0);
+        let (actor, profile) = (PetService::pet_guid(OWNER, pet_id), actor_profile(&service));
+        let row = expected_row(BREED_MODEL, GARMENT_TEXTURE, GARMENT_TINT, CHEST);
+        let wire = wear(&mut service, &mut fixture, false, CHEST, BREED_ITEM, 1_000);
+        assert!(wire.changed && wire.private.contains(&equip_echo(false, CHEST, BREED_ITEM)));
+        let change = if shown {
+            equip_change(actor, BREED_ITEM, Some(&row), CHEST, profile)
+        } else {
+            equip_change(actor, 0, None, CHEST, profile)
+        };
+        assert_eq!(wire.shared, vec![change], "model {model}");
+        service.dismiss(2).unwrap();
+        let wire = send(&mut service, &mut fixture, &pet_wire::summon(pet_id), 3_000);
+        let npc = startup_world::parse_add_npc(&spawn_of(&wire)).expect("the AddNpc parses");
+        assert_eq!(npc.attachments, if shown { vec![row] } else { vec![] }, "model {model}");
+    }
+}
+
+/// The turban whose long-haired mesh alone exists shows on long-haired cats and on no other.
+#[test]
+fn the_kitty_turban_shows_on_a_long_haired_cat_only() {
+    for (model, shown) in [(540, 1), (1013, 1), (50, 0), (1014, 0)] {
+        let (mut service, pet_id) = model_pet(content_with(|_| {}), model);
+        let mut fixture = dressed();
+        send(&mut service, &mut fixture, &pet_wire::summon(pet_id), 0);
+        assert!(wear(&mut service, &mut fixture, false, HEAD, TURBAN_ITEM, 1_000).changed);
+        let rows = service.worn_attachments(pet_id, &fixture.inventory);
+        assert_eq!(rows.len(), shown, "model {model}");
+    }
+}
+
+/// The pet window's list offers the pet that is out too. A remove and an add of its guid at once
+/// cost the client the body, so that call only names the pet again.
+#[test]
+fn calling_the_pet_that_is_out_leaves_its_body_alone() {
+    let (mut service, mut fixture, pet_id) = summoned();
+    let actor = PetService::pet_guid(OWNER, pet_id);
+    let wire = send(&mut service, &mut fixture, &pet_wire::summon(pet_id), 1_000);
+    assert!(wire.shared.is_empty(), "viewers hear nothing");
+    assert!(!wire.changed && wire.notice.is_none());
+    assert!(wire.private.iter().all(|packet| packet[0] == 53), "no body is removed or added");
+    let mut active = vec![53, 0, 9];
+    active.extend(pet_id.to_le_bytes());
+    active.extend(actor.to_le_bytes());
+    assert!(wire.private.contains(&active), "its window opens");
+    assert_eq!(service.view(OWNER).unwrap().actor_guid, actor);
+}
+
+/// The client makes no actor while one of that guid is still there, and a removed one stays for a
+/// moment: a pet called again right after its dismissal comes as another actor.
+#[test]
+fn a_dismissed_pet_called_again_at_once_is_another_actor() {
+    let (mut service, mut fixture, pet_id) = summoned();
+    let mut seen = vec![service.view(OWNER).unwrap().actor_guid];
+    for call in 1..10_u64 {
+        service.dismiss(call).unwrap();
+        let wire = send(&mut service, &mut fixture, &pet_wire::summon(pet_id), call * 1_000);
+        let actor = startup_world::parse_add_npc(&spawn_of(&wire)).unwrap().actor_id;
+        assert_eq!(service.view(OWNER).unwrap().actor_guid, actor, "what late viewers get");
+        let mut active = vec![53, 0, 9];
+        active.extend(pet_id.to_le_bytes());
+        active.extend(actor.to_le_bytes());
+        assert!(wire.private.contains(&active), "the camera and the window follow it");
+        assert!(!seen.contains(&actor), "call {call}");
+        seen.push(actor);
+    }
+}
+
 #[test]
 fn a_vanity_pet_refuses_clothing() {
     // Give the vanity turtle (model 6) the dog clothing class it otherwise lacks, so only the
@@ -479,6 +609,7 @@ fn clearing_a_slot_removes_the_attachment_and_repeats_without_change() {
     assert_eq!(equipment.head, Some(HEAD_ITEM), "the other row stays");
 
     // The next spawn carries only the head attachment.
+    service.dismiss(2).unwrap();
     let wire = send(&mut service, &mut fixture, &pet_wire::summon(pet_id), 3_000);
     let npc = startup_world::parse_add_npc(&spawn_of(&wire)).unwrap();
     assert_eq!(npc.attachments, vec![head_row()]);
@@ -516,6 +647,7 @@ fn attachments_are_bounded_at_the_five_wearable_rows() {
         equipment.utilities, [None; 8],
         "clothes stay out of the kit"
     );
+    service.dismiss(2).unwrap();
     let wire = send(&mut service, &mut fixture, &pet_wire::summon(pet_id), 2_000);
     let npc = startup_world::parse_add_npc(&spawn_of(&wire)).unwrap();
     let slots: Vec<i32> = npc.attachments.iter().map(|row| row.slot).collect();

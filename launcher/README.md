@@ -138,7 +138,7 @@ others (friends on a VPN too), listing a realm and the shared ID are for players
 
 Tick **Host for friends (LAN or VPN)** before **Play locally** to run the realm on this PC's LAN address, or
 its Tailscale (100.64.0.0/10) address when one is up, on ports 20041 (game, UDP), 20042 (login, UDP), 20043
-(key-pair login, TCP) and 17782 (card game, TCP). Windows asks once to let osfr-gateway and osfr-login through its firewall: allow private
+(key-pair login, TCP) and 17782 (card game and High Scores, TCP). Windows asks once to let osfr-gateway and osfr-login through its firewall: allow private
 networks. While hosting, the launcher shows the address and the server fingerprint, and **Copy join details**
 copies both for your friends. The realm is open: a friend's first login makes their player account, at most
 three new accounts an hour from one address and 64 in all. To let only certain players in, list their handles,
@@ -151,7 +151,7 @@ press the button to read them. They are in `server/reports` on this PC only, in 
 
 Tick **On the internet** under Host for friends and enter your public IP (search "what is my IP"). Then forward
 these ports from your router to this PC, or open them at your server host: **UDP 20041 and 20042, and TCP
-20043 and 17782** (17782 is the card game). The realm listens on every network address, players join at `<your public IP>:20042` with the server
+20043 and 17782** (17782 is the card game and High Scores). The realm listens on every network address, players join at `<your public IP>:20042` with the server
 identity from **Copy join details**, and your own game keeps using this PC directly, so it works even when the
 router cannot loop back to its own public address. The same account limits, whitelist and key-pair logins apply.
 A friend can also type a host name that leads to that IP, such as `friend.example.org:20042`, if your address changes

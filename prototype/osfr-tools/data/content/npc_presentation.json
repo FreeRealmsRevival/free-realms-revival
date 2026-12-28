@@ -152,6 +152,7 @@
     {"name_string_id": 420809, "name": "Everett", "cursor_id": 5, "sub_text_name_string_id": 420810},
     {"name_string_id": 421142, "name": "Snowball Pile", "cursor_id": 17},
     {"name_string_id": 422872, "name": "Anti-Snowman Snowball Pile", "cursor_id": 17, "click": {}},
+    {"name_string_id": 427137, "name": "Love Potion", "cursor_id": 17, "click": {}},
     {"name_string_id": 420986, "name": "Snowman Invader", "cursor_id": 17, "click": {}},
     {"name_string_id": 422709, "name": "Preston Daly", "cursor_id": 17, "sub_text_name_string_id": 422710, "notifications": [{"kind": 1, "image_id": 12, "state": 1, "name_id": 422709, "subtext_id": 422710}]},
     {"name_string_id": 427443, "name": "Dusti Rodez", "cursor_id": 5, "disposition": 2, "notifications": [{"kind": 1, "image_id": 246, "state": 185, "name_id": 427443, "subtext_id": 0}]},

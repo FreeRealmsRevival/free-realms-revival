@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "source": "Growth stages, seeds and levels: the client's FactoryBlueprints.txt, FactoryBlueprintRanks.txt and FactoryRanks.txt (field 58); a growth point is one second, as in the players' lists. Farm points per harvest: a player's guide of 2013, for Jellybean, Briarmelon, Winter Melon, Sunleaf and Rainbowleaf one of 2011. Five crops per harvest: a guide of 2011 for Bumbleberry, Spiralmint, Wildroot and Rainleaf. (R): five for the others, Vaultberry's farm points and its crop item (a Bumbleberry, the client has no picture of its own), that one watering lasts until the crop is ripe, and soil_limit: a piece takes up to about 820 bytes of a save and its crop about 90, so 500 pieces stay below half of the 1 MiB a save may have.",
+  "source": "Growth stages, seeds and levels: the client's FactoryBlueprints.txt, FactoryBlueprintRanks.txt and FactoryRanks.txt (field 58); a growth point is one second, as in the players' lists. (R) The growing plants 3506, 3485, 3500, 3470, 3509 and 3459 have no mesh in any pack, so the fourth stage of six crops borrows a body: the vine stalk of the stage before for Gummyfruit, Briarmelon and Winter Melon (no other low vine has one), Spiralmint's bush for Starmint, Moonbean's vine for Jellybean and Rainleaf's tree for Rainbowleaf. Farm points per harvest: a player's guide of 2013, for Jellybean, Briarmelon, Winter Melon, Sunleaf and Rainbowleaf one of 2011. Five crops per harvest: a guide of 2011 for Bumbleberry, Spiralmint, Wildroot and Rainleaf. (R): five for the others, Vaultberry's farm points and its crop item (a Bumbleberry, the client has no picture of its own), that one watering lasts until the crop is ripe, and soil_limit: a piece takes up to about 820 bytes of a save and its crop about 90, so 500 pieces stay below half of the 1 MiB a save may have. The tools: FactoryTools.txt, field 58, with the farm levels and the ten and twenty crops of their descriptions. (R): the place of the tool shed, that a can needs no well, and that the Tiller takes one piece of soil a click.",
   "lots": [34],
   "plot_id": 3,
   "foundation_id": 1,
@@ -8,26 +8,50 @@
   "soil_limit": 500,
   "fallow_model": 3453,
   "level_points": [0, 180, 540, 990, 1530, 2370, 3330, 4410, 5910, 7710, 10230, 13110, 16890, 21930, 28410, 35700, 45000, 57600, 72810, 90000],
+  "coin_plant": {
+    "fixture": 4977, "golden_item": 15914, "golden_model": 2193,
+    "life": 2592000, "half_empty": 14400, "empty": 50400, "withers": 129600, "buds": 43200, "blooms": 86400, "rest": 900,
+    "harvests_to_grow": 7, "paying": 3, "coins": [500, 700, 1000],
+    "models": [
+      [[2173, 2174, 2190], [2177, 2178, 3000], [2175, 2176, 2199]],
+      [[2166, 2167, 2189], [2170, 2171, 2198], [2168, 2169, 2197]],
+      [[2160, 2161, 2188], [2164, 2165, 2195], [2162, 2163, 2196]]
+    ],
+    "withered": [2179, 2172]
+  },
+  "tool_shed": {
+    "name_id": 8305,
+    "position": [1408.5, 0.1, 735.5],
+    "heading": -1.5708,
+    "models": {"33": 3799, "34": 3415},
+    "tools": [
+      {"id": 1, "name": "Watering Can", "name_id": 31035, "icon_id": 34961, "tooltip_id": 435250, "farm_level": 1, "task": "water", "beds": 1},
+      {"id": 15, "name": "Scythe", "name_id": 435540, "icon_id": 36568, "tooltip_id": 435541, "farm_level": 1, "task": "cut"},
+      {"id": 5, "name": "Watering Bucket", "name_id": 31037, "icon_id": 35048, "tooltip_id": 435254, "farm_level": 10, "task": "water", "beds": 10},
+      {"id": 11, "name": "Tiller", "name_id": 31043, "icon_id": 35060, "tooltip_id": 435260, "farm_level": 12, "task": "till", "consumable": 911400},
+      {"id": 12, "name": "Ultra Soaker", "name_id": 31040, "icon_id": 35357, "tooltip_id": 435261, "farm_level": 20, "task": "water", "beds": 20}
+    ]
+  },
   "crops": [
     {"blueprint": 2, "name": "Bumbleberry", "seed_item": 38715, "item": 38753, "farm_level": 1, "stages": [{"points": 0, "model": 3417}, {"points": 75, "model": 3562}, {"points": 150, "model": 3451}, {"points": 225, "model": 3446}, {"points": 300, "model": 3445}], "harvest": {"crops": 5, "farm_points": 30}},
     {"blueprint": 3, "name": "Spiralmint", "seed_item": 38716, "item": 38754, "farm_level": 1, "stages": [{"points": 0, "model": 3417}, {"points": 225, "model": 3562}, {"points": 450, "model": 3475}, {"points": 675, "model": 3419}, {"points": 900, "model": 3420}], "harvest": {"crops": 5, "farm_points": 34}},
     {"blueprint": 4, "name": "Wildroot", "seed_item": 38717, "item": 38755, "farm_level": 1, "stages": [{"points": 0, "model": 3417}, {"points": 900, "model": 3562}, {"points": 1800, "model": 3492}, {"points": 2700, "model": 3491}, {"points": 3600, "model": 3490}], "harvest": {"crops": 5, "farm_points": 50}},
     {"blueprint": 5, "name": "Snowberry", "seed_item": 38718, "item": 38756, "farm_level": 3, "stages": [{"points": 0, "model": 3417}, {"points": 21600, "model": 3562}, {"points": 43200, "model": 3451}, {"points": 64800, "model": 3448}, {"points": 86400, "model": 3447}], "harvest": {"crops": 5, "farm_points": 122}},
     {"blueprint": 6, "name": "Rainleaf", "seed_item": 38719, "item": 38757, "farm_level": 5, "stages": [{"points": 0, "model": 3417}, {"points": 7200, "model": 3562}, {"points": 14400, "model": 3464}, {"points": 21600, "model": 3462}, {"points": 28800, "model": 3461}], "harvest": {"crops": 5, "farm_points": 80}},
-    {"blueprint": 7, "name": "Gummyfruit", "seed_item": 38720, "item": 38758, "farm_level": 7, "stages": [{"points": 0, "model": 3417}, {"points": 1800, "model": 3562}, {"points": 3600, "model": 3475}, {"points": 5400, "model": 3506}, {"points": 7200, "model": 3505}], "harvest": {"crops": 5, "farm_points": 56}},
+    {"blueprint": 7, "name": "Gummyfruit", "seed_item": 38720, "item": 38758, "farm_level": 7, "stages": [{"points": 0, "model": 3417}, {"points": 1800, "model": 3562}, {"points": 3600, "model": 3475}, {"points": 5400, "model": 3475}, {"points": 7200, "model": 3505}], "harvest": {"crops": 5, "farm_points": 56}},
     {"blueprint": 8, "name": "Gumdrop", "seed_item": 38721, "item": 38759, "farm_level": 8, "stages": [{"points": 0, "model": 3417}, {"points": 675, "model": 3562}, {"points": 1350, "model": 3451}, {"points": 2025, "model": 3482}, {"points": 2700, "model": 3481}], "harvest": {"crops": 5, "farm_points": 66}},
     {"blueprint": 9, "name": "Starnut", "seed_item": 38722, "item": 38760, "farm_level": 9, "stages": [{"points": 0, "model": 3417}, {"points": 43200, "model": 3562}, {"points": 86400, "model": 3464}, {"points": 129600, "model": 3497}, {"points": 172800, "model": 3496}], "harvest": {"crops": 5, "farm_points": 136}},
-    {"blueprint": 10, "name": "Starmint", "seed_item": 38723, "item": 38761, "farm_level": 10, "stages": [{"points": 0, "model": 3417}, {"points": 14400, "model": 3562}, {"points": 28800, "model": 3451}, {"points": 43200, "model": 3485}, {"points": 57600, "model": 3484}], "harvest": {"crops": 5, "farm_points": 149}},
+    {"blueprint": 10, "name": "Starmint", "seed_item": 38723, "item": 38761, "farm_level": 10, "stages": [{"points": 0, "model": 3417}, {"points": 14400, "model": 3562}, {"points": 28800, "model": 3451}, {"points": 43200, "model": 3419}, {"points": 57600, "model": 3484}], "harvest": {"crops": 5, "farm_points": 149}},
     {"blueprint": 11, "name": "Stickfruit", "seed_item": 38724, "item": 38762, "farm_level": 11, "stages": [{"points": 0, "model": 3417}, {"points": 450, "model": 3562}, {"points": 900, "model": 3451}, {"points": 1350, "model": 3488}, {"points": 1800, "model": 3487}], "harvest": {"crops": 5, "farm_points": 39}},
     {"blueprint": 12, "name": "Honeytwig", "seed_item": 38725, "item": 38763, "farm_level": 12, "stages": [{"points": 0, "model": 3417}, {"points": 225, "model": 3562}, {"points": 450, "model": 3464}, {"points": 675, "model": 3495}, {"points": 900, "model": 3494}], "harvest": {"crops": 5, "farm_points": 51}},
     {"blueprint": 13, "name": "Chugaroot", "seed_item": 38726, "item": 38764, "farm_level": 13, "stages": [{"points": 0, "model": 3417}, {"points": 14400, "model": 3562}, {"points": 28800, "model": 3456}, {"points": 43200, "model": 3455}, {"points": 57600, "model": 3454}], "harvest": {"crops": 5, "farm_points": 99}},
     {"blueprint": 14, "name": "Stainberry", "seed_item": 38727, "item": 38765, "farm_level": 14, "stages": [{"points": 0, "model": 3417}, {"points": 18000, "model": 3562}, {"points": 36000, "model": 3451}, {"points": 54000, "model": 3450}, {"points": 72000, "model": 3449}], "harvest": {"crops": 5, "farm_points": 165}},
     {"blueprint": 15, "name": "Moonbean", "seed_item": 38728, "item": 38766, "farm_level": 15, "stages": [{"points": 0, "model": 3417}, {"points": 3600, "model": 3562}, {"points": 7200, "model": 3468}, {"points": 10800, "model": 3503}, {"points": 14400, "model": 3502}], "harvest": {"crops": 5, "farm_points": 63}},
-    {"blueprint": 16, "name": "Jellybean", "seed_item": 38729, "item": 38767, "farm_level": 16, "stages": [{"points": 0, "model": 3417}, {"points": 1800, "model": 3562}, {"points": 3600, "model": 3468}, {"points": 5400, "model": 3500}, {"points": 7200, "model": 3499}], "harvest": {"crops": 5, "farm_points": 30}},
-    {"blueprint": 17, "name": "Briarmelon", "seed_item": 38730, "item": 38768, "farm_level": 17, "stages": [{"points": 0, "model": 3417}, {"points": 675, "model": 3562}, {"points": 1350, "model": 3475}, {"points": 2025, "model": 3470}, {"points": 2700, "model": 3469}], "harvest": {"crops": 5, "farm_points": 18}},
-    {"blueprint": 18, "name": "Winter Melon", "seed_item": 38731, "item": 38769, "farm_level": 18, "stages": [{"points": 0, "model": 3417}, {"points": 5400, "model": 3562}, {"points": 10800, "model": 3475}, {"points": 16200, "model": 3509}, {"points": 21600, "model": 3508}], "harvest": {"crops": 5, "farm_points": 33}},
+    {"blueprint": 16, "name": "Jellybean", "seed_item": 38729, "item": 38767, "farm_level": 16, "stages": [{"points": 0, "model": 3417}, {"points": 1800, "model": 3562}, {"points": 3600, "model": 3468}, {"points": 5400, "model": 3503}, {"points": 7200, "model": 3499}], "harvest": {"crops": 5, "farm_points": 30}},
+    {"blueprint": 17, "name": "Briarmelon", "seed_item": 38730, "item": 38768, "farm_level": 17, "stages": [{"points": 0, "model": 3417}, {"points": 675, "model": 3562}, {"points": 1350, "model": 3475}, {"points": 2025, "model": 3475}, {"points": 2700, "model": 3469}], "harvest": {"crops": 5, "farm_points": 18}},
+    {"blueprint": 18, "name": "Winter Melon", "seed_item": 38731, "item": 38769, "farm_level": 18, "stages": [{"points": 0, "model": 3417}, {"points": 5400, "model": 3562}, {"points": 10800, "model": 3475}, {"points": 16200, "model": 3475}, {"points": 21600, "model": 3508}], "harvest": {"crops": 5, "farm_points": 33}},
     {"blueprint": 19, "name": "Sunleaf", "seed_item": 38732, "item": 38770, "farm_level": 19, "stages": [{"points": 0, "model": 3417}, {"points": 18000, "model": 3562}, {"points": 36000, "model": 3464}, {"points": 54000, "model": 3466}, {"points": 72000, "model": 3465}], "harvest": {"crops": 5, "farm_points": 26}},
-    {"blueprint": 20, "name": "Rainbowleaf", "seed_item": 38733, "item": 38771, "farm_level": 20, "stages": [{"points": 0, "model": 3417}, {"points": 3600, "model": 3562}, {"points": 7200, "model": 3464}, {"points": 10800, "model": 3459}, {"points": 14400, "model": 3458}], "harvest": {"crops": 5, "farm_points": 32}},
+    {"blueprint": 20, "name": "Rainbowleaf", "seed_item": 38733, "item": 38771, "farm_level": 20, "stages": [{"points": 0, "model": 3417}, {"points": 3600, "model": 3562}, {"points": 7200, "model": 3464}, {"points": 10800, "model": 3462}, {"points": 14400, "model": 3458}], "harvest": {"crops": 5, "farm_points": 32}},
     {"blueprint": 21, "name": "Vaultberry", "seed_item": 78035, "item": 38753, "farm_level": 1, "stages": [{"points": 0, "model": 3417}, {"points": 21600, "model": 3562}, {"points": 43200, "model": 3767}, {"points": 64800, "model": 3766}, {"points": 86400, "model": 3765}], "harvest": {"crops": 5, "farm_points": 122}}
   ]
 }

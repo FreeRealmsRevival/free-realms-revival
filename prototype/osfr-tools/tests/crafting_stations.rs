@@ -19,7 +19,7 @@ fn shipped_models_register_cooking_smelting_and_forging_stations() {
     let rules = load_world_station_rules(&content()).unwrap();
     let in_world = [
         (0, 419, [-1244.241, -14.34194, 405.1309]),
-        (0, 1733, [-2631.933, 0.03999766, -216.5819]),
+        (0, 1733, [575.61096, 89.16068, 1980.0308]),
         (0, 273, [354.3665, 48.24031, 316.3203]),
         (7, 4010, [579.9434, 88.88337, 1974.708]),
     ];

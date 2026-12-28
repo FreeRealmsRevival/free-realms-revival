@@ -284,12 +284,13 @@
     },
     {
       "key": "profile-turtle",
-      "name": "Turtle",
+      "name": "Owl Totem",
       "items": [
         {
-          "item_id": 70430,
+          "item_id": 16043,
           "count": 1,
-          "name_id": 189
+          "name_id": 23409,
+          "previous_offer_id": 70430
         }
       ],
       "source": "profile",
@@ -303,7 +304,7 @@
       "stock_per_event": null,
       "per_player": null,
       "stock_group": null,
-      "note": "first offered December, 2009",
+      "note": "First offered December, 2009 as the Turtle (70430). (R) The players' packs have no model of it and it can't be placed, so the Owl Totem, another animal for the yard, stands in. An unclaimed Turtle turns into it",
       "evidence": "https://eq2.fanbyte.com/wiki/Free_Items_(FR) 'All Known Free Items', Started Appearing in December, 2009: Turtle"
     },
     {
@@ -3367,12 +3368,13 @@
     },
     {
       "key": "promo-thundercats-seal",
-      "name": "Thundercats Seal",
+      "name": "ThunderCats Poster",
       "items": [
         {
-          "item_id": 911299,
+          "item_id": 911298,
           "count": 1,
-          "name_id": 435936
+          "name_id": 435935,
+          "previous_offer_id": 911299
         }
       ],
       "source": "promotional",
@@ -3381,12 +3383,12 @@
       "repeatable": false,
       "repeat_hours": null,
       "live_event": null,
-      "tradeable": true,
+      "tradeable": false,
       "enabled": true,
       "stock_per_event": null,
       "per_player": null,
       "stock_group": null,
-      "note": "movie or TV tie-in: the original never repeated it (ThunderCats)",
+      "note": "movie or TV tie-in: the original never repeated it (ThunderCats); (R) gives the ThunderCats Poster: the Seal (item 911299) has no model file in the players' packs (unseen_furniture.json), and the Poster is the same tie-in at the same item Cost, 2,000",
       "evidence": "client locale 435935-435947 (ThunderCats tie-in, Jul-Aug 2011)"
     },
     {

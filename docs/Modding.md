@@ -499,7 +499,8 @@ Clothes with a model of their own need `"format": 3`. Your item's `model` is `yo
 
 ### Spoken lines
 
-A person can say the words of a quest window aloud. Put the sound in `client/`, and name it in `tables/voices.json`:
+A person can say the words of a quest window aloud, and a fighter the words of a speech bubble in a battle. Put the
+sound in `client/`, and name it in `tables/voices.json`:
 
 ```json
 { "voices": [ { "text": 7612304, "file": "my_mod_voice_7612304.mp3", "ms": 5200, "speaker": "Pip" } ] }
@@ -516,6 +517,12 @@ A person can say the words of a quest window aloud. Put the sound in `client/`, 
   offer that is the text in the speech bubble (`intro_text_string_id`).
 - Only the player who is talking hears it. It stops when they answer, close the window, walk away, go to another place
   or start a battle.
+- In a battle, the line plays when a speech bubble with that text appears, and everyone in the battle hears it. Only
+  the player who clicked hears an answer to a click. Bubbles outside battles stay silent, and so do those of world
+  events and world challenges. Each player hears one voice at a time. A new line cuts off the last one, but only a red
+  one cuts off a red one. A bubble that appears up to two seconds before a red line is over is heard after it, and an
+  earlier one stays silent. So let the first line end before the next step says something. When the body of the
+  speaker goes, its voice ends too, so keep last words short. Voices in battles need version 0.8.1.
 - Whoever does not have your mod reads the line and hears nothing. So does everybody if the file is missing.
 - Mono, 24 kHz and 64 kbit/s is plenty for a voice, and keeps your mod small.
 - Two mods cannot both have a voice for one text. The server does not start and names both, and a launcher leaves the
@@ -725,6 +732,12 @@ A battle file (`server/fights/<id>.json`) can be a dungeon for a group of up to 
 - **By level.** `"grow_with_level": true` in `rules` works in every battle, not only here. Players above the battle's own
   level (`min_combat_level`, or that of its difficulty when it is higher) meet enemies with more health, by the highest
   level in the run. Each hit grows with the level of the player it meets, so a beginner can come along with strong friends.
+- **Words on the card.** The client's start card has its own words for `difficulty` 3, 4 and 5: "level 5", "level 9" and
+  "level 13". A battle for another level takes 2, which has none, and names its level in its own text. The difficulty also
+  sets the least XP and the size of coin piles and power-ups. Write your own number in `rewards.job_xp`, and `"loot_tier"`
+  (1 to 5, beside `difficulty`) to keep the piles and power-ups of a harder battle. Without it they follow the difficulty.
+- **Lights.** `overhead_effect_id` in a kind puts a light over its actors. Over a mark on a place of a `hold` goal it goes
+  out when the goal is done.
 - A full dungeon tells the next player so. Who lost the connection is asked back in, and who left comes back with Go.
 - The server's owner can turn team dungeons off, or make their groups smaller.
 
@@ -791,8 +804,10 @@ The address must:
 
 Keep it small. A player's launcher gives up after 30 seconds, so 20 MB is a good most.
 
-Before you pack, take everything out of `client` that is not a picture or a sound, also hidden files such as
-`Thumbs.db` and `.DS_Store`. One wrong file, and players' launchers refuse the whole pack. Try the mod in your own
+Before you pack, take everything out of `client` that is not a picture or a sound, hidden files too. One wrong file,
+and players' launchers refuse the whole pack. Since 0.8.1, `mods pack` leaves out by itself what Windows and macOS put
+into folders: `Thumbs.db`, `desktop.ini`, `.DS_Store`, and files whose names begin with `._`. If you made a pack with an
+older version and one of these files is inside, pack the mod, upload it and link it again. Try the mod in your own
 launcher first, and look at the Mods page: it names the files that are wrong.
 
 **When you change the mod**, write a new `version` in `mod.json`, then do all four steps again. Until then players are

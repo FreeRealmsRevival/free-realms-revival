@@ -17909,15 +17909,16 @@
           "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1181; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2438 (ModelId=330, ModelFileName=sprite_tinklycrown_m.adr, NameId=15427)."
         }
       ],
-      "position_w": null
+      "position_w": null,
+      "content_key": 9500006053
     },
     {
       "spawn_guid": 100000002439,
       "legacy_npc_id": 2439,
       "model_id": 321,
       "model_file_name": "human_f_diana.adr",
-      "name": null,
-      "name_string_id": null,
+      "name": "Diana",
+      "name_string_id": 10084,
       "position": [
         -995.9664,
         5.374141,
@@ -17929,9 +17930,14 @@
         {
           "kind": "legacy-data",
           "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1182; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2439 (ModelId=321, ModelFileName=human_f_diana.adr, NameId=None)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 10084, 391649: the human ambassador is called Diana; the body is human_f_diana.adr."
         }
       ],
-      "position_w": null
+      "position_w": null,
+      "content_key": 9500006052
     },
     {
       "spawn_guid": 100000002444,
@@ -53471,28 +53477,6 @@
       "position_w": null
     },
     {
-      "spawn_guid": 100000004582,
-      "legacy_npc_id": 4582,
-      "model_id": 1733,
-      "model_file_name": "sh_forge_02.adr",
-      "name": null,
-      "name_string_id": null,
-      "position": [
-        -2631.933,
-        0.03999766,
-        -216.5819
-      ],
-      "heading": 1.36976,
-      "capture_match": null,
-      "source": [
-        {
-          "kind": "legacy-data",
-          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3217; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4582 (ModelId=1733, ModelFileName=sh_forge_02.adr, NameId=None)."
-        }
-      ],
-      "position_w": null
-    },
-    {
       "spawn_guid": 100000004600,
       "legacy_npc_id": 4600,
       "model_id": 3986,
@@ -58742,50 +58726,6 @@
       "position_w": null
     },
     {
-      "spawn_guid": 100000013030,
-      "legacy_npc_id": 13030,
-      "model_id": 1733,
-      "model_file_name": "sh_forge_02.adr",
-      "name": null,
-      "name_string_id": null,
-      "position": [
-        -2567.472,
-        0.04017796,
-        -293.1399
-      ],
-      "heading": 1.124443,
-      "capture_match": null,
-      "source": [
-        {
-          "kind": "legacy-data",
-          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3856; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=13030 (ModelId=1733, ModelFileName=sh_forge_02.adr, NameId=None)."
-        }
-      ],
-      "position_w": null
-    },
-    {
-      "spawn_guid": 100000013031,
-      "legacy_npc_id": 13031,
-      "model_id": 1733,
-      "model_file_name": "sh_forge_02.adr",
-      "name": null,
-      "name_string_id": null,
-      "position": [
-        -2567.472,
-        0.04017796,
-        -293.1399
-      ],
-      "heading": 1.124443,
-      "capture_match": null,
-      "source": [
-        {
-          "kind": "legacy-data",
-          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3857; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=13031 (ModelId=1733, ModelFileName=sh_forge_02.adr, NameId=None)."
-        }
-      ],
-      "position_w": null
-    },
-    {
       "spawn_guid": 100000021880,
       "legacy_npc_id": 21880,
       "model_id": 797,
@@ -61233,11 +61173,11 @@
       "name": "Razzle",
       "name_string_id": 413068,
       "position": [
-        908.84,
-        0.381,
-        2251.64
+        932.0,
+        10.8,
+        1368.0
       ],
-      "heading": 0.0,
+      "heading": 3.1416,
       "capture_match": null,
       "source": [
         {
@@ -61255,6 +61195,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) Review 2026-11-12 (npc-placement-b): the row was within 3 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.2 m from every other row; moved 6.5 m east from [908.835926, 1.3992, 2245.136441] to [908.84, 0.381, 2251.64], world editor /api/probe: stand.y 0.381 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Moved from [908.84, 0.381, 2251.64], which was no known place of his: Global.Text 413418, \"You can even get some right here in Pony Vale. A little fellow named Razzle sells it from a kart to the east\". The spot on the open meadow east of Marzipan is chosen; no transform of his was recovered."
         }
       ],
       "position_w": null
@@ -77467,6 +77411,168 @@
       "position_w": null
     },
     {
+      "spawn_guid": 100000095463,
+      "live_event": "rampage",
+      "legacy_npc_id": null,
+      "model_id": 2063,
+      "model_file_name": "event_valentines_flying_heart_01.adr",
+      "name": "Love Potion",
+      "name_string_id": 427137,
+      "position": [
+        -1112.0,
+        -39.84,
+        -389.0
+      ],
+      "heading": 0.0,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 427137 'Love Potion'; 427507 'can be found scattered around Merry Vale during Stone Heart's Rampage'; Models.txt 2063."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The potion bottle has no model id, so the festival's flying heart marks the place. The place is ours, on open ground beside the main path by the terrain files."
+        }
+      ],
+      "position_w": null
+    },
+    {
+      "spawn_guid": 100000095464,
+      "live_event": "rampage",
+      "legacy_npc_id": null,
+      "model_id": 2063,
+      "model_file_name": "event_valentines_flying_heart_01.adr",
+      "name": "Love Potion",
+      "name_string_id": 427137,
+      "position": [
+        -1122.5,
+        -39.61,
+        -396.0
+      ],
+      "heading": 0.0,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 427137 'Love Potion'; 427507 'can be found scattered around Merry Vale during Stone Heart's Rampage'; Models.txt 2063."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The potion bottle has no model id, so the festival's flying heart marks the place. The place is ours, on open ground beside the main path by the terrain files."
+        }
+      ],
+      "position_w": null
+    },
+    {
+      "spawn_guid": 100000095465,
+      "live_event": "rampage",
+      "legacy_npc_id": null,
+      "model_id": 2063,
+      "model_file_name": "event_valentines_flying_heart_01.adr",
+      "name": "Love Potion",
+      "name_string_id": 427137,
+      "position": [
+        -1125.5,
+        -39.94,
+        -415.0
+      ],
+      "heading": 0.0,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 427137 'Love Potion'; 427507 'can be found scattered around Merry Vale during Stone Heart's Rampage'; Models.txt 2063."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The potion bottle has no model id, so the festival's flying heart marks the place. The place is ours, on open ground beside the main path by the terrain files."
+        }
+      ],
+      "position_w": null
+    },
+    {
+      "spawn_guid": 100000095466,
+      "live_event": "rampage",
+      "legacy_npc_id": null,
+      "model_id": 2063,
+      "model_file_name": "event_valentines_flying_heart_01.adr",
+      "name": "Love Potion",
+      "name_string_id": 427137,
+      "position": [
+        -1113.0,
+        -39.94,
+        -414.5
+      ],
+      "heading": 0.0,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 427137 'Love Potion'; 427507 'can be found scattered around Merry Vale during Stone Heart's Rampage'; Models.txt 2063."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The potion bottle has no model id, so the festival's flying heart marks the place. The place is ours, on open ground beside the main path by the terrain files."
+        }
+      ],
+      "position_w": null
+    },
+    {
+      "spawn_guid": 100000095467,
+      "live_event": "rampage",
+      "legacy_npc_id": null,
+      "model_id": 2063,
+      "model_file_name": "event_valentines_flying_heart_01.adr",
+      "name": "Love Potion",
+      "name_string_id": 427137,
+      "position": [
+        -1120.5,
+        -39.76,
+        -426.0
+      ],
+      "heading": 0.0,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 427137 'Love Potion'; 427507 'can be found scattered around Merry Vale during Stone Heart's Rampage'; Models.txt 2063."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The potion bottle has no model id, so the festival's flying heart marks the place. The place is ours, on open ground beside the main path by the terrain files."
+        }
+      ],
+      "position_w": null
+    },
+    {
+      "spawn_guid": 100000095468,
+      "live_event": "rampage",
+      "legacy_npc_id": null,
+      "model_id": 2063,
+      "model_file_name": "event_valentines_flying_heart_01.adr",
+      "name": "Love Potion",
+      "name_string_id": 427137,
+      "position": [
+        -1105.5,
+        -39.74,
+        -435.0
+      ],
+      "heading": 0.0,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 427137 'Love Potion'; 427507 'can be found scattered around Merry Vale during Stone Heart's Rampage'; Models.txt 2063."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The potion bottle has no model id, so the festival's flying heart marks the place. The place is ours, on open ground beside the main path by the terrain files."
+        }
+      ],
+      "position_w": null
+    },
+    {
       "spawn_guid": 100000095450,
       "live_event": "snow_days",
       "legacy_npc_id": null,
@@ -80183,9 +80289,9 @@
       "name": "Long-Haired Cat",
       "name_string_id": 2244,
       "position": [
-        44.0,
-        -31.2,
-        2811.0
+        43.0,
+        -31.25,
+        2810.0
       ],
       "position_w": null,
       "heading": 2.75,
@@ -80197,10 +80303,11 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) No client name; name is the step's words, name_string_id 2244 is the client's word 'Cat'. Body 540 cat_longhair.adr, seen in model-view (tan, long-haired). Palace interior not modelled, stands 9 m from Sorrowspine at her poi_anchor by the warpstone. Probe: no water, slope 3, open 8/8."
+          "evidence": "(R) No client name; name is the step's words, name_string_id 2244 is the client's word 'Cat'. Body 540 cat_longhair.adr, seen in model-view (tan, long-haired). Palace interior not modelled, stands 9 m from Sorrowspine at her poi_anchor by the warpstone. Probe: no water, slope 3, open 8/8. Moved 1.4 m, clear of the potted mushrooms of quest 3000054."
         }
       ],
-      "spawn_guid": 100000090052
+      "spawn_guid": 100000090052,
+      "content_key": 9500006055
     },
     {
       "legacy_npc_id": null,
@@ -80209,9 +80316,9 @@
       "name": "Hyper Dog",
       "name_string_id": 46376,
       "position": [
-        56.0,
-        -30.3,
-        2796.0
+        55.0,
+        -30.225,
+        2795.0
       ],
       "position_w": null,
       "heading": -0.91,
@@ -80223,10 +80330,11 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) Body 173 dog_small_pointy.adr, seen in model-view (small white dog, pointed ears), chosen for 'hyper'. Near Sorrowspine as for the long-haired cat. Probe: no water, slope 6, open 8/8."
+          "evidence": "(R) Body 173 dog_small_pointy.adr, seen in model-view (small white dog, pointed ears), chosen for 'hyper'. Near Sorrowspine as for the long-haired cat. Probe: no water, slope 6, open 8/8. Moved 1.4 m, clear of the potted mushrooms of quest 3000054."
         }
       ],
-      "spawn_guid": 100000090053
+      "spawn_guid": 100000090053,
+      "content_key": 9500006056
     },
     {
       "legacy_npc_id": null,
@@ -80235,8 +80343,8 @@
       "name": "Lazy Cat",
       "name_string_id": 102127,
       "position": [
-        38.89,
-        -31.621,
+        40.64,
+        -31.304,
         2805.49
       ],
       "position_w": null,
@@ -80249,10 +80357,11 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) Body 3930 cat_shorthair_plain.adr, seen in model-view (grey spotted); 'lazy' says nothing about the coat. Near Sorrowspine. Probe: no water, slope 11, open 8/8."
+          "evidence": "(R) Body 3930 cat_shorthair_plain.adr, seen in model-view (grey spotted); 'lazy' says nothing about the coat. Near Sorrowspine. Probe: no water, slope 11, open 8/8. Moved 1.8 m, clear of the potted mushrooms of quest 3000054."
         }
       ],
-      "spawn_guid": 100000090054
+      "spawn_guid": 100000090054,
+      "content_key": 9500006057
     },
     {
       "legacy_npc_id": null,
@@ -80261,9 +80370,9 @@
       "name": "Dalmation",
       "name_string_id": 2239,
       "position": [
-        49.93,
-        -31.237,
-        2792.49
+        47.93,
+        -31.4363,
+        2792.99
       ],
       "position_w": null,
       "heading": -0.24,
@@ -80275,10 +80384,11 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) Body 514 dog_large_dalmation.adr, file named for it, seen in model-view (large white spotted dog). name_string_id 2239 is the client's word 'Dog'. Probe: no water, slope 20, open 8/8."
+          "evidence": "(R) Body 514 dog_large_dalmation.adr, file named for it, seen in model-view (large white spotted dog). name_string_id 2239 is the client's word 'Dog'. Probe: no water, slope 20, open 8/8. Moved 2.1 m, clear of the potted mushrooms of quest 3000054."
         }
       ],
-      "spawn_guid": 100000090055
+      "spawn_guid": 100000090055,
+      "content_key": 9500006058
     },
     {
       "legacy_npc_id": null,
@@ -80287,8 +80397,8 @@
       "name": "Dark-Haired Cat",
       "name_string_id": 2244,
       "position": [
-        40.0,
-        -31.561,
+        40.5,
+        -31.55,
         2798.0
       ],
       "position_w": null,
@@ -80301,10 +80411,11 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) Body 50 cat_shorthair.adr, the darkest cat seen in model-view (grey spotted). Probe: no water, slope 8, open 5/8 (blocked SW, W, NW)."
+          "evidence": "(R) Body 50 cat_shorthair.adr, the darkest cat seen in model-view (grey spotted). Probe: no water, slope 8, open 5/8 (blocked SW, W, NW). Moved 0.5 m, clear of the potted mushrooms of quest 3000054."
         }
       ],
-      "spawn_guid": 100000090056
+      "spawn_guid": 100000090056,
+      "content_key": 9500006059
     },
     {
       "legacy_npc_id": null,
@@ -82129,7 +82240,7 @@
       "source": [
         {
           "kind": "reference",
-          "evidence": "Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33139: position, heading, body, name, hidden nameplate, effect 5017 and the lying pose 1152."
+          "evidence": "Sanctuary-main-20261019@10f129e (Open-Source-Free-Realms) src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33139: position, heading, body, name, hidden nameplate, effect 5017 and the lying pose 1152."
         },
         {
           "kind": "client",
@@ -82157,7 +82268,7 @@
       "source": [
         {
           "kind": "reference",
-          "evidence": "Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33140: position, heading, body, name, hidden nameplate, effect 5017 and the lying pose 1152."
+          "evidence": "Sanctuary-main-20261019@10f129e (Open-Source-Free-Realms) src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33140: position, heading, body, name, hidden nameplate, effect 5017 and the lying pose 1152."
         },
         {
           "kind": "client",
@@ -82185,7 +82296,7 @@
       "source": [
         {
           "kind": "reference",
-          "evidence": "Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33141: position, heading, body, name, hidden nameplate, effect 5017 and the lying pose 1152."
+          "evidence": "Sanctuary-main-20261019@10f129e (Open-Source-Free-Realms) src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33141: position, heading, body, name, hidden nameplate, effect 5017 and the lying pose 1152."
         },
         {
           "kind": "client",
@@ -82213,7 +82324,7 @@
       "source": [
         {
           "kind": "reference",
-          "evidence": "Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33142: position, heading, body, name, hidden nameplate, effect 5017 and the lying pose 1152."
+          "evidence": "Sanctuary-main-20261019@10f129e (Open-Source-Free-Realms) src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33142: position, heading, body, name, hidden nameplate, effect 5017 and the lying pose 1152."
         },
         {
           "kind": "client",
@@ -82241,7 +82352,7 @@
       "source": [
         {
           "kind": "reference",
-          "evidence": "Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33144: position, heading, body, name, hidden nameplate, effect 5017 and the lying pose 1152."
+          "evidence": "Sanctuary-main-20261019@10f129e (Open-Source-Free-Realms) src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33144: position, heading, body, name, hidden nameplate, effect 5017 and the lying pose 1152."
         },
         {
           "kind": "client",
@@ -82269,7 +82380,7 @@
       "source": [
         {
           "kind": "reference",
-          "evidence": "Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33145: position, heading, body, name, hidden nameplate, effect 5017 and the lying pose 1152."
+          "evidence": "Sanctuary-main-20261019@10f129e (Open-Source-Free-Realms) src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33145: position, heading, body, name, hidden nameplate, effect 5017 and the lying pose 1152."
         },
         {
           "kind": "client",
@@ -82277,6 +82388,114 @@
         }
       ],
       "position_w": null
+    },
+    {
+      "spawn_guid": 100000095469,
+      "legacy_npc_id": null,
+      "model_id": 1733,
+      "model_file_name": "sh_forge_02.adr",
+      "name": "Smelting Furnace",
+      "name_string_id": 37370,
+      "terrain_object_id": 1254786468,
+      "position": [
+        -507.6134,
+        9.951674,
+        -25.685516
+      ],
+      "heading": -2.80998,
+      "capture_match": null,
+      "position_w": null,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "FabledRealms_-4_-8.gcnk v6 client terrain chunk object 1254786468 is sh_forge_01.adr (Dartmoor). Bind the existing body. (R) That it was a smelting station: The nearest smelting station is about 1.6 km away, and Derp Axemaker, who asks for smelting, stands 15 m from it. (R) 1733 selects the Miner station rule without replacing the terrain."
+        },
+        {
+          "kind": "client",
+          "evidence": "(R) name: Global.Text 37370 \"Smelting Furnace\"; no source names this forge."
+        }
+      ]
+    },
+    {
+      "spawn_guid": 100000095470,
+      "legacy_npc_id": null,
+      "model_id": 1733,
+      "model_file_name": "sh_forge_02.adr",
+      "name": "Smelting Furnace",
+      "name_string_id": 37370,
+      "terrain_object_id": 1254776980,
+      "position": [
+        -2496.2773,
+        -24.42327,
+        1092.6364
+      ],
+      "heading": -3.1415932,
+      "capture_match": null,
+      "position_w": null,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "FabledRealms_16_-40.gcnk v6 client terrain chunk object 1254776980 is sh_forge_01.adr (Blackspore). Bind the existing body. (R) That it was a smelting station: The nearest smelting station is about 990 m away, and Ramberry, who asks for smelting, stands 9 m from it. (R) 1733 selects the Miner station rule without replacing the terrain."
+        },
+        {
+          "kind": "client",
+          "evidence": "(R) name: Global.Text 37370 \"Smelting Furnace\"; no source names this forge."
+        }
+      ]
+    },
+    {
+      "spawn_guid": 100000095471,
+      "legacy_npc_id": null,
+      "model_id": 1733,
+      "model_file_name": "sh_forge_02.adr",
+      "name": "Smelting Furnace",
+      "name_string_id": 37370,
+      "terrain_object_id": 1254765809,
+      "position": [
+        -1974.5535,
+        -34.116512,
+        -424.53842
+      ],
+      "heading": -0.40142545,
+      "capture_match": null,
+      "position_w": null,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "FabledRealms_-8_-32.gcnk v6 client terrain chunk object 1254765809 is sh_forge_01.adr (Greenwood Forest). Bind the existing body. (R) That it was a smelting station: The nearest smelting station is about 630 m away, and Gerald Gemcutter, who asks for smelting, stands 7.5 m from it. (R) 1733 selects the Miner station rule without replacing the terrain."
+        },
+        {
+          "kind": "client",
+          "evidence": "(R) name: Global.Text 37370 \"Smelting Furnace\"; no source names this forge."
+        }
+      ]
+    },
+    {
+      "spawn_guid": 100000095472,
+      "legacy_npc_id": null,
+      "model_id": 1733,
+      "model_file_name": "sh_forge_02.adr",
+      "name": "Smelting Furnace",
+      "name_string_id": 37370,
+      "terrain_object_id": 1254797528,
+      "position": [
+        -757.4364,
+        -68.979256,
+        2368.6724
+      ],
+      "heading": -2.9154205,
+      "capture_match": null,
+      "position_w": null,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "FabledRealms_36_-12.gcnk v6 client terrain chunk object 1254797528 is sh_forge_01.adr (Briarwood). Bind the existing body. (R) That it was a smelting station: The nearest smelting station is about 1.4 km away, and Keller, who asks for smelting, stands 4.6 m from it. (R) 1733 selects the Miner station rule without replacing the terrain."
+        },
+        {
+          "kind": "client",
+          "evidence": "(R) name: Global.Text 37370 \"Smelting Furnace\"; no source names this forge."
+        }
+      ]
     }
   ]
 }

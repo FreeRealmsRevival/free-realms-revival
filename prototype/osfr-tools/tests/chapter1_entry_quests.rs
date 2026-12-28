@@ -28,10 +28,11 @@ const ADVENTURER: i32 = 1;
 /// Each entry quest this item switched on or built: id, giver, the npcs file the giver stands
 /// in. Bravery is in Demand (3955536) already had the tail; its giver Sorin is the Miner trainer
 /// and its intro follows his mine-cave work, so an opening character is not offered it here.
-const ENTRY: [(u32, u64, &str); 3] = [
+const ENTRY: [(u32, u64, &str); 4] = [
     (3_000_025, 9_000_000_450, "blackspore_swamp.json"), // Sal's Suggestion
     (3_000_027, 9_000_000_477, "wilds.json"),            // Sharing Your Talents
     (3_000_062, 9_500_000_658, "shrouded_glade.json"),   // Druidic Direction
+    (3_000_026, 9_000_000_104, "farnum_farmstead.json"), // Farnum's Free Advice
 ];
 
 fn record(quest: u32) -> serde_json::Value {

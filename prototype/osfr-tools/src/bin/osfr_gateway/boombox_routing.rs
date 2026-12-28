@@ -4,7 +4,7 @@
 //! who has seen it, when it ends) live in the library; this only finds the owner's pose and
 //! queues the packets. A refused queue is logged and skips only that recipient.
 use super::*;
-use osfr_tools::boombox::{Boomboxes, Catalogue, Sends};
+use osfr_tools::boombox::{Boomboxes, Catalogue, Floor, Sends};
 use osfr_tools::client_areas::unix_now_ms;
 
 /// T536: the world's permanent boxes (the extra NPC rows naming a boombox), read once at startup
@@ -65,6 +65,22 @@ pub(super) fn tick(world: &mut SharedWorld, sessions: &mut SessionMap, now_ms: u
         let (areas, unix_ms) = (&world.client_areas, unix_now_ms());
         let running = |key: &str| areas.calendar().is_running(key, areas, unix_ms);
         world.boomboxes.follow_events(&running);
+        let floors = running_floors(world, sessions);
+        world.boomboxes.follow_floors(&floors);
+        let decorating: Vec<_> = sessions.values().filter(|session| session.gateway.decorating()).collect();
+        world.boomboxes.follow_decorators(decorating.iter().map(|session| session.id).collect());
+        let mut in_houses = BTreeMap::<u64, Vec<[f32; 3]>>::new();
+        for session in sessions.values() {
+            let player = world.players.get(session.id);
+            if let (Some(house), Some(player)) = (session.gateway.visiting_house(), player) {
+                in_houses.entry(house).or_default().push(player.position);
+            }
+        }
+        osfr_tools::gameplay::note_houses(
+            decorating.iter().filter_map(|session| session.gateway.visiting_house()).collect(),
+            in_houses,
+        );
+        deliver(house_sends(world, sessions, now_ms), None, sessions, world);
         // T537: the summoned pets ride along, so a dancer's pet dances too.
         let sends = world
             .boomboxes
@@ -79,6 +95,33 @@ pub(super) fn tick(world: &mut SharedWorld, sessions: &mut SessionMap, now_ms: u
         world.players.clear_temporary_models();
         event(json!({"event": "boombox_tick_failed", "reason": error.to_string()}));
     }
+}
+
+/// The doors that open and shut and the dominos that fall now, for everybody in their house.
+fn house_sends(world: &SharedWorld, sessions: &SessionMap, now_ms: u64) -> Sends {
+    let mut sends = Sends::new();
+    let due = osfr_tools::gameplay::due_doors();
+    for (house, packet) in due.into_iter().chain(osfr_tools::gameplay::due_dominos(now_ms)) {
+        for session in sessions.values() {
+            if session.gateway.visiting_house() == Some(house) && world.players.contains(session.id) {
+                sends.push((session.id, packet.clone()));
+            }
+        }
+    }
+    sends
+}
+
+/// The dance floors that run in houses with somebody in them. Whoever is still loading has no row in
+/// the registry (`zone_out` takes it away when the scene changes), so every row found is in the house.
+fn running_floors(world: &SharedWorld, sessions: &SessionMap) -> Vec<Floor> {
+    let floors = osfr_tools::gameplay::dance_floors();
+    let place = |(house, guid, (position, scale))| {
+        let zone = (sessions.values())
+            .filter(|session| session.gateway.visiting_house() == Some(house))
+            .find_map(|session| Some(world.players.get(session.id)?.zone))?;
+        Some(Floor { guid, zone, position, scale })
+    };
+    floors.into_iter().filter_map(place).collect()
 }
 
 /// Queue each packet on its recipient's session (`owner` is the session being dispatched, which

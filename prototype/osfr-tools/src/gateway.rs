@@ -1005,6 +1005,10 @@ impl Gateway {
         self.gameplay.as_deref()?.visiting_house()
     }
 
+    pub fn decorating(&self) -> bool {
+        self.gameplay.as_deref().is_some_and(Gameplay::decorating)
+    }
+
     /// The house lot or area this character shares with whoever else is there.
     pub fn shared_scene(&self) -> Option<u64> {
         self.gameplay.as_deref()?.shared_scene()

@@ -139,21 +139,6 @@
         }
        }
       ]
-     },
-     {
-      "id": "over",
-      "when": {
-       "died": {}
-      },
-      "once": true,
-      "do": [
-       {
-        "say": {
-         "text_id": 7489803,
-         "how": "bubble"
-        }
-       }
-      ]
      }
     ]
    }
@@ -370,7 +355,7 @@
       "text_id": 7489808,
       "how": "bubble"
      },
-     "wait_ms": 2500
+     "wait_ms": 3300
     }
    ]
   },
@@ -396,11 +381,19 @@
      }
     },
     {
+     "on": "actor:listener",
+     "say": {
+      "text_id": 7489803,
+      "how": "bubble"
+     },
+     "wait_ms": 500
+    },
+    {
      "say": {
       "text_id": 7489809,
       "how": "notice_green"
      },
-     "wait_ms": 1500
+     "wait_ms": 3600
     }
    ]
   },
@@ -426,7 +419,7 @@
       "text_id": 7489811,
       "how": "bubble"
      },
-     "wait_ms": 4000
+     "wait_ms": 4300
     },
     {
      "on": "actor:listener",
@@ -440,7 +433,7 @@
      "credit": {
       "id": "answer"
      },
-     "wait_ms": 4000
+     "wait_ms": 3700
     }
    ]
   }
@@ -678,5 +671,6 @@
    "kind": "reconstructed",
    "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game. Waves, boss, texts and rewards are ours; coins and experience stay within the shipped battles' own range."
   }
- ]
+ ],
+ "loot_tier": 5
 }

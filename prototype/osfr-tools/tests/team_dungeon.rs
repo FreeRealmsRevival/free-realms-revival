@@ -186,7 +186,7 @@ fn a_fallen_team_starts_the_room_again_and_not_the_dungeon() {
     for i in 0..3 {
         knock_out(&mut rig, i);
     }
-    rig.wait(6_500).unwrap();
+    rig.wait(8_500).unwrap();
     assert_eq!(state(&rig, "guards"), GoalState::Done, "the first room stays won");
     assert_eq!(health(&rig, "g1"), 0);
     assert_eq!(state(&rig, "levers"), GoalState::Active, "the second starts from its beginning");
@@ -213,7 +213,7 @@ fn a_wipe_in_the_first_room_brings_its_enemies_back() {
     let full = health(&rig, "g2");
     knock_out(&mut rig, 0);
     knock_out(&mut rig, 1);
-    rig.wait(6_500).unwrap();
+    rig.wait(8_500).unwrap();
     assert_eq!((health(&rig, "g1"), health(&rig, "g2")), (full, full));
     first_room(&mut rig);
     let _ = std::fs::remove_dir_all(dir);
@@ -226,8 +226,8 @@ fn the_dungeon_is_lost_after_the_last_try() {
         assert_eq!(rig.seats[0].engine.run_phase(), Some(EncounterPhase::Fighting), "{tries}");
         knock_out(&mut rig, 0);
         knock_out(&mut rig, 1);
-        // Who just stood up cannot be hurt for 3.5 seconds.
-        rig.wait(8_000).unwrap();
+        // Who just stood up cannot be hurt until 2 seconds after the enemies are back.
+        rig.wait(10_500).unwrap();
     }
     assert!(rig.seats.iter().all(|seat| seat.engine.run_phase() == Some(EncounterPhase::Lost)));
     assert!(rig.seats.iter().all(|seat| seat.rewards.is_empty()));
@@ -366,7 +366,7 @@ fn chests_bonus_items_and_scripted_coins_pay_once_however_often_the_room_starts(
         rig.wait(4_000).unwrap();
         knock_out(&mut rig, 0);
         knock_out(&mut rig, 1);
-        rig.wait(6_500).unwrap();
+        rig.wait(8_500).unwrap();
     }
     assert_eq!(rig.run().unwrap().team_restarts(), 3);
     let chests: u32 = rig.seats.iter().flat_map(|seat| &seat.rewards).map(|reward| reward.coins).sum();
@@ -473,7 +473,7 @@ fn a_drop_in_a_later_room_is_not_taken_for_the_first_one() {
     first_room(&mut rig);
     rig.wait(4_000).unwrap();
     knock_out(&mut rig, 0);
-    rig.wait(6_500).unwrap();
+    rig.wait(8_500).unwrap();
     assert_eq!(rig.run().unwrap().team_restarts(), 1);
     hold_levers(&mut rig);
     collect(&mut rig);
@@ -528,12 +528,12 @@ fn a_dungeon_waits_for_a_team_that_lost_its_connection() {
     rig.seats[1] = back;
     rig.arena.wake(rig.now);
     rig.arena.members.insert(2);
-    rig.wait(2_500).unwrap();
+    rig.wait(6_000).unwrap();
     assert_eq!(state(&rig, "guards"), GoalState::Done, "what the team had done stays done");
     assert_eq!(rig.seats[1].at, [30., 0., 0.], "they stand where the room begins");
     // It cost no try: the team may still fall once.
     knock_out(&mut rig, 1);
-    rig.wait(6_500).unwrap();
+    rig.wait(8_500).unwrap();
     assert_eq!(rig.seats[1].engine.run_phase(), Some(EncounterPhase::Fighting));
     hold_levers_alone(&mut rig, 1);
     let _ = std::fs::remove_dir_all(dir);
@@ -562,15 +562,15 @@ fn a_connection_lost_twice_before_the_room_starts_costs_no_try() {
     rig.arena.wake(rig.now);
     rig.arena.members.insert(1);
     rig.arena.away.clear();
-    rig.wait(6_000).unwrap();
+    rig.wait(8_000).unwrap();
     assert_eq!(rig.run().unwrap().team_restarts(), 1);
     knock_out(&mut rig, 0);
-    rig.wait(6_500).unwrap();
+    rig.wait(8_500).unwrap();
     assert_eq!(rig.seats[0].engine.run_phase(), Some(EncounterPhase::Fighting), "one more try was left");
-    // Who just stood up cannot be hurt for 3.5 seconds.
+    // Who just stood up cannot be hurt until 2 seconds after the enemies are back.
     rig.wait(2_000).unwrap();
     knock_out(&mut rig, 0);
-    rig.wait(6_500).unwrap();
+    rig.wait(8_500).unwrap();
     assert_eq!(rig.seats[0].engine.run_phase(), Some(EncounterPhase::Lost), "and that was the last");
     let _ = std::fs::remove_dir_all(dir);
 }
@@ -795,35 +795,111 @@ fn a_stunned_enemy_hears_a_signal_when_it_can_act_again() {
 }
 
 /// Lukov is freed, not killed: his farewell comes after the goal, when the run calls him beaten.
-/// An enemy that does not give up is gone and says nothing.
+/// An enemy that does not give up is gone and says nothing more. Last words before the `yield` of
+/// the same rule, by number or as text, still reach the actor that stays: he is drawn anew first.
 #[test]
 fn who_gave_up_still_speaks_to_the_whole_group() {
-    for (gives_up, heard) in [(true, 1), (false, 0)] {
+    const LAST: i32 = 7_549_002;
+    const FAREWELL: i32 = 7_549_001;
+    for gives_up in [true, false] {
         let mut fight = dungeon(json!({}));
         if gives_up {
             fight["kinds"]["chief"]["behaviour"] = json!({"rules": [
-                {"id": "freed", "when": {"died": {}}, "once": true, "do": [{"yield": {}}]}]});
+                {"id": "freed", "when": {"died": {}}, "once": true, "do": [
+                    {"say": {"text_id": LAST, "how": "bubble"}}, {"say": {"text": "Enough.", "how": "speak"}}, {"yield": {}}]}]});
         }
         fight["script"].as_array_mut().unwrap().push(json!({
             "id": "farewell", "when": {"objective_done": {"id": "chief"}}, "once": true,
-            "do": [{"say": {"text_id": 7_549_001, "how": "green"}, "on": "actor:chief", "wait_ms": 500}]}));
+            "do": [{"say": {"text_id": FAREWELL, "how": "green"}, "on": "actor:chief", "wait_ms": 500}]}));
         let (dir, engine) = engine_with(&[fight]);
         let mut rig = TeamRig::enter(&engine, ID, &home(), &[(BRAWLER, 10), (BRAWLER, 10)]).unwrap();
         rig.wait(300).unwrap();
         first_room(&mut rig);
         hold_levers(&mut rig);
         rig.wait(300).unwrap();
-        defeat(&mut rig, &[0], "chief");
         let chief = guid(&rig, "chief");
-        let mut lines = [0; 2];
+        let mut seen = [Vec::new(), Vec::new()];
+        let mut keep = |rig: &mut TeamRig| rig.seats.iter_mut().zip(&mut seen).for_each(|(seat, seen)| seen.append(&mut seat.replies));
+        for _ in 0..600 {
+            if health(&rig, "chief") == 0 {
+                break;
+            }
+            let at = rig.arena.enemies().iter().find(|e| e.guid == chief).unwrap().position;
+            rig.seats[0].at = [at[0] + 1., at[1], at[2]];
+            let from = rig.seats[0].at;
+            rig.act(0, |engine, now| engine.attack(chief, from, BRAWLER, 0, now)).unwrap();
+            keep(&mut rig);
+            rig.step(100).unwrap();
+            keep(&mut rig);
+        }
         for _ in 0..20 {
             rig.step(100).unwrap();
-            for (seat, lines) in rig.seats.iter().zip(&mut lines) {
-                *lines += seat.replies.iter().filter(|p| p.starts_with(&[15, 0, 4, 0])
-                    && p[4..12] == chief.to_le_bytes() && p[12..16] == 7_549_001_i32.to_le_bytes()).count();
+            keep(&mut rig);
+        }
+        for (i, seen) in seen.iter().enumerate() {
+            let places = |test: &dyn Fn(&[u8]) -> bool| -> Vec<usize> {
+                seen.iter().enumerate().filter(|(_, p)| test(p)).map(|(i, _)| i).collect()
+            };
+            let line = |id: i32| places(&|p| p.starts_with(&[15, 0, 4, 0])
+                && p[4..12] == chief.to_le_bytes() && p[12..16] == id.to_le_bytes());
+            let spoken = places(&|p| p.starts_with(&[15, 0, 1, 0])
+                && p[6..14] == chief.to_le_bytes() && p.windows(7).any(|w| w == b"Enough."));
+            // The strike's own packets reach the striker here; the gateway passes them on to the others.
+            let (heard, last) = (usize::from(gives_up), usize::from(gives_up && i == 0));
+            assert_eq!([line(LAST).len(), spoken.len(), line(FAREWELL).len()], [last, last, heard], "gives up: {gives_up}");
+            if last == 1 {
+                let drawn = *places(&|p| p.starts_with(&[35, 0, 2, 0]) && p[4..12] == chief.to_le_bytes())
+                    .last().expect("drawn anew");
+                assert!(drawn < line(LAST)[0], "the line by number comes after the redraw");
+                assert!(line(LAST)[0] < spoken[0], "and the lines keep their order");
             }
         }
-        assert_eq!(lines, [heard; 2], "gives up: {gives_up}");
         let _ = std::fs::remove_dir_all(dir);
     }
+}
+
+/// Lukov kept his red name, an empty bar and an X prompt after he was freed: the client holds on to them
+/// through a change of disposition. Who gives up is drawn anew, and nothing after that brings the bar back.
+#[test]
+fn who_gave_up_is_no_enemy_any_more() {
+    let mut fight = dungeon(json!({}));
+    fight["kinds"]["chief"]["behaviour"] = json!({"rules": [
+        {"id": "freed", "when": {"died": {}}, "once": true, "do": [{"yield": {}}]}]});
+    fight["actors"]["chief"]["heading"] = json!(std::f32::consts::PI);
+    let (dir, engine) = engine_with(&[fight]);
+    let mut rig = TeamRig::enter(&engine, ID, &home(), &[(BRAWLER, 10); 2]).unwrap();
+    rig.wait(300).unwrap();
+    first_room(&mut rig);
+    hold_levers(&mut rig);
+    rig.wait(300).unwrap();
+    let chief = guid(&rig, "chief");
+    let from = [59., 0., 0.];
+    rig.seats[0].at = from;
+    let mut seen = Vec::new();
+    for _ in 0..600 {
+        rig.act(0, |engine, now| engine.attack(chief, from, BRAWLER, 0, now)).unwrap();
+        seen.append(&mut rig.seats[0].replies);
+        rig.step(100).unwrap();
+        seen.append(&mut rig.seats[0].replies);
+    }
+    assert_eq!(health(&rig, "chief"), 0);
+    let about = |p: &Vec<u8>, head: [u8; 4], at: usize| p.starts_with(&head) && p.get(at..at + 8) == Some(&chief.to_le_bytes()[..]);
+    let gone = seen.iter().position(|p| about(p, [35, 0, 3, 0], 6)).expect("the enemy is taken away");
+    assert_eq!((seen[gone].len(), &seen[gone][4..6]), (14, &[0, 0][..]), "at once: a graceful remove would swallow the friend");
+    let again: Vec<_> = seen.iter().enumerate().filter(|(_, p)| about(p, [35, 0, 2, 0], 4)).collect();
+    let (at, friend) = *again.last().unwrap();
+    assert!(at > gone, "and drawn again after that");
+    assert_eq!(friend[77..81], 1_i32.to_le_bytes(), "as a friend");
+    let float = |p: &[u8], i: usize| f32::from_le_bytes(p[i..i + 4].try_into().unwrap());
+    let turned = seen[..at].iter().rfind(|p| p.starts_with(&[125, 0]) && p[2..10] == chief.to_le_bytes())
+        .expect("it turned to its attacker");
+    let way = [float(turned, 22), float(turned, 30)];
+    assert!((way[0].hypot(way[1]) - 1.).abs() < 0.01 && way[1] > -0.9, "not the way of the fight file: {way:?}");
+    for (drawn, sent) in [(53, 22), (61, 30)] {
+        assert!((float(friend, drawn) - float(turned, sent)).abs() < 0.01, "and stands as it stood: {way:?}");
+    }
+    assert!(!seen[at..].iter().any(|p| about(p, [35, 0, 3, 0], 6)), "who stays");
+    let bar = |p: &Vec<u8>| about(p, [35, 0, 35, 0], 12);
+    assert!(!seen[at..].iter().any(bar), "without a bar");
+    let _ = std::fs::remove_dir_all(dir);
 }

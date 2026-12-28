@@ -12,7 +12,7 @@
     "43": {"health": 1.0, "crit_percent": 3}
   },
   "revive": {"timer_ms": 10000, "field_grace_ms": 8000, "fight_grace_ms": 3500, "lost_exit_ms": 20000, "won_exit_ms": 60000, "won_door_ms": 3000, "auto_ms": 15000},
-  "death_delay_ms": {"field": 0, "battle": 0},
+  "death_delay_ms": {"field": 5000, "battle": 2000},
   "pay": {
     "battle_xp": [50, 100, 150, 225, 325],
     "dungeon_xp": [100, 150, 250, 325, 400],
@@ -34,7 +34,7 @@
     {
       "field": "alone_attackers",
       "kind": "reconstructed",
-      "evidence": "(R) By difficulty 1..5; 0 sets no limit. In the first battle, played in the original client, about 11 enemies struck a lone new player at once, 25 each of 575 health: five knock-outs and one of two tries lost. In level 1 fights at most three swing at a time now; the others stand by until a turn is free. A group has no limit. Local balance: tune here"
+      "evidence": "(R) By difficulty 1..5; 0 sets no limit. In the first battle, played in the original client, about 11 enemies struck a lone new player at once, 25 each of 575 health: five knock-outs and one of two tries lost. In level 1 fights at most three swing at a time now; the others stand by until a turn is free. A group has no limit until only one of it is left in the battle, and a team dungeon has none for its group of one either. Local balance: tune here"
     },
     {
       "field": "exit",
@@ -98,8 +98,8 @@
     },
     {
       "field": "death_delay_ms",
-      "kind": "reconstructed",
-      "evidence": "(R) 0 and 0: the engine removed a defeated enemy at once before the combat seam"
+      "kind": "capture",
+      "evidence": "p12.pcap: the 35/3 of a beaten enemy waits 5000 ms in the open world (t=408.8) and 2000 ms in a battle (t=546253.2, Frostfang Growlers), then fades for 1000 ms; one row each, bytes in tests/fixtures/combat_capture_rows.json. (R) An actor of rank object still goes at once: of the 25 object models players can hit only the snowman, the spider egg and the corrupted stone name a fall (com_death_01). So does one tagged no_fall"
     }
   ]
 }

@@ -3399,6 +3399,12 @@
       "source": "(R) Little Lost Kitten walkthrough, fourth search at Farmer Murglot’s patch."
     },
     {
+      "guid": 9500000825,
+      "name": "Hutch Diggerson",
+      "animation_id": 1,
+      "source": "(R) he gives quests at his dig site and stands (loc_stand), as other named dwarf miners do, instead of swinging a pick."
+    },
+    {
       "guid": 100000033139,
       "name": "Wounded Bixie",
       "animation_id": 1152,
@@ -3433,6 +3439,12 @@
       "name": "Wounded Bixie",
       "animation_id": 1152,
       "source": "Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33145: Animation 1152, com_death_static_01 of AnimationTypes.xml"
+    },
+    {
+      "guid": 9500006046,
+      "name": "Royal Guard Recruit",
+      "keep_height": "stands on the deck of the 2014 placement sh_bridge_02.adr at (-1419.03, -38.31, 515.69), 2.06 m above the ground beside the water: Global.Text 391620 has this recruit around a bridge to the southeast of Sanctuary; (R) which bridge",
+      "source": "measured in the client's chunk FabledRealms_8_-24.gcnk and the lab terrain bake, 2026-12-27; not seen in the game"
     }
   ],
   "props": [
@@ -3855,6 +3867,12 @@
         482
       ],
       "source": "butterfly_insect.adr: no walk, run, emote, fidget or combat clip"
+    },
+    {
+      "model_ids": [
+        484
+      ],
+      "source": "sh_forge_01.adr: no walk, run, emote, fidget or combat clip"
     },
     {
       "model_ids": [
@@ -4524,6 +4542,12 @@
     },
     {
       "model_ids": [
+        2063
+      ],
+      "source": "event_valentines_flying_heart_01.adr: no walk, run, emote, fidget or combat clip"
+    },
+    {
+      "model_ids": [
         2064
       ],
       "source": "wyvern_m.adr: no walk, run, emote, fidget or combat clip"
@@ -4971,6 +4995,18 @@
         4022
       ],
       "source": "sg_mining_node_sunstonecopper_01.adr: no walk, run, emote, fidget or combat clip"
+    },
+    {
+      "model_ids": [
+        4023
+      ],
+      "source": "sg_mining_node_sunstonegold_01.adr: no walk, run, emote, fidget or combat clip"
+    },
+    {
+      "model_ids": [
+        4025
+      ],
+      "source": "sg_mining_node_sunstonesilver_01.adr: no walk, run, emote, fidget or combat clip"
     },
     {
       "model_ids": [

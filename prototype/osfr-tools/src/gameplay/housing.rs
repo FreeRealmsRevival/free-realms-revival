@@ -29,6 +29,8 @@ pub(super) struct HousingSession {
     /// actually listed, never the lot or its permissions, for the subsequent enter.
     listed_owner: Option<u64>,
     teleporters: Teleporters,
+    /// The player was brought back from the lot's edge and isn't told yet.
+    turned_back: bool,
 }
 
 impl HousingSession {
@@ -43,7 +45,7 @@ impl HousingSession {
         if !path.is_file() {
             return Ok(None);
         }
-        let (content, config, creative, upright, pieces, farm) = cloned(directory, "housing", || {
+        let (content, config, creative, upright, clicks, loops, doors, finales, dominos, pads, edges, pieces, farm) = cloned(directory, "housing", || {
             let content = HousingContent::load(&path).map_err(|e| invalid(format!("{e:?}")))?;
             // The generated table (T518) when the content directory ships it; the historical captured
             // rows stay the fallback for content packages without one.
@@ -57,10 +59,24 @@ impl HousingSession {
                 .map_err(|e| invalid(format!("{e:?}")))?;
             let upright = crate::housing_service::creative::upright_models(directory)
                 .map_err(|e| invalid(format!("{e:?}")))?;
+            let clicks = crate::housing_service::creative::click_animations(directory)
+                .map_err(|e| invalid(format!("{e:?}")))?;
+            let loops = crate::housing_service::creative::click_loops(directory)
+                .map_err(|e| invalid(format!("{e:?}")))?;
+            let doors = crate::housing_service::creative::doors(directory)
+                .map_err(|e| invalid(format!("{e:?}")))?;
+            let finales = crate::housing_service::creative::finales(directory)
+                .map_err(|e| invalid(format!("{e:?}")))?;
+            let dominos = crate::housing_service::creative::dominos(directory)
+                .map_err(|e| invalid(format!("{e:?}")))?;
+            let pads = crate::housing_service::creative::launch_pads(directory)
+                .map_err(|e| invalid(format!("{e:?}")))?;
+            let edges = crate::housing_service::creative::edges(directory)
+                .map_err(|e| invalid(format!("{e:?}")))?;
             let pieces = crate::housing_service::creative::piece_limit(directory)
                 .map_err(|e| invalid(format!("{e:?}")))?;
             let farm = crate::farm::FarmContent::load(directory)?;
-            Ok((content, config, creative, upright, pieces, farm))
+            Ok((content, config, creative, upright, clicks, loops, doors, finales, dominos, pads, edges, pieces, farm))
         })?;
         let service = match saved {
             Some(state) => {
@@ -76,12 +92,20 @@ impl HousingSession {
                 .with_creative_catalog(creative)
                 .with_farm(farm)
                 .with_piece_limit(pieces)
-                .with_upright_models(upright),
+                .with_upright_models(upright)
+                .with_click_animations(clicks)
+                .with_click_loops(loops)
+                .with_doors(doors)
+                .with_finales(finales)
+                .with_dominos(dominos)
+                .with_launch_pads(pads)
+                .with_edges(edges),
             return_to: None,
             pending: Vec::new(),
             scene: None,
             house: None,
             listed_owner: None,
+            turned_back: false,
         }))
     }
 
@@ -275,9 +299,20 @@ impl Gameplay {
             })
         } else {
             if let Ok(Request::Enter { house_guid }) = request {
+                session.service.start_plants(character.guid, house_guid, current_unix_seconds());
                 (session.service).catch_up_farm(character.guid, house_guid, current_unix_seconds());
             }
-            session.service.handle(character.guid, inner, &mut inventory)
+            let result = session.service.handle(character.guid, inner, &mut inventory);
+            if let (Ok(done), Some(house)) = (&result, session.house)
+                && done.changed
+            {
+                session.service.start_plants(character.guid, house, current_unix_seconds());
+                if let Some(before) = &self.housing {
+                    let pads = &session.teleporters;
+                    pads.note_new(&before.service, &mut session.service, character.guid, house);
+                }
+            }
+            result
         };
         let outcome = match result {
             Ok(outcome) => outcome,
@@ -348,10 +383,11 @@ impl Gameplay {
                     .ok_or_else(|| invalid("left a house with no saved world pose"))?;
                 session.pending.clear();
                 session.scene = None;
-                session.house = None;
+                let doors = session.house.take().map(super::house_doors::left_open).unwrap_or_default();
                 session.teleporters.clear_landing();
                 // The fixtures' 35/3s go out before the zone change, so no actor outlives the visit.
                 out.replies = encode_replies(&outcome)?;
+                out.replies.extend(doors);
                 out.scene_zoning = Some(self.world_zoning(&back)?);
             }
             None => {
@@ -370,6 +406,15 @@ impl Gameplay {
         let placed_soil = matches!(request, Ok(Request::Place { .. }))
             && session.service.soil_count(character.guid) > soil;
         self.housing = Some(session);
+        if out.changed && let Some(house) = self.visiting_house() {
+            self.forget_songs(house);
+            self.forget_dominos(house);
+            self.forget_doors(house);
+        }
+        if matches!(request, Ok(Request::SetEditMode { in_edit_mode: true })) && self.decorating() {
+            self.shut_doors();
+            self.stop_dominos();
+        }
         if let Some(interaction) = self.npc_interaction.as_mut() {
             interaction.set_in_house(in_house);
         }
@@ -379,11 +424,52 @@ impl Gameplay {
         Ok(Some(out))
     }
 
+    /// Past the edge of the lot: back to its entrance, with everything the player has and rides.
+    pub(super) fn house_edge(&mut self, c: &CharacterState) -> Option<dev_teleport::Relocation> {
+        let session = self.housing.as_mut()?;
+        if !session.pending.is_empty()
+            || session.scene.as_ref()?.id != i32::try_from(c.zone_id).ok()?
+        {
+            return None;
+        }
+        let position = session.service.past_edge(c.guid, session.house?, c.position)?;
+        session.turned_back = true;
+        Some(dev_teleport::Relocation { position, rotation: c.rotation })
+    }
+
+    /// The line for that, once, with the next accepted step.
+    pub(super) fn tell_turned_back(&mut self, out: &mut Outcome) {
+        if let Some(session) = &mut self.housing
+            && std::mem::take(&mut session.turned_back)
+        {
+            out.replies.push(chat::broadcast("That's the end of this lot, so you're back where you came in."));
+        }
+    }
+
+    /// The launch pad this player stands on in the house they are in.
+    pub(super) fn house_launch_pad(
+        &self,
+        c: &CharacterState,
+    ) -> Option<([f32; 3], crate::housing_service::creative::LaunchPad)> {
+        let session = self.housing.as_ref()?;
+        let house = session.house?;
+        if !session.pending.is_empty()
+            || session.scene.as_ref()?.id != i32::try_from(c.zone_id).ok()?
+        {
+            return None;
+        }
+        session.service.launch_pad(c.guid, house, c.position)
+    }
+
     /// After the lot scene loads: zone data, the house record, house info, the item list and the
     /// saved fixtures, in the order the client requires (127/28 before any 127/4x).
     pub(super) fn housing_loaded(&mut self) -> Option<Vec<Vec<u8>>> {
         let session = self.housing.as_mut().filter(|s| s.in_house())?;
-        Some(std::mem::take(&mut session.pending))
+        let mut packets = std::mem::take(&mut session.pending);
+        packets.extend(self.house_songs());
+        packets.extend(self.house_doors());
+        packets.extend(self.house_dominos());
+        Some(packets)
     }
 
     /// A save taken inside a house stores the world pose, never house coordinates.
@@ -413,6 +499,11 @@ impl Gameplay {
         self.housing.as_ref().filter(|s| s.in_house())?.house
     }
 
+    /// In a house, in edit mode.
+    pub fn decorating(&self) -> bool {
+        self.housing.as_ref().is_some_and(HousingSession::editing)
+    }
+
     /// T872: this character's own lots (never a visit's copy), for another player's 127/14 or
     /// 127/19.
     pub fn own_house_lots(&self) -> Vec<crate::housing::LotSnapshot> {
@@ -424,13 +515,24 @@ impl Gameplay {
 
     /// P-banking: the item a fixture actor in the lot this character stands in was placed from.
     pub(super) fn lot_fixture_item(&self, actor_guid: u64) -> Option<i32> {
+        self.lot_fixture(actor_guid).map(|(item, _)| item)
+    }
+
+    /// That item, and the fixture's model.
+    pub(super) fn lot_fixture(&self, actor_guid: u64) -> Option<(i32, i32)> {
         let session = self.housing.as_ref().filter(|s| s.in_house())?;
         let lot = session.service.lot(session.house?).ok()?;
         let fixture = (lot.fixtures.iter())
             .find(|f| crate::housing_service::fixture_actor_guid(f.fixture_guid) == actor_guid)?;
         (session.service.config().rows.iter())
             .find(|row| row.fixture_definition_id == fixture.fixture_definition_id)
-            .map(|row| row.item_definition_id)
+            .map(|row| (row.item_definition_id, row.model_id))
+    }
+
+    /// The item of a fixture in this lot, and how many click animations its model has.
+    pub(super) fn click_fixture(&self, actor_guid: u64) -> Option<(i32, u8)> {
+        let (item, model) = self.lot_fixture(actor_guid)?;
+        Some((item, self.housing.as_ref()?.service.click_animations(model)))
     }
 
     /// P-banking: whether one of this character's own lots has `item` standing in it (a placed
@@ -546,5 +648,39 @@ impl Gameplay {
             unknown: 1,
             ..Default::default()
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The Wilds Farm lacks ground in the southwest. The field and the way to it stay free.
+    #[test]
+    fn who_goes_past_the_edge_of_a_farm_is_back_at_its_entrance_and_told_once() {
+        let content = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+        let mut game = Gameplay::load(&content, None).unwrap();
+        let home = CharacterState { guid: 1, zone_id: 0, position: [1.0; 3], rotation: [0.0, 0.0, 1.0] };
+        game.housing.as_mut().unwrap().service.without_starter_kit();
+        game.handle_in_world(&[127, 0, 23, 0], &home, 1_000).unwrap();
+        let farm = game.own_house_lots().into_iter().find(|lot| lot.property_id == 34).unwrap();
+        let enter = [&[127, 0, 19, 0][..], &farm.lot_guid.to_le_bytes(), &[0; 5]].concat();
+        game.handle_in_world(&enter, &home, 2_000).unwrap();
+        game.initialize_world(&home, 3_000).unwrap();
+        let zone_id = game.current_zone().unwrap().zone_id;
+        let at = |x, z| CharacterState { zone_id, position: [x, 0.1, z], ..home.clone() };
+        let lines = |game: &mut Gameplay, now| {
+            let replies = game.on_location(&at(1409.0, 750.8), now).unwrap().replies;
+            replies.iter().filter(|packet| chat::broadcast_text(packet).is_some()).count()
+        };
+        for (x, z) in [(1380.0, 750.0), (1121.0, 1119.0), (2000.0, 100.0)] {
+            assert_eq!(game.scene_teleport(&at(x, z)), None, "{x} {z}");
+        }
+        assert_eq!(lines(&mut game, 4_000), 0);
+        for (x, z) in [(1119.0, 750.0), (1400.0, 1121.0)] {
+            let back = game.scene_teleport(&at(x, z)).expect("past the edge");
+            assert_eq!(back.position, [1409.0, 0.1, 750.8]);
+            assert_eq!([lines(&mut game, 5_000), lines(&mut game, 6_000)], [1, 0]);
+        }
     }
 }

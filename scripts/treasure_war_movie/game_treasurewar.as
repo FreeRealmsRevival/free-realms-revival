@@ -79,11 +79,13 @@ function setString(tf, id, fallback) {
    if (Number(id) <= 0) {
       return;
    }
-   if (wanted[key] == undefined) {
-      wanted[key] = [];
-      fscommand("FR_event", "StringById(" + key + ")");
+   if (wanted[key] != undefined) {
+      wanted[key].push(tf);
+      return;
    }
-   wanted[key].push(tf);
+   // Noted before asking: the client answers inside the question.
+   wanted[key] = [tf];
+   fscommand("FR_event", "StringById(" + key + ")");
 }
 
 _root.OnString = function(id, text) {
@@ -162,10 +164,12 @@ function drawCard(parent, name, x, y, card) {
       return mc;
    }
    box(mc, 0, 0, CARD_W, CARD_H, COLOURS[card.colour], 0xFFFFFF, 100);
-   box(mc, 6, 30, CARD_W - 12, 78, 0x1B1B1B, 0xFFFFFF, 100);
-   picture(mc, "art", card.art + ".dds", 8, 32, CARD_W - 16, 74);
+   box(mc, 6, 30, CARD_W - 12, 82, 0x1B1B1B, 0xFFFFFF, 100);
+   // The art is columns 24 to 321 of a 512 by 256 picture; the rest is transparent.
+   var scale = (CARD_W - 16) / 297;
+   picture(mc, "art", card.art + ".dds", 8 - 24 * scale, 31, 512 * scale, 256 * scale);
    setText(label(mc, "power", 4, 2, 44, 26, 18, 0xFFFFFF, "left"), COLOUR_NAMES[card.colour] + card.power);
-   setString(label(mc, "title", 4, 110, CARD_W - 8, 36, 11, 0xFFFFFF, "center"), card.nameId, "");
+   setString(label(mc, "title", 4, 113, CARD_W - 8, 33, 11, 0xFFFFFF, "center"), card.nameId, "");
    return mc;
 }
 
@@ -284,7 +288,11 @@ function showDuel(mine, theirs, result) {
 function showFlip(side, slot, token, taken) {
    var mc = layer("flip", 8);
    var x = (Number(side) == 1) ? 580 : 122;
-   drawCard(mc, "card", x, 84 + Number(slot) * 60, parseCard(token));
+   // Beside its slot, but above the hand.
+   drawCard(mc, "card", x, Math.min(84 + Number(slot) * 86, 292), parseCard(token));
+   if (layers.duel.result != undefined) {
+      setText(layers.duel.result, "");
+   }
    var word = (Number(taken) == 1) ? "TAKEN" : "SAFE";
    var tint = ((Number(taken) == 1) == (Number(side) == 1)) ? 0x7CFC7C : 0xFF8A7A;
    setText(label(mc, "word", 200, 262, 400, 40, 26, tint, "center"), word);
@@ -297,8 +305,8 @@ function showPhase(name, textId, mine, theirs) {
       delete layers.flip;
    }
    var mc = layer("prompt", 7);
-   box(mc, 180, 380, 440, 44, 0x000000, 0xE0C070, 60);
-   setString(label(mc, "text", 186, 390, 428, 30, 15, 0xFFFFFF, "center"), textId, "");
+   box(mc, 236, 380, 328, 44, 0x000000, 0xE0C070, 60);
+   setString(label(mc, "text", 240, 390, 320, 30, 15, 0xFFFFFF, "center"), textId, "");
    setText(label(mc, "score", 250, 40, 300, 24, 14, 0xE0C070, "center"), mine + " - " + theirs);
    if (name == "won" || name == "lost") {
       box(mc, 340, 300, 120, 40, 0x7A4E28, 0xE0C070, 100);

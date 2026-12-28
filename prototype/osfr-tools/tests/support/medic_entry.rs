@@ -31,11 +31,10 @@ pub const RISKY_RESEARCH: u32 = 3_090_030;
 pub const FROSTY_REMEDY: u32 = 3_090_031;
 pub const DOCTOR_ORDERED: u32 = 3_090_032;
 pub const STUDENT_DEBTS: u32 = 3_090_033;
-pub const AFTER_LEVEL_TWENTY: std::ops::RangeInclusive<u64> = 3_090_029..=STUDENT_DEBTS as u64;
-pub const PATROL_CHAPTERS: [u64; 11] = [
-    3_090_015, 3_090_016, 3_090_017,
-    3_090_018, 3_090_019, 3_090_020, 3_090_021, 3_090_023, 3_090_024, 3_090_025, 3_090_026,
-];
+/// Beth's repeatable contracts, one after each level gate.
+pub const LOCAL_PROBLEMS: u32 = 3_090_007;
+pub const FORGOTTEN_FAVOR: u32 = 3_090_022;
+pub const CHEAP_CLIENTS: u32 = 3_090_028;
 pub const SURGICAL_PRECISION: u32 = 3_090_008;
 pub const CLOVERS_CRISIS: u32 = 3_090_012;
 pub const MEDIC_LEVEL_TEN: u32 = 3_090_013;
@@ -209,7 +208,7 @@ pub fn assert_enabled_medic_chapter_records() {
         LAST_LIVE_AFTER_SURGICAL, LEVEL_TWENTY, RISKY_RESEARCH, FROSTY_REMEDY,
         3_090_015, 3_090_016, 3_090_017,
         3_090_018, 3_090_019, 3_090_020, 3_090_021, 3_090_023, 3_090_024, 3_090_025, 3_090_026,
-        DOCTOR_ORDERED, STUDENT_DEBTS,
+        DOCTOR_ORDERED, STUDENT_DEBTS, LOCAL_PROBLEMS, FORGOTTEN_FAVOR, CHEAP_CLIENTS,
     ] {
         assert!(
             enabled_ids.contains(&u64::from(id)),
@@ -572,26 +571,9 @@ pub fn assert_enabled_medic_chapter_records() {
         Some(u64::from(LEVEL_END_TEXT))
     );
 
-    // The repeatable contract and the unimplemented chapters stay closed.
+    // The whole Medic line is on.
     for record in records {
-        let id = record["id"].as_u64().unwrap();
-        // T743 enables Callahan's Seaside level-20 gate (3090027); its own suite covers it.
-        // T542 enables the Jobs-window Become a Medic (3090034).
-        // Callahan's school runs from No Pain, No Gain through Paying Your Student Debts.
-        // The chain from Surgical Precision reaches Beth's Tasks through Clover's level gate.
-        if id >= 3_090_007
-            && !(u64::from(SURGICAL_PRECISION)..=u64::from(LAST_LIVE_AFTER_SURGICAL)).contains(&id)
-            && id != u64::from(LEVEL_TWENTY)
-            && id != u64::from(BECOME_A_MEDIC)
-            && !PATROL_CHAPTERS.contains(&id)
-            && !AFTER_LEVEL_TWENTY.contains(&id)
-        {
-            assert_eq!(
-                record["enabled"].as_bool(),
-                Some(false),
-                "quest {id} must stay disabled"
-            );
-        }
+        assert_ne!(record["enabled"].as_bool(), Some(false), "quest {} is off", record["id"]);
     }
 
     // Naia's trainer row teaches profile 11 through the ordinary menu.

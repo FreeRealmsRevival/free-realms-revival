@@ -20,11 +20,13 @@ pub const RATES: std::ops::RangeInclusive<u32> = 100..=1000;
 pub const TEAM_SIZES: std::ops::RangeInclusive<u32> = 1..=crate::social_lists::MAX_PARTY as u32;
 
 /// The names in `server.conf`; the same words with `--` and dashes are the gateway's arguments.
-pub const KEYS: [&str; 9] = [
+pub const KEYS: [&str; 10] = [
     "cheats", "starting_coins", "starting_station_cash", "coin_rate", "xp_rate", "team_dungeons", "team_size", "duels", "leaderboards",
+    "solo_achievements",
 ];
-pub const FLAGS: [&str; 9] = [
+pub const FLAGS: [&str; 10] = [
     "--cheats", "--starting-coins", "--starting-station-cash", "--coin-rate", "--xp-rate", "--team-dungeons", "--team-size", "--duels", "--leaderboards",
+    "--solo-achievements",
 ];
 
 /// Whether players may challenge each other. Both must agree anyway.
@@ -61,6 +63,9 @@ pub struct ServerRules {
     pub duels: DuelRule,
     /// Whether best scores and times are kept and shown on the High Scores pages.
     pub leaderboards: bool,
+    /// Whether the "Group:" achievements count for a dungeon cleared with fewer players than a full
+    /// group. The launcher turns it on for a player's own world that is closed to others.
+    pub solo_achievements: bool,
 }
 
 impl Default for ServerRules {
@@ -75,6 +80,7 @@ impl Default for ServerRules {
             team_size: *TEAM_SIZES.end(),
             duels: DuelRule::On,
             leaderboards: true,
+            solo_achievements: false,
         }
     }
 }
@@ -129,13 +135,20 @@ impl ServerRules {
                     _ => return Err("leaderboards must be on or off.".into()),
                 }
             }
+            "solo_achievements" => {
+                self.solo_achievements = match value {
+                    "" | "off" => false,
+                    "on" => true,
+                    _ => return Err("solo_achievements must be on or off.".into()),
+                }
+            }
             _ => return Ok(false),
         }
         Ok(true)
     }
 
     /// The value of each of [`KEYS`], as [`Self::set`] reads it.
-    pub fn values(&self) -> [String; 9] {
+    pub fn values(&self) -> [String; 10] {
         let start = |amount: Option<u32>| amount.map(|n| n.to_string()).unwrap_or_default();
         [
             if self.cheats { "on" } else { "off" }.into(),
@@ -147,6 +160,7 @@ impl ServerRules {
             self.team_size.to_string(),
             self.duels.word().into(),
             if self.leaderboards { "on" } else { "off" }.into(),
+            if self.solo_achievements { "on" } else { "off" }.into(),
         ]
     }
 
@@ -164,6 +178,7 @@ impl ServerRules {
             xp_rate: self.xp_rate,
             team_dungeons: self.team_dungeons,
             team_size: self.team_size,
+            solo_achievements: self.solo_achievements,
             pvp_enabled: self.duels != DuelRule::Off,
             ..RulePolicy::default()
         }
@@ -190,7 +205,7 @@ impl std::fmt::Display for ServerRules {
         let start = |amount: Option<u32>| amount.map_or("the game's own".to_owned(), |n| n.to_string());
         write!(
             f,
-            "cheats {}, starting coins {}, starting Station Cash {}, coins {}%, XP {}%, team dungeons {}, duels {}, leaderboards {}",
+            "cheats {}, starting coins {}, starting Station Cash {}, coins {}%, XP {}%, team dungeons {}, duels {}, leaderboards {}, solo achievements {}",
             if self.cheats { "on" } else { "off" },
             start(self.starting_coins),
             start(self.starting_station_cash),
@@ -199,6 +214,7 @@ impl std::fmt::Display for ServerRules {
             if self.team_dungeons { format!("for up to {}", self.team_size) } else { "off".into() },
             self.duels.word(),
             if self.leaderboards { "on" } else { "off" },
+            if self.solo_achievements { "on" } else { "off" },
         )
     }
 }
@@ -249,7 +265,7 @@ mod tests {
     fn values_read_back_and_bad_ones_are_refused() {
         let mut rules = ServerRules::default();
         assert!(rules.arguments().is_empty());
-        for (key, value) in KEYS.iter().zip(["on", "500", "0", "150", "1000", "off", "6", "even", "off"]) {
+        for (key, value) in KEYS.iter().zip(["on", "500", "0", "150", "1000", "off", "6", "even", "off", "on"]) {
             assert!(rules.set(key, value).unwrap());
         }
         let mut again = ServerRules::default();
@@ -269,6 +285,7 @@ mod tests {
             ("starting_coins", "4294967296"), ("starting_station_cash", "1e6"), ("starting_station_cash", "99999999999999999999"),
             ("coin_rate", "99"), ("coin_rate", "0"), ("xp_rate", "1001"), ("xp_rate", "2x"),
             ("team_dungeons", "yes"), ("team_size", "0"), ("team_size", "11"), ("duels", "yes"), ("leaderboards", "yes"),
+            ("solo_achievements", "yes"),
         ] {
             assert!(again.set(key, value).is_err(), "{key} = {value}");
         }

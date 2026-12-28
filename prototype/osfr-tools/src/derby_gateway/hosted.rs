@@ -8,6 +8,7 @@
 use super::*;
 use crate::derby::DerbyTactics;
 use crate::game_room::Limits;
+use crate::minigame::OFFER_MARGIN_MS;
 
 pub const LOBBY_FILE: &str = "derby_lobby.json";
 const MAX_LOBBY_BYTES: usize = 16 * 1024;
@@ -249,6 +250,13 @@ impl HostedDerby {
     pub fn all_settled(&self) -> bool {
         matches!(self.service.phase(), DerbyPhase::Closed | DerbyPhase::Aborted)
             || self.service.human_keys().iter().all(|key| self.gone.contains(&key.raw()))
+    }
+
+    /// Whether the start stops waiting on its drivers in a moment: too late to offer the match.
+    fn start_closing(&self, now_ms: u64) -> bool {
+        self.start_since.is_some_and(|since| {
+            now_ms.saturating_sub(since).saturating_add(OFFER_MARGIN_MS) > self.start_timeout_ms
+        })
     }
 
     /// Once a tick: a start that has taken too long goes on without the drivers it waits on.
@@ -540,10 +548,11 @@ impl DerbyGateway {
         self.hosting.offered = true;
     }
 
-    /// The seat went while the arena loaded: the start records stay unsent, so there is no game
-    /// on the client to take away.
-    pub(super) fn start_lost_in_load(&mut self) -> bool {
-        let lost = self.hosted_lost();
+    /// The seat went while the arena loaded, or goes in a moment: the start records stay unsent,
+    /// so there is no game on the client to take away.
+    pub(super) fn start_lost_in_load(&mut self, now_ms: u64) -> bool {
+        let closing = self.hosting.lent.as_ref().is_some_and(|table| table.start_closing(now_ms));
+        let lost = closing || self.hosted_lost();
         if lost {
             self.hosting.offered = false;
         }

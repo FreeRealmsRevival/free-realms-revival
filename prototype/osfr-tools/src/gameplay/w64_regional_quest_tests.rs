@@ -344,6 +344,13 @@ fn denied_accept_after_a_request_handler_job_switch_changes_nothing_and_requests
             .any(|packet| packet.starts_with(&[49, 0, 3, 0])),
         "a denied accept must not activate the quest"
     );
+
+    // With the quest window opened directly, the client has forgotten the offer: so does the server.
+    game.direct_quests = true;
+    let refused = game.handle_in_world(&accept, &character, 3_001).unwrap();
+    assert!(!refused.changed, "the next session starts without the offer anyway");
+    let after = game.npc_quests.as_ref().unwrap().state();
+    assert_eq!((after.pending_offer, after.quests.len()), (None, before.quests.len() - 1));
 }
 
 fn reference() -> PathBuf {
@@ -411,13 +418,12 @@ fn bundled_content() -> PathBuf {
 }
 
 fn native_test_profiles() -> ProfileState {
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../lab/reports/round5b-native-20261014T053834Z/character.json");
-    let saved: serde_json::Value =
-        serde_json::from_slice(&std::fs::read(path).expect("native test save exists"))
-            .expect("native test save parses");
-    serde_json::from_value(saved["gameplay"]["profiles"].clone())
-        .expect("native gameplay snapshot has the profile state")
+    ProfileState {
+        version: 1,
+        active: 1,
+        unlocked: [1, 43, 45].into(),
+        experience: [(1, 10), (43, 250)].into(),
+    }
 }
 
 fn packet_for_npc(npc_id: u64) -> Vec<u8> {

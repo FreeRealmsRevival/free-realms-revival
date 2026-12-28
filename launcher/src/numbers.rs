@@ -18,12 +18,14 @@ pub struct Numbers {
     places: Option<u32>,
     /// New players are turned away although places are free.
     busy: bool,
+    /// It has as many accounts as its host allows. Who has one still gets in.
+    no_more: bool,
     packs: bool,
     version: Option<Version>,
 }
 
 impl Numbers {
-    /// 1, flags (1 too busy, 2 has packs), players, places, then the version with its length before it.
+    /// 1, flags (1 too busy, 2 has packs, 4 no more accounts), players, places, then the version with its length before it.
     fn read(reply: &[u8; 69]) -> Option<Self> {
         let number = |at: usize| u32::from_le_bytes([reply[at], reply[at + 1], reply[at + 2], reply[at + 3]]);
         let (players, places) = (number(2), Some(number(6)).filter(|n| *n != u32::MAX));
@@ -35,6 +37,7 @@ impl Numbers {
             players,
             places,
             busy: reply[1] & 1 != 0,
+            no_more: reply[1] & 4 != 0,
             packs: reply[1] & 2 != 0,
             version: std::str::from_utf8(version).ok().and_then(|text| Version::parse(text).ok()),
         })
@@ -52,6 +55,9 @@ impl Numbers {
     /// What else a player may want to know before joining; `launcher` is this program's version.
     pub fn notes(&self, launcher: &str) -> String {
         let mut notes = Vec::new();
+        if self.no_more {
+            notes.push("No new players".to_owned());
+        }
         if self.packs {
             notes.push("Mod packs".to_owned());
         }
@@ -168,6 +174,7 @@ mod tests {
         assert_eq!(said(0, 3, 16, "0.8.0"), row("3 of 16 players", ""));
         assert_eq!(said(3, 16, 16, "0.9.0"), row("Full (16 of 16)", "Mod packs \u{b7} Newer version: 0.9.0"));
         assert_eq!(said(1, 3, 16, "0.7.4"), row("Too busy right now", "Older version: 0.7.4"));
+        assert_eq!(said(6, 0, 16, "0.8.1"), row("0 of 16 players", "No new players \u{b7} Mod packs"));
         assert_eq!(said(0, 1, u32::MAX, ""), row("1 player", ""));
         assert_eq!(said(0, 1, 2, "<b>\u{7}"), row("1 of 2 players", ""), "a version is a version or nothing");
         for (players, places) in [(17, 16), (0, 0), (5, 2_000_000), (3_000_000, u32::MAX)] {

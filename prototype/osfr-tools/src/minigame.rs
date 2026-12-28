@@ -155,16 +155,10 @@ impl Wheel {
 }
 
 impl WheelSlice {
-    /// The slot as a type-1 Item entry; its body is the base reader's (`0103c460`): hidden,
-    /// icon, tint, name, quantity, item id, parameter, empty string, text colour, members-only.
+    /// The slot as a type-1 Item entry.
     pub fn row(&self) -> RewardBundleRow {
-        let mut body = vec![0];
         let quantity = i32::try_from(self.quantity).unwrap_or(1);
-        for value in [self.icon_id, 0, self.name_id, quantity, self.item_id, 0, 0, 0] {
-            body.extend(value.to_le_bytes());
-        }
-        body.push(0);
-        RewardBundleRow { type_id: 1, body }
+        RewardBundleRow::item(self.item_id, quantity, [0, 0, self.icon_id, self.name_id], None)
     }
 }
 
@@ -237,6 +231,27 @@ pub struct GoalReward {
     pub stars: u32,
 }
 
+/// (R) What a win over the computer is worth on the High Scores page of a board game. Nothing is paid
+/// for it. `moves` counts both sides' moves, as "Total Moves" on the results page does.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct BoardScore {
+    pub win: u32,
+    /// Every move fewer than `moves` adds `per_move`.
+    pub per_move: u32,
+    pub moves: u32,
+}
+
+impl BoardScore {
+    pub(crate) fn valid(self) -> bool {
+        self.win <= 100_000 && self.per_move <= 1_000 && self.moves <= 1_000
+    }
+
+    pub(crate) fn points(self, moves: u32) -> u32 {
+        self.win + self.moves.saturating_sub(moves) * self.per_move
+    }
+}
+
 /// A game's goal payouts (in its Goals panel order) and prize wheel.
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -248,6 +263,8 @@ pub struct GameRewards {
     pub goals: Vec<GoalReward>,
     #[serde(default)]
     pub wheel: Wheel,
+    #[serde(default)]
+    pub score: Option<BoardScore>,
     #[serde(default)]
     pub source: String,
 }
@@ -370,7 +387,9 @@ impl MinigameRewards {
         let mut games = BTreeMap::new();
         for game in file.games {
             game.wheel.validate()?;
-            if game.game_id <= 0 || game.goals.len() > MAX_GOALS || game.goals.iter().any(amount) {
+            if game.game_id <= 0 || game.goals.len() > MAX_GOALS || game.goals.iter().any(amount)
+                || game.score.is_some_and(|score| !score.valid())
+            {
                 return Err(invalid("invalid minigame reward row"));
             }
             if games.insert(game.game_id, game).is_some() {
@@ -1594,6 +1613,12 @@ pub(crate) fn state_remove_packet(instance_id: i32, game_id: i32) -> Vec<u8> {
     family39_header(19, instance_id, game_id)
 }
 
+/// The least time an offer must stand (R). An offer whose removal follows at once leaves the
+/// client half in the game: its map stays black, and the first window it closes puts it in the
+/// game's screen, where J does nothing (native 2026-12-27). An offer that stood for some seconds
+/// is taken away cleanly.
+pub(crate) const OFFER_MARGIN_MS: u64 = 5_000;
+
 /// The server's own end of a game this player never started: its start card closes, the bars come
 /// back, then 39/19. For a game without its 39/17, `009bf190` drops the row and touches no window,
 /// so 39/19 alone left the card up and the bars away. `MinigameStartScreen:Hide` without a mode is
@@ -1608,6 +1633,15 @@ pub(crate) fn unstarted_end_packets(instance_id: i32, game_id: i32) -> Vec<Vec<u
         .chain(world_bars_packet())
         .chain([state_remove_packet(instance_id, game_id)])
         .collect()
+}
+
+/// For a started Flash game with nothing to show yet, right after its 39/19. The client's own quit
+/// (`00939100`) sends 39/6 for these games without its no-results mark (`+0x2b8`), so 39/19 opens
+/// the results page at once (`009b7170`), empty and with "Try again". This is that page's own close
+/// button: it unloads the page and brings the bars back. [`world_bars_packet`] stops while the page
+/// is up (`ScoreScreen.screenShown`).
+pub(crate) fn unplayed_end_packet() -> Option<Vec<u8>> {
+    crate::base_ui::execute_script("ScoreScreen.ExitScreen", &[]).ok()
 }
 
 /// The client's own way out of a game without results: its game screen ends and the world's bars

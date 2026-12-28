@@ -458,6 +458,8 @@ fn a_no_profiles_pack_keeps_recipe_start_inert_and_chess_playable() {
 #[test]
 fn entry_request_uses_a_server_reply_and_ignores_client_opponent_moves() {
     let mut game = game();
+    // Without a seed the computer's reply now and then blocks White's next moves below.
+    game.seed_chess(22);
     let who = character();
     let entry = game.initialize_world(&who, 500).unwrap();
     let (ids, joins) = published_list(&entry);
@@ -542,6 +544,25 @@ fn entry_request_uses_a_server_reply_and_ignores_client_opponent_moves() {
     );
 }
 
+/// Before the first move there is nothing for a results page to show: the client's page is closed
+/// again in the same answer. After a move it stays.
+#[test]
+fn leaving_before_the_first_move_closes_the_empty_results_page() {
+    let close = osfr_tools::base_ui::execute_script("ScoreScreen.ExitScreen", &[]).unwrap();
+    for played in [false, true] {
+        let mut game = game();
+        game.seed_chess(22);
+        let instance = running_game(&mut game);
+        if played {
+            human_move(&mut game, instance, 52, 36, 2_000);
+        }
+        let left = game.handle_in_world(&lifecycle(6, instance), &character(), 2_700).unwrap().replies;
+        let gone = left.iter().position(|packet| packet.starts_with(&[39, 0, 19])).unwrap();
+        let closed = left.iter().position(|packet| *packet == close);
+        assert_eq!(closed, (!played).then_some(gone + 1), "played: {played}");
+    }
+}
+
 #[test]
 fn a_single_player_win_pays_once_after_acknowledgement_and_closes_cleanly() {
     let mut game = game();
@@ -593,6 +614,10 @@ fn a_single_player_win_pays_once_after_acknowledgement_and_closes_cleanly() {
     let moves = scores[0].windows(16).position(|name| name == b"board_TotalMoves").expect("the moves") + 16;
     let value = |at: usize| i32::from_le_bytes(scores[0][at..at + 4].try_into().unwrap());
     assert_eq!((value(moves + 4), value(moves + 8)), (101, human.position.plies() as i32));
+    let score = chess_content().rows.iter().find(|row| row.row_id == 20).unwrap().score.unwrap();
+    let points = score.win + score.moves.saturating_sub(human.position.plies()) * score.per_move;
+    let kept: Vec<_> = game.take_minigame_results().iter().map(|(id, result)| (*id, result.score)).collect();
+    assert_eq!(kept, [(20, Some(points))], "the win is worth points on the High Scores page");
     assert_eq!(packets(&ack, &[39, 0, 19]).len(), 1, "state removal");
     let results: Vec<u8> = ack
         .replies

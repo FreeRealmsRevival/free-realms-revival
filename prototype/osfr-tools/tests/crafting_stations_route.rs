@@ -20,7 +20,7 @@ mod gateway_vendor;
 mod station;
 
 use osfr_tools::{
-    activity_portal, game_store,
+    activity_portal, chat, game_store,
     gameplay::{Gameplay, GameplayState},
     gateway::{Gateway, GatewayOutcome},
     inventory::{InventoryItem, RentalState},
@@ -36,7 +36,16 @@ use std::{
 
 const COPPER_RECIPE: i32 = 4;
 const WORLD_COOKING_TABLE: [f32; 3] = [-1244.241, -14.34194, 405.1309];
-const WORLD_FORGE: [f32; 3] = [-2631.933, 0.03999766, -216.5819];
+/// The four forges of the terrain that are smelting stations (R): Dartmoor, Blackspore,
+/// Greenwood Forest and Briarwood.
+const TERRAIN_FORGES: [(u64, [f32; 3]); 4] = [
+    (100_000_095_469, [-507.6134, 9.951674, -25.685516]),
+    (100_000_095_470, [-2496.2773, -24.42327, 1092.6364]),
+    (100_000_095_471, [-1974.5535, -34.116512, -424.53842]),
+    (100_000_095_472, [-757.4364, -68.979256, 2368.6724]),
+];
+/// In front of the Sunstone Forge.
+const WORLD_FORGE: [f32; 3] = [574.93256, 88.93266, 1978.0752];
 const WORLD_ANVIL: [f32; 3] = [354.3665, 48.24031, 316.3203];
 
 #[derive(Clone, Copy)]
@@ -77,7 +86,7 @@ const CASES: [Case; 3] = [
         profile: 14,
         recipe: COPPER_RECIPE,
         station: WORLD_FORGE,
-        station_guid: 100_000_004_582,
+        station_guid: 100_000_090_114,
         filter: 9,
         inputs: &[(2739, 5), (879, 3)],
         output: 21785,
@@ -489,7 +498,7 @@ fn a_wrong_job_recipe_request_changes_nothing() {
         recipe_at(&gateway, case.craft).is_none(),
         "the Chef recipe must not start on the Miner"
     );
-    assert_eq!(sent(&outcome), [missing_job()]);
+    assert_eq!(sent(&outcome), missing_job());
 }
 
 /// A job the player has is one start away: live switched at the offer (`-zp-94_-ImE_24.00`).
@@ -516,8 +525,12 @@ fn sent(outcome: &GatewayOutcome) -> Vec<Vec<u8>> {
         .collect()
 }
 
-fn missing_job() -> Vec<u8> {
-    activity_portal::join_error(activity_portal::MISSING_JOB_TEXT)
+/// The client's alert, then which job it is and where to learn it.
+fn missing_job() -> Vec<Vec<u8>> {
+    vec![
+        activity_portal::join_error(activity_portal::MISSING_JOB_TEXT),
+        chat::system("Visit Simone in Cobblestone Village to become a Chef!"),
+    ]
 }
 
 /// Client 26/8 (`008b6bc0`): actor GUID and a zero flag.
@@ -626,7 +639,8 @@ fn atlas_tables_have_a_reachable_interaction_at_arrival() {
 
 #[test]
 fn interacting_with_each_world_station_opens_its_recipe_window() {
-    for case in CASES {
+    let forges = TERRAIN_FORGES.map(|(station_guid, station)| Case { station, station_guid, ..CASES[1] });
+    for case in CASES.into_iter().chain(forges) {
         let (mut gateway, _content, _reference) = gateway_at(&case, case.station);
         let before = gateway.snapshot();
         let outcome = interact(&mut gateway, case.station_guid);
@@ -793,7 +807,7 @@ fn a_station_of_another_job_or_out_of_reach_answers_the_refusal_line() {
     });
     let before = miner.snapshot();
     let outcome = interact(&mut miner, case.station_guid);
-    assert_eq!(sent(&outcome), [missing_job()], "a job the player lacks");
+    assert_eq!(sent(&outcome), missing_job(), "a job the player lacks");
     assert!(!outcome.state_changed && !outcome.gameplay_changed);
     assert_eq!(miner.snapshot(), before, "a refusal changes nothing");
 

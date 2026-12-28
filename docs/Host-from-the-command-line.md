@@ -43,7 +43,7 @@ this computer before, `setup` copies the land from there. Otherwise, copy the fo
 `%LOCALAPPDATA%\FreeRealmsExpanded\server\terrain` from a computer that has it into your server folder.
 
 **To update:** stop the server and make a backup first. An older version can't always open what a newer one has saved, so this
-backup is the safe way back. For 0.8.0, see "Going back" under [Backups](#backups).
+backup is the safe way back. See "Going back" under [Backups](#backups).
 
 ```powershell
 .\freerealms-server stop
@@ -131,7 +131,8 @@ Open only these ports, and nothing else: **UDP 20041**, **UDP 20042**, **TCP 200
 card game and the High Scores pages. If it stays closed, players who join don't get either one, but everything else works.
 
 A second world on the same computer, or another program, may already use TCP 17782. Then the server starts without card
-games and says so, and players who try one get a message. The card games start on their own once the port is free.
+games and High Scores, and tells you so. Players who try a card game get a message. Both start on their own once the port is
+free.
 
 On a public server, only people you invite can make an account. `setup --anyone` changes that.
 
@@ -149,7 +150,7 @@ file, or type:
 freerealms-server terms accept
 ```
 
-**You already have a server from 0.7.4 or older?** After the update to 0.8.0 it stops once at its start until you do this. Your
+**You already have a server from 0.7.4 or older?** After the update to 0.8.0 or newer it stops once at its start until you do this. Your
 players and settings stay as they are. Going back to 0.7.4 works too: it does not look at the file. When a later version
 changes the terms, you are asked again.
 
@@ -212,6 +213,7 @@ freerealms-server setup --yes --cheats on --starting-coins 500 --starting-statio
 | `team_size` | `--team-size N` | The most players in one team dungeon, 1 to 10 (the default is 10). A dungeon made for fewer players keeps its own limit. |
 | `duels` | `--duels on`, `off` or `even` | `on` (the default): a player can challenge another one to a duel from the click wheel. Both have to agree, and nothing is won or lost. `off`: nobody can. `even`: they can, and a low level has the same chance as a high one. |
 | `leaderboards` | `--leaderboards on` or `off` | `on` (the default): the High Scores page of a minigame shows the best scores and times of your players. The server shows them to any device that shares an internet address with somebody who is playing on it at that moment, and to nobody else. `off`: the pages are closed and no new runs are kept. What was saved stays in the `leaderboards` folder beside the character saves until you delete it. |
+| `solo_achievements` | `--solo-achievements on` or `off` | `off` (the default): a dungeon's "Group:" achievement needs a full group. `on`: every clear counts, also with fewer players or alone. Achievements that players earn this way stay when you turn it off. |
 
 To clear old leaderboards, stop the server and delete the files in the `leaderboards` folder that end in `.other-world`
 (boards of a world that was here before this one) or `.damaged` (boards the server couldn't read). Deleting a character
@@ -238,6 +240,72 @@ say "cheats have been used" about this world, even after you turn them off, rest
 import a world. A character that used a cheat is marked too, including admins: see the last column of `players --all`. The marks are
 plain files on your computer. They help an honest host tell players the truth. They aren't proof, because anyone
 can change their own server and its files.
+
+## Several worlds
+
+**Most servers don't need this.** Know three things before you turn it on:
+
+1. **What it does.** One game server uses one processor core. With `worlds = 2`, your computer runs two of them side by side, each with room for
+   `max_players`. Everyone keeps the same account, characters, items and friends list. A character can only be in one world at a time.
+2. **What doesn't cross worlds.** Players in different worlds can't see each other. They can't chat, send private messages, join a group, trade, fight
+   together or send friend requests. To meet, one of them leaves the game and presses PLAY again.
+3. **When it gains nothing.** On a small computer, and as long as one world isn't full. Each world needs a processor core of its own and about 830 MB of
+   memory, plus 6 MB for each player, and one more core has to stay free. With 2 processors and 2 GB, you would only split up your players
+   and slow the server down. `setup` and `doctor` refuse more worlds than your processor cores allow. They check the memory only on Linux: on
+   Windows and on a Mac, please check it yourself.
+
+> **New, and only tested with simulated players on one Mac.** Nobody has played on a server with several worlds yet, and it has never run on a rented
+> computer.
+
+**Turn it on.** Check `freerealms-server status` first: is your one world really full? Then stop the server and type:
+
+```sh
+freerealms-server setup --yes --worlds 2
+```
+
+This adds two lines to `server.conf`:
+
+```
+worlds = 2
+worlds_port = 20051
+```
+
+**Keep the server folder on a disk inside this computer**, not on a network drive. The worlds use locks on files to make sure that nobody plays
+one character twice, and such locks don't work reliably on network drives.
+
+Open more ports in your firewall and at your provider: **UDP 20051** for world 2, 20052 for world 3, and so on. The card game also needs **TCP 17783**
+for world 2, 17784 for world 3, and so on.
+
+**Which world a player gets** is decided when they press PLAY. After a lost connection, they go back to the world they were in. Otherwise they go to the
+world with most of their friends and club members, and if none are playing, to the fullest world that still has plenty of room. When every world is
+full, the launcher says so.
+
+**The login server chooses the world. Players can't**, and neither can you for them. This matters for everything in the right column below: whoever wants
+to found a club has to be in world 1. The best way there is to leave the game and press PLAY again while more of their friends play in world 1 than in any
+other world. If your players found clubs often, run one world for a while.
+
+| Works in every world | Only in world 1 |
+|---|---|
+| characters, items, coins, houses and mail | creating or changing a club (every world shows it) |
+| friends list, with friends in other worlds shown as online | community goals and events |
+| shops, the marketplace and gift codes | the admin panel's list of who is online, its announcements, its warnings and its jail (whoever is in jail is free in another world) |
+| bans, mutes and kicks | card tournaments and their prizes; a prize waits until its winner is in world 1 |
+| the High Scores pages, where a result from another world shows up within a minute | building with `realm place`, `realm mark`, `realm coin` and `realm text` (the other worlds follow a moment later) |
+
+**Gifts and letters reach a player in any world, but the message about them doesn't.** It appears at once only if the player is in the world that sent
+them. That is world 1 for everything from the admin panel. Otherwise they see it the next time they press PLAY. A new letter is in their mailbox at once, but a new gift
+may show up in the Claim window only then, too. Letters to everyone online go to the players of every world; who is online in another world can be up to 30 seconds old. Letters to everyone in one area go only to the sender's world.
+
+If one world crashes, the others keep running, and its players can press PLAY to join one of them right away. They lose no more than in a crash with one world.
+The crashed world starts again by itself, up to five times in ten minutes. After the sixth crash in ten minutes, world 2 or higher stays off and the
+others go on. **If it is world 1, the whole server stops**, just like a server with one world.
+
+If a world hangs instead of crashing, it is ended after about a minute and starts again. Until then its players can't join another world. If it
+hangs at the very moment it hands out a gift, a letter or a code, the other worlds stop too until it is ended.
+
+**Going back to one world:** stop the server and type `freerealms-server setup --yes --worlds 1`. Your players and their things stay as they are. **Do this before you
+go back to version 0.8.0 or older.** Those versions don't know the two lines and won't start with them. If you
+have already installed the older version, delete `worlds` and `worlds_port` from `server.conf` by hand. That does the same.
 
 ## Rude words
 
@@ -327,34 +395,49 @@ example by a power outage, `run` or `setup` finishes it or puts the earlier worl
 folder after that, it doesn't change anything and shows you how to keep either one. `doctor` only checks. It never moves a world.
 Don't go back to an older version while a restore is unfinished, because the older `restore` deletes the earlier world in `state.previous`.
 
-**Going back from 0.8.0 to 0.7.4 or older:**
+**Going back from 0.8.0 or newer to 0.7.4 or older:**
 
-The recommended way is the copy that 0.8.0 made at its first start, `backups/freerealms-from-0.7-or-older-...`. Restore it as
+The recommended way is the copy that 0.8.0 or newer made at its first start, `backups/freerealms-from-0.7-or-older-...`. Restore it as
 described above. Anything played since then is lost.
 
 A server with fewer than about 150 accounts can also go back with the world as it is now. Stop the server and make a backup first.
 With more accounts only the copy works, because older versions can't read a longer list of accounts.
 
-Either way, delete the lines `team_dungeons`, `team_size`, `duels`, `leaderboards` and `listed` from `server.conf` before you start
-the older `freerealms-server`, if they are there. An older version refuses to start with them.
+Either way, delete the lines `team_dungeons`, `team_size`, `duels`, `leaderboards`, `solo_achievements`, `worlds`, `worlds_port` and `listed`
+from `server.conf` before you start the older `freerealms-server`, if they are there. An older version refuses to start with them.
 
-The older version also needs its own world content. **Unpack its whole download into a new, empty folder, not over the 0.8.0 one.**
-Otherwise files that only 0.8.0 has stay behind, and the older server stops when it starts. Your players and settings aren't in
+The older version also needs its own world content. **Unpack its whole download into a new, empty folder, not over the newer one.**
+Otherwise files that only the newer version has stay behind, and the older server stops when it starts. Your players and settings aren't in
 the download's folder, so you keep them. Then, in the new folder:
 
 - **Windows and Mac:** run `freerealms-server setup --yes --content content`.
-- **Linux:** run the older download's `prepare.py`, as in the [Linux](#linux) steps. It also removes the files that only 0.8.0 has.
+- **Linux:** run the older download's `prepare.py`, as in the [Linux](#linux) steps. It also removes the files that only the newer version has.
 
-If you keep your present world, this is different for your players until the server runs 0.8.0 again:
+If you keep your present world, this is different for your players until the server runs the newer version again:
 
-- Quests that are new in 0.8.0 are missing from the quest list. Most come back with their progress. 56 of them, 25 for the Pet
+- Quests that are new in 0.8.0 or 0.8.1 are missing from the quest list. Most come back with their progress. 56 of them, 25 for the Pet
   Trainer, were already in 0.7.4 but switched off: if one of those is running, it starts over in 0.8.0. Finished quests stay finished.
+  0.8.1 switches on nine more of these.
 - Crops on the farm are out of sight. The topsoil stays, and the plants are back in 0.8.0.
 - New seeds and items stay in the bag, but the seeds can't be planted.
 - Players keep the Pet Trainer job and its stars, but not its new activities.
-- There are no player duels, High Scores or team dungeons.
+- There are no player duels, High Scores, card tournaments or team dungeons.
 
 Ask your players to change to a job other than Pet Trainer before you go back. We haven't tried it with Pet Trainer as the active job.
+
+**Going back from 0.8.1 to 0.8.0:**
+
+Stop the server and make a backup. Delete the lines `solo_achievements`, `worlds` and `worlds_port` from `server.conf`, if they are
+there. 0.8.0 refuses to start with them. Then unpack the whole 0.8.0 download into a new, empty folder, as described above.
+
+Going back from 0.8.1 to 0.8.0 or older also changes this until the server runs 0.8.1 again:
+
+- Quests that are new in 0.8.1 are missing from the quest list.
+- The Hat of Hats and the Quester Hat stay in the save, but nobody sees them. They come back with 0.8.1.
+- A Jackpot Plant is only an ornament, and can go back into the bag. If it stays, its 30 days go on, and it withers without water.
+- Teleporters pair in the old way, not in the order in which they were put down.
+- A character with very full houses may be logged out again and again, because the older version can't save it.
+  Nothing is lost: it works again with 0.8.1.
 
 ## Bring your launcher world along (Windows)
 

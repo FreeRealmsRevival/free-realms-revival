@@ -60,6 +60,8 @@ pub(super) struct Rules {
     event_keys: Staged<BTreeMap<u32, String>>,
     /// Quest id to (prerequisite quest, completions it needs).
     needs: Staged<BTreeMap<u32, Vec<(u32, u32)>>>,
+    /// The quest that opens a turn, to the quests that take turns after it, lowest id first.
+    turns: Staged<BTreeMap<u32, Vec<u32>>>,
     /// Tests pin the clock (unix seconds); `None` is the wall clock.
     clock: Option<u64>,
     /// When the next finished repeatable quest comes due (unix seconds), if one waits.
@@ -138,6 +140,12 @@ impl QuestEngine {
                 }
                 rules.needs.entry(quest.id).or_default().push((other, times));
             }
+            if let Some(after) = quest.in_turn_after {
+                if after == quest.id || !quest.repeatable || !self.definitions.contains_key(&after) {
+                    return Err(invalid("in_turn_after needs another known quest and a repeatable one"));
+                }
+                rules.turns.entry(after).or_default().push(quest.id);
+            }
             if let Some(grant) = &quest.acceptance {
                 grant.validate(quest.id, quest.repeatable)
                     .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
@@ -147,6 +155,18 @@ impl QuestEngine {
             if !recipes.is_empty() {
                 rules.recipes.insert(quest.id, recipes);
             }
+        }
+        // The first round as plain counts: the n-th quest needs n openings and each one before it.
+        let mut first_round = Vec::new();
+        for (&after, quests) in rules.turns.iter_mut() {
+            quests.sort_unstable();
+            for (place, &quest) in quests.iter().enumerate() {
+                let earlier = quests[..place].iter().map(|&other| (other, 1));
+                first_round.push((quest, [(after, place as u32 + 1)].into_iter().chain(earlier).collect::<Vec<_>>()));
+            }
+        }
+        for (quest, needs) in first_round {
+            rules.needs.entry(quest).or_default().extend(needs);
         }
         self.rules = Box::new(rules);
         self.rewake();
@@ -262,6 +282,24 @@ impl QuestEngine {
             let done = self.state.completions(other);
             (done < times).then_some((other, times, done))
         })
+    }
+
+    /// Whether a quest shares its turns with others, so that it is not the next one after itself.
+    pub fn takes_turns(&self, quest_id: u32) -> bool {
+        self.rules.turns.values().any(|quests| quests.contains(&quest_id))
+    }
+
+    /// Why a quest that takes turns (`in_turn_after`) has to wait: another one comes first, or
+    /// every opening so far is used up.
+    pub(crate) fn turn_block(&self, quest_id: u32) -> Option<OfferBlock> {
+        let (&after, quests) = self.rules.turns.iter().find(|(_, quests)| quests.contains(&quest_id))?;
+        let done = quests.iter().map(|id| self.state.completions(*id)).fold(0, u32::saturating_add);
+        let next = quests[done as usize % quests.len()];
+        if next != quest_id {
+            return Some(OfferBlock::NotItsTurn { next });
+        }
+        let opened = self.state.completions(after);
+        (opened <= done).then_some(OfferBlock::Completions { quest: after, need: done.saturating_add(1), done: opened })
     }
 
     /// Count a turn-in. A repeatable quest's completion is recorded with its time; the return is
