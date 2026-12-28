@@ -22896,6 +22896,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:244; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1477 (ModelId=25, ModelFileName=humanelder_m_peacoat.adr, NameId=45287)."
         }
       ],
       "field_sources": {
