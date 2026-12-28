@@ -259,7 +259,12 @@ impl House {
         }
         let Self { pieces, looks, busy, changed, .. } = self;
         let mut bodies = 0;
+        // Who went and came back meanwhile is in the list twice.
+        let mut seen = HashSet::new();
         busy.retain(|guid| {
+            if !seen.insert(*guid) {
+                return false;
+            }
             let Some(thing) = pieces.get_mut(guid) else { return false };
             let (person, shape) = (&mut thing.person, looks.get(&thing.look));
             if let Some(shared) = shape.and_then(Shape::body) {
