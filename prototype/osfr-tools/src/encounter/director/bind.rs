@@ -906,7 +906,7 @@ impl EncounterEngine {
                 let previous = run.bind.rolling.insert(i, (at, pass));
                 if previous.is_some_and(|(_, old)| old != pass) {
                     self.arena.remove_floor_source(guid);
-                    out.replies.push(remove(guid));
+                    out.replies.push(remove_at_once(guid));
                     self.send_extra(run, guid, out);
                 }
                 if run.bind.walking.insert(i) {

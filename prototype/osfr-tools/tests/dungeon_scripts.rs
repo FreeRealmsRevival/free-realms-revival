@@ -1671,6 +1671,28 @@ fn talk_in_run(e: &mut EncounterEngine, fight: &Fight, key: &str, now: &mut u64)
     e.handle(&click(guid), 77, pos, WARRIOR, *now).unwrap();
 }
 
+/// A boulder starts its next pass under the same guid. After a graceful removal the client would
+/// not draw it again for a few seconds (seen in the game: about every second pass was missing).
+#[test]
+fn a_boulder_is_taken_away_at_once_before_its_next_pass() {
+    let (mut engine, fight, now) = enter_dungeon(14039);
+    let boulder = actor(&fight, "boulder_1").0;
+    let mut passes = 0;
+    for step in 1..60 {
+        let packets = engine.tick(fight.place.arrive, WARRIOR, now + step * 500).unwrap().replies;
+        for (i, packet) in packets.iter().enumerate() {
+            if packet.starts_with(&[35, 0, 3, 0]) && packet[6..14] == boulder.to_le_bytes() {
+                assert_eq!((packet.len(), &packet[4..6]), (14, &[0, 0][..]));
+                assert!(packets[i + 1..].iter().any(|next| {
+                    next.starts_with(&[35, 0, 2, 0]) && next[4..12] == boulder.to_le_bytes()
+                }));
+                passes += 1;
+            }
+        }
+    }
+    assert!(passes >= 2, "{passes} passes in 30 s");
+}
+
 #[test]
 fn tanglewood_orders_gate_each_trial_and_boulders_descend_out_of_phase() {
     let (mut engine, fight, mut now) = enter_dungeon(14039);

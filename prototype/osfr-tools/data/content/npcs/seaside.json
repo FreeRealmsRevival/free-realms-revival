@@ -422,7 +422,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 86 by longest normalized whole-name score 15; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "(R) Chosen POI id 86 by longest normalized whole-name score 15; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Not drawn: the same Admiral Fishfinder stands at the recovered place of the originals (briarwood.json 9500000083), and this guessed second one stood inside the palisade, 3.7 m from the door of Tanglewood Fort.",
       "source": [
         {
           "kind": "client",
@@ -773,8 +773,8 @@
           }
         ]
       },
-      "model_id": 2116,
-      "model_file_name": "fairy_f_pirate_01.agr"
+      "model_id": null,
+      "model_file_name": null
     },
     {
       "npc_id": 9500000548,
