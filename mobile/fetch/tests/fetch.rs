@@ -11,7 +11,7 @@ use std::{
     path::{Path, PathBuf},
     sync::{
         Arc, Mutex,
-        atomic::{AtomicBool, AtomicU32, Ordering::Relaxed},
+        atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering::Relaxed},
     },
     time::{Duration, Instant},
 };
@@ -360,7 +360,7 @@ fn an_update_moves_what_stays_and_can_be_given_up() {
     // The sky alone needs room, and so small an update asks for little beside it. Without that nothing is touched, and
     // the amount is named.
     let mut second = costly("v1.0.1", b"<green/>");
-    second.free = Some((50 << 20) + 7);
+    second.free = Some(Arc::new(((50 << 20) + 7).into()));
     let (fetcher, status) = game.run(&second);
     assert_eq!((status.phase, status.problem, status.need), (Phase::Failed, Problem::NoSpace, 1));
     assert_eq!((fetcher.older(), fetcher.older_plays(), versions()), (Some(old.clone()), true, 1));
@@ -368,7 +368,7 @@ fn an_update_moves_what_stays_and_can_be_given_up() {
     drop(fetcher);
 
     // With just enough the pack moves, and the update stops where the sky should come.
-    second.free = Some((50 << 20) + 8);
+    second.free = Some(Arc::new(((50 << 20) + 8).into()));
     game.host.set(Mood::Damages);
     let (mut fetcher, status) = game.run(&second);
     assert_eq!((status.phase, status.problem), (Phase::Failed, Problem::Damaged));
@@ -614,6 +614,21 @@ fn a_disk_that_is_full_for_a_moment_costs_nothing_fetched() {
     let status = game.run(&sources).1;
     assert_eq!((status.phase, status.problem), (Phase::Failed, Problem::NoSpace));
     assert!(began.elapsed() > Duration::from_secs(10));
+    // The room goes while the first pieces are on their way. The amount is for all of them, not for one write.
+    fs::remove_dir_all(&game.root).unwrap();
+    game.host.asked();
+    let (asked, free) = (game.host.asked.clone(), Arc::new(AtomicU64::new(1 << 30)));
+    sources.free = Some(free.clone());
+    sources.full = Some(Arc::new(move || {
+        let gone = asked.lock().unwrap().iter().any(|line| !line.contains("server-manifest"));
+        if gone {
+            free.store(0, Relaxed);
+        }
+        gone
+    }));
+    let status = game.run(&sources).1;
+    let all = 800_000 + b"<blue/>".len() as u64 + 7 + 300_000;
+    assert_eq!((status.problem, status.need), (Problem::NoSpace, (50 << 20) + all));
 }
 
 /// Neither a long pause nor a connection of the network before holds back a download that can go on.

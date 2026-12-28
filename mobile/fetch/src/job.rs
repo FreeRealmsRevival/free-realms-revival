@@ -139,6 +139,13 @@ impl From<End> for Trouble {
     }
 }
 
+impl End {
+    /// A write knows only of itself. If it found no room, `room` looks what all the rest needs and names that.
+    fn short_of(self, room: impl FnOnce() -> Result<u64, End>) -> Self {
+        if self == Self::Failed(Problem::NoSpace) { room().err().unwrap_or(self) } else { self }
+    }
+}
+
 impl From<Fault> for Trouble {
     fn from(fault: Fault) -> Self {
         Self::Net(fault)
@@ -731,9 +738,11 @@ impl Shared {
 
     fn run(&self, repair: bool) -> Result<(), End> {
         self.halt.store(false, Relaxed);
+        // Nothing is laid out yet, so the look without reading says what is missing.
+        let all = || self.need(&self.root, self.survey().1, None);
         let version = match self.kept_version() {
             Some(version) => version,
-            None => self.fetch_list()?,
+            None => self.fetch_list().map_err(|end| end.short_of(all))?,
         };
         let count = self.sources.plan.chunks.len() + version.files.len();
         // A complete folder that lost something is repaired in place, and not played meanwhile.
@@ -748,7 +757,7 @@ impl Shared {
         }
         let mut journal = match Journal::read(self, &version) {
             Some(journal) => journal,
-            None => self.lay_out(&version)?,
+            None => self.lay_out(&version).map_err(|end| end.short_of(all))?,
         };
         for round in 0.. {
             let missing = journal.missing();
@@ -764,8 +773,9 @@ impl Shared {
                     }
                     self.furthest[lane].store(0, Relaxed);
                     let mut begun = Vec::new();
-                    self.insist(|| self.fetch(&version, lane, item, &mut begun))?;
-                    self.write(|| lock(&shared).set(item, State::Fetched))?;
+                    let fetched = self.insist(|| self.fetch(&version, lane, item, &mut begun));
+                    let noted = fetched.and_then(|()| self.write(|| lock(&shared).set(item, State::Fetched)));
+                    noted.map_err(|end| end.short_of(|| self.room_for(&version, &lock(&shared).missing(), Some(spare))))?;
                     lock(&self.status).done += self.wire(Some(&version), item);
                     self.moving[lane].store(0, Relaxed);
                     Ok(())
@@ -861,12 +871,15 @@ impl Shared {
         }
         // What an earlier try brought.
         let missing = self.unlike(&version, Phase::Comparing, items.clone())?;
-        self.room_for(&version, &missing, None)?;
+        let spare = self.room_for(&version, &missing, None)?;
+        let left = Mutex::new(missing.clone());
         self.count(Phase::Downloading, missing.iter().map(|&item| self.wire(Some(&version), item)).sum());
         self.pool(&missing, |lane, item| {
             self.furthest[lane].store(0, Relaxed);
             let mut begun = Vec::new();
-            self.insist(|| self.fetch(&version, lane, item, &mut begun))?;
+            let fetched = self.insist(|| self.fetch(&version, lane, item, &mut begun));
+            fetched.map_err(|end| end.short_of(|| self.room_for(&version, &lock(&left), Some(spare))))?;
+            lock(&left).retain(|&other| other != item);
             lock(&self.status).done += self.wire(Some(&version), item);
             self.moving[lane].store(0, Relaxed);
             Ok(())
@@ -987,7 +1000,11 @@ impl Shared {
                 if let Some(donor) = donors.iter().find(|donor| donor.helps(file)) {
                     copies.push(target.clone());
                     let half = beside(&target, COPY);
-                    let copy = || fs::copy(donor.folder.join(&file.path), &half).and_then(|_| fs::rename(&half, &target));
+                    let copy = || {
+                        // Over one that is left from before, the system would copy byte by byte.
+                        fs::remove_file(&half).or_else(absent)?;
+                        fs::copy(donor.folder.join(&file.path), &half).and_then(|_| fs::rename(&half, &target))
+                    };
                     let copied = self.write(copy);
                     copied.inspect_err(|_| drop(fs::remove_file(&half)))?;
                 } else if let Some(other) = unfinished.iter().find(|folder| folder.join(&file.path).exists()) {
@@ -1065,7 +1082,7 @@ impl Shared {
     fn need(&self, folder: &Path, bytes: u64, spare: Option<u64>) -> Result<u64, End> {
         let spare = spare.unwrap_or_else(|| reserve(bytes));
         let need = bytes + spare;
-        match self.sources.free.or_else(|| net::free_space(folder)) {
+        match self.sources.free.as_ref().map(|free| free.load(Relaxed)).or_else(|| net::free_space(folder)) {
             Some(free) if free < need => {
                 lock(&self.status).need = need - free;
                 Err(End::Failed(Problem::NoSpace))
@@ -1198,7 +1215,7 @@ impl Shared {
                 Err(error) if error.kind() == io::ErrorKind::StorageFull => {
                     tries += 1;
                     log::warn!("download: the disk is full, time {tries}");
-                    // Without the room it is no surprise, and the player hears how much is missing.
+                    // Without the room it is no surprise. Whoever knows all the rest names the amount: `End::short_of`.
                     self.need(&self.root, 0, None)?;
                     if tries == FULL_TRIES {
                         return Err(error.into());

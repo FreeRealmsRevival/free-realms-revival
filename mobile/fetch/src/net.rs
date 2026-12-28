@@ -5,7 +5,7 @@ use std::{
     path::Path,
     sync::{
         Arc,
-        atomic::{AtomicBool, AtomicU32, Ordering},
+        atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering},
     },
 };
 #[cfg(target_vendor = "apple")]
@@ -36,7 +36,7 @@ pub struct Sources {
     pub upstream: String,
     pub key: [u8; 32],
     /// Pretend that this much space is free.
-    pub free: Option<u64>,
+    pub free: Option<Arc<AtomicU64>>,
     /// Asked before each write: pretend that it finds the disk full.
     pub full: Option<Arc<dyn Fn() -> bool + Send + Sync>>,
     /// Whether a copy of a file takes no space until it is written to, as on Apple's file system.
@@ -81,7 +81,7 @@ impl Sources {
                         sources.plan = plan;
                     }
                 }
-                Some(("free", bytes)) => sources.free = bytes.parse().ok(),
+                Some(("free", bytes)) => sources.free = bytes.parse().ok().map(|bytes: u64| Arc::new(bytes.into())),
                 Some(("clones", "no")) => sources.clones = false,
                 _ => log::warn!("test-sources: {line}"),
             }
@@ -527,7 +527,7 @@ mod apple {
                     return Err(network(ask.mobile_data).err().unwrap_or(self.miss(Why::Silent)));
                 }
                 if let Some(now) = self.received().filter(|_| self.hides) {
-                    if now - *before.get_or_insert(now) <= UNSEEN {
+                    if now.saturating_sub(*before.get_or_insert(now)) <= UNSEEN {
                         ahead = None;
                     } else if ahead.get_or_insert_with(Instant::now).elapsed() > AHEAD && !self.stream.has_bytes_available() {
                         // The last look is for a busy phone, where much may come between two looks. The system reads
