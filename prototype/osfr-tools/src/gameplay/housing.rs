@@ -45,7 +45,7 @@ impl HousingSession {
         if !path.is_file() {
             return Ok(None);
         }
-        let (content, config, creative, upright, clicks, loops, doors, finales, dominos, pads, edges, pieces, farm) = cloned(directory, "housing", || {
+        let (content, config, creative, upright, clicks, loops, doors, finales, dominos, pads, edges, limits, join, farm) = cloned(directory, "housing", || {
             let content = HousingContent::load(&path).map_err(|e| invalid(format!("{e:?}")))?;
             // The generated table (T518) when the content directory ships it; the historical captured
             // rows stay the fallback for content packages without one.
@@ -73,10 +73,12 @@ impl HousingSession {
                 .map_err(|e| invalid(format!("{e:?}")))?;
             let edges = crate::housing_service::creative::edges(directory)
                 .map_err(|e| invalid(format!("{e:?}")))?;
-            let pieces = crate::housing_service::creative::piece_limit(directory)
+            let limits = crate::housing_service::creative::Limits::load(directory)
+                .map_err(|e| invalid(format!("{e:?}")))?;
+            let join = crate::housing_service::creative::join_furniture(directory)
                 .map_err(|e| invalid(format!("{e:?}")))?;
             let farm = crate::farm::FarmContent::load(directory)?;
-            Ok((content, config, creative, upright, clicks, loops, doors, finales, dominos, pads, edges, pieces, farm))
+            Ok((content, config, creative, upright, clicks, loops, doors, finales, dominos, pads, edges, limits, join, farm))
         })?;
         let service = match saved {
             Some(state) => {
@@ -91,7 +93,8 @@ impl HousingSession {
             service: service
                 .with_creative_catalog(creative)
                 .with_farm(farm)
-                .with_piece_limit(pieces)
+                .with_limits(limits)
+                .with_join_furniture(join)
                 .with_upright_models(upright)
                 .with_click_animations(clicks)
                 .with_click_loops(loops)
@@ -312,7 +315,16 @@ impl Gameplay {
                     pads.note_new(&before.service, &mut session.service, character.guid, house);
                 }
             }
-            result
+            match result {
+                Ok(done) if done.changed && matches!(request, Ok(Request::Place { .. }))
+                    && !self.save_has_room(character, &session, &inventory) =>
+                {
+                    Err(crate::housing_service::ServiceError::Refused(
+                        "Your houses can't hold any more items. Pick something up first.",
+                    ))
+                }
+                result => result,
+            }
         };
         let outcome = match result {
             Ok(outcome) => outcome,
@@ -383,11 +395,9 @@ impl Gameplay {
                     .ok_or_else(|| invalid("left a house with no saved world pose"))?;
                 session.pending.clear();
                 session.scene = None;
-                let doors = session.house.take().map(super::house_doors::left_open).unwrap_or_default();
+                session.house = None;
                 session.teleporters.clear_landing();
-                // The fixtures' 35/3s go out before the zone change, so no actor outlives the visit.
                 out.replies = encode_replies(&outcome)?;
-                out.replies.extend(doors);
                 out.scene_zoning = Some(self.world_zoning(&back)?);
             }
             None => {
@@ -422,6 +432,25 @@ impl Gameplay {
             self.placed_soil(&mut out)?;
         }
         Ok(Some(out))
+    }
+
+    /// Whether the character's save still keeps its reserve free after a piece was placed.
+    fn save_has_room(
+        &self,
+        character: &CharacterState,
+        session: &HousingSession,
+        inventory: &crate::inventory::Inventory,
+    ) -> bool {
+        let mut game = self.state();
+        game.housing = session.state();
+        game.inventory = inventory.state().clone();
+        let snapshot = crate::game_store::Snapshot {
+            character: character.clone(),
+            gameplay: Some(game),
+            pets: self.pets_document(),
+        };
+        crate::game_store::least_size(snapshot) + session.service.save_reserve()
+            <= crate::game_store::MAX_SNAPSHOT_BYTES
     }
 
     /// Past the edge of the lot: back to its entrance, with everything the player has and rides.
@@ -497,6 +526,11 @@ impl Gameplay {
     /// T872: the lot this character is inside, own or visited; it keys the shared house instance.
     pub fn visiting_house(&self) -> Option<u64> {
         self.housing.as_ref().filter(|s| s.in_house())?.house
+    }
+
+    /// Whether the furniture of a house on entry is sent in groups (`housing_service::joined`).
+    pub fn join_furniture(&self) -> bool {
+        self.housing.as_ref().is_some_and(|session| session.service.join_furniture())
     }
 
     /// In a house, in edit mode.

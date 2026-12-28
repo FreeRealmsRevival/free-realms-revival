@@ -439,6 +439,19 @@ Going back from 0.8.1 to 0.8.0 or older also changes this until the server runs 
 - A character with very full houses may be logged out again and again, because the older version can't save it.
   Nothing is lost: it works again with 0.8.1.
 
+**Going back from 1.0 to an older version:**
+
+A character may now have up to 2,000 pieces of furniture in one house and 9,999 in all. An older version shows only as many of them as
+its save has room for, a few hundred to about 1,200. The others are out of sight, but they stay in the save and stand in their places
+again with 1.0. Pieces that you add where one of them stood will stand there with it.
+
+0.8.0 refuses new pieces while it shows 800 or more. In 0.7.4, don't add more than about 100, and fewer if the player also collects many
+items there: a save that is too full can log the player out until some pieces are picked up again. The setting `save_reserve` only decides
+when new pieces are refused, not how much room an older version finds.
+
+A very full house takes longer to load over a slow connection. The server sends its furniture many pieces to a message. If a game
+program ever has trouble with that, set `join_furniture` to `false` in `content/housing_settings.json` and start the server again.
+
 ## Bring your launcher world along (Windows)
 
 Close the game, then import into a new server:

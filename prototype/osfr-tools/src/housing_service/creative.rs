@@ -22,7 +22,6 @@
 //! off later still never turns a creative piece into an item.
 
 use super::ServiceError;
-use crate::housing::LotSnapshot;
 use serde::Deserialize;
 use std::{collections::{BTreeMap, BTreeSet}, fs::File, io::Read, path::Path};
 
@@ -64,15 +63,14 @@ pub fn is_reserved_id(id: u32) -> bool {
 
 /// The id for the next catalog placement: above every placed id the lots hold. `None` only when
 /// the band is full.
-pub fn next_placed_id(lots: &[LotSnapshot]) -> Option<u32> {
-    let held = lots
-        .iter()
-        .flat_map(|lot| &lot.fixtures)
-        .map(|fixture| fixture.item_instance_id)
-        .filter(|&id| is_placed_id(id))
-        .max();
-    let next = held.map_or(Some(PLACED_BASE), |id| id.checked_add(1))?;
+pub fn next_placed_id(ids: impl Iterator<Item = u32>) -> Option<u32> {
+    let next = placed_id_above(ids.filter(|&id| is_placed_id(id)).max());
     is_placed_id(next).then_some(next)
+}
+
+/// The number after the highest placed id; it is none itself when the band is full.
+pub(super) fn placed_id_above(held: Option<u32>) -> u32 {
+    held.map_or(PLACED_BASE, |id| id.saturating_add(1))
 }
 
 /// A launch pad or trampoline: how far from its middle it still throws, and how high, in metres.
@@ -149,6 +147,12 @@ struct Settings {
     #[serde(default)]
     edges: BTreeMap<i32, Edge>,
     piece_limit: Option<usize>,
+    #[serde(default)]
+    house_piece_limit: Option<usize>,
+    #[serde(default)]
+    save_reserve: Option<usize>,
+    #[serde(default)]
+    join_furniture: Option<bool>,
 }
 
 /// `creative_catalog` from `directory/housing_settings.json`; off without that file. A file that
@@ -156,6 +160,12 @@ struct Settings {
 /// what a server offers.
 pub fn catalog_setting(directory: &Path) -> Result<bool, ServiceError> {
     Ok(settings(directory)?.creative_catalog)
+}
+
+/// `join_furniture` from the same file; on without it. Off sends every piece of a house that a
+/// player enters in messages of its own ([`super::joined`]).
+pub fn join_furniture(directory: &Path) -> Result<bool, ServiceError> {
+    Ok(settings(directory)?.join_furniture.unwrap_or(true))
 }
 
 /// `upright_models` from the same file; empty without it.
@@ -248,14 +258,39 @@ pub fn edges(directory: &Path) -> Result<BTreeMap<i32, Edge>, ServiceError> {
     Ok(edges)
 }
 
-/// (R) The pieces one character's lots may hold together. All of a character is one save of at most
-/// 1 MiB, and a piece takes up to 816 bytes of it (measured), so 800 pieces with 500 crops among
-/// them stay below 700 KB.
-pub(super) const PIECE_LIMIT: usize = 800;
+/// (R) When another piece is refused. What stands already is never touched.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Limits {
+    /// `house_piece_limit`: the pieces in one house. The client draws 2,000 at 33 frames a second and
+    /// 3,000 at 25 (measured).
+    pub house: usize,
+    /// `piece_limit`: the pieces in all houses of one character together.
+    pub all: usize,
+    /// `save_reserve`: the bytes that the character's save keeps free with every piece packed
+    /// (`stored`), for everything else the player still earns.
+    pub reserve: usize,
+}
 
-/// `piece_limit` from the same file; `PIECE_LIMIT` without it.
-pub fn piece_limit(directory: &Path) -> Result<usize, ServiceError> {
-    Ok(settings(directory)?.piece_limit.unwrap_or(PIECE_LIMIT))
+impl Default for Limits {
+    fn default() -> Self {
+        Self { house: 2_000, all: 9_999, reserve: crate::game_store::SAVE_RESERVE }
+    }
+}
+
+impl Limits {
+    /// The record of a house is one message of at most 1 MiB, with 137 bytes a piece.
+    const MOST_IN_HOUSE: usize = 7_000;
+
+    /// From the same file; the defaults without it. A number above what the server can hold means
+    /// that much.
+    pub fn load(directory: &Path) -> Result<Self, ServiceError> {
+        let (set, usual) = (settings(directory)?, Self::default());
+        Ok(Self {
+            house: set.house_piece_limit.unwrap_or(usual.house).min(Self::MOST_IN_HOUSE),
+            all: set.piece_limit.unwrap_or(usual.all).min(super::MAX_STATE_FIXTURES),
+            reserve: set.save_reserve.unwrap_or(usual.reserve),
+        })
+    }
 }
 
 /// The rotation that hangs a picture straight on the wall it was dropped on, or `None` when it
