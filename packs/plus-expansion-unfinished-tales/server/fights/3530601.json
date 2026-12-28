@@ -139,21 +139,6 @@
         }
        }
       ]
-     },
-     {
-      "id": "over",
-      "when": {
-       "died": {}
-      },
-      "once": true,
-      "do": [
-       {
-        "say": {
-         "text_id": 7489803,
-         "how": "bubble"
-        }
-       }
-      ]
      }
     ]
    }
@@ -396,11 +381,19 @@
      }
     },
     {
+     "on": "actor:listener",
+     "say": {
+      "text_id": 7489803,
+      "how": "bubble"
+     },
+     "wait_ms": 500
+    },
+    {
      "say": {
       "text_id": 7489809,
       "how": "notice_green"
      },
-     "wait_ms": 1500
+     "wait_ms": 3600
     }
    ]
   },
