@@ -441,6 +441,9 @@ Going back from 0.8.1 to 0.8.0 or older also changes this until the server runs 
 
 **Going back from 1.0 to an older version:**
 
+Stop the server and make a backup. Then unpack the whole download of the older version into a new, empty folder, not over the newer one.
+Do what the sections above say for that version, too.
+
 A character may now have up to 2,000 pieces of furniture in one house and 9,999 in all. An older version shows only as many of them as
 its save has room for, a few hundred to about 1,200. The others are out of sight, but they stay in the save and stand in their places
 again with 1.0. Pieces that you add where one of them stood will stand there with it.
@@ -448,9 +451,6 @@ again with 1.0. Pieces that you add where one of them stood will stand there wit
 0.8.0 refuses new pieces while it shows 800 or more. In 0.7.4, don't add more than about 100, and fewer if the player also collects many
 items there: a save that is too full can log the player out until some pieces are picked up again. The setting `save_reserve` only decides
 when new pieces are refused, not how much room an older version finds.
-
-A very full house takes longer to load over a slow connection. The server sends its furniture many pieces to a message. If a game
-program ever has trouble with that, set `join_furniture` to `false` in `content/housing_settings.json` and start the server again.
 
 ## Bring your launcher world along (Windows)
 
@@ -483,6 +483,10 @@ details in the `logs` folder.
 | Windows | `%LOCALAPPDATA%\FreeRealmsServer` |
 | Mac | `~/Library/Application Support/FreeRealmsServer` |
 | Linux | `/var/lib/free-realms-server` if you made it there, else `~/.local/share/free-realms-server` |
+
+**If a full house doesn't load:** a house with many hundreds of pieces takes some seconds, and longer over a slow connection. The server
+sends its furniture many pieces to a message. If a game program has trouble with that, set `join_furniture` to `false` in
+`content/housing_settings.json` and start the server again. Full houses then load more slowly.
 
 `server.conf` in that folder contains your settings as plain text. **Never send anyone the `keys`, `state` or `reports` folder.**
 
