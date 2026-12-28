@@ -1943,8 +1943,7 @@ impl ProgressionExtras {
 
     /// Completion is durable even when the inbox is full. A deterministic claim id
     /// is the receipt both while the award is waiting and after it has been paid.
-    fn retry_achievement_claims(&mut self, bindings: &AchievementBindings) -> bool {
-        let before = self.claims.pending_count();
+    fn retry_achievement_claims(&mut self, bindings: &AchievementBindings) {
         for binding in bindings.claim_bindings() {
             if self.claims.pending_count() >= MAX_CLAIM_ITEMS {
                 break;
@@ -1959,7 +1958,6 @@ impl ProgressionExtras {
                 eprintln!("achievement: deferred claim for {}: {error}", binding.achievement_key);
             }
         }
-        self.claims.pending_count() != before
     }
 
     /// Also repairs saves from before a title or item was bound. Never replay
@@ -2044,14 +2042,16 @@ impl ProgressionExtras {
                 Err(_) => return Ok(outcome),
             };
             if transition.accepted {
-                if self.retry_achievement_claims(bindings) {
-                    // The newly freed slot was filled before this transaction saved.
-                    transition.response_packet.truncate(9);
-                    self.claims.append_pending(&mut transition.response_packet, &[])?;
-                }
+                // Fills the newly freed slot before this transaction is saved.
+                self.retry_achievement_claims(bindings);
                 outcome.changed = true;
                 outcome.reward_state = Some(transition.reward_state);
             }
+            // The answer replaces the window's whole list, so its rows need their names too.
+            let rows = self.claim_rows(&reward_state.inventory);
+            transition.response_packet.truncate(9);
+            put_u32(&mut transition.response_packet, u32::try_from(rows.len()).unwrap_or(0));
+            transition.response_packet.extend(rows.concat());
             outcome.replies.push(transition.response_packet);
             outcome.replies.extend(transition.reward_packets);
             return Ok(outcome);
