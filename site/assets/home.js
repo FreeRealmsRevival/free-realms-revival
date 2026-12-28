@@ -129,8 +129,8 @@ function pickUp(id) {
 
 // ---- Poll ----
 const ANSWERS = {
-  quest: ["adventurer", "Good choice! The opening story is waiting, with 1,194 more quests after it."],
-  kart: ["kart_driver", "Bring a helmet. The racing tutorial is missing, so you'll learn on the track."],
+  quest: ["adventurer", "Good choice! The opening story is waiting, with 1,444 more quests after it."],
+  kart: ["kart_driver", "Bring a helmet. The racing tutorial is a good place to start."],
   fish: ["fisherman", "When you see a question mark over the fish, tug!"],
   home: ["chef", "Everyone gets a first house. The sofa is up to you."],
   dance: ["soccer_star", "Set down a boombox in the middle of Sanctuary. That's the whole plan."],
