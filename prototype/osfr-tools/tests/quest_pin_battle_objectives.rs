@@ -345,7 +345,7 @@ fn the_pin_follows_the_pumpkin_prince_from_town_to_town() {
         let home = serde_json::from_value(row["position"].clone()).unwrap();
         vec![active_pin(GREAT_SCARE, 1, row["guid"].as_u64().unwrap(), home)]
     };
-    let fixture = Fixture::new();
+    let fixture = Fixture::new().with_bulk_quests();
     let at = character_at_for(CHARACTER, 0, content_position("sanctuary.json", GEOFFREY));
     let mut quests = player(&fixture, CHARACTER, ADVENTURER, None, &at).state().npc_quests.unwrap();
     quests.quests.insert(GREAT_SCARE, QuestProgress { status: QuestStatus::Active, counts: vec![0] });
