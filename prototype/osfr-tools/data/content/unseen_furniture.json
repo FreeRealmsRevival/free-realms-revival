@@ -23,6 +23,11 @@
       "reason": "the players' packs have no .adr of this name"
     },
     {
+      "item_id": 14311,
+      "model": "hsg_tents_small_01.adr",
+      "reason": "the players' packs have its .adr but not the mesh, and no effect, light or sound of its own"
+    },
+    {
       "item_id": 15505,
       "model": "hsg_bridge_platform_01.adr",
       "reason": "the players' packs have its .adr but not the mesh, and no effect, light or sound of its own"
@@ -188,6 +193,16 @@
       "reason": "the players' packs have no .adr of this name"
     },
     {
+      "item_id": 18097,
+      "model": "hsg_bixie_fence_01.adr",
+      "reason": "the players' packs have its .adr but not the mesh, and no effect, light or sound of its own"
+    },
+    {
+      "item_id": 18098,
+      "model": "hsg_bixie_fence_02.adr",
+      "reason": "the players' packs have its .adr but not the mesh, and no effect, light or sound of its own"
+    },
+    {
       "item_id": 18100,
       "model": "hsg_bulb_lamp_01.adr",
       "reason": "the players' packs have its .adr but not the mesh, and no effect, light or sound of its own"
@@ -210,6 +225,21 @@
     {
       "item_id": 18113,
       "model": "hsg_corral_piece_02.adr",
+      "reason": "the players' packs have its .adr but not the mesh, and no effect, light or sound of its own"
+    },
+    {
+      "item_id": 18114,
+      "model": "hsg_cot_01.adr",
+      "reason": "the players' packs have its .adr but not the mesh, and no effect, light or sound of its own"
+    },
+    {
+      "item_id": 18120,
+      "model": "hsg_firecracker_box_01.adr",
+      "reason": "the players' packs have its .adr but not the mesh, and no effect, light or sound of its own"
+    },
+    {
+      "item_id": 18122,
+      "model": "hsg_fireworks_01.adr",
       "reason": "the players' packs have its .adr but not the mesh, and no effect, light or sound of its own"
     },
     {
@@ -258,6 +288,11 @@
       "reason": "the players' packs have its .adr but not the mesh, and no effect, light or sound of its own"
     },
     {
+      "item_id": 18167,
+      "model": "hsg_well_01.adr",
+      "reason": "the players' packs have its .adr but not the mesh, and no effect, light or sound of its own"
+    },
+    {
       "item_id": 18168,
       "model": "hsg_windmill_01.adr",
       "reason": "the players' packs have its .adr but not the mesh, and no effect, light or sound of its own"
@@ -265,6 +300,11 @@
     {
       "item_id": 22917,
       "model": "hsg_mine_exitsign_01.adr",
+      "reason": "the players' packs have its .adr but not the mesh, and no effect, light or sound of its own"
+    },
+    {
+      "item_id": 22918,
+      "model": "hsg_silo_01.adr",
       "reason": "the players' packs have its .adr but not the mesh, and no effect, light or sound of its own"
     },
     {

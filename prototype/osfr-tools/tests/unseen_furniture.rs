@@ -68,7 +68,7 @@ fn sources(value: &Value, parent: &str, key: &str, unseen: &BTreeSet<i32>, found
 fn furniture_nobody_can_see_is_neither_sold_nor_won() {
     let content = data().join("content");
     let unseen = unseen_furniture::load(&content).unwrap();
-    assert_eq!(unseen.len(), 56);
+    assert_eq!(unseen.len(), 64);
 
     // The search finds a prize, a pack and a plain list, and leaves an effect or a name alone.
     let example = serde_json::json!({
