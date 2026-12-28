@@ -8,20 +8,20 @@
 <text x="48" y="104.0" fill="#9c9c9c" text-anchor="end">1</text>
 <line x1="56" x2="860" y1="40" y2="40" stroke="#303030"/>
 <text x="48" y="44" fill="#9c9c9c" text-anchor="end">2</text>
-<text x="116.3" y="178" fill="#9c9c9c" text-anchor="middle">1 Nov</text>
-<text x="183.3" y="178" fill="#9c9c9c" text-anchor="middle">6 Nov</text>
-<text x="250.3" y="178" fill="#9c9c9c" text-anchor="middle">11 Nov</text>
-<text x="317.3" y="178" fill="#9c9c9c" text-anchor="middle">16 Nov</text>
-<text x="384.3" y="178" fill="#9c9c9c" text-anchor="middle">21 Nov</text>
-<text x="451.3" y="178" fill="#9c9c9c" text-anchor="middle">26 Nov</text>
-<text x="518.3" y="178" fill="#9c9c9c" text-anchor="middle">1 Dec</text>
-<text x="585.3" y="178" fill="#9c9c9c" text-anchor="middle">6 Dec</text>
-<text x="652.3" y="178" fill="#9c9c9c" text-anchor="middle">11 Dec</text>
-<text x="719.3" y="178" fill="#9c9c9c" text-anchor="middle">16 Dec</text>
-<text x="786.3" y="178" fill="#9c9c9c" text-anchor="middle">21 Dec</text>
-<path fill="#338ced" d="M834.2 160v-56.0q0 -4.0 4.0 -4.0h3.4q4.0 0 4.0 4.0v56.0z"/>
-<text x="839.9" y="94.0" fill="#efefef" text-anchor="middle">1</text>
-<text x="853.3" y="178" fill="#9c9c9c" text-anchor="middle">26 Dec</text>
+<text x="116.3" y="178" fill="#9c9c9c" text-anchor="middle">2 Nov</text>
+<text x="183.3" y="178" fill="#9c9c9c" text-anchor="middle">7 Nov</text>
+<text x="250.3" y="178" fill="#9c9c9c" text-anchor="middle">12 Nov</text>
+<text x="317.3" y="178" fill="#9c9c9c" text-anchor="middle">17 Nov</text>
+<text x="384.3" y="178" fill="#9c9c9c" text-anchor="middle">22 Nov</text>
+<text x="451.3" y="178" fill="#9c9c9c" text-anchor="middle">27 Nov</text>
+<text x="518.3" y="178" fill="#9c9c9c" text-anchor="middle">2 Dec</text>
+<text x="585.3" y="178" fill="#9c9c9c" text-anchor="middle">7 Dec</text>
+<text x="652.3" y="178" fill="#9c9c9c" text-anchor="middle">12 Dec</text>
+<text x="719.3" y="178" fill="#9c9c9c" text-anchor="middle">17 Dec</text>
+<text x="786.3" y="178" fill="#9c9c9c" text-anchor="middle">22 Dec</text>
+<path fill="#338ced" d="M820.8 160v-56.0q0 -4.0 4.0 -4.0h3.4q4.0 0 4.0 4.0v56.0z"/>
+<text x="826.5" y="94.0" fill="#efefef" text-anchor="middle">1</text>
+<text x="853.3" y="178" fill="#9c9c9c" text-anchor="middle">27 Dec</text>
 <text x="56" y="218" fill="#efefef" font-size="15" font-weight="600">Players per week, weeks from Monday; the last one is not over</text>
 <line x1="56" x2="860" y1="360" y2="360" stroke="#474747"/>
 <text x="48" y="364" fill="#9c9c9c" text-anchor="end">0</text>
