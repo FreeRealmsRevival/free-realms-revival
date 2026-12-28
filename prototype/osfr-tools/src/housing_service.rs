@@ -1546,8 +1546,9 @@ pub struct HousingService {
     piece_limit: usize,
     /// The farm table; content too. `None` without `farm.json`.
     farm: Option<Arc<crate::farm::FarmContent>>,
-    /// The farm tool each actor holds. The client keeps it from one lot to the next too.
-    tools: BTreeMap<u64, u32>,
+    /// The farm tool each actor holds, until they leave the farm or decorate, and whether the client
+    /// must be told again.
+    tools: BTreeMap<u64, (u32, bool)>,
 }
 
 impl HousingService {
@@ -2436,6 +2437,7 @@ impl HousingService {
         let (spawn_position, spawn_rotation) =
             (definition.arrival_position(), definition.spawn_rotation);
         self.entered.insert(actor_guid, house_guid);
+        self.tools.remove(&actor_guid);
         self.edit_mode.remove(&actor_guid);
         self.selections.retain(|(owner, _), _| *owner != actor_guid);
         self.forget_foreign_lots(Some(house_guid));
@@ -2573,6 +2575,7 @@ impl HousingService {
     pub fn end_visit(&mut self, actor_guid: u64) -> Option<u64> {
         // F874: copies go even when the actor never entered (a listing, a refused enter).
         self.forget_foreign_lots(None);
+        self.tools.remove(&actor_guid);
         let house_guid = self.entered.remove(&actor_guid)?;
         self.edit_mode.remove(&actor_guid);
         self.selections.retain(|(owner, _), _| *owner != actor_guid);
@@ -2648,6 +2651,7 @@ impl HousingService {
                 .and_then(|d| d.scene.as_ref())
                 .and_then(|scene| surfaces::floor_group(&scene.name, &lot, stock));
             edit.insert(floor.as_ref().map(|group| group.instance.guid));
+            self.tools.remove(&actor_guid);
             floor.map(HousingReply::FixtureUpdate)
         } else {
             None

@@ -98,6 +98,7 @@ impl Gameplay {
         else {
             return Ok(());
         };
+        out.replies.extend(session.service.due_tool(guid));
         if let Some(grown) = session.service.grow_farm(guid, current_unix_seconds()) {
             out.replies.extend(encode_replies(&grown)?);
             out.house_broadcast = house_broadcast(session, &grown)?;

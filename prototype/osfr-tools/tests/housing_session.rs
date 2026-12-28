@@ -2890,17 +2890,23 @@ fn the_tool_shed_gives_tools_and_each_does_its_own_work() {
     let bare = [&[35, 0, 14, 0][..], &3_417u32.to_le_bytes(), &fixture_actor_guid(second).to_le_bytes()].concat();
     assert!(cut.changed && cut.replies.contains(&bare));
     assert!(!farm_of(&game).beds.contains_key(&second));
-    assert!(!send(&mut game, click(fixture_actor_guid(second))).changed, "no crop, no seed window");
-    assert!(has(&send(&mut game, hold(0)), 23));
-    assert!(has(&send(&mut game, click(fixture_actor_guid(second))), 24), "an empty hand plants again");
+    let sow = send(&mut game, click(fixture_actor_guid(second)));
+    assert!(has(&sow, 24) && has(&sow, 23), "nothing to cut: the scythe is put away for the seeds");
+    // The client loses its tool with the farm and while decorating, and then so does the server.
+    let first_bed = click(fixture_actor_guid(first));
+    assert!(has(&send(&mut game, hold(15)), 23));
+    send(&mut game, edit(true));
+    send(&mut game, edit(false));
+    let by_hand = send(&mut game, first_bed);
+    assert!(by_hand.changed && farm_of(&game).beds[&first].watered, "no scythe cuts it down");
 
     // At a high farm level: one bucket for both beds, then the tiller for used-up soil.
     let mut state = game.state();
     let lots = &mut state.housing.as_mut().unwrap().lots;
     let farm = lots.iter_mut().find_map(|lot| lot.farm.as_mut().filter(|farm| !farm.beds.is_empty())).unwrap();
     farm.farm_points = 1_000_000;
-    let dry = farm.beds[&first];
-    farm.beds.insert(second, dry);
+    let dry = osfr_tools::farm::Bed { watered: false, ..farm.beds[&first] };
+    farm.beds.extend([(first, dry), (second, dry)]);
     let house = only_list(&game.handle_in_world(&GRANT, &character(), 40_000).unwrap().replies);
     let house = house.records.iter().find(|lot| lot.name_id == WILDS_FARM).unwrap().instance_guid;
     let mut game = Gameplay::load(&content.0, Some(state)).unwrap();
