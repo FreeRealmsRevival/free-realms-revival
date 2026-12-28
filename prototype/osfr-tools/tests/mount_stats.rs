@@ -299,6 +299,39 @@ fn every_ride_end_restores_the_on_foot_stats() {
     assert!(owner_updates(&game.settle_mounts(&who(), true)).is_empty());
 }
 
+/// The client makes no actor while one of that GUID is still there, and a removed one stays for a
+/// moment. So a change of ride, or a call for the same one again, also right after putting it away,
+/// adds another GUID than the last one.
+#[test]
+fn a_change_of_ride_never_adds_the_guid_it_removes() {
+    let mut game = mounted(&[FIRE_HAWK_ITEM, WOLF_ITEM], FIRE_HAWK);
+    let guids = |out: &Outcome, kind: u8, at: usize| -> Vec<u64> {
+        let packets = out.replies.iter().filter(|r| r.starts_with(&[35, 0, kind, 0]));
+        packets
+            .map(|r| u64::from_le_bytes(r[at..at + 8].try_into().unwrap()))
+            .collect()
+    };
+    let mut out_now = ride_guid();
+    for (step, mount) in [WOLF, WOLF, FIRE_HAWK, WOLF].into_iter().enumerate() {
+        let now = NOW + 2_000 * (step as u64 + 1);
+        let changed = game.handle_in_world(&spawn(mount), &who(), now).unwrap();
+        assert_eq!(guids(&changed, 3, 6), [out_now], "step {step}: the old ride goes");
+        let added = guids(&changed, 2, 4);
+        assert_eq!(added.len(), 1, "step {step}");
+        assert_ne!(added[0], out_now, "step {step}");
+        assert_eq!(game.ride_view(OWNER).unwrap().actor_guid, added[0], "what late viewers get");
+        game.handle_in_world(&board(added[0]), &who(), now + 10).unwrap();
+        assert!(game.is_mounted(), "step {step}: the new ride can be boarded");
+        out_now = added[0];
+    }
+    let away = game.handle_in_world(&PUT_AWAY, &who(), NOW + 20_000).unwrap();
+    assert_eq!(guids(&away, 3, 6), [out_now]);
+    let again = game.handle_in_world(&spawn(WOLF), &who(), NOW + 20_010).unwrap();
+    let added = guids(&again, 2, 4);
+    assert_eq!(added.len(), 1);
+    assert_ne!(added[0], out_now, "called again right after it was put away");
+}
+
 /// PR #106 canary: a summon while seated replaces the ride; the old ride's glide must not stick.
 #[test]
 fn summoning_while_mounted_restores_then_replaces() {
@@ -314,17 +347,13 @@ fn summoning_while_mounted_restores_then_replaces() {
             .iter()
             .any(|r| r.starts_with(&removal) && r[6..14] == ride_guid().to_le_bytes())
     );
-    assert!(
-        replaced
-            .replies
-            .iter()
-            .any(|r| r.starts_with(&[35, 0, 2, 0]) && r[4..12] == ride_guid().to_le_bytes())
-    );
+    assert!(replaced.replies.iter().any(|r| r.starts_with(&[35, 0, 2, 0])));
     assert_eq!(owner_updates(&replaced), vec![(OWNER, on_foot())]);
     assert!(!game.is_mounted());
 
+    let wolf = game.ride_view(OWNER).unwrap().actor_guid;
     let boarded = game
-        .handle_in_world(&board(ride_guid()), &who(), NOW + 2_010)
+        .handle_in_world(&board(wolf), &who(), NOW + 2_010)
         .unwrap();
     assert_eq!(
         owner_updates(&boarded),
