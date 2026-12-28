@@ -6,7 +6,7 @@
 //! class, the player it is about, and its fields. 56, 63 are the original's answers, 59, 60 and 62
 //! what its players chose.
 use super::{
-    play::{Duel, Duels},
+    play::{Duel, Duels, play_out},
     reveal::HAND_QUESTIONS,
     run::{FACE_DOWN_CARD, SCORING, TO_INVENTORY, key},
     script::{Scripts, Value},
@@ -236,6 +236,30 @@ fn told_too_much(duel: &Duel, to: &[Vec<Vec<u8>>; 3], open: &mut BTreeSet<i32>) 
         let hidden = ![0, window + 1].contains(&world.owner(card)) && !open.contains(&card);
         (hidden && world.table.archetype(card) == Some(name)).then_some([card, name])
     })
+}
+
+/// `FREEREALMS_CARD_DECKS` as below.
+#[test]
+fn computer_players_end_their_matches_with_the_original_cards() {
+    let path = std::env::var_os("FREEREALMS_CARD_SCRIPTS").map(std::path::PathBuf::from);
+    let (Some(scripts), Ok(files)) = (path, std::env::var("FREEREALMS_CARD_DECKS")) else { return };
+    let scripts = Arc::new(Scripts::load(&scripts).unwrap());
+    let decks: Vec<Vec<i32>> =
+        files.split(':').map(|file| ints(&std::fs::read_to_string(file).unwrap())).collect();
+    let mut most = crate::card_match::Feats::new();
+    for seed in 0..40_u8 {
+        let (number, all) = (usize::from(seed), decks.len());
+        let pair = [number, number + number / all].map(|at| decks[at % all].clone());
+        let [mut duel, mut whole] =
+            [(); 2].map(|()| Duel::new(Arc::clone(&scripts), pair.clone(), 1000, [seed; 32]));
+        let made = play_out(&mut duel, &mut whole, [seed; 32]);
+        eprintln!("match {seed}: {} choices, {} turns", made.len(), duel.start.world.turn + 1);
+        for (key, times) in duel.feats().into_iter().flatten() {
+            let best = most.entry(key).or_insert(0);
+            *best = times.max(*best);
+        }
+    }
+    eprintln!("the most in one match: {most:?}");
 }
 
 /// Matches of chance: whatever is chosen, the game goes on to an end, and no window is told a

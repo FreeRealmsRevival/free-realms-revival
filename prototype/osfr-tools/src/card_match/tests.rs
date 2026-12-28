@@ -68,6 +68,12 @@ impl Game for ToyGame {
         Some(Step { waiting: self.waiting(), result, ..Step::default() })
     }
 
+    fn options(&self, seat: usize) -> Options {
+        let body = wire::game_command(MOVE, 3, self.accounts[seat], self.id);
+        let all = if seat == self.turn { vec![Choice { body, uses: None }] } else { Vec::new() };
+        Options { turn: self.moves, all }
+    }
+
     fn resume(&mut self, seat: usize) -> Option<Vec<Vec<u8>>> {
         assert_ne!(self.moves, 2, "a fault of the engine, for a test");
         Some(vec![self.hand(seat)])
@@ -193,6 +199,44 @@ fn two_players_meet_play_and_never_see_the_others_cards() {
     let (_, finished) = matches.drain();
     assert_eq!(finished.len(), 1);
     assert_eq!((finished[0].winner, finished[0].loss), (Some(first), None));
+}
+
+#[test]
+fn a_computer_player_takes_its_time_and_only_the_time_it_is_given() {
+    let limits = Limits { computers: 1, ..Limits::default() };
+    let mut matches = Matches::new(Some(Arc::new(Toy)), limits, 2);
+    matches.enter(0, duelist(ANNA, "Anna", 501));
+    matches.enter(0, duelist(BEN, "Ben", 502));
+    assert_eq!(matches.face_computer(ANNA, vec![503; 40]), Err(GONE), "she made no match yet");
+    matches.command(0, ANNA, &new_match("Good", false), SEED);
+    let id = matches.last_id;
+    assert_eq!(matches.face_computer(ANNA, vec![BAD_CARD; 40]), Err(NO_COMPUTER));
+    assert_eq!(matches.face_computer(ANNA, vec![503; 40]), Ok(()));
+    matches.command(0, BEN, &new_match("Good", false), SEED);
+    assert_eq!(matches.face_computer(BEN, vec![503; 40]), Err(NO_COMPUTER), "one at a time here");
+    matches.command(0, ANNA, &wire::set_ready(0, id, true), SEED);
+    let computer = COMPUTER_ACCOUNT + id;
+    assert_eq!(matches.tables[&id].accounts(), [computer, ANNA]);
+    assert_eq!(matches.tables[&id].seats[0].name, COMPUTER);
+
+    let waits_for = |matches: &Matches| matches.tables[&id].game.as_ref().map(|game| game.waiting);
+    matches.computers_play(0, || true);
+    matches.computers_play(999, || true);
+    assert_eq!(waits_for(&matches), Some([true, false]), "a person could not follow");
+    matches.computers_play(2_000, || false);
+    assert_eq!(waits_for(&matches), Some([true, false]), "no time is left");
+    matches.computers_play(2_000, || true);
+    assert_eq!(waits_for(&matches), Some([false, true]));
+    matches.computers_play(9_000, || true);
+    matches.command(9_000, ANNA, &wire::game_command(MOVE, 3, ANNA, id), SEED);
+    matches.computers_play(9_000, || true);
+    assert!(matches.drain().1.is_empty());
+    matches.computers_play(11_000, || true);
+    let (_, finished) = matches.drain();
+    assert_eq!((finished[0].players, finished[0].winner), ([computer, ANNA], Some(computer)));
+    matches.walk_out(12_000, id, ANNA);
+    assert!(!matches.tables.contains_key(&id));
+    assert_eq!(matches.face_computer(BEN, vec![503; 40]), Ok(()), "there is room again");
 }
 
 /// "Watch" in the list of matches: who may, what they are told, and that they change nothing.

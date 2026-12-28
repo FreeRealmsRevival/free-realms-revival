@@ -10,6 +10,7 @@
 //! The order of steps and events is the client's (`103f66f0` a play, `104e7aa0` an event,
 //! `10432540` a battle, `104a0480` a hunt) and was held against whole games of the original.
 use super::{
+    options::Asked,
     script::{Map, Math, Node, Op, Value},
     table::Dice,
     world::{CANNOT_BE_READIED, CANNOT_BE_STUNNED, CHASE_CANCELLED, Env, Event, Grant, Modifier,
@@ -23,8 +24,8 @@ pub const DRAWING: i32 = 90_025;
 pub const CHOOSING: i32 = 258;
 pub const PLAYING: i32 = 247;
 pub const HUNTING: i32 = 90_033;
-const PICKING: i32 = 250;
-const ANSWERING: i32 = 90_023;
+pub(super) const PICKING: i32 = 250;
+pub(super) const ANSWERING: i32 = 90_023;
 pub const SCORING: i32 = 90_028;
 
 /// The parts of a turn and the rules that play them (`10488b80`).
@@ -169,6 +170,8 @@ pub struct Run {
     pub(super) stand_ins: BTreeMap<i32, i32>,
     chosen: Vec<(usize, Input)>,
     next: usize,
+    /// What the turn waits for, once it stopped with [`Stop::Wait`].
+    pub(super) asked: Option<Asked>,
     /// How often a window must be told its own last choice when it plays the match again.
     pub(super) repeats: usize,
     /// What each player has done in this match, by its counter.
@@ -218,6 +221,7 @@ impl Run {
             stand_ins: BTreeMap::new(),
             chosen: Vec::new(),
             next: 0,
+            asked: None,
             repeats: 1,
             feats: Default::default(),
             said: Vec::new(),
@@ -287,9 +291,12 @@ impl Run {
 
     // What the players choose.
 
-    fn hear(&mut self, seat: usize) -> Done<Input> {
+    fn hear(&mut self, seat: usize, asked: impl FnOnce() -> Asked) -> Done<Input> {
         match self.chosen.get(self.next) {
-            None => Err(Stop::Wait(seat)),
+            None => {
+                self.asked = Some(asked());
+                Err(Stop::Wait(seat))
+            }
             Some((from, input)) if *from == seat => {
                 self.next += 1;
                 self.repeats = 1;
@@ -326,7 +333,7 @@ impl Run {
 
     /// One of `among`, or `None` if the player is done choosing and may be.
     fn pick(&mut self, seat: usize, among: &[i32], may_stop: bool) -> Done<Option<i32>> {
-        match self.hear(seat)? {
+        match self.hear(seat, || Asked::Pick { among: among.to_vec(), may_stop })? {
             Input::Pick { card } if among.contains(&card) => {
                 let owner = self.world.owner(card) as i32;
                 let inside = self.world.table.thing(card).map_or(0, |thing| thing.inside);
@@ -589,7 +596,7 @@ impl Run {
             self.keep_stand_ins();
             let ask = wire::answer(player(seat), self.game, self.part, self.place(ANSWERING));
             self.say_all(ask);
-            match self.hear(seat)? {
+            match self.hear(seat, || Asked::Answer)? {
                 Input::Play { card, target, action } => {
                     self.chosen_play(seat, card, target, action)?;
                     // A trick may take a creature out: then there is no battle left to help (`1044dfc0`).
@@ -639,7 +646,7 @@ impl Run {
             }
             let ends_itself = self.world.number(self.world.avatar(seat), prop::ENDS_ITSELF) > 0;
             let has_moves = self.has_moves(seat);
-            match self.hear(seat)? {
+            match self.hear(seat, || Asked::Plays)? {
                 Input::Play { card, target, action } => self.chosen_play(seat, card, target, action)?,
                 Input::Button { button: FIRST_BUTTON, turn, state: PLAYING }
                     if turn == self.world.turn as i32 =>
@@ -720,7 +727,8 @@ impl Run {
             YES_OR_NO => {
                 let ask = wire::choice(player(seat), self.game, self.place(CHOOSING));
                 self.say_all(ask);
-                let Input::Button { button, turn, state: CHOOSING } = self.hear(seat)? else {
+                let buttons = || Asked::Buttons(steps(keys).count());
+                let Input::Button { button, turn, state: CHOOSING } = self.hear(seat, buttons)? else {
                     return Err(Stop::Refused);
                 };
                 // The other window is told this number, and drops an answer with a wrong one.

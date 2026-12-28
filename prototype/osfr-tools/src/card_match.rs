@@ -22,7 +22,10 @@ use std::{
     sync::Arc,
 };
 
+pub(crate) mod computer;
 pub mod wire;
+
+use computer::Computer;
 
 /// The first match's group id, above the lobbies' ([`crate::card_service::CASUAL_GROUP`]).
 const FIRST_MATCH: i32 = 1_000;
@@ -48,6 +51,10 @@ const BROKEN: &str = "The match ended because of a server problem. Nobody won.";
 /// (R) "Cancel" names no match. One that comes this soon after an event's match was made was meant for
 /// the match before; if not, the time for the deck ends this one.
 const CANCEL_AFTER_MS: u64 = 2_000;
+const NO_COMPUTER: &str = "The computer players are all busy. Try again in a few minutes.";
+/// (R) A computer player's name and the first of its numbers, above any account's; the match's own is added.
+const COMPUTER: &str = "Computer Player";
+const COMPUTER_ACCOUNT: i32 = 2_000_000_000;
 const NO_PASSWORDS: &str = "You can't set a password for matches. Choose friends only instead.";
 
 /// The waits that end a match, tunable in `card_game.json` (`launch.matches`).
@@ -63,11 +70,13 @@ pub struct Limits {
     pub event_away_seconds: u32,
     /// (R) How many may watch one match; 0: nobody.
     pub watchers: usize,
+    /// (R) How many matches against a computer player may be open at once.
+    pub computers: usize,
 }
 
 impl Default for Limits {
     fn default() -> Self {
-        Self { idle_seconds: 300, lost_line_seconds: 180, event_away_seconds: 60, watchers: 20 }
+        Self { idle_seconds: 300, lost_line_seconds: 180, event_away_seconds: 60, watchers: 20, computers: 10 }
     }
 }
 
@@ -76,6 +85,7 @@ impl Limits {
         (180..=3_600).contains(&self.idle_seconds) && (30..=3_600).contains(&self.lost_line_seconds)
             && self.event_away_seconds <= 3_600
             && self.watchers <= 200
+            && self.computers <= 200
     }
 }
 
@@ -121,6 +131,20 @@ pub trait Rules: Send + Sync {
     ) -> Box<dyn Game>;
 }
 
+/// One thing a player may do now: the command its window would send, and for a card or an ability
+/// which one that is.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Choice {
+    pub body: Vec<u8>,
+    pub uses: Option<(i32, i32)>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Options {
+    pub turn: u32,
+    pub all: Vec<Choice>,
+}
+
 /// What one player did in one match: how often or how much, by its achievement counter.
 pub type Feats = BTreeMap<&'static str, u32>;
 
@@ -137,6 +161,10 @@ pub trait Game: Send {
     /// What `seat` needs to take the game up again after a lost line, or a new [`WATCHER`] to see
     /// it. `None`: this engine cannot.
     fn resume(&mut self, seat: usize) -> Option<Vec<Vec<u8>>>;
+    /// All that `seat` may choose now, from what that seat may know.
+    fn options(&self, _seat: usize) -> Options {
+        Options::default()
+    }
     /// What each seat has done so far.
     fn feats(&self) -> [Feats; 2] {
         Default::default()
@@ -196,6 +224,7 @@ struct Seat {
     warned: bool,
     /// Refused moves since the last one that was taken.
     refused: u32,
+    computer: Option<Computer>,
 }
 
 impl Seat {
@@ -212,6 +241,7 @@ impl Seat {
             away_ms: 0,
             warned: false,
             refused: 0,
+            computer: None,
         }
     }
 }
@@ -247,6 +277,11 @@ struct Table {
 impl Table {
     fn seat(&self, account: i32) -> Option<usize> {
         self.seats.iter().position(|seat| seat.account == account)
+    }
+
+    /// The place of the computer player, if there is one.
+    fn computer(&self) -> Option<usize> {
+        self.seats.iter().position(|seat| seat.computer.is_some())
     }
 
     fn started(&self) -> bool {
@@ -557,6 +592,71 @@ impl Matches {
         Ok(self.last_id)
     }
 
+    /// Seats a computer player with `deck` at the match `account` made and still waits in.
+    pub fn face_computer(&mut self, account: i32, deck: Vec<i32>) -> Result<(), &'static str> {
+        let Some(rules) = &self.rules else {
+            return Err(NO_RULES);
+        };
+        let seated = self.tables.values().filter(|table| table.computer().is_some()).count();
+        if seated >= self.limits.computers || !rules.unplayable(&deck).is_empty() {
+            return Err(NO_COMPUTER);
+        }
+        let id = self.table_of(account).ok_or(GONE)?;
+        let alone = |table: &&mut Table| !table.started() && table.event.is_none() && table.seats.len() == 1;
+        let table = self.tables.get_mut(&id).filter(alone).ok_or(BUSY)?;
+        let number = COMPUTER_ACCOUNT.saturating_add(id);
+        let player = Duelist { account: number, name: COMPUTER.into(), ..Duelist::default() };
+        let computer = Some(Computer::new(deck, [0; 32]));
+        table.seats.push(Seat { ready: true, computer, ..Seat::new(&player) });
+        self.welcome(id, number);
+        self.set_ready(id, number, true);
+        self.publish();
+        Ok(())
+    }
+
+    /// Lets the computer players choose whose time has come, the longest due first, as long as
+    /// there is `time` for one more.
+    pub fn computers_play(&mut self, now_ms: u64, mut time: impl FnMut() -> bool) {
+        let mut due = Vec::new();
+        for (id, table) in &mut self.tables {
+            let (Some(running), Some(place)) = (&table.game, table.computer()) else {
+                continue;
+            };
+            if running.waiting[place]
+                && let Some(computer) = &mut table.seats[place].computer
+            {
+                due.push((computer.due(now_ms), *id, place));
+            }
+        }
+        due.retain(|(due_ms, ..)| *due_ms <= now_ms);
+        due.sort_unstable();
+        for (_, id, place) in due {
+            if !time() {
+                break;
+            }
+            self.computer_plays(now_ms, id, place);
+        }
+    }
+
+    fn computer_plays(&mut self, now_ms: u64, id: i32, place: usize) {
+        let Some(table) = self.tables.get_mut(&id) else {
+            return;
+        };
+        let Some(running) = &table.game else {
+            return;
+        };
+        let Some(options) = unharmed(|| running.game.options(place)) else {
+            return self.break_off(id);
+        };
+        let seat = &mut table.seats[place];
+        let (account, body) = (seat.account, seat.computer.as_mut().and_then(|one| one.choose(options)));
+        match body.as_deref().map(|body| (class_id(body), body)) {
+            Some((Ok(class), body)) => self.play(now_ms, id, account, class, body),
+            // Nothing it could do, so the match would wait for it in vain.
+            _ => self.lose(id, place, Loss::GaveUp),
+        }
+    }
+
     /// Why `account` cannot be paired in an event, if there is a reason that lasts.
     pub fn keeps_out(&self, account: i32) -> Option<&'static str> {
         match self.here.get(&account) {
@@ -801,6 +901,10 @@ impl Matches {
 
     /// The cards of a player's deck, or a refusal they are told.
     fn deck(&mut self, account: i32, name: &str) -> Option<Vec<i32>> {
+        let seats = self.tables.values().flat_map(|table| &table.seats);
+        if let Some(computer) = seats.filter(|seat| seat.account == account).find_map(|seat| seat.computer.as_ref()) {
+            return Some(computer.deck.clone());
+        }
         let decks = self.here.get(&account).map(|player| player.decks.as_slice());
         let cards = decks
             .unwrap_or_default()
@@ -941,6 +1045,9 @@ impl Matches {
         };
         if swap {
             table.seats.reverse();
+        }
+        for computer in table.seats.iter_mut().filter_map(|seat| seat.computer.as_mut()) {
+            *computer = Computer::new(std::mem::take(&mut computer.deck), seed);
         }
         table.game = Some(Running { game, waiting: [false; 2], seen_ms: now_ms });
         for (seat, account) in [first, second].into_iter().enumerate() {

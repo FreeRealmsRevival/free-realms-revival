@@ -15,10 +15,10 @@ use super::{
 };
 use crate::{
     card_match::{
-        Feats, Game, Rules, Seed, Step,
+        Choice, Feats, Game, Options, Rules, Seed, Step,
         wire::{self, Place},
     },
-    card_service::class_id,
+    card_service::{class_id, put_headers},
 };
 use std::{
     collections::{BTreeMap, BTreeSet, VecDeque},
@@ -95,6 +95,8 @@ pub(super) struct Duel {
     sent: usize,
     /// The places the turn went through so far, to go on from.
     trail: Vec<Arc<Kept>>,
+    /// The match as it waits for the next choice.
+    waiting: Option<Run>,
     now: Now,
     /// Choices a turn may have; one with more is ended by the server.
     most: usize,
@@ -133,6 +135,7 @@ impl Duel {
             chosen: Vec::new(),
             sent: 0,
             trail: Vec::new(),
+            waiting: None,
             now: Now::Opening([false; 2]),
             most: MAX_CHOICES,
             cut_short: false,
@@ -232,6 +235,7 @@ impl Duel {
             return false;
         }
         self.trail = std::mem::take(&mut run.trail);
+        self.waiting = None;
         if !self.chosen.is_empty() {
             self.last = run.repeats;
         }
@@ -246,7 +250,7 @@ impl Duel {
                 self.start = run;
                 self.start_turn(1 - seat, to);
             }
-            Err(Stop::Wait(asked)) => self.now = Now::Turn { seat, asked },
+            Err(Stop::Wait(asked)) => (self.now, self.waiting) = (Now::Turn { seat, asked }, Some(run)),
             Err(Stop::Won(winner)) => self.now = Now::Over(Some(winner)),
             Err(Stop::Refused) => return false,
         }
@@ -352,6 +356,24 @@ impl Game for Duel {
         Some(self.step(to))
     }
 
+    fn options(&self, seat: usize) -> Options {
+        let one = |body| Choice { body, uses: None };
+        let press = |button| one(wire::button(player(seat), self.id, [button, 0, CHOOSING]));
+        let all = match self.now {
+            Now::Opening(ready) if !ready[seat] => {
+                let mut body = Vec::new();
+                put_headers(&mut body, wire::READY_FOR_START, 2);
+                vec![one(body)]
+            }
+            Now::FirstHand(asked) if asked == seat => vec![press(FIRST_BUTTON), press(SECOND_BUTTON)],
+            Now::Turn { asked, .. } if asked == seat => {
+                self.waiting.as_ref().map(|run| run.options(seat)).unwrap_or_default()
+            }
+            _ => Vec::new(),
+        };
+        Options { turn: self.waiting.as_ref().map_or(0, |run| run.world.turn), all }
+    }
+
     fn feats(&self) -> [Feats; 2] {
         self.feats.clone()
     }
@@ -366,6 +388,26 @@ impl Game for Duel {
     }
 }
 
+/// Two computer players play the match to its end; all that was chosen. A choice that is refused
+/// is a fault. `whole` is the same match, and plays the whole turn again at each choice.
+#[cfg(test)]
+pub(super) fn play_out(duel: &mut Duel, whole: &mut Duel, seed: Seed) -> Vec<Vec<u8>> {
+    use crate::card_match::computer::Computer;
+    let mut players = [seed, seed.map(|byte| byte ^ 0x55)].map(|seed| Computer::new(Vec::new(), seed));
+    let (mut step, mut made) = (duel.open(), Vec::new());
+    assert_eq!(step, whole.open());
+    while step.result.is_none() {
+        let seat = step.waiting.iter().position(|waits| *waits).unwrap();
+        let body = players[seat].choose(duel.options(seat)).expect("nothing to do");
+        step = duel.act(seat, &body).unwrap_or_else(|| panic!("refused after {} choices: {body:?}", made.len()));
+        whole.forget();
+        assert_eq!(Some(&step), whole.act(seat, &body).as_ref(), "after {} choices", made.len());
+        made.push(body);
+    }
+    assert!(!step.cut_short);
+    made
+}
+
 #[cfg(test)]
 mod tests {
     use super::super::{
@@ -374,7 +416,7 @@ mod tests {
         world::{READY, at, kind, prop},
     };
     use super::*;
-    use crate::card_service::{Reader, put_headers};
+    use crate::card_service::Reader;
 
     const PLAYING: i32 = 247;
     const ENDS_A_TURN: usize = 3;
@@ -570,12 +612,11 @@ mod tests {
         assert_eq!(end(0), Some(None), "neither did more");
     }
 
-    /// Matches of chance, with choices within choices: going on from a kept place says to the byte
-    /// what the whole turn played again says, and refuses the same.
-    #[test]
-    fn a_turn_goes_on_as_if_it_had_been_played_from_its_start() {
-        const ASKS: i32 = 78;
-        const TELLS: i32 = 79;
+    const ASKS: i32 = 78;
+    const TELLS: i32 = 79;
+
+    /// Abilities that make both players choose, within each other.
+    fn asking() -> Scripts {
         let mut scripts = scripts();
         let nothing = || acts(run::IN_ORDER, 0, vec![]);
         let tell = || {
@@ -596,6 +637,14 @@ mod tests {
             let props = Map::from([(prop::ABILITIES, Value::Ints(vec![ASKS, TELLS]))]);
             scripts.cards.insert(id, Card { id, props, ..Card::default() });
         }
+        scripts
+    }
+
+    /// Matches of chance, with choices within choices: going on from a kept place says to the byte
+    /// what the whole turn played again says, and refuses the same.
+    #[test]
+    fn a_turn_goes_on_as_if_it_had_been_played_from_its_start() {
+        let scripts = asking();
         let (mut made, mut refused, mut deepest) = (0, 0, 0);
         for seed in 0..5 {
             let mut dice = Dice::new([seed; 32]);
@@ -628,6 +677,22 @@ mod tests {
             assert_eq!(going_on.history, whole.history);
         }
         assert!(made > 500 && refused > 1000 && deepest > 3, "{made} made, {refused} refused, {deepest} deep");
+    }
+
+    #[test]
+    fn two_computer_players_play_every_match_to_its_end() {
+        let scripts = asking();
+        let play = |seed| {
+            let [mut duel, mut whole] = [(); 2].map(|()| duel_with(scripts.clone()));
+            for duel in [&mut duel, &mut whole] {
+                duel.start.world.turn = LAST_TURN - 30;
+            }
+            play_out(&mut duel, &mut whole, [seed; 32])
+        };
+        for seed in 0..40 {
+            assert!(play(seed).len() > 100);
+        }
+        assert!(play(1) == play(1), "the same seed, another match");
     }
 
     /// The other window drops an answer that names another turn, and is out of step from then on.
