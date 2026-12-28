@@ -278,7 +278,8 @@ impl Default for Limits {
 }
 
 impl Limits {
-    /// The record of a house is one message of at most 1 MiB, with 137 bytes a piece.
+    /// (R) The most `house_piece_limit` may ask for, so that a slip in the file stays harmless. Far above
+    /// what the client draws well.
     const MOST_IN_HOUSE: usize = 7_000;
 
     /// From the same file; the defaults without it. A number above what the server can hold means
