@@ -2,8 +2,10 @@
 //!
 //! The rules pause for the players. Rather than keep a half-played rule alive, a turn is a plain
 //! function of the table at its start and of what the players chose since: it runs until it needs
-//! a choice that is not there yet, and runs again from the start with that choice added. What it
-//! says is the same up to there, so only the rest is new.
+//! a choice that is not there yet, and runs again with that choice added. Where a player may choose
+//! any number of times, the match is kept as it stood ([`Kept`]): the next run leaves out all that
+//! came before, so that a long turn costs no more per choice than a short one. What it says is the
+//! same up to there, so only the rest is new.
 //!
 //! The order of steps and events is the client's (`103f66f0` a play, `104e7aa0` an event,
 //! `10432540` a battle, `104a0480` a hunt) and was held against whole games of the original.
@@ -14,7 +16,7 @@ use super::{
         NO_EVENT, READY, STUNNED, World, at, kind, prop, setting},
 };
 use crate::card_match::{Feats, wire::{self, Place}};
-use std::{collections::{BTreeMap, BTreeSet}, sync::Arc};
+use std::{collections::{BTreeMap, BTreeSet}, mem::take, sync::Arc};
 
 /// The states of the client's copy that wait for the server, or for the other player.
 pub const DRAWING: i32 = 90_025;
@@ -171,8 +173,21 @@ pub struct Run {
     pub(super) repeats: usize,
     /// What each player has done in this match, by its counter.
     pub(super) feats: [Feats; 2],
-    /// What was said since the turn began, and to whom.
+    /// What was said since the turn began, and to whom, but for the first `left_out` messages.
     pub said: Vec<(usize, Vec<u8>)>,
+    pub(super) left_out: usize,
+    /// The places this turn went through, in order, and how many of them this run has reached.
+    pub(super) trail: Vec<Arc<Kept>>,
+    reached: usize,
+}
+
+/// The match where a player may choose again and again: before the latest of those choices, or
+/// behind the last one. What was kept within an earlier choice is dropped with the next.
+pub(super) struct Kept {
+    run: Run,
+    /// Whose choice it is, and how many passed before it.
+    asked: (usize, usize),
+    over: bool,
 }
 
 /// The window of those who only watch, after the two seats. It is told what both players may know.
@@ -206,12 +221,18 @@ impl Run {
             repeats: 1,
             feats: Default::default(),
             said: Vec::new(),
+            left_out: 0,
+            trail: Vec::new(),
+            reached: 0,
         }
     }
 
-    /// The next turn, `seat`'s, with the choices made in it so far.
+    /// The next turn, `seat`'s, with the choices made in it so far. With the `trail` of the run
+    /// before, it only plays what the last choice brings.
     pub fn turn(&mut self, seat: usize, chosen: &[(usize, Input)]) -> Done {
         self.said.clear();
+        self.left_out = 0;
+        self.reached = 0;
         self.chosen = chosen.to_vec();
         self.next = 0;
         self.world.active = seat;
@@ -276,6 +297,26 @@ impl Run {
             }
             Some(_) => Err(Stop::Refused),
         }
+    }
+
+    /// Keeps the match as it stands as place `at` of the trail, instead of all from there on.
+    fn keep(&mut self, at: usize, asked: (usize, usize), over: bool) {
+        self.trail.truncate(at);
+        let own = (take(&mut self.said), take(&mut self.trail), take(&mut self.chosen));
+        let mut run = self.clone();
+        run.left_out += own.0.len();
+        (self.said, self.trail, self.chosen) = own;
+        self.trail.push(Arc::new(Kept { run, asked, over }));
+        self.reached = at + 1;
+    }
+
+    /// Goes on from the next place of the trail, if the run before came that far.
+    fn go_back(&mut self) -> Option<Arc<Kept>> {
+        let kept = Arc::clone(self.trail.get(self.reached)?);
+        let own = (take(&mut self.trail), take(&mut self.chosen), self.reached + 1);
+        *self = kept.run.clone();
+        (self.trail, self.chosen, self.reached) = own;
+        Some(kept)
     }
 
     /// A button of the bubble that is up in `seat`'s window; the other window is told.
@@ -535,8 +576,16 @@ impl Run {
 
     /// Both players answer in turn until neither wants to.
     fn both_may_answer(&mut self, first: usize) -> Done {
-        let (mut seat, mut passes) = (first, 0);
+        let at = self.reached;
+        let mut back = self.go_back();
+        let (mut seat, mut passes) = back.as_ref().map_or((first, 0), |kept| kept.asked);
+        if back.as_ref().is_some_and(|kept| kept.over) {
+            return Ok(());
+        }
         while passes < 2 {
+            if back.take().is_none() {
+                self.keep(at, (seat, passes), false);
+            }
             self.keep_stand_ins();
             let ask = wire::answer(player(seat), self.game, self.part, self.place(ANSWERING));
             self.say_all(ask);
@@ -545,7 +594,7 @@ impl Run {
                     self.chosen_play(seat, card, target, action)?;
                     // A trick may take a creature out: then there is no battle left to help (`1044dfc0`).
                     if self.event_now() == event::BATTLE_TRICKS && self.fighting() < 2 {
-                        return Ok(());
+                        break;
                     }
                     passes = 0;
                 }
@@ -559,6 +608,7 @@ impl Run {
             }
             seat = 1 - seat;
         }
+        self.keep(at, (seat, passes), true);
         Ok(())
     }
 
@@ -578,7 +628,15 @@ impl Run {
     /// one, which takes a second press (`101a7cd0`).
     fn play_cards(&mut self) -> Done {
         let seat = self.world.active;
+        let at = self.reached;
+        let mut back = self.go_back();
+        if back.as_ref().is_some_and(|kept| kept.over) {
+            return Ok(());
+        }
         loop {
+            if back.take().is_none() {
+                self.keep(at, (seat, 0), false);
+            }
             let ends_itself = self.world.number(self.world.avatar(seat), prop::ENDS_ITSELF) > 0;
             let has_moves = self.has_moves(seat);
             match self.hear(seat)? {
@@ -591,6 +649,7 @@ impl Run {
                         (true, _) => 2,
                         (false, ends_itself) => usize::from(!ends_itself),
                     };
+                    self.keep(at, (seat, 0), true);
                     return Ok(());
                 }
                 _ => return Err(Stop::Refused),

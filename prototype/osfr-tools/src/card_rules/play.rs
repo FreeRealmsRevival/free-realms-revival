@@ -8,7 +8,7 @@
 //! of it against this one.
 use super::{
     known,
-    run::{CHOOSING, DRAWING, FIRST_BUTTON, Input, Run, SECOND_BUTTON, Stop, WATCHER, player},
+    run::{CHOOSING, DRAWING, FIRST_BUTTON, Input, Kept, Run, SECOND_BUTTON, Stop, WATCHER, player},
     script::{Scripts, Value},
     table::{Dice, Table},
     world::{NO_EVENT, World, prop},
@@ -93,6 +93,8 @@ pub(super) struct Duel {
     /// The choices made since, and how much of what they brought about has been sent.
     chosen: Vec<(usize, Input)>,
     sent: usize,
+    /// The places the turn went through so far, to go on from.
+    trail: Vec<Arc<Kept>>,
     now: Now,
     /// Choices a turn may have; one with more is ended by the server.
     most: usize,
@@ -130,6 +132,7 @@ impl Duel {
             start: Run::new(world, dice, id),
             chosen: Vec::new(),
             sent: 0,
+            trail: Vec::new(),
             now: Now::Opening([false; 2]),
             most: MAX_CHOICES,
             cut_short: false,
@@ -148,6 +151,12 @@ impl Duel {
             let _ = run.turn(seat, &self.chosen);
         }
         run
+    }
+
+    /// The next choice plays its whole turn from the start.
+    #[cfg(test)]
+    pub(super) fn forget(&mut self) {
+        self.trail.clear();
     }
 
     #[cfg(test)]
@@ -203,6 +212,7 @@ impl Duel {
 
     fn start_turn(&mut self, seat: usize, to: &mut Bodies) {
         self.chosen.clear();
+        self.trail.clear();
         self.sent = 0;
         self.now = Now::Turn { seat, asked: seat };
         if self.start.world.turn >= LAST_TURN {
@@ -216,15 +226,18 @@ impl Duel {
     /// then nothing has changed.
     fn go_on(&mut self, seat: usize, to: &mut Bodies) -> bool {
         let mut run = self.start.clone();
+        run.trail = self.trail.clone();
         let end = run.turn(seat, &self.chosen);
         if end == Err(Stop::Refused) {
             return false;
         }
+        self.trail = std::mem::take(&mut run.trail);
         if !self.chosen.is_empty() {
             self.last = run.repeats;
         }
         self.feats = run.feats_so_far(if let Err(Stop::Won(winner)) = end { Some(winner) } else { None });
-        for (window, body) in run.said.drain(self.sent.min(run.said.len())..) {
+        let old = self.sent.saturating_sub(run.left_out).min(run.said.len());
+        for (window, body) in run.said.drain(old..) {
             to[window].push(body);
             self.sent += 1;
         }
@@ -555,6 +568,66 @@ mod tests {
         };
         assert_eq!(end(1), Some(Some(0)), "who made the turn long loses");
         assert_eq!(end(0), Some(None), "neither did more");
+    }
+
+    /// Matches of chance, with choices within choices: going on from a kept place says to the byte
+    /// what the whole turn played again says, and refuses the same.
+    #[test]
+    fn a_turn_goes_on_as_if_it_had_been_played_from_its_start() {
+        const ASKS: i32 = 78;
+        const TELLS: i32 = 79;
+        let mut scripts = scripts();
+        let nothing = || acts(run::IN_ORDER, 0, vec![]);
+        let tell = || {
+            let who = Map::from([(0, at::THIS), (1, at::THIS), (2, run::event::MOVED)].map(|(key, value)| (key, Value::Int(value))));
+            acts(run::TELL, 0, vec![(0, Value::Map(who))])
+        };
+        let list = [tell(), nothing()].map(|node| Value::Node(Box::new(node))).into();
+        scripts.rules.insert(ASKS, Some(acts(run::YES_OR_NO, 0, vec![(28, Value::List(list))])));
+        scripts.rules.insert(TELLS, Some(tell()));
+        for (id, event) in [(ASKS, run::event::MOVED), (TELLS, NO_EVENT)] {
+            let props = [(key::SORT, 4), (key::EVENT, event), (key::USES, 1), (key::EFFECT, id)];
+            let props = props.map(|(key, value)| (key, Value::Int(value))).into();
+            scripts.actions.insert(id, Action { id, props, ..Action::default() });
+        }
+        let one = duel();
+        let avatar = |seat| one.start.world.table.archetype(one.start.world.avatar(seat)).unwrap();
+        for id in [avatar(0), avatar(1)] {
+            let props = Map::from([(prop::ABILITIES, Value::Ints(vec![ASKS, TELLS]))]);
+            scripts.cards.insert(id, Card { id, props, ..Card::default() });
+        }
+        let (mut made, mut refused, mut deepest) = (0, 0, 0);
+        for seed in 0..5 {
+            let mut dice = Dice::new([seed; 32]);
+            let [mut going_on, mut whole] = [(); 2].map(|()| duel_with(scripts.clone()));
+            for duel in [&mut going_on, &mut whole] {
+                play(duel, 0);
+            }
+            for _ in 0..150 {
+                let Now::Turn { asked, .. } = going_on.now else { break };
+                let world = &going_on.start.world;
+                let (me, turn) = (player(asked), world.turn as i32 + 1);
+                let mut tries: Vec<Vec<u8>> = [PLAYING, CHOOSING, 90_023, 250]
+                    .iter()
+                    .flat_map(|state| [1, 2].map(|button| wire::button(me, 1, [button, turn, *state])))
+                    .collect();
+                tries.extend([ASKS, TELLS].map(|way| wire::play(me, 1, world.avatar(asked), 0, None, way)));
+                tries.extend(world.hand(asked).iter().map(|card| wire::play(me, 1, *card, 0, None, HIDE)));
+                dice.shuffle(&mut tries);
+                let took = tries.iter().any(|body| {
+                    whole.forget();
+                    let step = going_on.act(asked, body);
+                    assert_eq!(step, whole.act(asked, body), "seed {seed} after {made} choices");
+                    refused += usize::from(step.is_none());
+                    step.is_some()
+                });
+                assert!(took, "seed {seed}: nothing to do after {made} choices");
+                made += 1;
+                deepest = deepest.max(going_on.trail.len());
+            }
+            assert_eq!(going_on.history, whole.history);
+        }
+        assert!(made > 500 && refused > 1000 && deepest > 3, "{made} made, {refused} refused, {deepest} deep");
     }
 
     /// The other window drops an answer that names another turn, and is out of step from then on.
