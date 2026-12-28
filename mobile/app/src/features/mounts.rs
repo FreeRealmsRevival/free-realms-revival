@@ -503,7 +503,7 @@ impl Feature for Mounts {
                     game.cast.add(rider);
                 }
             }
-            Event::Added(actor) if actor.guid == mounts::actor(game.me()) => {
+            Event::Added(actor) if mounts::is_ride_of(game.me(), actor.guid) => {
                 // Without a name, or it would hang over the rider and take taps.
                 game.cast.add(Actor { name: String::new(), interactable: false, ..(**actor).clone() });
                 if self.called.is_some() {
