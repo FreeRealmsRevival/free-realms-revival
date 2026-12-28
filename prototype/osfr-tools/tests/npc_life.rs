@@ -510,6 +510,19 @@ fn model_slots(
     slots
 }
 
+/// The six wounded bixies round Sergeant Larkspur and the pose the original server's own rows
+/// 33139 to 33145 give them: 1152 `com_death_static_01`, the still last picture of a fall. It is a
+/// Combat slot, but nothing in it moves, so there is no loop to break off. Nobody else may have it.
+const LYING_STILL: [u64; 6] = [
+    100_000_033_139,
+    100_000_033_140,
+    100_000_033_141,
+    100_000_033_142,
+    100_000_033_144,
+    100_000_033_145,
+];
+const DEATH_STATIC: i64 = 1152;
+
 /// Every pose `npc_poses.json` names is a looping idle (AmbientLoops, Stand, Sit, Lie or
 /// `loc_stand`) that the model of every row it reaches really binds to a clip. A model the
 /// ambient table also idles (`npc_ambient.json` `idle_animation_ids`) poses only within those,
@@ -549,12 +562,14 @@ fn every_pose_is_a_looping_idle_its_own_model_has() {
         .flatten()
         .collect();
     let looping = ["AmbientLoops", "Stand", "Sit", "Lie"];
-    let check = |model: i64, id: i64, owner: &str| {
+    let check = |model: i64, id: i64, owner: &str, lying_still: bool| {
         let (name, kind) = by_id
             .get(&(id as i32))
             .unwrap_or_else(|| panic!("{owner}: {id} is no AnimationTypes slot"));
         assert!(
-            id == i64::from(STAND) || looping.contains(&kind.as_str()),
+            id == i64::from(STAND)
+                || looping.contains(&kind.as_str())
+                || (lying_still && id == DEATH_STATIC),
             "{owner}: {id} {name} is a {kind} slot, not a looping idle"
         );
         let files = models
@@ -581,7 +596,7 @@ fn every_pose_is_a_looping_idle_its_own_model_has() {
         for model in row["model_ids"].as_array().unwrap() {
             let model = model.as_i64().unwrap();
             for id in row["animation_ids"].as_array().unwrap() {
-                check(model, id.as_i64().unwrap(), owner);
+                check(model, id.as_i64().unwrap(), owner, false);
             }
             posed_models.insert(model, owner);
         }
@@ -613,7 +628,7 @@ fn every_pose_is_a_looping_idle_its_own_model_has() {
         let model = *model_of
             .get(&guid)
             .unwrap_or_else(|| panic!("pose spawn {guid} is no NPC row"));
-        check(model, id, &format!("spawn {guid}"));
+        check(model, id, &format!("spawn {guid}"), LYING_STILL.contains(&guid));
         spawn_rows += 1;
     }
     assert!(
