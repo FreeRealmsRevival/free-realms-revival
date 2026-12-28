@@ -11,7 +11,7 @@
 //! for them and at its end they lose (`100fe130`); a player who does nothing is warned two minutes
 //! before they lose (`100fdcd0`); giving up loses (`10102ef0`). The client names no prize for a
 //! match outside events, so none is paid.
-use crate::card_game::BuiltDeck;
+use crate::card_game::{BuiltDeck, MIN_DECK_CARDS};
 use crate::card_events::{self, wire as events};
 use crate::card_service::{ADD_GROUPS, JOIN, class_id, join_request, member_join};
 use serde::Deserialize;
@@ -22,7 +22,11 @@ use std::{
     sync::Arc,
 };
 
+pub(crate) mod computer;
 pub mod wire;
+
+use computer::Computer;
+pub use computer::Opponent;
 
 /// The first match's group id, above the lobbies' ([`crate::card_service::CASUAL_GROUP`]).
 const FIRST_MATCH: i32 = 1_000;
@@ -48,6 +52,10 @@ const BROKEN: &str = "The match ended because of a server problem. Nobody won.";
 /// (R) "Cancel" names no match. One that comes this soon after an event's match was made was meant for
 /// the match before; if not, the time for the deck ends this one.
 const CANCEL_AFTER_MS: u64 = 2_000;
+const NO_COMPUTER: &str = "The computer players are all busy. Try again in a few minutes.";
+/// (R) How a computer player's name begins, and the first of its numbers, above any account's; the match's own is added.
+const COMPUTER: &str = "Computer Player";
+const COMPUTER_ACCOUNT: i32 = 2_000_000_000;
 const NO_PASSWORDS: &str = "You can't set a password for matches. Choose friends only instead.";
 
 /// The waits that end a match, tunable in `card_game.json` (`launch.matches`).
@@ -63,11 +71,15 @@ pub struct Limits {
     pub event_away_seconds: u32,
     /// (R) How many may watch one match; 0: nobody.
     pub watchers: usize,
+    /// (R) How many matches against a computer player may run at once. Measured with the original
+    /// cards: 0.3 ms for most of a computer's choices, 1.5 ms for the longest. Ten computers that
+    /// choose every 1.5 seconds have 3 ms each, so a computer half as fast still keeps their pace.
+    pub computers: usize,
 }
 
 impl Default for Limits {
     fn default() -> Self {
-        Self { idle_seconds: 300, lost_line_seconds: 180, event_away_seconds: 60, watchers: 20 }
+        Self { idle_seconds: 300, lost_line_seconds: 180, event_away_seconds: 60, watchers: 20, computers: 10 }
     }
 }
 
@@ -76,6 +88,7 @@ impl Limits {
         (180..=3_600).contains(&self.idle_seconds) && (30..=3_600).contains(&self.lost_line_seconds)
             && self.event_away_seconds <= 3_600
             && self.watchers <= 200
+            && self.computers <= 200
     }
 }
 
@@ -121,6 +134,20 @@ pub trait Rules: Send + Sync {
     ) -> Box<dyn Game>;
 }
 
+/// One thing a player may do now: the command its window would send, and for a card or an ability
+/// which one that is.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Choice {
+    pub body: Vec<u8>,
+    pub uses: Option<(i32, i32)>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Options {
+    pub turn: u32,
+    pub all: Vec<Choice>,
+}
+
 /// What one player did in one match: how often or how much, by its achievement counter.
 pub type Feats = BTreeMap<&'static str, u32>;
 
@@ -137,6 +164,10 @@ pub trait Game: Send {
     /// What `seat` needs to take the game up again after a lost line, or a new [`WATCHER`] to see
     /// it. `None`: this engine cannot.
     fn resume(&mut self, seat: usize) -> Option<Vec<Vec<u8>>>;
+    /// All that `seat` may choose now, from what that seat may know.
+    fn options(&self, _seat: usize) -> Options {
+        Options::default()
+    }
     /// What each seat has done so far.
     fn feats(&self) -> [Feats; 2] {
         Default::default()
@@ -175,6 +206,8 @@ pub struct Finished {
     pub broken: bool,
     /// In a match of an event: the spheres of the two decks.
     pub event: Option<[i32; 2]>,
+    /// One of the players was a computer.
+    pub computer: bool,
     /// What each of `players` did.
     pub feats: [Feats; 2],
 }
@@ -196,6 +229,7 @@ struct Seat {
     warned: bool,
     /// Refused moves since the last one that was taken.
     refused: u32,
+    computer: Option<Computer>,
 }
 
 impl Seat {
@@ -212,6 +246,7 @@ impl Seat {
             away_ms: 0,
             warned: false,
             refused: 0,
+            computer: None,
         }
     }
 }
@@ -245,12 +280,39 @@ struct Table {
 }
 
 impl Table {
+    /// Nobody but its maker sits here yet.
+    fn new(maker: Seat, invited: Option<i32>) -> Self {
+        Self {
+            minutes: 0,
+            friends_only: false,
+            watchable: false,
+            invited,
+            event: None,
+            paired_ms: 0,
+            seats: vec![maker],
+            game: None,
+            over: false,
+            shown: BTreeSet::new(),
+            watchers: BTreeSet::new(),
+        }
+    }
+
     fn seat(&self, account: i32) -> Option<usize> {
         self.seats.iter().position(|seat| seat.account == account)
     }
 
+    /// The place of the computer player, if there is one.
+    fn computer(&self) -> Option<usize> {
+        self.seats.iter().position(|seat| seat.computer.is_some())
+    }
+
     fn started(&self) -> bool {
         self.over || self.game.is_some()
+    }
+
+    /// The one player who may sit down, at a computer player's table where nobody sat down yet.
+    fn awaits(&self) -> Option<i32> {
+        self.invited.filter(|_| self.seats.len() == 1 && !self.started() && self.computer().is_some())
     }
 
     fn accounts(&self) -> Vec<i32> {
@@ -271,6 +333,8 @@ impl Table {
 #[derive(Default)]
 pub struct Matches {
     rules: Option<Arc<dyn Rules>>,
+    /// The computer players on offer, by name.
+    computers: Vec<(String, Opponent)>,
     limits: Limits,
     container: i32,
     here: BTreeMap<i32, Duelist>,
@@ -504,25 +568,16 @@ impl Matches {
         self.open(account, wanted, None);
     }
 
-    fn open(&mut self, account: i32, wanted: &wire::NewMatch, invited: Option<i32>) {
-        let Some(player) = self.here.get(&account) else {
-            return;
-        };
+    /// The new match's id; `None` if the player isn't here.
+    fn open(&mut self, account: i32, wanted: &wire::NewMatch, invited: Option<i32>) -> Option<i32> {
+        let player = self.here.get(&account)?;
         let table = Table {
             minutes: if wanted.timed { TIMED_MINUTES } else { 0 },
             friends_only: wanted.friends_only,
             watchable: wanted.watchable,
-            invited,
-            event: None,
-            paired_ms: 0,
-            seats: vec![Seat::new(player)],
-            game: None,
-            over: false,
-            shown: BTreeSet::new(),
-            watchers: BTreeSet::new(),
+            ..Table::new(Seat::new(player), invited)
         };
-        self.last_id = self.last_id.checked_add(1).unwrap_or(FIRST_MATCH);
-        let id = self.last_id;
+        let id = self.next_id();
         self.tables.insert(id, table);
         // A window can only join a match it has in its list.
         self.publish();
@@ -530,6 +585,7 @@ impl Matches {
         if !wanted.deck.is_empty() {
             self.choose(id, account, &wanted.deck);
         }
+        Some(id)
     }
 
     /// Asks one player to a match only they can see. They accept by joining it.
@@ -553,8 +609,122 @@ impl Matches {
         if self.table_of(from).is_some() {
             return Err(BUSY);
         }
-        self.open(from, &wire::NewMatch { timed: true, ..Default::default() }, Some(to));
-        Ok(self.last_id)
+        self.open(from, &wire::NewMatch { timed: true, ..Default::default() }, Some(to)).ok_or("Open your cards first.")
+    }
+
+    /// The computer players everybody here is offered. Those whose cards the rules can't play are
+    /// left out; returns how many. With no computer matches allowed there are none.
+    pub fn offer(&mut self, computers: Vec<Opponent>) -> usize {
+        if self.limits.computers == 0 {
+            return 0;
+        }
+        let Some(rules) = &self.rules else {
+            return computers.len();
+        };
+        let all = computers.len();
+        self.computers = (computers.into_iter())
+            .filter_map(|mut one| {
+                let playable = |card: &i32| rules.unplayable(&[*card]).is_empty();
+                if one.drawn {
+                    one.cards.retain(playable);
+                    let kinds: BTreeSet<_> = one.cards.iter().copied().collect();
+                    one.cards = kinds.into_iter().collect();
+                }
+                let enough = if one.drawn { MIN_DECK_CARDS / 2 } else { MIN_DECK_CARDS };
+                let kind = match rules.sphere(&one.cards) {
+                    _ if one.drawn => "Random",
+                    0 => "Mixed",
+                    sphere => card_events::sphere_name(sphere),
+                };
+                let good = one.cards.len() >= enough && one.cards.iter().all(playable);
+                good.then(|| (format!("{COMPUTER} ({kind})"), one))
+            })
+            .collect();
+        all - self.computers.len()
+    }
+
+    /// Everybody who could sit down finds one table of each computer player, which nobody else sees.
+    fn set_computer_tables(&mut self) {
+        if self.computers.is_empty() {
+            return;
+        }
+        let seated: BTreeSet<i32> = self.tables.values().flat_map(Table::accounts).collect();
+        let mut wanted = BTreeSet::new();
+        for account in self.here.keys().filter(|one| !seated.contains(one) && self.keeps_out(**one).is_none()) {
+            wanted.extend((0..self.computers.len()).map(|which| (*account, which)));
+        }
+        // Tables nobody sat down at, for somebody who left; the others stay.
+        let mut left = Vec::new();
+        for (id, table) in &self.tables {
+            let Some(guest) = table.awaits() else {
+                continue;
+            };
+            if !self.here.contains_key(&guest) {
+                left.push(*id);
+            } else if let Some(computer) = &table.seats[0].computer {
+                wanted.remove(&(guest, computer.which));
+            }
+        }
+        for id in left {
+            self.drop_table(id);
+        }
+        for (guest, which) in wanted {
+            let Some((name, plays)) = self.computers.get(which).cloned() else {
+                continue;
+            };
+            let id = self.next_id();
+            let player = Duelist { account: COMPUTER_ACCOUNT.saturating_add(id), name, ..Duelist::default() };
+            let seat = Seat { ready: true, computer: Some(Computer::new(which, plays)), ..Seat::new(&player) };
+            self.tables.insert(id, Table::new(seat, Some(guest)));
+        }
+    }
+
+    fn next_id(&mut self) -> i32 {
+        self.last_id = self.last_id.checked_add(1).unwrap_or(FIRST_MATCH);
+        self.last_id
+    }
+
+    /// Lets the computer players choose whose time has come, the longest due first, as long as
+    /// there is `time` for one more.
+    pub fn computers_play(&mut self, now_ms: u64, mut time: impl FnMut() -> bool) {
+        let mut due = Vec::new();
+        for (id, table) in &mut self.tables {
+            let (Some(running), Some(place)) = (&table.game, table.computer()) else {
+                continue;
+            };
+            if running.waiting[place]
+                && let Some(computer) = &mut table.seats[place].computer
+            {
+                due.push((computer.due(now_ms), *id, place));
+            }
+        }
+        due.retain(|(due_ms, ..)| *due_ms <= now_ms);
+        due.sort_unstable();
+        for (_, id, place) in due {
+            if !time() {
+                break;
+            }
+            self.computer_plays(now_ms, id, place);
+        }
+    }
+
+    fn computer_plays(&mut self, now_ms: u64, id: i32, place: usize) {
+        let Some(table) = self.tables.get_mut(&id) else {
+            return;
+        };
+        let Some(running) = &table.game else {
+            return;
+        };
+        let Some(options) = unharmed(|| running.game.options(place)) else {
+            return self.break_off(id);
+        };
+        let seat = &mut table.seats[place];
+        let (account, body) = (seat.account, seat.computer.as_mut().and_then(|one| one.choose(options)));
+        match body.as_deref().map(|body| (class_id(body), body)) {
+            Some((Ok(class), body)) => self.play(now_ms, id, account, class, body),
+            // Nothing it could do, so the match would wait for it in vain.
+            _ => self.lose(id, place, Loss::GaveUp),
+        }
     }
 
     /// Why `account` cannot be paired in an event, if there is a reason that lasts.
@@ -600,8 +770,7 @@ impl Matches {
             shown: BTreeSet::new(),
             watchers: BTreeSet::new(),
         };
-        self.last_id = self.last_id.checked_add(1).unwrap_or(FIRST_MATCH);
-        let id = self.last_id;
+        let id = self.next_id();
         self.tables.insert(id, table);
         self.publish();
         for account in pair {
@@ -640,7 +809,7 @@ impl Matches {
             let loss = Some(Loss::GaveUp);
             // Both had a deck and it still did not start: a fault, not a lost game.
             let broken = missing.is_empty();
-            self.finished.push(Finished { match_id: id, players, winner, loss, broken, event, feats: Default::default() });
+            self.finished.push(Finished { match_id: id, players, winner, loss, broken, event, computer: false, feats: Default::default() });
         }
         self.drop_table(id);
     }
@@ -801,6 +970,10 @@ impl Matches {
 
     /// The cards of a player's deck, or a refusal they are told.
     fn deck(&mut self, account: i32, name: &str) -> Option<Vec<i32>> {
+        let seats = self.tables.values().flat_map(|table| &table.seats);
+        if let Some(computer) = seats.filter(|seat| seat.account == account).find_map(|seat| seat.computer.as_ref()) {
+            return Some(computer.deck.clone());
+        }
         let decks = self.here.get(&account).map(|player| player.decks.as_slice());
         let cards = decks
             .unwrap_or_default()
@@ -897,6 +1070,20 @@ impl Matches {
     }
 
     fn start(&mut self, now_ms: u64, id: i32, seed: Seed) {
+        let playing = |table: &&Table| table.game.is_some() && table.computer().is_some();
+        let busy = self.tables.values().filter(playing).count() >= self.limits.computers;
+        if let Some(table) = self.tables.get_mut(&id)
+            && let Some(place) = table.computer()
+        {
+            if busy {
+                let guest = table.other(table.seats[place].account).unwrap_or(0);
+                self.refuse(guest, NO_COMPUTER);
+                return self.set_ready(id, guest, false);
+            }
+            if let Some(computer) = &mut table.seats[place].computer {
+                computer.begin(seed);
+            }
+        }
         let chosen: Vec<(i32, String)> = self
             .tables
             .get(&id)
@@ -933,7 +1120,10 @@ impl Matches {
             (game, step)
         });
         let Some((game, step)) = dealt else {
-            for account in [first, second] {
+            // A computer player stays ready, so the other one can try again.
+            let people: Vec<i32> =
+                table.seats.iter().filter(|seat| seat.computer.is_none()).map(|seat| seat.account).collect();
+            for account in people {
                 self.refuse(account, BROKEN);
                 self.set_ready(id, account, false);
             }
@@ -1047,6 +1237,7 @@ impl Matches {
         let Ok(players) = <[i32; 2]>::try_from(table.accounts()) else {
             return;
         };
+        let computer = table.computer().is_some();
         let feats = table.game.take().map(|running| running.game.feats()).unwrap_or_default();
         table.over = true;
         if winner.is_none() {
@@ -1061,7 +1252,7 @@ impl Matches {
         table.seats.retain(|seat| self.here.contains_key(&seat.account));
         let empty = table.seats.is_empty() && table.watchers.is_empty();
         let winner = winner.and_then(|seat| players.get(seat).copied());
-        self.finished.push(Finished { match_id: id, players, winner, loss, broken: false, event, feats });
+        self.finished.push(Finished { match_id: id, players, winner, loss, broken: false, event, computer, feats });
         if empty {
             self.drop_table(id);
         }
@@ -1221,6 +1412,9 @@ impl Matches {
         let [host] = table.seats.as_slice() else {
             return false;
         };
+        if host.computer.is_some() {
+            return !table.started() && !viewer.underage && table.invited == Some(account);
+        }
         let Some(host) = self.here.get(&host.account).filter(|_| !table.started()) else {
             return false;
         };
@@ -1260,9 +1454,12 @@ impl Matches {
 
     /// Brings every window's list of matches up to date.
     fn publish(&mut self) {
+        self.set_computer_tables();
         let mut changed = Vec::new();
         for (id, table) in &self.tables {
-            for account in self.here.keys() {
+            // Nobody but its guest ever sees a computer player's table that waits.
+            let whom = table.awaits().map_or(i32::MIN..=i32::MAX, |guest| guest..=guest);
+            for (account, _) in self.here.range(whom) {
                 let see = self.may_see(*id, *account);
                 if see == table.shown.contains(account) {
                     continue;

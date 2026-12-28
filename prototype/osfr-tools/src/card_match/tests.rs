@@ -68,6 +68,12 @@ impl Game for ToyGame {
         Some(Step { waiting: self.waiting(), result, ..Step::default() })
     }
 
+    fn options(&self, seat: usize) -> Options {
+        let body = wire::game_command(MOVE, 3, self.accounts[seat], self.id);
+        let all = if seat == self.turn { vec![Choice { body, uses: None }] } else { Vec::new() };
+        Options { turn: self.moves, all }
+    }
+
     fn resume(&mut self, seat: usize) -> Option<Vec<Vec<u8>>> {
         assert_ne!(self.moves, 2, "a fault of the engine, for a test");
         Some(vec![self.hand(seat)])
@@ -193,6 +199,92 @@ fn two_players_meet_play_and_never_see_the_others_cards() {
     let (_, finished) = matches.drain();
     assert_eq!(finished.len(), 1);
     assert_eq!((finished[0].winner, finished[0].loss), (Some(first), None));
+}
+
+#[test]
+fn a_computer_player_takes_its_time_and_only_the_time_it_is_given() {
+    let limits = Limits { computers: 1, ..Limits::default() };
+    let mut matches = Matches::new(Some(Arc::new(Toy)), limits, 2);
+    let decks = [(vec![503; 40], false), (vec![BAD_CARD; 40], false), ((1..=40).chain([BAD_CARD]).collect(), true)];
+    let on_offer = decks.map(|(cards, drawn)| Opponent { cards, drawn });
+    assert_eq!(matches.offer(on_offer.into()), 1, "one has a card nobody can play");
+    let tables = |matches: &Matches, guest| -> Vec<i32> {
+        let theirs = |table: &Table| table.computer().is_some() && table.invited == Some(guest) && !table.started();
+        matches.tables.iter().filter(|(_, table)| theirs(table)).map(|(id, _)| *id).collect()
+    };
+    let sit = |matches: &mut Matches, who, id| {
+        matches.command(0, who, &join(id), SEED);
+        matches.command(0, who, &choose(id, "Good"), SEED);
+        matches.command(0, who, &wire::set_ready(0, id, true), SEED);
+    };
+    matches.enter(0, duelist(ANNA, "Anna", 501));
+    matches.enter(0, duelist(BEN, "Ben", 502));
+    let (hers, his) = (tables(&matches, ANNA), tables(&matches, BEN));
+    assert_eq!((hers.len(), his.len()), (2, 2));
+    let names: Vec<_> = hers.iter().map(|id| matches.tables[id].seats[0].name.as_str()).collect();
+    assert_eq!(names, ["Computer Player (Mixed)", "Computer Player (Random)"]);
+    assert!(matches.tables[&hers[0]].shown.iter().eq([&ANNA]), "Ben has his own");
+    matches.command(0, BEN, &join(hers[0]), SEED);
+    assert!(!matches.is_seated(BEN));
+
+    let id = hers[0];
+    sit(&mut matches, ANNA, id);
+    let computer = COMPUTER_ACCOUNT + id;
+    assert_eq!(matches.tables[&id].accounts(), [ANNA, computer]);
+    matches.drain();
+    sit(&mut matches, BEN, his[1]);
+    assert_eq!(refusals(&matches.drain().0, BEN), NO_COMPUTER, "one at a time here");
+    matches.walk_out(0, his[1], BEN);
+    assert_eq!(tables(&matches, BEN), his, "the table waits for him");
+
+    let waits_for = |matches: &Matches| matches.tables[&id].game.as_ref().map(|game| game.waiting);
+    let hers_to_move = Some([true, false]);
+    assert_eq!(waits_for(&matches), hers_to_move);
+    matches.command(0, ANNA, &wire::game_command(MOVE, 3, ANNA, id), SEED);
+    matches.computers_play(0, || true);
+    matches.computers_play(999, || true);
+    assert_eq!(waits_for(&matches), Some([false, true]), "a person could not follow");
+    matches.computers_play(2_000, || false);
+    assert_eq!(waits_for(&matches), Some([false, true]), "no time is left");
+    matches.computers_play(2_000, || true);
+    assert_eq!(waits_for(&matches), hers_to_move);
+    matches.command(2_000, ANNA, &wire::game_command(MOVE, 3, ANNA, id), SEED);
+    let (_, finished) = matches.drain();
+    assert_eq!((finished[0].players, finished[0].winner, finished[0].computer), ([ANNA, computer], Some(ANNA), true));
+    matches.walk_out(3_000, id, ANNA);
+    matches.tick(3_000);
+    assert!(!matches.tables.contains_key(&id));
+    assert_eq!(tables(&matches, ANNA).len(), 2, "there is a new one");
+    matches.leave(3_000, ANNA);
+    assert!(tables(&matches, ANNA).is_empty());
+    sit(&mut matches, BEN, his[1]);
+    let drawn = matches.tables[&his[1]].seats.iter().find_map(|seat| seat.computer.as_ref()).unwrap().deck.clone();
+    assert_eq!(drawn.len(), 40);
+    assert!(drawn.iter().all(|card| drawn.iter().filter(|other| *other == card).count() == 2));
+}
+
+#[test]
+fn a_server_that_allows_no_computer_matches_offers_no_tables() {
+    let mut matches = Matches::new(Some(Arc::new(Toy)), Limits { computers: 0, ..Limits::default() }, 2);
+    assert_eq!(matches.offer(vec![Opponent { cards: vec![503; 40], drawn: false }]), 0);
+    matches.enter(0, duelist(ANNA, "Anna", 501));
+    assert!(matches.tables.is_empty());
+}
+
+/// Its pauses come from the match's secret alone, however often it is asked.
+#[test]
+fn a_computer_players_pauses_do_not_depend_on_how_often_it_is_asked() {
+    let pauses = |asked: usize| -> Vec<u64> {
+        let mut one = Computer::new(0, Opponent { cards: vec![503; 40], drawn: false });
+        one.begin(SEED);
+        let next = |one: &mut Computer| {
+            let due = (0..asked).map(|_| one.due(0)).last().unwrap();
+            one.due_ms = None;
+            due
+        };
+        (0..5).map(|_| next(&mut one)).collect()
+    };
+    assert_eq!(pauses(1), pauses(7));
 }
 
 /// "Watch" in the list of matches: who may, what they are told, and that they change nothing.
