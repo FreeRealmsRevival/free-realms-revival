@@ -646,6 +646,7 @@ fn a_saved_pet_is_summoned_seen_by_two_players_and_dismissed() {
 
     // Leaving with a fresh summon also removes it from neighbours.
     raw(&mut a, &summon_request(pet_id));
+    let actor = actor ^ (1 << 56); // the guid of its second call
     b.wait_for(T, |m| is_pet_actor(m, actor))
         .expect("B: second pet actor");
     disconnect(a);

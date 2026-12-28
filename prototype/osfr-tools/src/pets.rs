@@ -1556,6 +1556,8 @@ pub struct PetService {
     /// Session only: never saved and never sent. `Some` means no pet is active, because a summon
     /// and a dismiss both clear it; `reset_session` drops it with the connection.
     remembered: Option<u32>,
+    /// Session only: how often each pet was called, for the guid of its next actor (`summon`).
+    calls: std::collections::BTreeMap<u32, u8>,
     /// T531: seeds the idle choices of the next summon (`set_idle_seed`).
     idle_seed: u64,
     /// T533: the treasure generator and the live chest (session only).
@@ -1582,6 +1584,7 @@ impl PetService {
             trial: None,
             ui_mode: 0,
             remembered: None,
+            calls: Default::default(),
             idle_seed: IDLE_SEED,
             treasure: treasure::State::new(),
             happy: None,
@@ -1600,6 +1603,7 @@ impl PetService {
             trial: None,
             ui_mode: 0,
             remembered: None,
+            calls: Default::default(),
             idle_seed: IDLE_SEED,
             treasure: treasure::State::new(),
             happy: None,
@@ -1618,6 +1622,7 @@ impl PetService {
             trial: None,
             ui_mode: 0,
             remembered: None,
+            calls: Default::default(),
             idle_seed: IDLE_SEED,
             treasure: treasure::State::new(),
             happy: None,
@@ -1714,8 +1719,8 @@ impl PetService {
     /// (R) The id never comes from the client. The pet id is part of it: every pet owns its own
     /// actor, so summoning another pet is an actor creation for the client rather than a
     /// remove-and-add of an id it still holds (T830: its camera, pet window and trick bar bind to
-    /// the actor, and a switch left them on the old pet). The same pet keeps its id, so a
-    /// dismiss, a zone change or a reconnect re-summons the actor the client already knows.
+    /// the actor, and a switch left them on the old pet). This is the guid of a pet's first call;
+    /// `summon` gives every further one of the session its own.
     pub fn pet_guid(owner_guid: u64, pet_id: u32) -> u64 {
         owner_guid ^ PET_GUID_TAG ^ (u64::from(pet_id) << 32)
     }
@@ -1827,6 +1832,7 @@ impl PetService {
         self.trial = None;
         self.ui_mode = 0;
         self.remembered = None;
+        self.calls.clear();
         self.happy = None;
         self.earn.reset();
         // T533: a chest belongs to one connection; the pet's cooldown stays in the roster.
@@ -2017,16 +2023,16 @@ impl PetService {
         Ok(())
     }
 
-    /// This pet already walks as this actor. The pet window's list lets a player pick the pet that
-    /// is out; a remove and an add of one guid in the same breath would leave the client without
-    /// the body: `00985340` makes no actor while one of that guid is still there, and our graceful
-    /// remove (`0092f460` at `009307dd`) only marks the old one to go. Seen: an empty pet camera,
-    /// then the owner under the world.
-    fn is_out(&self, pet_id: u32, actor_guid: u64) -> bool {
-        (self.active).is_some_and(|out| (out.pet_id, out.actor_guid) == (pet_id, actor_guid))
+    /// The pet window's list lets a player pick the pet that is out.
+    fn is_out(&self, pet_id: u32) -> bool {
+        self.active_pet_id() == Some(pet_id)
     }
 
     /// Calling the pet that is already out only names it again (`53/9`), which opens its window.
+    /// `actor_guid` is the guid of the pet's first call (`pet_guid`). A later call takes the next of
+    /// 16 (R): `00985340` makes no actor while one of that guid is still there, and our graceful
+    /// remove (`0092f460` at `009307dd`) only marks the old one to go. Seen when a pet was dismissed
+    /// and called again within two seconds: an empty pet camera, then the owner under the world.
     /// T530: `attachments` are the AddNpc rows the pet's fitted clothes put on its actor; the
     /// caller resolves them from the live inventory (`worn_attachments`), so the actor is dressed
     /// from its first frame.
@@ -2070,14 +2076,17 @@ impl PetService {
                 tint_alias.to_owned(),
             )
         };
-        if self.is_out(pet_id, actor_guid) {
+        if let Some(out) = self.active.filter(|out| out.pet_id == pet_id) {
             return Ok(PetTransition {
-                owner_message: pet_active_packet(pet_id, actor_guid),
+                owner_message: pet_active_packet(pet_id, out.actor_guid),
                 broadcasts: Vec::new(),
                 changed: false,
             });
         }
         self.advance_time(now)?;
+        let calls = self.calls.entry(pet_id).or_default();
+        let actor_guid = actor_guid ^ (u64::from(*calls % 16) << 56);
+        *calls = calls.wrapping_add(1);
         let mut broadcasts = Vec::new();
         if let Some(active) = self.active {
             broadcasts.push(PetPresenceEvent::Despawn {
@@ -2306,7 +2315,7 @@ impl PetService {
         // T485: replacing the active pet ends its feed (nothing more is consumed). T488: a
         // grooming session. T489: a trick (the unlocks).
         // The pet that is already out stays, and so does what it is doing.
-        let care_end = if self.is_out(pet_id, actor_guid) {
+        let care_end = if self.is_out(pet_id) {
             Vec::new()
         } else {
             self.care_end_packets()

@@ -350,6 +350,26 @@ fn calling_the_pet_that_is_out_leaves_its_body_alone() {
     assert_eq!(service.view(OWNER).unwrap().actor_guid, actor);
 }
 
+/// The client makes no actor while one of that guid is still there, and a removed one stays for a
+/// moment: a pet called again right after its dismissal comes as another actor.
+#[test]
+fn a_dismissed_pet_called_again_at_once_is_another_actor() {
+    let (mut service, mut fixture, pet_id) = summoned();
+    let mut seen = vec![service.view(OWNER).unwrap().actor_guid];
+    for call in 1..10_u64 {
+        service.dismiss(call).unwrap();
+        let wire = send(&mut service, &mut fixture, &pet_wire::summon(pet_id), call * 1_000);
+        let actor = startup_world::parse_add_npc(&spawn_of(&wire)).unwrap().actor_id;
+        assert_eq!(service.view(OWNER).unwrap().actor_guid, actor, "what late viewers get");
+        let mut active = vec![53, 0, 9];
+        active.extend(pet_id.to_le_bytes());
+        active.extend(actor.to_le_bytes());
+        assert!(wire.private.contains(&active), "the camera and the window follow it");
+        assert!(!seen.contains(&actor), "call {call}");
+        seen.push(actor);
+    }
+}
+
 #[test]
 fn a_vanity_pet_refuses_clothing() {
     // Give the vanity turtle (model 6) the dog clothing class it otherwise lacks, so only the

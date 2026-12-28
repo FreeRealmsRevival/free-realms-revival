@@ -987,6 +987,7 @@ fn nothing_is_saved_and_a_dismiss_or_a_new_summon_starts_over() {
         "no pet, no idle"
     );
     session.send(&summon(session.pet), at + 10 * 60_000);
+    session.actor = session.service.view(OWNER).unwrap().actor_guid;
     let again = session.run(at + 10 * 60_000 + TICK, at + 10 * 60_000 + 80_000);
     let first = &again[0];
     assert!(
