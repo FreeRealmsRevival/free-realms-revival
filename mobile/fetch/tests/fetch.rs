@@ -698,6 +698,23 @@ fn a_page_that_stays_open_brings_the_next_try_by_itself() {
     look(20, &|status| status.phase == Phase::Ready);
 }
 
+/// The player went to choose files of their own, and comes back after a while.
+#[test]
+fn a_page_that_was_left_does_not_try_again_by_itself() {
+    let (game, mut fetcher) = Game::listed("left");
+    game.host.set(Mood::Cuts);
+    fetcher.start(false, false);
+    until(&fetcher, 90, |status| status.phase == Phase::Failed);
+    fetcher.pause();
+    game.host.asked();
+    let since = Instant::now();
+    while since.elapsed() < Duration::from_secs(3) {
+        assert_eq!(fetcher.look().phase, Phase::Failed);
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    assert_eq!(game.host.asked(), Vec::<String>::new());
+}
+
 /// The same first half over and over is no progress, however many bytes it is.
 #[test]
 fn a_host_that_always_starts_over_is_given_up() {

@@ -453,7 +453,8 @@ impl Fetcher {
     pub fn look(&mut self) -> Status {
         let status = self.status();
         let real = *lock(&self.shared.status);
-        if (real.phase, real.problem) != (Phase::Failed, Problem::Host) {
+        // Not after a pause either: the player may be choosing files of their own.
+        if self.shared.stop.load(Relaxed) || (real.phase, real.problem) != (Phase::Failed, Problem::Host) {
             self.failed = None;
         } else if self.failed.get_or_insert_with(Instant::now).elapsed() >= self.shared.sources.again {
             let miss = *lock(&self.shared.miss);
