@@ -4980,6 +4980,18 @@
     },
     {
       "model_ids": [
+        4023
+      ],
+      "source": "sg_mining_node_sunstonegold_01.adr: no walk, run, emote, fidget or combat clip"
+    },
+    {
+      "model_ids": [
+        4025
+      ],
+      "source": "sg_mining_node_sunstonesilver_01.adr: no walk, run, emote, fidget or combat clip"
+    },
+    {
+      "model_ids": [
         4048
       ],
       "source": "gw_roadhouse_01_gas.adr: no walk, run, emote, fidget or combat clip"
