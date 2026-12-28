@@ -28,9 +28,15 @@
     "won_text": "You won! Go through the Exit door for your prize.",
     "far_text": "Move closer to the Exit door."
   },
+  "follow": {"point_m": 2.0, "points": 64, "direct_m": 8.0, "jump_m": 15.0, "late_m": 30.0, "late_ms": 4000},
   "alone_attackers": [3, 0, 0, 0, 0],
   "player_hit_wire": false,
   "source": [
+    {
+      "field": "follow",
+      "kind": "reconstructed",
+      "evidence": "(R) The three ice bear cubs of Howling Hills went straight at their rescuer and stuck at the first rock: a bot that walked the whole road lost two of three at the bridge head near 181, 94. Now an ally goes straight only while nothing is between them and they are within direct_m; else it walks the points its rescuer left every point_m metres. One left behind for late_ms, or whose rescuer jumped more than jump_m at once, appears beside them. No original numbers are known. Local balance: tune here"
+    },
     {
       "field": "alone_attackers",
       "kind": "reconstructed",

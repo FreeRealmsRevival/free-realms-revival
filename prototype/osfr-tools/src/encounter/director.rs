@@ -19,6 +19,7 @@ mod rehearsal;
 pub(in crate::encounter) use rehearsal::Rehearsal;
 pub mod run;
 pub mod team;
+mod trail;
 
 pub(in crate::encounter) use self::bind::compile;
 pub use self::fight::{Catalogue, Fight};

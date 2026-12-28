@@ -669,7 +669,8 @@ impl EncounterEngine {
         }
         if self.arena.acting.is_none() {
             if let Some(&at) = players.first() {
-                self.followers(&mut run, |_| Some(at), now_ms, out);
+                let up = self.state.player_health > 0;
+                self.followers(&mut run, |_| up.then_some(at), now_ms, out);
             }
             self.drive(&mut run, players, now_ms, out);
         }
@@ -1170,6 +1171,7 @@ impl EncounterEngine {
         let dt = now_ms.saturating_sub(*run.bind.clocks.get("drive").unwrap_or(&now_ms)).min(250);
         let ground = self.ground();
         let def = &run.def;
+        let rules = &self.rules.follow;
         for (&i, follower) in &mut run.bind.followers {
             let Some(leader) = follower.leader else { continue };
             let Some(slot) = def.roster.get(i) else { continue };
@@ -1178,10 +1180,11 @@ impl EncounterEngine {
             let mut moved = false;
             // Sheep run to a fixed spot even when the player runs away. An escorted
             // cub instead trails its rescuer until both reach its mother's clearing.
+            let rescuer = player(leader).filter(|_| interact.gather_at.is_none());
             let escort = interact.goal.as_ref().and_then(|id| def.objectives.iter().find(|o| o.id == *id));
             let destination = if let Some(point) = interact.gather_at {
                 Some((point, 0.1, 4.0, true))
-            } else if let (Some(goal), Some(rescuer)) = (escort, player(leader)) {
+            } else if let (Some(goal), Some(rescuer)) = (escort, rescuer) {
                 let Some(home) = def.roster.iter().find(|s| Some(&s.key) == goal.to.as_ref()) else { continue };
                 if distance(rescuer, home.spot) <= goal.radius {
                     let [x, y, z] = home.spot;
@@ -1196,21 +1199,39 @@ impl EncounterEngine {
             };
             if let Some((to, trail, speed, returning)) = destination {
                 let gap = horizontal_distance(follower.at, to);
-                if gap > trail && dt > 0 {
+                let far = gap > trail;
+                let mut next = None;
+                if far && dt > 0 {
                     let step = (speed * dt as f32 / 1000.0).min(gap - trail);
-                    let mut next = follower.at;
-                    for a in 0..3 {
-                        next[a] += (to[a] - next[a]) * step / gap;
+                    let ahead = std::array::from_fn(|a| follower.at[a] + (to[a] - follower.at[a]) * step / gap);
+                    next = Some(ground.snapped(ahead)).filter(|next| clear_segment(&ground, follower.at, *next));
+                }
+                if let Some(rescuer) = rescuer {
+                    let foot = ground.snapped(rescuer);
+                    let open = gap <= rules.direct_m && clear_segment(&ground, follower.at, to);
+                    if !follower.trail.note(foot, follower.at, rules) {
+                        follower.trail = Default::default();
+                        next = Some(foot);
+                    } else if !open || far && dt > 0 && next.is_none() {
+                        let step = (speed * dt as f32 / 1000.0).min((gap - trail).max(0.0));
+                        next = follower.trail.walk(follower.at, step);
+                    } else if !returning {
+                        follower.trail.restart(foot);
                     }
-                    ground.snap(&mut next);
-                    if arena_ai::clear_segment(&ground, follower.at, next) {
-                        let heading = arena_ai::facing(follower.at, to).unwrap_or_default();
-                        out.replies.push(movement(guid, next, heading));
-                        follower.at = next;
-                        moved = true;
+                    let late = gap > rules.late_m || far && dt > 0 && next.is_none();
+                    if follower.trail.overdue(late, now_ms, rules) {
+                        follower.trail = Default::default();
+                        next = Some(ground.snapped(to));
                     }
                 }
-                if returning && distance(follower.at, to) <= 0.2 {
+                if let Some(next) = next {
+                    let heading = arena_ai::facing(follower.at, next).unwrap_or_default();
+                    out.replies.push(movement(guid, next, heading));
+                    follower.at = next;
+                    moved = true;
+                }
+                // The ground at the resting place may lie a step above or below its row's height.
+                if returning && near(follower.at, to, 0.2) {
                     follower.leader = None;
                     moved = false;
                     out.replies.push(wire::clear_hover(guid));
@@ -1218,6 +1239,9 @@ impl EncounterEngine {
                         out.replies.push(crate::chat::string_say(guid, text));
                     }
                 }
+            }
+            if destination.is_none() {
+                follower.trail = Default::default();
             }
             if follower.moving != moved {
                 out.replies.push(animation(guid, if moved { 3 } else { 1 }, true));
@@ -2169,7 +2193,7 @@ impl EncounterEngine {
             }
             if let Some(run) = self.run.run.as_mut() {
                 run.bind.followers.insert(i, super::run::Follower {
-                    leader: Some(leader), at, moving: false,
+                    leader: Some(leader), at, moving: false, trail: Default::default(),
                 });
             }
             // Only a shared run needs to allow another player to take over.

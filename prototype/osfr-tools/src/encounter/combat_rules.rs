@@ -113,6 +113,22 @@ pub struct ExitDoor {
     pub far_text: String,
 }
 
+/// (R) How an ally that was picked up keeps behind its rescuer (`Trail`).
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Follow {
+    /// The rescuer's way is kept as a point every `point_m` metres, at most `points` of them.
+    pub point_m: f32,
+    pub points: usize,
+    /// Up to this near, with nothing between, the ally goes straight instead.
+    pub direct_m: f32,
+    /// More than this between two looks is no walk: the ally appears beside the rescuer.
+    pub jump_m: f32,
+    /// So does one that was stuck, or farther off than `late_m`, for `late_ms`.
+    pub late_m: f32,
+    pub late_ms: u64,
+}
+
 fn turn_back_m() -> f32 {
     4.0
 }
@@ -142,6 +158,7 @@ pub struct CombatRules {
     pub death_delay_ms: DeathDelay,
     pub pay: Pay,
     pub exit: ExitDoor,
+    pub follow: Follow,
     /// (R) By difficulty 1..5: how many enemies may swing at once at a player who is alone
     /// in the battle, in a shared run too unless it is a team dungeon's.
     /// 0 sets no limit.
@@ -205,6 +222,12 @@ impl CombatRules {
             || rules.exit.walk_in_ms > minute
             || !(3.0..=30.0).contains(&rules.exit.turn_back_m)
             || rules.exit.far_m > 0.0 && !(4.0..=rules.exit.far_m).contains(&rules.exit.near_m)
+            || !(0.5..=10.0).contains(&rules.follow.point_m)
+            || !(4..=256).contains(&rules.follow.points)
+            || !(0.0..=30.0).contains(&rules.follow.direct_m)
+            || !(5.0..=100.0).contains(&rules.follow.jump_m)
+            || !(5.0..=200.0).contains(&rules.follow.late_m)
+            || !(500..=minute).contains(&rules.follow.late_ms)
             || rules.alone_attackers.iter().any(|&n| n > 16)
             || [&rules.exit.won_text, &rules.exit.far_text].iter().any(|t| t.is_empty() || t.len() > 200)
             || u64::from(rules.death_delay_ms.field.max(rules.death_delay_ms.battle)) > minute
@@ -302,6 +325,7 @@ mod tests {
                 battle: 2_000,
             },
             pay: rules.pay.clone(),
+            follow: Follow { point_m: 2.0, points: 64, direct_m: 8.0, jump_m: 15.0, late_m: 30.0, late_ms: 4_000 },
             exit: rules.exit.clone(),
             alone_attackers: rules.alone_attackers,
             player_hit_wire: false,
