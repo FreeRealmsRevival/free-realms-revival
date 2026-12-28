@@ -1858,6 +1858,7 @@ pub(super) mod tests {
             collection: starter.clone(),
             matches: Default::default(),
             events: None,
+            computers: Vec::new(),
         });
         // Both saved the same list; only the first still owns its fortieth card.
         let deck = BuiltDeck {
@@ -1942,6 +1943,7 @@ pub(super) mod tests {
             collection: cards.clone(),
             matches: Default::default(),
             events: None,
+            computers: Vec::new(),
         };
         card.lobby = Some(lobby);
         let guid = 5041u64;
@@ -2073,6 +2075,7 @@ pub(super) mod tests {
             collection: cards,
             matches: Default::default(),
             events: None,
+            computers: Vec::new(),
         });
         let mut player = client(&card);
         log_in(&mut card, &mut player, "", "78", Ok(5041));
@@ -2254,6 +2257,7 @@ pub(super) mod tests {
                 collection: Vec::new(),
                 matches: Default::default(),
                 events: None,
+                computers: Vec::new(),
             }),
             "the listener gets the content's lobby, not a default"
         );

@@ -285,6 +285,7 @@ fn the_lobby_bodies_match_the_client_readers() {
         collection: Vec::new(),
         matches: Default::default(),
         events: None,
+        computers: Vec::new(),
     };
     let [groups, join] = card_service::lobby_entry(7, &lobby, "Tester");
     // 94 v1 (`101583f0`): headers, account, one group (`10158350`), then the `Lobby` (`10155710`):
@@ -339,6 +340,7 @@ fn a_server_with_events_shows_their_button_and_has_their_lobby() {
         collection: Vec::new(),
         matches: Default::default(),
         events: Some(events.unwrap()),
+        computers: Vec::new(),
     };
     let [_, join] = card_service::lobby_entry(7, &root, "Tester");
     let property = [int(0xFC5), int(22), int(4), int(7), int(1), int(1), text("ShowEventIcon")].concat();
@@ -362,6 +364,7 @@ fn the_casual_lobby_sits_in_the_root_as_a_group_with_buttons() {
         collection: Vec::new(),
         matches: Default::default(),
         events: None,
+        computers: Vec::new(),
     };
     let [groups, join, display] = card_service::casual_lobby(7, &root, "Tester");
     // Containing group 1, group 2, type 2, no deck, tournament round 0, sub-state 0.
