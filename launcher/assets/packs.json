@@ -50,9 +50,9 @@
   "author": "Free Realms Revival",
   "description": "A short team dungeon for one to five players by the tavern: keep three soup kettles safe from ducks, goats and The Appetite. Needs server version 0.8.0 or newer. Not part of the original game. Voices made with AI.",
   "world": true,
-  "size": 524045,
-  "sha256": "125bacccd563f8d43f6643a3303f2fd2c530397fd75bf51fbd0497ddc6be1f97",
-  "asset": "pack-plus-dungeon-soup-125baccc.zip"
+  "size": 524049,
+  "sha256": "0ead2c7269494b208bc867a96ee8d6729c068b72d5a10d56c6f183b7a269a620",
+  "asset": "pack-plus-dungeon-soup-0ead2c72.zip"
  },
  {
   "id": "plus-dungeon-tears",
@@ -84,8 +84,8 @@
   "description": "Made by fans, not by the makers of Free Realms: new quests and battles that carry on stories the original game left open. Voices made with AI.",
   "world": true,
   "size": 27794710,
-  "sha256": "22175e1ad5c4d4d19d0b51f488696cfe3d1ea66b314fd2836412411e4590a892",
-  "asset": "pack-plus-expansion-unfinished-tales-22175e1a.zip"
+  "sha256": "9d17cc548f6014ad79de9a52421e05524d528293c7b57f5fe03b19c33a6bace4",
+  "asset": "pack-plus-expansion-unfinished-tales-9d17cc54.zip"
  },
  {
   "id": "plus-foes-big-nap",
