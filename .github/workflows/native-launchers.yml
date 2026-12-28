@@ -75,7 +75,9 @@ jobs:
           cp target/aarch64-apple-darwin/release/osfr-launcher ../dist/osfr-launcher-macos-arm64
           cp target/x86_64-apple-darwin/release/osfr-launcher ../dist/osfr-launcher-macos-x64
           for program in ../dist/*; do
-            codesign --force --sign - "$program" # ad hoc: Apple Silicon starts nothing without a signature
+            # Ad hoc: Apple Silicon starts nothing without a signature. "runtime": packaging/macos/build.sh says why.
+            codesign --force --sign - --options runtime "$program"
+            codesign -dv "$program" 2>&1 | grep -q 'flags=.*runtime'
             [ "$("$program" --version)" = "$VERSION" ]
             grep -aq 'releases/download/player-count' "$program"
           done
