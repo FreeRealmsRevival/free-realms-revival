@@ -1,7 +1,27 @@
 {
   "schema_version": 1,
-  "notes": "Furniture, and three pets, the players' game can't show: the original model files are in no pack the launcher installs, so the piece would be placed but never seen. The shops skip these rows (coin_shop::StoreCatalogue::load) and no other source may name one (tests/unseen_furniture.rs). Whoever owns one keeps it. If the files of a piece are ever found, delete its row here and it's on sale again. Checked one by one on 2026-12-27, from the .adr to its .dme.",
+  "notes": "What the players' game can't show: furniture, three pets, pet clothes and pet toys whose original model files are in no pack the launcher installs. A piece would be placed or worn but never seen. The shops skip these rows (coin_shop::StoreCatalogue::load) and no other source may name one (tests/unseen_furniture.rs). Whoever owns one keeps it. If the files of a piece are ever found, delete its row here and it's on sale again. Checked one by one on 2026-12-27, from the .adr to its .dme.",
   "items": [
+    {
+      "item_id": 873,
+      "model": "bone_basic.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 875,
+      "model": "flyingdisc_basic.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 2167,
+      "model": "pet_cat_<descriptor>_head_turban.adr",
+      "reason": "the players' packs have the mesh for long-haired cats only; a shop can't tell which cat it's for"
+    },
+    {
+      "item_id": 2169,
+      "model": "pet_cat_<descriptor>_head_octopushat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
     {
       "item_id": 3067,
       "model": "hsg_cashberry_shrub_01_day01_fresh.adr",
@@ -238,6 +258,11 @@
       "reason": "the players' packs have its .adr but not the mesh, and no effect, light or sound of its own"
     },
     {
+      "item_id": 18112,
+      "model": "hsg_constructionbarrier_01.adr",
+      "reason": "the players' packs have no .adr of this name, and it isn't a housing fixture, so it can't even be placed"
+    },
+    {
       "item_id": 18113,
       "model": "hsg_corral_piece_02.adr",
       "reason": "the players' packs have its .adr but not the mesh, and no effect, light or sound of its own"
@@ -331,6 +356,2461 @@
       "item_id": 22920,
       "model": "hsg_spiderweb_03.adr",
       "reason": "the players' packs have its .adr but not the mesh, and no effect, light or sound of its own"
+    },
+    {
+      "item_id": 25679,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 25680,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 25681,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 25682,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 25683,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 25684,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 25685,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 25686,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 25687,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 25688,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 25689,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 25690,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 25691,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 25692,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 25693,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 25694,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 25695,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 25696,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 25697,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 25698,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 25699,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 25700,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 25701,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 25702,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 25703,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 25704,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 25705,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 25706,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 25707,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 25708,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 25709,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 25710,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 25711,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 25712,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 25713,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27223,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27224,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27225,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27226,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27227,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27228,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27229,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27230,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27231,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27232,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27233,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27234,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27235,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27236,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27237,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27238,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27239,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27240,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27241,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27242,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27243,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27244,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27245,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27246,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27247,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27248,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27249,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27250,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27251,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27252,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27253,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27254,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27255,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27256,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27257,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27258,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27259,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27260,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27261,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27262,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27263,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27264,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27265,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27266,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27267,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27268,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27269,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27270,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27271,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27272,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27273,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27274,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27275,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27276,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27277,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27278,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27279,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27280,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27281,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27282,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27283,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27284,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27285,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27286,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27287,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27288,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27289,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27290,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27291,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27292,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27293,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27294,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27295,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27296,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27297,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27298,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27299,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27300,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27301,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27302,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27303,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27304,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27305,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27306,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27307,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27308,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27309,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27310,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27311,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27312,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27313,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27314,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27315,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27316,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27317,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27318,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27319,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27320,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27321,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27322,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27323,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27324,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27325,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27326,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27327,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27328,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27329,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27330,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27331,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27332,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27333,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27334,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27335,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27336,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27337,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27338,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27339,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27340,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27341,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27342,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27343,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27344,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27345,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27346,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27347,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27348,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27349,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27350,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27351,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27352,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27353,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27354,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27355,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27356,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27357,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27358,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27359,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27360,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27361,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27362,
+      "model": "pet_dog_<descriptor>_feet_shoes.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27433,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27434,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27435,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27436,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27437,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27438,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27439,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27440,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27441,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27442,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27443,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27444,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27445,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27446,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27447,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27448,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27449,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27450,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27451,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27452,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27453,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27454,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27455,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27456,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27457,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27458,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27459,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27460,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27461,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27462,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27463,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27464,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27465,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27466,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27467,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27468,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27469,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27470,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27471,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27472,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27473,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27474,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27475,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27476,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27477,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27478,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27479,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27480,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27481,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27482,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27483,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27484,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27485,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27486,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27487,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27488,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27489,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27490,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27491,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27492,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27493,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27494,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27495,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27496,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27497,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27498,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27499,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27500,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27501,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27502,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27503,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27504,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27505,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27506,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27507,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27508,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27509,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27510,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27511,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27512,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27513,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27514,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27515,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27516,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27517,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27518,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27519,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27520,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27521,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27522,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27523,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27524,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27525,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27526,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27527,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27528,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27529,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27530,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27531,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27532,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27533,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27534,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27535,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27536,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27537,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27538,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27539,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27540,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27541,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27542,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27543,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27544,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27545,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27546,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27547,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27548,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27549,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27550,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27551,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27552,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27553,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27554,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27555,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27556,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27557,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27558,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27559,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27560,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27561,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27562,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27563,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27564,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27565,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27566,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27567,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27568,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27569,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27570,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27571,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 27572,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29466,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29467,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29468,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29469,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29470,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29471,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29472,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29473,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29474,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29475,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29476,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29477,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29478,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29479,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29480,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29481,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29482,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29483,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29484,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29485,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29486,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29487,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29488,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29489,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29490,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29491,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29492,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29493,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29494,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29495,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29496,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29497,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29498,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29499,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29500,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29501,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29502,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29503,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29504,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29505,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29506,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29507,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29508,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29509,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29510,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29511,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29512,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29513,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29514,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29515,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29516,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29517,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29518,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29519,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29520,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29521,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29522,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29523,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29524,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29525,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29526,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29527,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29528,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29529,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29530,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29531,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29532,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29533,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29534,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29535,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29536,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29537,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29538,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29539,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29540,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29541,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29542,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29543,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29544,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29545,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29546,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29547,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29548,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29549,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29550,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29551,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29552,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29553,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29554,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29555,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29556,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29557,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29558,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29559,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29560,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29561,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29562,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29563,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29564,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29565,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29566,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29567,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29568,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29569,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 29570,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 34673,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 34674,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 34675,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 34676,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 34677,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 34678,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 34679,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 34680,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 34681,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 34682,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 34683,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 34684,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 34685,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 34686,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 34687,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 34688,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 34689,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 34690,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 34691,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 34692,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 34693,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 34694,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 34695,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 34696,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 34697,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 34698,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 34699,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 34700,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 34701,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 34702,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 34703,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 34704,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 34705,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 34706,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 34707,
+      "model": "pet_cat_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 35373,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 35374,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 35375,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 35376,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 35377,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 35378,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 35379,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 35380,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 35381,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 35382,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 35383,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 35384,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 35385,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 35386,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 35387,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 35388,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 35389,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 35390,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 35391,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 35392,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 35393,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 35394,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 35395,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 35396,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 35397,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 35398,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 35399,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 35400,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 35401,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 35402,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 35403,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 35404,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 35405,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 35406,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 35407,
+      "model": "pet_dog_<descriptor>_head_baseballhat.adr",
+      "reason": "the players' packs have its .adr but not the mesh"
+    },
+    {
+      "item_id": 70430,
+      "model": "turtle.adr",
+      "reason": "the players' packs have no .adr of this name, and it isn't a housing fixture, so it can't even be placed"
     },
     {
       "item_id": 911299,

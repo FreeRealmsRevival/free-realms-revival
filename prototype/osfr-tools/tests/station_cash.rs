@@ -692,8 +692,9 @@ fn the_saddle_is_sold_for_station_cash() {
 /// T634: Dog Ears (a head accessory, three tints) is a wiki Marketplace item at 49 Station Cash
 /// (page revision 36898); its store rows had no price. Castaway Hat spans two item classes under
 /// one name (16031 is the class 1 one), so its wiki price cannot be assigned and its row stays
-/// unpriced. Turtle is a wiki Coin Shop pet at 10000 coins (revision 49986), 9000 for a member;
-/// the Legacy reference gave it no Cost.
+/// unpriced. Turtle was a wiki Coin Shop pet at 10000 coins (revision 49986), 9000 for a member; the
+/// Legacy reference gave it no Cost. Nobody can see it, so the shipped shop no longer sells it
+/// (`tests/unseen_furniture.rs`); its row still shows how a wiki price sells.
 const DOG_EARS: [i32; 3] = [22_927, 900_046, 900_047];
 const DOG_EARS_WIKI_SC: f64 = 49.0;
 const AMBIGUOUS_HAT: i32 = 16_031;
@@ -756,9 +757,14 @@ fn a_coin_shop_item_without_a_price_sells_at_the_wiki_price() {
         .state()
         .clone();
     state.coins = 20_000;
+    // Without the list of unseen items beside it, the catalogue keeps the row's price.
+    let alone = std::env::temp_dir().join(format!("osfr-wiki-price-{}", std::process::id()));
+    std::fs::create_dir_all(&alone).expect("scratch folder");
+    let rows = alone.join("stores.json");
+    std::fs::copy(stores(), &rows).expect("the shipped rows");
     for (member, price) in [(false, 10_000), (true, 9_000)] {
         let inventory = Inventory::load(&directory, Some(state.clone())).expect("coins are valid");
-        let catalogue = StoreCatalogue::load(&stores()).expect("store catalogue loads");
+        let catalogue = StoreCatalogue::load(&rows).expect("store catalogue loads");
         let mut shop = CoinShop::new(
             &directory,
             inventory,
@@ -778,6 +784,7 @@ fn a_coin_shop_item_without_a_price_sells_at_the_wiki_price() {
         );
         assert_eq!(count_definition(shop.inventory().state(), TURTLE), 1);
     }
+    let _ = std::fs::remove_dir_all(&alone);
 }
 
 /// T638: Dog Tail (three tints) is 49 Station Cash on the wiki (revision 36899, SC Marketplace and

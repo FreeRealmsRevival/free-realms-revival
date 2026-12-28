@@ -284,12 +284,13 @@
     },
     {
       "key": "profile-turtle",
-      "name": "Turtle",
+      "name": "Owl Totem",
       "items": [
         {
-          "item_id": 70430,
+          "item_id": 16043,
           "count": 1,
-          "name_id": 189
+          "name_id": 23409,
+          "previous_offer_id": 70430
         }
       ],
       "source": "profile",
@@ -303,7 +304,7 @@
       "stock_per_event": null,
       "per_player": null,
       "stock_group": null,
-      "note": "first offered December, 2009",
+      "note": "First offered December, 2009 as the Turtle (70430). (R) The players' packs have no model of it and it can't be placed, so the Owl Totem, another animal for the yard, stands in. An unclaimed Turtle turns into it",
       "evidence": "https://eq2.fanbyte.com/wiki/Free_Items_(FR) 'All Known Free Items', Started Appearing in December, 2009: Turtle"
     },
     {

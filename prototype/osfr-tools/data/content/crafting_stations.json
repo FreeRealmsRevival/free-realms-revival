@@ -12,13 +12,13 @@
       "model_id": 1733,
       "job": "miner",
       "interact_range": 12.0,
-      "source": "Models.txt 1733 sh_forge_02.adr (no mesh in the packs, only its fire shows); the two npc_spawns_extra.json rows that stand on a forge of the terrain."
+      "source": "Models.txt 1733 sh_forge_02.adr (no mesh in the packs, only its fire shows); the npc_spawns_extra.json rows that are bound to a forge of the terrain."
     },
     {
       "model_id": 484,
       "job": "miner",
       "interact_range": 12.0,
-      "source": "Models.txt 484 sh_forge_01.adr; opening furnace actor and the other npc_spawns_extra.json forge rows."
+      "source": "Models.txt 484 sh_forge_01.adr; the opening furnace actor."
     },
     {
       "model_id": 273,

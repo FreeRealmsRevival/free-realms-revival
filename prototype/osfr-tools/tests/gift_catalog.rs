@@ -129,7 +129,7 @@ fn the_defaults_follow_the_wiki_and_the_owner() {
     assert!(catalog.gifts.iter().filter(|g| g.repeatable).all(|g| g.repeat_hours == Some(24)));
     let tradeable = with(&|g| g.source == Source::Profile && g.tradeable);
     let expected: BTreeSet<String> =
-        ["Fuzzy Squirrel", "Gumball Machine", "Standard Hanging Plant", "Tiki Torch", "Turtle"]
+        ["Fuzzy Squirrel", "Gumball Machine", "Owl Totem", "Standard Hanging Plant", "Tiki Torch"]
             .map(String::from)
             .into();
     assert_eq!(tradeable, expected);

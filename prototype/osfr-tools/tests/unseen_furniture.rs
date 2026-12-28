@@ -1,4 +1,4 @@
-//! Furniture that nobody can see (`data/content/unseen_furniture.json`) is in no shop and in no
+//! What nobody can see (`data/content/unseen_furniture.json`) is in no shop and in no
 //! prize, and a player who owns a piece keeps it.
 use osfr_tools::{
     coin_shop::{self, CoinShop, StoreCatalogue},
@@ -70,7 +70,7 @@ fn sources(value: &Value, parent: &str, key: &str, unseen: &BTreeSet<i32>, found
 fn furniture_nobody_can_see_is_neither_sold_nor_won() {
     let content = data().join("content");
     let unseen = unseen_furniture::load(&content).unwrap();
-    assert_eq!(unseen.len(), 67);
+    assert_eq!(unseen.len(), 563);
 
     // The search finds a prize, a pack and a plain list, and leaves an effect or a name alone.
     let example = serde_json::json!({
@@ -121,6 +121,11 @@ fn furniture_nobody_can_see_is_neither_sold_nor_won() {
     };
     let mut usable = ids(&fixtures["rows"], "item_definition_id");
     usable.extend(ids(&pets["items"], "item_id"));
+    // The Construction Barrier and the Turtle could never be placed; the rest is for pets to wear
+    // or play with.
+    usable.extend([18_112, 70_430]);
+    let for_pets = unseen.iter().filter(|&&id| !usable.contains(&i64::from(id))).count();
+    assert_eq!(for_pets, 494, "490 caps and shoes, two hats, a bone and a frisbee");
     for &id in &unseen {
         assert!(shop.sc_catalogue().listing(id as u32).is_none(), "{id} is in the Marketplace");
         shop.open_merchant(vec![id], false);
@@ -129,11 +134,20 @@ fn furniture_nobody_can_see_is_neither_sold_nor_won() {
             matches!(result, coin_shop::RESULT_INVALID_ITEM | coin_shop::RESULT_SERVICE_UNAVAILABLE),
             "{id} sells for coins: {result}"
         );
-        // What an owner has is still an item, and still furniture or a pet.
-        assert!(shop.inventory().has_definition(id) && usable.contains(&i64::from(id)), "{id}");
+        // What an owner has is still an item.
+        assert!(shop.inventory().has_definition(id), "{id}");
     }
     // A neighbour on the shelf that can be seen is still for sale.
     assert!(shop.sc_catalogue().listing(16_828).is_some());
+    // So are the pet clothes with a body: the Doggy Turban and the Kitty Plain Shoes.
+    for id in [2_163, 25_399] {
+        shop.open_merchant(vec![id], false);
+        let result = shop.buy(1, id, 1).unwrap().result_code;
+        assert!(
+            !matches!(result, coin_shop::RESULT_INVALID_ITEM | coin_shop::RESULT_SERVICE_UNAVAILABLE),
+            "{id} is still for sale: {result}"
+        );
+    }
 }
 
 /// Models without a body in the packs, where a player would look at them.
