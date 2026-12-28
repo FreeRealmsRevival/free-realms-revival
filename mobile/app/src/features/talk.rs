@@ -150,7 +150,7 @@ impl Talk {
         if close { None } else { self.asked.take() }
     }
 
-    /// Furniture answers by what it does: a domino falls, a finale block sends up fireworks. People move unasked.
+    /// Furniture answers by what it does: a domino falls, a finale block sends up fireworks, a bed is planted. People move unasked.
     fn stirs(&mut self, guid: u64) {
         if let Some(asked) = self.asked.as_mut().filter(|asked| asked.guid == guid && housing::is_piece(guid)) {
             asked.enough = true;
@@ -401,7 +401,7 @@ impl Feature for Talk {
                     asked.enough = true;
                 }
             }
-            Event::Animated { guid, .. } => self.stirs(*guid),
+            Event::Animated { guid, .. } | Event::Changed { guid, .. } => self.stirs(*guid),
             Event::SelfMoved { .. } => {
                 if let Some(asked) = &mut self.asked {
                     asked.enough = true;
