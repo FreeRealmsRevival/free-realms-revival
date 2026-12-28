@@ -4536,6 +4536,12 @@
     },
     {
       "model_ids": [
+        2063
+      ],
+      "source": "event_valentines_flying_heart_01.adr: no walk, run, emote, fidget or combat clip"
+    },
+    {
+      "model_ids": [
         2064
       ],
       "source": "wyvern_m.adr: no walk, run, emote, fidget or combat clip"
