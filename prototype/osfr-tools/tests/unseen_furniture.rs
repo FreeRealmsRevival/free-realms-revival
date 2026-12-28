@@ -2,6 +2,7 @@
 //! prize, and a player who owns a piece keeps it.
 use osfr_tools::{
     coin_shop::{self, CoinShop, StoreCatalogue},
+    game_rules::MembershipState,
     inventory::Inventory,
     station_cash::Wallet,
     unseen_furniture,
@@ -110,6 +111,9 @@ fn furniture_nobody_can_see_is_neither_sold_nor_won() {
     let mut shop =
         CoinShop::new(&release, inventory, catalogue, usize::MAX, None, Wallet::default()).unwrap();
     shop.follow_events(|_| Some(1));
+    // A member with room for a pet: nothing but the missing price refuses the sale.
+    shop.set_member_status(MembershipState::new(true, None));
+    shop.sync_pet_room(1);
     let fixtures = read(&content.join("housing_fixtures.json"));
     let pets = read(&content.join("pets.json"));
     let ids = |rows: &Value, key: &str| -> BTreeSet<i64> {
