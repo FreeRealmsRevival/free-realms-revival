@@ -69,6 +69,7 @@ mod wire;
 pub mod creative;
 mod farm_tools;
 mod farming;
+pub mod joined;
 pub use farming::FarmDone;
 pub(crate) mod stored;
 mod surfaces;
@@ -170,8 +171,7 @@ pub(crate) struct Checkpoint {
     pub(crate) scale: f32,
 }
 
-/// The 35/3 removals for every fixture the lot holds. The actor guid is derived from the fixture
-/// guid ([`fixture_actor_guid`]), so a leave and a pickup-all remove exactly the same actors.
+/// The 35/3 removals for every fixture the lot holds, for a pickup-all.
 fn fixture_removals(lot: &LotSnapshot) -> Vec<FixtureActor> {
     lot.fixtures
         .iter()
@@ -1545,6 +1545,8 @@ pub struct HousingService {
     edges: Staged<BTreeMap<i32, creative::Edge>>,
     /// Content too.
     limits: creative::Limits,
+    /// [`creative::join_furniture`].
+    join_furniture: bool,
     /// The farm table; content too. `None` without `farm.json`.
     farm: Option<Arc<crate::farm::FarmContent>>,
     /// The farm tool each actor holds, until they leave the farm or decorate, and whether the client
@@ -1574,6 +1576,7 @@ impl HousingService {
             launch_pads: Staged::default(),
             edges: Staged::default(),
             limits: creative::Limits::default(),
+            join_furniture: true,
             farm: None,
             tools: BTreeMap::new(),
         }
@@ -1755,6 +1758,15 @@ impl HousingService {
     pub fn with_limits(mut self, limits: creative::Limits) -> Self {
         self.limits = limits;
         self
+    }
+
+    pub fn with_join_furniture(mut self, join: bool) -> Self {
+        self.join_furniture = join;
+        self
+    }
+
+    pub(crate) fn join_furniture(&self) -> bool {
+        self.join_furniture
     }
 
     pub(crate) fn save_reserve(&self) -> usize {
@@ -2589,15 +2601,15 @@ impl HousingService {
         Some(house_guid)
     }
 
-    /// Leaving removes every fixture's actor (35/3) the visit spawned, so none is left behind in the
-    /// zone the player returns to (T806 review finding 3). The removal timing is reconstructed (R):
-    /// a pickup's 35/3 is captured, the leave order is not.
+    /// The furniture needs no 35/3: a zone change (31) empties the client's list of objects, all but
+    /// the player's own (`0x0093d180` calls `0x00985600`), and the phone's. No other zone change of
+    /// this server sends any, from one house into another included.
     fn leave(&mut self, actor_guid: u64) -> Result<ServiceOutcome, ServiceError> {
         let house_guid =
             *(self.entered.get(&actor_guid)).ok_or(ServiceError::NotInHouse { actor_guid })?;
         // Before `end_visit`, which drops a visitor's copy of the lot.
         let lot = self.housing.saved_fixtures(house_guid)?;
-        let mut actors = fixture_removals(&lot);
+        let mut actors = Vec::new();
         if let Some(scene) = self
             .house_definitions
             .get(&lot.property_id)
@@ -2605,7 +2617,6 @@ impl HousingService {
         {
             surfaces::replay(&mut actors, &scene.name, &lot, false)?;
         }
-        actors.extend(self.tool_shed(&lot).map(|_| FixtureActor::Remove(farm_tools::SHED)));
         self.end_visit(actor_guid);
         Ok(ServiceOutcome {
             zone_change: Some(HousingZoneChange::ReturnToPreviousZone {

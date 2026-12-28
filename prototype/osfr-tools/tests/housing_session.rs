@@ -412,34 +412,14 @@ fn leaving_returns_to_the_world_pose() {
     game.handle_in_world(&enter(lot.instance_guid), &character(), 2_000)
         .unwrap();
     let entry = game.initialize_world(&character(), 3_000).unwrap();
-    let spawned: Vec<u64> = actors(&entry.replies)
-        .iter()
-        .map(|npc| npc.actor_id)
-        .collect();
-    assert!(!spawned.is_empty(), "the lot stands its kit");
+    assert!(!actors(&entry.replies).is_empty(), "the lot stands its kit");
     // Inside the lot the client reports lot coordinates; the return still uses the entry pose.
     let mut inside = character();
     inside.zone_id = 1;
     inside.position = [440.0, 5.0, 430.0];
     let out = game.handle_in_world(&LEAVE, &inside, 4_000).unwrap();
-    // T806 review finding 3: every actor the visit spawned is removed (35/3) before the zone change,
-    // and the bytes are the ones the client readers parse, not a re-derivation of the fixture guids.
-    let removed: Vec<&Vec<u8>> = (out.replies.iter())
-        .filter(|r| r.starts_with(&[35, 0, 3, 0]))
-        .collect();
-    assert_eq!(
-        out.replies.len(),
-        spawned.len(),
-        "the leave sends only the removals"
-    );
-    assert_eq!(removed.len(), spawned.len(), "one 35/3 per spawned actor");
-    for (packet, actor) in removed.iter().zip(&spawned) {
-        assert_eq!(
-            **packet,
-            removal(*actor),
-            "the exact 35/3 the client reader 0x008d69f0 expects"
-        );
-    }
+    // The zone change empties the client's list of objects (0x00985600): no 35/3 for each piece.
+    assert!(out.replies.is_empty(), "only the zone change");
     let scene = out.scene_zoning.expect("leaving moves the client back");
     assert_eq!(&scene.position[..3], &character().position);
     assert_eq!(scene.id, 0);
@@ -623,7 +603,7 @@ fn actors(replies: &[Vec<u8>]) -> Vec<NpcSpawn> {
         .collect()
 }
 
-/// The exact 35/3 a leave sends for one actor. Client readers `0x008d69f0` (u16 submode 1, then
+/// The exact 35/3 for one actor. Client readers `0x008d69f0` (u16 submode 1, then
 /// the u64 guid) and `0x008d6a60` (animate, delay, effect delay, composite effect id, duration)
 /// read these 31 bytes; the zero-effect form is the one pinned in `tests/piece_056.rs`.
 fn removal(guid: u64) -> Vec<u8> {
@@ -891,7 +871,7 @@ fn a_door_opens_and_shuts_and_is_shut_for_decorating() {
     let (mut visitor, _, loaded) = inside();
     assert_eq!(open(&loaded).map(|(actor, _)| actor), Some(second), "it still stands open");
     let left = visitor.handle_in_world(&LEAVE, &me, 26_000).unwrap();
-    assert!(left.replies.contains(&removal(second)));
+    assert!(left.replies.is_empty() && left.scene_zoning.is_some());
     let (mut visitor, ..) = inside();
 
     game.handle_in_world(&edit(true), &me, 29_000).unwrap();
@@ -2353,7 +2333,7 @@ fn a_listing_keeps_no_copy_and_a_visit_keeps_only_its_own() {
 
 /// A copy the gateway admitted (a house friend) carries a pass: the friend enters the owner's lot and is served its standing
 /// fixtures, cannot decorate, gets the owner's pickup (the record and the actor's removal, not
-/// the owner's bag or house info), and leaves removing only what still stands. Nothing of the
+/// the owner's bag or house info), and leaves. Nothing of the
 /// visit is saved, and the owner's lot is untouched by it.
 #[test]
 fn a_friend_visits_sees_the_owners_edit_and_leaves_without_a_trace() {
@@ -2411,11 +2391,7 @@ fn a_friend_visits_sees_the_owners_edit_and_leaves_without_a_trace() {
     assert!(backpack(&sent, 2).is_empty(), "never the owner's bag");
 
     let left = guest.handle_in_world(&LEAVE, &visitor(), 9_000).unwrap();
-    let removals = left
-        .replies
-        .iter()
-        .filter(|r| r.starts_with(&[35, 0, 3, 0]));
-    assert_eq!(removals.count(), KIT_BLOCKS - 1, "the refreshed copy");
+    assert!(left.replies.is_empty() && left.scene_zoning.is_some());
     assert_eq!(guest.visiting_house(), None);
     assert!(guest.state().housing.is_none(), "a copy is never saved");
     let again = guest
@@ -2972,6 +2948,4 @@ fn the_tool_shed_gives_tools_and_each_does_its_own_work() {
     let tilled = send(&mut game, click(fixture_actor_guid(first)));
     assert!(tilled.changed && !tilled.replies.contains(&removal(fixture_actor_guid(first))), "the bed stays");
     assert_eq!((count(&game), farm_of(&game).beds.contains_key(&first)), (0, false), "fresh soil from the bag");
-    let left = game.handle_in_world(&LEAVE, &character(), 100_000).unwrap();
-    assert!(left.replies.contains(&removal(shed)), "the shed goes with the farm");
 }

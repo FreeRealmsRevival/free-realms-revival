@@ -151,6 +151,8 @@ struct Settings {
     house_piece_limit: Option<usize>,
     #[serde(default)]
     save_reserve: Option<usize>,
+    #[serde(default)]
+    join_furniture: Option<bool>,
 }
 
 /// `creative_catalog` from `directory/housing_settings.json`; off without that file. A file that
@@ -158,6 +160,12 @@ struct Settings {
 /// what a server offers.
 pub fn catalog_setting(directory: &Path) -> Result<bool, ServiceError> {
     Ok(settings(directory)?.creative_catalog)
+}
+
+/// `join_furniture` from the same file; on without it. Off sends every piece of a house that a
+/// player enters in messages of its own ([`super::joined`]).
+pub fn join_furniture(directory: &Path) -> Result<bool, ServiceError> {
+    Ok(settings(directory)?.join_furniture.unwrap_or(true))
 }
 
 /// `upright_models` from the same file; empty without it.

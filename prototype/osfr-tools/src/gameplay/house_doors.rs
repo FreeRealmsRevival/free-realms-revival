@@ -111,13 +111,6 @@ pub fn due_doors() -> Vec<(u64, Vec<u8>)> {
     std::mem::take(&mut doors().due)
 }
 
-/// For who leaves this house: its open doors go with the furniture.
-pub(super) fn left_open(house: u64) -> Vec<Vec<u8>> {
-    let doors = doors();
-    let open = doors.open.range((house, 0)..=(house, u64::MAX));
-    open.map(|(_, open)| encode_remove_gracefully(open.actor, 0)).collect()
-}
-
 fn put(door: &NpcSpawn, lower: f32) -> io::Result<Vec<u8>> {
     let [x, y, z, w] = door.position;
     HousingReply::PositionUpdate(PositionUpdate {

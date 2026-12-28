@@ -78,6 +78,8 @@ struct Queued {
     message: Vec<u8>,
     /// Message bytes already sent as fragments.
     offset: usize,
+    /// Only for the place where the player is now ([`ReliableSender::forget_place`]).
+    of_place: bool,
 }
 
 struct Pending {
@@ -153,6 +155,24 @@ impl ReliableSender {
     /// Queue a logical application message whole or not at all; `poll` splits it.
     /// Fragment boundaries can differ from legacy LibSOE's 512-byte slices; their total-length prefix and ordered bytes remain equivalent.
     pub fn queue_message(&mut self, message: &[u8]) -> Result<(), SendError> {
+        self.queue(message, false)
+    }
+
+    /// The same for a message that is of no use once the player has left the place.
+    pub fn queue_for_place(&mut self, message: &[u8]) -> Result<(), SendError> {
+        self.queue(message, true)
+    }
+
+    /// The player leaves: drop what `queue_for_place` took and no packet has begun to carry.
+    pub fn forget_place(&mut self) {
+        let kept = |queued: &Queued| !queued.of_place || queued.offset > 0;
+        let dropped = self.queued.iter().filter(|queued| !kept(queued));
+        let bytes = dropped.map(|queued| self.unsent_bytes(queued.message.len())).sum::<usize>();
+        self.retained_bytes -= bytes;
+        self.queued.retain(kept);
+    }
+
+    fn queue(&mut self, message: &[u8], of_place: bool) -> Result<(), SendError> {
         if self.failed {
             return Err(SendError::SenderFailed);
         }
@@ -170,6 +190,7 @@ impl ReliableSender {
         self.queued.push_back(Queued {
             message: message.to_vec(),
             offset: 0,
+            of_place,
         });
         Ok(())
     }

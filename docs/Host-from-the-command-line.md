@@ -449,6 +449,9 @@ again with 1.0. Pieces that you add where one of them stood will stand there wit
 items there: a save that is too full can log the player out until some pieces are picked up again. The setting `save_reserve` only decides
 when new pieces are refused, not how much room an older version finds.
 
+A very full house takes longer to load over a slow connection. The server sends its furniture many pieces to a message. If a game
+program ever has trouble with that, set `join_furniture` to `false` in `content/housing_settings.json` and start the server again.
+
 ## Bring your launcher world along (Windows)
 
 Close the game, then import into a new server:

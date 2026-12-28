@@ -45,7 +45,7 @@ impl HousingSession {
         if !path.is_file() {
             return Ok(None);
         }
-        let (content, config, creative, upright, clicks, loops, doors, finales, dominos, pads, edges, limits, farm) = cloned(directory, "housing", || {
+        let (content, config, creative, upright, clicks, loops, doors, finales, dominos, pads, edges, limits, join, farm) = cloned(directory, "housing", || {
             let content = HousingContent::load(&path).map_err(|e| invalid(format!("{e:?}")))?;
             // The generated table (T518) when the content directory ships it; the historical captured
             // rows stay the fallback for content packages without one.
@@ -75,8 +75,10 @@ impl HousingSession {
                 .map_err(|e| invalid(format!("{e:?}")))?;
             let limits = crate::housing_service::creative::Limits::load(directory)
                 .map_err(|e| invalid(format!("{e:?}")))?;
+            let join = crate::housing_service::creative::join_furniture(directory)
+                .map_err(|e| invalid(format!("{e:?}")))?;
             let farm = crate::farm::FarmContent::load(directory)?;
-            Ok((content, config, creative, upright, clicks, loops, doors, finales, dominos, pads, edges, limits, farm))
+            Ok((content, config, creative, upright, clicks, loops, doors, finales, dominos, pads, edges, limits, join, farm))
         })?;
         let service = match saved {
             Some(state) => {
@@ -92,6 +94,7 @@ impl HousingSession {
                 .with_creative_catalog(creative)
                 .with_farm(farm)
                 .with_limits(limits)
+                .with_join_furniture(join)
                 .with_upright_models(upright)
                 .with_click_animations(clicks)
                 .with_click_loops(loops)
@@ -392,11 +395,9 @@ impl Gameplay {
                     .ok_or_else(|| invalid("left a house with no saved world pose"))?;
                 session.pending.clear();
                 session.scene = None;
-                let doors = session.house.take().map(super::house_doors::left_open).unwrap_or_default();
+                session.house = None;
                 session.teleporters.clear_landing();
-                // The fixtures' 35/3s go out before the zone change, so no actor outlives the visit.
                 out.replies = encode_replies(&outcome)?;
-                out.replies.extend(doors);
                 out.scene_zoning = Some(self.world_zoning(&back)?);
             }
             None => {
@@ -525,6 +526,11 @@ impl Gameplay {
     /// T872: the lot this character is inside, own or visited; it keys the shared house instance.
     pub fn visiting_house(&self) -> Option<u64> {
         self.housing.as_ref().filter(|s| s.in_house())?.house
+    }
+
+    /// Whether the furniture of a house on entry is sent in groups (`housing_service::joined`).
+    pub fn join_furniture(&self) -> bool {
+        self.housing.as_ref().is_some_and(|session| session.service.join_furniture())
     }
 
     /// In a house, in edit mode.

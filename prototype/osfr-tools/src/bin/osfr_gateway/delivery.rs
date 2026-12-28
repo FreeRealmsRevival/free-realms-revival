@@ -3,6 +3,7 @@
 //! filters shared-field packets per recipient, or keeps the public look later AddPc
 //! deliveries use.
 use super::*;
+use osfr_tools::{housing_service::joined::{self, Joined}, soe_send::SendError};
 
 /// One trade service message per recipient, wrapped in the application tunnel. Moved out of the
 /// binary root unchanged; the trade lifecycle is `w163_trade_routing`'s subject.
@@ -395,13 +396,35 @@ impl Session {
             self.queue_shared_message(&wrap_application(&stop))?;
         }
         match inner.and_then(|inner| self.gateway.as_seen(inner)) {
-            Some(seen) => self.sender.queue_message(&wrap_application(&seen))?,
-            None => self.sender.queue_message(message)?,
+            Some(seen) => self.hand_over(&wrap_application(&seen))?,
+            None => self.hand_over(message)?,
         }
         if let Some(start) = after {
             self.queue_shared_message(&wrap_application(&start))?;
         }
         Ok(())
+    }
+
+    fn hand_over(&mut self, message: &[u8]) -> Result<(), SendError> {
+        match &mut self.joining {
+            Some(joining) => joining.queue(message, &mut self.sender),
+            None => self.sender.queue_message(message),
+        }
+    }
+
+    /// Before the replies to a message are queued: whoever leaves a place needs none of its furniture
+    /// that still waits, and the furniture of a house that the replies bring goes out in groups.
+    pub(super) fn begin_replies(&mut self, replies: &[Vec<u8>], leaves: bool) {
+        if leaves {
+            self.sender.forget_place();
+        }
+        let join = replies.iter().any(|reply| joined::is_house(reply))
+            && self.gateway.gameplay().is_some_and(Gameplay::join_furniture);
+        self.joining = join.then(Joined::default);
+    }
+
+    pub(super) fn end_replies(&mut self) -> Result<(), SendError> {
+        self.joining.take().map_or(Ok(()), |mut joining| joining.finish(&mut self.sender))
     }
 
     /// The save of a change that did not come from this player's own message (a shared field's

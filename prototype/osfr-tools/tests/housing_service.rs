@@ -2599,36 +2599,14 @@ fn leave_clears_session_selection_and_blocks_further_edits() {
 }
 
 #[test]
-fn leaving_removes_every_fixture_actor_the_visit_spawned() {
+fn leaving_sends_no_removals() {
     let mut service = service_with_lot();
     let mut stock = TestStock::new(vec![owned(INSTANCE, BLOCK_ITEM, 1)]);
-    let entry = enter(&mut service, &mut stock);
-    let placed = place(&mut service, &mut stock);
-    // The removal set comes from the actors the visit actually spawned, not from re-deriving the
-    // fixture guids: a lot that spawned nothing would otherwise pass this test too.
-    let mut spawned = Vec::new();
-    for outcome in [&entry, &placed] {
-        for actor in &outcome.actors {
-            match actor {
-                housing_service::FixtureActor::Spawn(npc) => spawned.push(npc.actor_id),
-                other => panic!("entering and placing only spawn actors: {other:?}"),
-            }
-        }
-    }
-    assert!(!spawned.is_empty(), "the placement spawned its actor");
+    enter(&mut service, &mut stock);
+    place(&mut service, &mut stock);
+    // The zone change that follows empties the client's list of objects.
     let outcome = service.handle(OWNER, &leave_frame(), &mut stock).unwrap();
-    let removed: Vec<u64> = outcome
-        .actors
-        .iter()
-        .map(|actor| match actor {
-            housing_service::FixtureActor::Remove(guid) => *guid,
-            other => panic!("leaving only removes actors: {other:?}"),
-        })
-        .collect();
-    assert_eq!(
-        removed, spawned,
-        "one 35/3 per actor the visit spawned, none left in the world"
-    );
+    assert!(outcome.zone_change.is_some() && outcome.actors.is_empty());
 }
 
 #[test]
