@@ -886,7 +886,8 @@ pub struct HousePermissionRecord {
 /// with empty strings), not a whole 127/40 record: the 127/28 in the community-preserved `p2.pcap`
 /// client capture (reliable record seq 12619, frame 29882) carries 2,015 such records, most 137
 /// bytes apart; non-empty strings make a record longer. The definition, info and tail of a 127/40
-/// never ride here.
+/// never ride here. The key is the client's hash of the guid, its low word xor its high word
+/// (`0105bfa0`); under any other key the client does not find the piece again. Our service lists none.
 #[derive(Clone, Debug, PartialEq)]
 pub struct InstanceData {
     pub house_guid: u64,

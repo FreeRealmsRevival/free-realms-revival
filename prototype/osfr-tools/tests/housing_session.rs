@@ -302,9 +302,9 @@ fn entering_changes_scene_and_the_house_packets_wait_for_the_load() {
 /// 127/28 list (`sub_105C290` over the list `00ab7250` reads). A whole 127/40 record per fixture
 /// shifted every field after the fixtures, so the Condo, which stands four kit blocks, sent a box
 /// the client never saw. The record must hold the lot's box, w = 1 as the community-preserved
-/// capture sends it, and the kit as bare instances that the 127/40s then complete by guid.
+/// capture sends it. The kit itself comes in the 127/40s, one per piece.
 #[test]
-fn the_condos_house_record_carries_its_build_box_and_the_kit_as_bare_instances() {
+fn the_condos_house_record_carries_its_build_box_and_the_127_40s_carry_the_kit() {
     let content = Content::with_houses();
     let mut game = content.game();
     let lot = granted(&mut game);
@@ -329,13 +329,42 @@ fn the_condos_house_record_carries_its_build_box_and_the_kit_as_bare_instances()
         "the test click spot is on the lot"
     );
 
-    let kit: BTreeSet<u64> = updates(&loaded.replies)
-        .iter()
-        .map(|u| u.instance.guid)
-        .collect();
+    let kit = updates(&loaded.replies);
     assert_eq!(kit.len(), KIT_BLOCKS);
-    let listed: BTreeSet<u64> = record.fixtures.iter().map(|(_, f)| f.guid).collect();
-    assert_eq!(listed, kit, "the 127/28 lists the kit the 127/40s complete");
+    let sent: BTreeSet<u64> = kit.iter().map(|u| u.instance.guid).collect();
+    let saved: BTreeSet<u64> = standing(&game).iter().map(|f| f.fixture_guid).collect();
+    assert_eq!(sent, saved, "the 127/40s carry the saved kit");
+    assert!(kit.iter().all(|u| u.instance.house_guid == record.house_guid));
+}
+
+/// The client keeps its pieces in a map keyed by a hash of the piece's guid, and a click selects by
+/// actor (`0105c8c0`) while a move looks the guid up (`0105bfa0`). A piece listed in the 127/28 as
+/// well as sent in its 127/40 stood in that map twice: the ghost moved one record and the 127/5
+/// (`00ac8790`) was built from the other, so a loaded piece went back to its old place. The 127/28
+/// lists no piece and still counts them all; each piece has one 127/40, after the 127/28.
+#[test]
+fn a_loaded_piece_is_sent_once_so_that_a_move_keeps_its_new_place() {
+    let content = Content::with_houses();
+    let mut game = content.game();
+    let (lot, item) = decorating(&mut game);
+    place_item(&mut game, item);
+    let mut relogged = Gameplay::load(&content.0, Some(game.state())).unwrap();
+    relogged
+        .handle_in_world(&enter(lot), &character(), 8_000)
+        .unwrap();
+    let loaded = relogged.initialize_world(&character(), 9_000).unwrap();
+
+    let record = InstanceData::decode(reply(&loaded.replies, 28)).unwrap();
+    assert!(record.fixtures.is_empty(), "the 127/28 lists no piece");
+    assert_eq!(record.cur_fixture_count as usize, KIT_BLOCKS + 1);
+
+    let mut sent: Vec<u64> = updates(&loaded.replies).iter().map(|u| u.instance.guid).collect();
+    let mut saved: Vec<u64> = standing(&relogged).iter().map(|f| f.fixture_guid).collect();
+    sent.sort_unstable();
+    saved.sort_unstable();
+    assert_eq!(sent, saved, "one 127/40 for each saved piece");
+    let first = |sub| loaded.replies.iter().position(|r| subtype(r) == Some(sub)).unwrap();
+    assert!(first(28) < first(40), "the house before its pieces");
 }
 
 #[test]
@@ -2094,27 +2123,23 @@ fn a_placed_fixture_is_drawn_by_its_own_actor() {
 }
 
 #[test]
-fn entering_draws_every_standing_fixture_from_the_127_28_list() {
+fn entering_draws_every_standing_fixture_from_its_127_40() {
     let content = Content::with_houses();
     let mut game = content.game();
     let lot = granted(&mut game);
     game.handle_in_world(&enter(lot.instance_guid), &character(), 2_000)
         .unwrap();
     let loaded = game.initialize_world(&character(), 3_000).unwrap();
-    let record = InstanceData::decode(reply(&loaded.replies, 28)).unwrap();
     let npcs = actors(&loaded.replies);
     assert_eq!(npcs.len(), KIT_BLOCKS);
-    let listed: BTreeSet<u64> = record.fixtures.iter().map(|(_, f)| f.npc_guid).collect();
+    let named: BTreeSet<u64> = updates(&loaded.replies).iter().map(|u| u.instance.npc_guid).collect();
     let drawn: BTreeSet<u64> = npcs.iter().map(|npc| npc.actor_id).collect();
     assert_eq!(drawn.len(), KIT_BLOCKS);
     assert_eq!(
-        drawn, listed,
-        "each 127/28 instance names the actor that draws it"
+        drawn, named,
+        "each 127/40 instance names the actor that draws it"
     );
-    assert!(!listed.contains(&0));
-    for update in updates(&loaded.replies) {
-        assert!(drawn.contains(&update.instance.npc_guid));
-    }
+    assert!(!named.contains(&0));
 }
 
 #[test]
@@ -2187,16 +2212,9 @@ fn every_fixture_guid_the_client_is_sent_prints_positive() {
     let loaded = relogged.initialize_world(&character(), 9_000).unwrap();
     let records = updates(&loaded.replies);
     assert_eq!(records.len(), KIT_BLOCKS + 1);
-    let record = InstanceData::decode(reply(&loaded.replies, 28)).unwrap();
     let guids = records
         .iter()
         .flat_map(|u| [u.instance.guid, u.instance.npc_guid, u.info.fixture_guid])
-        .chain(
-            record
-                .fixtures
-                .iter()
-                .flat_map(|(_, f)| [f.guid, f.npc_guid]),
-        )
         .chain(actors(&loaded.replies).into_iter().map(|npc| npc.actor_id));
     for guid in guids {
         let printed = format!("{}", guid as i64);

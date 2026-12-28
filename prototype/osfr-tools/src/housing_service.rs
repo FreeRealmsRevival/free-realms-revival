@@ -3013,19 +3013,13 @@ impl HousingService {
     /// float4s with w = 1: the community-preserved `p2.pcap` client capture (reliable record seq
     /// 12619, frame 29882) carries w = 1.0 on both corners, and the client's containment test
     /// `sub_105C290` masks w out (`xmmword_1CB54A0` = (1, 1, 1, 0), set by `sub_173C140`), so w
-    /// cannot fail it. Keyed list ordinals and absent factory/display metadata are R: the capture
-    /// is a different lot, so no 127/28 of this one exists.
+    /// cannot fail it. Absent factory/display metadata are R: the capture is a different
+    /// lot, so no 127/28 of this one exists.
     fn instance_data(
         &self,
         lot: &LotSnapshot,
         definition: &HousingLotDefinition,
     ) -> Result<InstanceData, ServiceError> {
-        let mut fixtures = Vec::with_capacity(lot.fixtures.len());
-        for (index, saved) in lot.fixtures.iter().enumerate() {
-            let key = u32::try_from(index + 1)
-                .map_err(|_| ServiceError::HousingContentInvalid("too many house fixtures"))?;
-            fixtures.push((key, Self::fixture_instance(&placed_from_saved(saved))));
-        }
         let permissions = lot
             .permissions
             .iter()
@@ -3060,7 +3054,9 @@ impl HousingService {
             unknown7: 0,
             max_fixtures: self.most_pieces(lot),
             max_landmarks: lot.max_landmarks,
-            fixtures,
+            // Each piece's own 127/40 makes its record. Listed here too, a piece gets two: the one a click selects
+            // (`105c8c0`) and the one that moves (`105bfa0`), and the client sends the old place back.
+            fixtures: Vec::new(),
             permissions,
             is_locked: lot.locked,
             is_flora_allowed: !lot.options.flora_hidden,
@@ -3198,10 +3194,8 @@ impl HousingService {
         })
     }
 
-    /// The bare `FixtureInstance` inside a 127/28 keyed list (client `00ab8c50` -> `00ab6f40`).
-    /// The list carries only this instance; the 127/40 carries the definition, info and tail, and
-    /// the model, aliases and tint ride the fixture's actor (T806), so no configuration row is read
-    /// here. That keeps the 127/28 list decoupled from a definition lookup it does not need.
+    /// The bare `FixtureInstance` at the head of a 127/40 (client `00ab6f40`). The model, aliases
+    /// and tint ride the fixture's actor (T806), so no configuration row is read here.
     fn fixture_instance(placed: &PlacedFixture) -> WireFixtureInstance {
         let [x, y, z] = placed.transform.position;
         WireFixtureInstance {
