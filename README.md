@@ -1,15 +1,15 @@
 # Who plays Free Realms Revival
 
-Last updated **28 December 2026, 03:23 UTC**. Counting began on 25 December 2026. If the last update is more than two days old, the
+Last updated **29 December 2026, 04:58 UTC**. Counting began on 25 December 2026. If the last update is more than two days old, the
 [workflow](https://github.com/Thomasc33/free-realms-revival/actions/workflows/player-count.yml) has stopped: open it and press **Enable workflow** or **Run workflow**.
 
 ## Players
 
 | Players | Number |
 | --- | ---: |
-| On 27 Dec, the newest day | 0 |
-| This week, since Monday 21 Dec | 0 |
-| The week before, from 14 Dec | 0 |
+| On 28 Dec, the newest day | 0 |
+| This week, since Monday 28 Dec | 0 |
+| The week before, from 21 Dec | 0 |
 | This month, December | 0 |
 | New players in the last 30 days | 0 |
 | New players since counting began | 0 |
@@ -27,11 +27,13 @@ Days played in the last 30 days, by system. Somebody who played on three days co
 
 ## Downloads
 
-**About 140 installer downloads look like people**, over all versions.
+**About 181 installer downloads look like people**, over all versions.
 
 | Installers | Windows | Mac | Linux | All | Checks and robots (estimate) | Look like people |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| v0.8.0 | 13 | 6 | 24 | 43 | 28 | **15** |
+| v1.0.0 | 10 | 5 | 20 | 35 | 28 | **7** |
+| v0.8.1 | 15 | 7 | 28 | 50 | 28 | **22** |
+| v0.8.0 | 18 | 7 | 30 | 55 | 28 | **27** |
 | v0.7.4 | 14 | 8 | 28 | 50 | 28 | **22** |
 | v0.7.3 | 14 | 9 | 28 | 51 | 28 | **23** |
 | v0.7.2 | 14 | 7 | 24 | 45 | 28 | **17** |
@@ -46,9 +48,9 @@ Days played in the last 30 days, by system. Somebody who played on three days co
 
 | Not counted as people | Downloads |
 | --- | ---: |
-| The launcher's own program: updates of an installed launcher, some by hand | 328 |
-| Server files, by launchers and by people who host | 858 |
-| World content, manifests, signatures and checksums | 6,978 |
+| The launcher's own program: updates of an installed launcher, some by hand | 412 |
+| Server files, by launchers and by people who host | 1,094 |
+| World content, manifests, signatures and checksums | 10,946 |
 
 ## How far to trust this
 
