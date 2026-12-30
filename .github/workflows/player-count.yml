@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   count:
-    if: github.repository == 'Thomasc33/free-realms-revival' && github.ref == 'refs/heads/main'
+    if: github.repository == 'FreeRealmsRevival/free-realms-revival' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
