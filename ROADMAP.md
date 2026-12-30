@@ -1,6 +1,6 @@
 # What works, and what's still missing
 
-This page describes version 1.0.0, and what we're working on for later versions. The [release notes](https://github.com/FreeRealmsRevival/free-realms-revival/releases) say what changed in each version. Known problems are in the [issues](https://github.com/FreeRealmsRevival/free-realms-revival/issues).
+This page describes version 1.0.1, and what we're working on for later versions. The [release notes](https://github.com/FreeRealmsRevival/free-realms-revival/releases) say what changed in each version. Known problems are in the [issues](https://github.com/FreeRealmsRevival/free-realms-revival/issues).
 
 **How sure are we?** We have three kinds of proof, and some are better than others:
 
