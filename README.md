@@ -1,18 +1,18 @@
 # Who plays Free Realms Revival
 
-Last updated **29 December 2026, 04:58 UTC**. Counting began on 25 December 2026. If the last update is more than two days old, the
-[workflow](https://github.com/Thomasc33/free-realms-revival/actions/workflows/player-count.yml) has stopped: open it and press **Enable workflow** or **Run workflow**.
+Last updated **30 December 2026, 02:19 UTC**. Counting began on 25 December 2026. If the last update is more than two days old, the
+[workflow](https://github.com/FreeRealmsRevival/free-realms-revival/actions/workflows/player-count.yml) has stopped: open it and press **Enable workflow** or **Run workflow**.
 
 ## Players
 
 | Players | Number |
 | --- | ---: |
-| On 28 Dec, the newest day | 0 |
-| This week, since Monday 28 Dec | 0 |
+| On 29 Dec, the newest day | 2 |
+| This week, since Monday 28 Dec | 1 |
 | The week before, from 21 Dec | 0 |
-| This month, December | 0 |
-| New players in the last 30 days | 0 |
-| New players since counting began | 0 |
+| This month, December | 1 |
+| New players in the last 30 days | 1 |
+| New players since counting began | 1 |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="chart-dark.svg">
@@ -23,7 +23,9 @@ Days played in the last 30 days, by system. Somebody who played on three days co
 
 | System | Days played | Share |
 | --- | ---: | ---: |
-| Linux | 1 | 100% |
+| Windows | 1 | 33% |
+| Mac | 1 | 33% |
+| Linux | 1 | 33% |
 
 ## Downloads
 
@@ -50,7 +52,7 @@ Days played in the last 30 days, by system. Somebody who played on three days co
 | --- | ---: |
 | The launcher's own program: updates of an installed launcher, some by hand | 412 |
 | Server files, by launchers and by people who host | 1,094 |
-| World content, manifests, signatures and checksums | 10,946 |
+| World content, manifests, signatures and checksums | 10,947 |
 
 ## How far to trust this
 
@@ -68,4 +70,4 @@ Days played in the last 30 days, by system. Somebody who played on three days co
 - If readings were missed, the days between two readings show an average, not what was seen, and their weeks and months go to the last of those days.
 - "Checks and robots" is a guess: what the least downloaded installer of a version has, at most 4 for each file.
 
-GitHub sees the internet address of everybody who is counted; we do not. What is sent, and how to turn it off: [Player count](https://github.com/Thomasc33/free-realms-revival/blob/main/docs/Player-Count.md). The numbers behind this page: [`history.csv`](history.csv), [`latest.json`](latest.json).
+GitHub sees the internet address of everybody who is counted; we do not. What is sent, and how to turn it off: [Player count](https://github.com/FreeRealmsRevival/free-realms-revival/blob/main/docs/Player-Count.md). The numbers behind this page: [`history.csv`](history.csv), [`latest.json`](latest.json).
