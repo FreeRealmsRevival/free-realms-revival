@@ -1,13 +1,13 @@
 # Who plays Free Realms Revival
 
-Last updated **30 December 2026, 02:19 UTC**. Counting began on 25 December 2026. If the last update is more than two days old, the
+Last updated **30 December 2026, 03:46 UTC**. Counting began on 25 December 2026. If the last update is more than two days old, the
 [workflow](https://github.com/FreeRealmsRevival/free-realms-revival/actions/workflows/player-count.yml) has stopped: open it and press **Enable workflow** or **Run workflow**.
 
 ## Players
 
 | Players | Number |
 | --- | ---: |
-| On 29 Dec, the newest day | 2 |
+| On 30 Dec, the newest day | 1 |
 | This week, since Monday 28 Dec | 1 |
 | The week before, from 21 Dec | 0 |
 | This month, December | 1 |
@@ -23,36 +23,37 @@ Days played in the last 30 days, by system. Somebody who played on three days co
 
 | System | Days played | Share |
 | --- | ---: | ---: |
-| Windows | 1 | 33% |
-| Mac | 1 | 33% |
-| Linux | 1 | 33% |
+| Windows | 1 | 25% |
+| Mac | 1 | 25% |
+| Linux | 2 | 50% |
 
 ## Downloads
 
-**About 181 installer downloads look like people**, over all versions.
+**About 259 installer downloads look like people**, over all versions.
 
 | Installers | Windows | Mac | Linux | All | Checks and robots (estimate) | Look like people |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| v1.0.0 | 10 | 5 | 20 | 35 | 28 | **7** |
-| v0.8.1 | 15 | 7 | 28 | 50 | 28 | **22** |
-| v0.8.0 | 18 | 7 | 30 | 55 | 28 | **27** |
-| v0.7.4 | 14 | 8 | 28 | 50 | 28 | **22** |
-| v0.7.3 | 14 | 9 | 28 | 51 | 28 | **23** |
-| v0.7.2 | 14 | 7 | 24 | 45 | 28 | **17** |
-| v0.7.1 | 16 | 7 | 28 | 51 | 28 | **23** |
-| v0.7.0 | 14 | 6 | 24 | 44 | 28 | **16** |
-| v0.6.1 | 11 | 5 | 20 | 36 | 28 | **8** |
-| v0.6.0 | 10 | 7 | 20 | 37 | 28 | **9** |
-| v0.5.1 | 8 | 4 | 6 | 18 | 15 | **3** |
-| v0.5.0 | 6 | 3 | 6 | 15 | 15 | **0** |
-| v0.4.1 | 9 | 3 | 6 | 18 | 15 | **3** |
-| v0.4.0 | 9 | 4 | 8 | 21 | 20 | **1** |
+| v1.0.1 | 6 | 4 | 12 | 22 | 21 | **1** |
+| v1.0.0 | 13 | 7 | 24 | 44 | 28 | **16** |
+| v0.8.1 | 17 | 8 | 32 | 57 | 28 | **29** |
+| v0.8.0 | 20 | 8 | 34 | 62 | 28 | **34** |
+| v0.7.4 | 16 | 9 | 32 | 57 | 28 | **29** |
+| v0.7.3 | 16 | 10 | 32 | 58 | 28 | **30** |
+| v0.7.2 | 16 | 8 | 28 | 52 | 28 | **24** |
+| v0.7.1 | 18 | 8 | 32 | 58 | 28 | **30** |
+| v0.7.0 | 16 | 7 | 28 | 51 | 28 | **23** |
+| v0.6.1 | 13 | 6 | 24 | 43 | 28 | **15** |
+| v0.6.0 | 12 | 8 | 24 | 44 | 28 | **16** |
+| v0.5.1 | 10 | 5 | 8 | 23 | 20 | **3** |
+| v0.5.0 | 8 | 4 | 8 | 20 | 20 | **0** |
+| v0.4.1 | 11 | 4 | 8 | 23 | 20 | **3** |
+| v0.4.0 | 11 | 5 | 10 | 26 | 20 | **6** |
 
 | Not counted as people | Downloads |
 | --- | ---: |
-| The launcher's own program: updates of an installed launcher, some by hand | 412 |
-| Server files, by launchers and by people who host | 1,094 |
-| World content, manifests, signatures and checksums | 10,947 |
+| The launcher's own program: updates of an installed launcher, some by hand | 501 |
+| Server files, by launchers and by people who host | 1,342 |
+| World content, manifests, signatures and checksums | 11,721 |
 
 ## How far to trust this
 

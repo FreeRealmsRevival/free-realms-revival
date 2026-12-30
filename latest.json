@@ -14,7 +14,7 @@
   },
   "player-count/day-linux.txt": {
    "counts": {
-    "943749431": 1
+    "943749431": 2
    },
    "from": "2026-12-26T01:21:16Z"
   },
@@ -212,37 +212,37 @@
   },
   "v0.4.0/FreeRealmsRevival-Setup-x64.exe": {
    "counts": {
-    "919373808": 5
+    "919373808": 6
    },
    "from": "2026-12-22T03:48:12Z"
   },
   "v0.4.0/FreeRealmsRevival-x64.msi": {
    "counts": {
-    "919373817": 4
+    "919373817": 5
    },
    "from": "2026-12-22T03:48:12Z"
   },
   "v0.4.0/FreeRealmsRevival-x86_64.AppImage": {
    "counts": {
-    "919373820": 4
+    "919373820": 5
    },
    "from": "2026-12-22T03:48:12Z"
   },
   "v0.4.0/FreeRealmsRevival.dmg": {
    "counts": {
-    "919373822": 4
+    "919373822": 5
    },
    "from": "2026-12-22T03:48:12Z"
   },
   "v0.4.0/SHA256SUMS.txt": {
    "counts": {
-    "919387964": 3
+    "919387964": 4
    },
    "from": "2026-12-22T03:48:12Z"
   },
   "v0.4.0/SHA256SUMS.txt.sig": {
    "counts": {
-    "919387997": 2
+    "919387997": 3
    },
    "from": "2026-12-22T03:48:12Z"
   },
@@ -284,67 +284,67 @@
   },
   "v0.4.0/free-realms-revival_amd64.deb": {
    "counts": {
-    "919373815": 4
+    "919373815": 5
    },
    "from": "2026-12-22T03:48:12Z"
   },
   "v0.4.0/free-realms-server-linux-x86_64.tar.gz": {
    "counts": {
-    "919373895": 4
+    "919373895": 5
    },
    "from": "2026-12-22T03:48:12Z"
   },
   "v0.4.0/free-realms-server-windows-x86_64.zip": {
    "counts": {
-    "919373910": 4
+    "919373910": 5
    },
    "from": "2026-12-22T03:48:12Z"
   },
   "v0.4.0/launcher-manifest.json": {
    "counts": {
-    "919387914": 2
+    "919387914": 3
    },
    "from": "2026-12-22T03:48:12Z"
   },
   "v0.4.0/launcher-manifest.json.sig": {
    "counts": {
-    "919387951": 1
+    "919387951": 2
    },
    "from": "2026-12-22T03:48:12Z"
   },
   "v0.4.0/osfr-account.exe": {
    "counts": {
-    "919373907": 5
+    "919373907": 6
    },
    "from": "2026-12-22T03:48:12Z"
   },
   "v0.4.0/osfr-gateway.exe": {
    "counts": {
-    "919373936": 5
+    "919373936": 6
    },
    "from": "2026-12-22T03:48:12Z"
   },
   "v0.4.0/osfr-launcher.exe": {
    "counts": {
-    "919373971": 4
+    "919373971": 5
    },
    "from": "2026-12-22T03:48:12Z"
   },
   "v0.4.0/osfr-login.exe": {
    "counts": {
-    "919373982": 5
+    "919373982": 6
    },
    "from": "2026-12-22T03:48:12Z"
   },
   "v0.4.0/server-manifest.json": {
    "counts": {
-    "919387943": 4
+    "919387943": 5
    },
    "from": "2026-12-22T03:48:12Z"
   },
   "v0.4.0/server-manifest.json.sig": {
    "counts": {
-    "919387952": 4
+    "919387952": 5
    },
    "from": "2026-12-22T03:48:12Z"
   },
@@ -410,37 +410,37 @@
   },
   "v0.4.1/FreeRealmsRevival-Setup-x64.exe": {
    "counts": {
-    "923717335": 6
+    "923717335": 7
    },
    "from": "2026-12-22T20:22:39Z"
   },
   "v0.4.1/FreeRealmsRevival-x64.msi": {
    "counts": {
-    "923717338": 3
+    "923717338": 4
    },
    "from": "2026-12-22T20:22:39Z"
   },
   "v0.4.1/FreeRealmsRevival-x86_64.AppImage": {
    "counts": {
-    "923717343": 3
+    "923717343": 4
    },
    "from": "2026-12-22T20:22:39Z"
   },
   "v0.4.1/FreeRealmsRevival.dmg": {
    "counts": {
-    "923717333": 3
+    "923717333": 4
    },
    "from": "2026-12-22T20:22:39Z"
   },
   "v0.4.1/SHA256SUMS.txt": {
    "counts": {
-    "923747351": 3
+    "923747351": 4
    },
    "from": "2026-12-22T20:22:39Z"
   },
   "v0.4.1/SHA256SUMS.txt.sig": {
    "counts": {
-    "923747352": 3
+    "923747352": 4
    },
    "from": "2026-12-22T20:22:39Z"
   },
@@ -482,67 +482,67 @@
   },
   "v0.4.1/free-realms-revival_amd64.deb": {
    "counts": {
-    "923717336": 3
+    "923717336": 4
    },
    "from": "2026-12-22T20:22:39Z"
   },
   "v0.4.1/free-realms-server-linux-x86_64.tar.gz": {
    "counts": {
-    "923717402": 4
+    "923717402": 5
    },
    "from": "2026-12-22T20:22:39Z"
   },
   "v0.4.1/free-realms-server-windows-x86_64.zip": {
    "counts": {
-    "923717408": 3
+    "923717408": 4
    },
    "from": "2026-12-22T20:22:39Z"
   },
   "v0.4.1/launcher-manifest.json": {
    "counts": {
-    "923747234": 2
+    "923747234": 3
    },
    "from": "2026-12-22T20:22:39Z"
   },
   "v0.4.1/launcher-manifest.json.sig": {
    "counts": {
-    "923747266": 2
+    "923747266": 3
    },
    "from": "2026-12-22T20:22:39Z"
   },
   "v0.4.1/osfr-account.exe": {
    "counts": {
-    "923717421": 4
+    "923717421": 5
    },
    "from": "2026-12-22T20:22:39Z"
   },
   "v0.4.1/osfr-gateway.exe": {
    "counts": {
-    "923717420": 4
+    "923717420": 5
    },
    "from": "2026-12-22T20:22:39Z"
   },
   "v0.4.1/osfr-launcher.exe": {
    "counts": {
-    "923717478": 6
+    "923717478": 7
    },
    "from": "2026-12-22T20:22:39Z"
   },
   "v0.4.1/osfr-login.exe": {
    "counts": {
-    "923717495": 4
+    "923717495": 5
    },
    "from": "2026-12-22T20:22:39Z"
   },
   "v0.4.1/server-manifest.json": {
    "counts": {
-    "923747247": 3
+    "923747247": 4
    },
    "from": "2026-12-22T20:22:39Z"
   },
   "v0.4.1/server-manifest.json.sig": {
    "counts": {
-    "923747274": 1
+    "923747274": 2
    },
    "from": "2026-12-22T20:22:39Z"
   },
@@ -614,37 +614,37 @@
   },
   "v0.5.0/FreeRealmsRevival-Setup-x64.exe": {
    "counts": {
-    "930996918": 3
+    "930996918": 4
    },
    "from": "2026-12-23T23:11:18Z"
   },
   "v0.5.0/FreeRealmsRevival-x64.msi": {
    "counts": {
-    "930996921": 3
+    "930996921": 4
    },
    "from": "2026-12-23T23:11:18Z"
   },
   "v0.5.0/FreeRealmsRevival-x86_64.AppImage": {
    "counts": {
-    "930996922": 3
+    "930996922": 4
    },
    "from": "2026-12-23T23:11:18Z"
   },
   "v0.5.0/FreeRealmsRevival.dmg": {
    "counts": {
-    "930996919": 3
+    "930996919": 4
    },
    "from": "2026-12-23T23:11:18Z"
   },
   "v0.5.0/SHA256SUMS.txt": {
    "counts": {
-    "931018358": 4
+    "931018358": 5
    },
    "from": "2026-12-23T23:11:18Z"
   },
   "v0.5.0/SHA256SUMS.txt.sig": {
    "counts": {
-    "931018353": 4
+    "931018353": 5
    },
    "from": "2026-12-23T23:11:18Z"
   },
@@ -692,67 +692,67 @@
   },
   "v0.5.0/free-realms-revival_amd64.deb": {
    "counts": {
-    "930996915": 3
+    "930996915": 4
    },
    "from": "2026-12-23T23:11:18Z"
   },
   "v0.5.0/free-realms-server-linux-x86_64.tar.gz": {
    "counts": {
-    "930997019": 6
+    "930997019": 7
    },
    "from": "2026-12-23T23:11:18Z"
   },
   "v0.5.0/free-realms-server-windows-x86_64.zip": {
    "counts": {
-    "930997042": 4
+    "930997042": 5
    },
    "from": "2026-12-23T23:11:18Z"
   },
   "v0.5.0/launcher-manifest.json": {
    "counts": {
-    "931018244": 2
+    "931018244": 3
    },
    "from": "2026-12-23T23:11:18Z"
   },
   "v0.5.0/launcher-manifest.json.sig": {
    "counts": {
-    "931018348": 2
+    "931018348": 3
    },
    "from": "2026-12-23T23:11:18Z"
   },
   "v0.5.0/osfr-account.exe": {
    "counts": {
-    "930997036": 5
+    "930997036": 6
    },
    "from": "2026-12-23T23:11:18Z"
   },
   "v0.5.0/osfr-gateway.exe": {
    "counts": {
-    "930997044": 5
+    "930997044": 6
    },
    "from": "2026-12-23T23:11:18Z"
   },
   "v0.5.0/osfr-launcher.exe": {
    "counts": {
-    "930997090": 5
+    "930997090": 6
    },
    "from": "2026-12-23T23:11:18Z"
   },
   "v0.5.0/osfr-login.exe": {
    "counts": {
-    "930997115": 5
+    "930997115": 6
    },
    "from": "2026-12-23T23:11:18Z"
   },
   "v0.5.0/server-manifest.json": {
    "counts": {
-    "931018349": 6
+    "931018349": 7
    },
    "from": "2026-12-23T23:11:18Z"
   },
   "v0.5.0/server-manifest.json.sig": {
    "counts": {
-    "931018354": 4
+    "931018354": 5
    },
    "from": "2026-12-23T23:11:18Z"
   },
@@ -770,13 +770,13 @@
   },
   "v0.5.1/35d6480df7ac_content_quests_adventurer.json": {
    "counts": {
-    "931259956": 9
+    "931259956": 10
    },
    "from": "2026-12-24T00:07:03Z"
   },
   "v0.5.1/36c5d5212e7d_content_quest_nodes.json": {
    "counts": {
-    "931259957": 9
+    "931259957": 10
    },
    "from": "2026-12-24T00:07:03Z"
   },
@@ -800,7 +800,7 @@
   },
   "v0.5.1/71c1824802d1_content_npcs_quest_spawned.json": {
    "counts": {
-    "931260066": 9
+    "931260066": 10
    },
    "from": "2026-12-24T00:07:03Z"
   },
@@ -824,37 +824,37 @@
   },
   "v0.5.1/FreeRealmsRevival-Setup-x64.exe": {
    "counts": {
-    "931235630": 5
+    "931235630": 6
    },
    "from": "2026-12-24T00:07:03Z"
   },
   "v0.5.1/FreeRealmsRevival-x64.msi": {
    "counts": {
-    "931235625": 3
+    "931235625": 4
    },
    "from": "2026-12-24T00:07:03Z"
   },
   "v0.5.1/FreeRealmsRevival-x86_64.AppImage": {
    "counts": {
-    "931235620": 3
+    "931235620": 4
    },
    "from": "2026-12-24T00:07:03Z"
   },
   "v0.5.1/FreeRealmsRevival.dmg": {
    "counts": {
-    "931235633": 4
+    "931235633": 5
    },
    "from": "2026-12-24T00:07:03Z"
   },
   "v0.5.1/SHA256SUMS.txt": {
    "counts": {
-    "931260397": 14
+    "931260397": 15
    },
    "from": "2026-12-24T00:07:03Z"
   },
   "v0.5.1/SHA256SUMS.txt.sig": {
    "counts": {
-    "931260428": 13
+    "931260428": 14
    },
    "from": "2026-12-24T00:07:03Z"
   },
@@ -866,13 +866,13 @@
   },
   "v0.5.1/b50ccba8ec55_content_npcs_sanctuary.json": {
    "counts": {
-    "931260192": 9
+    "931260192": 10
    },
    "from": "2026-12-24T00:07:03Z"
   },
   "v0.5.1/b652f508e984_NOTICE": {
    "counts": {
-    "931260217": 5
+    "931260217": 6
    },
    "from": "2026-12-24T00:07:03Z"
   },
@@ -884,7 +884,7 @@
   },
   "v0.5.1/c7fe6841fd79_content_npc_spawns_extra.json": {
    "counts": {
-    "931260266": 9
+    "931260266": 10
    },
    "from": "2026-12-24T00:07:03Z"
   },
@@ -902,67 +902,67 @@
   },
   "v0.5.1/free-realms-revival_amd64.deb": {
    "counts": {
-    "931235622": 3
+    "931235622": 4
    },
    "from": "2026-12-24T00:07:03Z"
   },
   "v0.5.1/free-realms-server-linux-x86_64.tar.gz": {
    "counts": {
-    "931235761": 12
+    "931235761": 13
    },
    "from": "2026-12-24T00:07:03Z"
   },
   "v0.5.1/free-realms-server-windows-x86_64.zip": {
    "counts": {
-    "931235776": 5
+    "931235776": 6
    },
    "from": "2026-12-24T00:07:03Z"
   },
   "v0.5.1/launcher-manifest.json": {
    "counts": {
-    "931260314": 6
+    "931260314": 7
    },
    "from": "2026-12-24T00:07:03Z"
   },
   "v0.5.1/launcher-manifest.json.sig": {
    "counts": {
-    "931260375": 5
+    "931260375": 6
    },
    "from": "2026-12-24T00:07:03Z"
   },
   "v0.5.1/osfr-account.exe": {
    "counts": {
-    "931235779": 17
+    "931235779": 18
    },
    "from": "2026-12-24T00:07:03Z"
   },
   "v0.5.1/osfr-gateway.exe": {
    "counts": {
-    "931235780": 17
+    "931235780": 18
    },
    "from": "2026-12-24T00:07:03Z"
   },
   "v0.5.1/osfr-launcher.exe": {
    "counts": {
-    "931235883": 8
+    "931235883": 9
    },
    "from": "2026-12-24T00:07:03Z"
   },
   "v0.5.1/osfr-login.exe": {
    "counts": {
-    "931235907": 17
+    "931235907": 18
    },
    "from": "2026-12-24T00:07:03Z"
   },
   "v0.5.1/server-manifest.json": {
    "counts": {
-    "931260327": 47
+    "931260327": 48
    },
    "from": "2026-12-24T00:07:03Z"
   },
   "v0.5.1/server-manifest.json.sig": {
    "counts": {
-    "931260377": 23
+    "931260377": 24
    },
    "from": "2026-12-24T00:07:03Z"
   },
@@ -1202,49 +1202,49 @@
   },
   "v0.6.0/AppImage-runtime-source.tar.gz": {
    "counts": {
-    "942582270": 5
+    "942582270": 6
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/FreeRealmsRevival-Setup-x64.exe": {
    "counts": {
-    "942582257": 5
+    "942582257": 6
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/FreeRealmsRevival-aarch64.AppImage": {
    "counts": {
-    "942582268": 5
+    "942582268": 6
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/FreeRealmsRevival-x64.msi": {
    "counts": {
-    "942582266": 5
+    "942582266": 6
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/FreeRealmsRevival-x86_64.AppImage": {
    "counts": {
-    "942582265": 5
+    "942582265": 6
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/FreeRealmsRevival.dmg": {
    "counts": {
-    "942582413": 7
+    "942582413": 8
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/SHA256SUMS.txt": {
    "counts": {
-    "943777922": 4
+    "943777922": 5
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/SHA256SUMS.txt.sig": {
    "counts": {
-    "943777933": 3
+    "943777933": 4
    },
    "from": "2026-12-26T01:28:55Z"
   },
@@ -1388,115 +1388,115 @@
   },
   "v0.6.0/free-realms-revival_amd64.deb": {
    "counts": {
-    "942582813": 5
+    "942582813": 6
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/free-realms-revival_arm64.deb": {
    "counts": {
-    "942582950": 5
+    "942582950": 6
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/free-realms-server-linux-aarch64.tar.gz": {
    "counts": {
-    "942582992": 5
+    "942582992": 6
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/free-realms-server-linux-x86_64.tar.gz": {
    "counts": {
-    "942583031": 6
+    "942583031": 7
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/free-realms-server-macos-universal.zip": {
    "counts": {
-    "942583096": 5
+    "942583096": 6
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/free-realms-server-windows-arm64.zip": {
    "counts": {
-    "942583243": 5
+    "942583243": 6
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/free-realms-server-windows-x86_64.zip": {
    "counts": {
-    "942583267": 6
+    "942583267": 7
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/launcher-manifest-linux-arm64.json": {
    "counts": {
-    "943775438": 2
+    "943775438": 3
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/launcher-manifest-linux-arm64.json.sig": {
    "counts": {
-    "943776720": 1
+    "943776720": 2
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/launcher-manifest-linux-x64.json": {
    "counts": {
-    "943775556": 2
+    "943775556": 3
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/launcher-manifest-linux-x64.json.sig": {
    "counts": {
-    "943776730": 1
+    "943776730": 2
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/launcher-manifest-macos-arm64.json": {
    "counts": {
-    "943775565": 2
+    "943775565": 3
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/launcher-manifest-macos-arm64.json.sig": {
    "counts": {
-    "943776756": 1
+    "943776756": 2
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/launcher-manifest-macos-x64.json": {
    "counts": {
-    "943775669": 2
+    "943775669": 3
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/launcher-manifest-macos-x64.json.sig": {
    "counts": {
-    "943776760": 1
+    "943776760": 2
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/launcher-manifest-windows-arm64.json": {
    "counts": {
-    "943775674": 2
+    "943775674": 3
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/launcher-manifest-windows-arm64.json.sig": {
    "counts": {
-    "943777865": 1
+    "943777865": 2
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/launcher-manifest.json": {
    "counts": {
-    "943774805": 4
+    "943774805": 5
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/launcher-manifest.json.sig": {
    "counts": {
-    "943776704": 3
+    "943776704": 4
    },
    "from": "2026-12-26T01:28:55Z"
   },
@@ -1520,13 +1520,13 @@
   },
   "v0.6.0/osfr-account-windows-arm64.exe": {
    "counts": {
-    "943775810": 1
+    "943775810": 2
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/osfr-account.exe": {
    "counts": {
-    "942583272": 8
+    "942583272": 9
    },
    "from": "2026-12-26T01:28:55Z"
   },
@@ -1550,49 +1550,49 @@
   },
   "v0.6.0/osfr-gateway-windows-arm64.exe": {
    "counts": {
-    "943776078": 1
+    "943776078": 2
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/osfr-gateway.exe": {
    "counts": {
-    "942583376": 8
+    "942583376": 9
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/osfr-launcher-linux-arm64": {
    "counts": {
-    "942583420": 5
+    "942583420": 6
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/osfr-launcher-linux-x64": {
    "counts": {
-    "942583446": 5
+    "942583446": 6
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/osfr-launcher-macos-arm64": {
    "counts": {
-    "942583527": 5
+    "942583527": 6
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/osfr-launcher-macos-x64": {
    "counts": {
-    "942583579": 5
+    "942583579": 6
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/osfr-launcher-windows-arm64.exe": {
    "counts": {
-    "942583587": 5
+    "942583587": 6
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/osfr-launcher.exe": {
    "counts": {
-    "942583724": 8
+    "942583724": 9
    },
    "from": "2026-12-26T01:28:55Z"
   },
@@ -1616,13 +1616,13 @@
   },
   "v0.6.0/osfr-login-windows-arm64.exe": {
    "counts": {
-    "943776394": 1
+    "943776394": 2
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/osfr-login.exe": {
    "counts": {
-    "942583840": 8
+    "942583840": 9
    },
    "from": "2026-12-26T01:28:55Z"
   },
@@ -1682,79 +1682,79 @@
   },
   "v0.6.0/server-manifest-linux-arm64.json": {
    "counts": {
-    "943776493": 3
+    "943776493": 4
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/server-manifest-linux-arm64.json.sig": {
    "counts": {
-    "943777864": 2
+    "943777864": 3
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/server-manifest-linux-x64.json": {
    "counts": {
-    "943776557": 3
+    "943776557": 4
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/server-manifest-linux-x64.json.sig": {
    "counts": {
-    "943777863": 2
+    "943777863": 3
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/server-manifest-macos-arm64.json": {
    "counts": {
-    "943776565": 6
+    "943776565": 7
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/server-manifest-macos-arm64.json.sig": {
    "counts": {
-    "943777867": 5
+    "943777867": 6
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/server-manifest-macos-x64.json": {
    "counts": {
-    "943776626": 3
+    "943776626": 4
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/server-manifest-macos-x64.json.sig": {
    "counts": {
-    "943777862": 2
+    "943777862": 3
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/server-manifest-windows-arm64.json": {
    "counts": {
-    "943776653": 3
+    "943776653": 4
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/server-manifest-windows-arm64.json.sig": {
    "counts": {
-    "943777926": 2
+    "943777926": 3
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/server-manifest.json": {
    "counts": {
-    "943774809": 20
+    "943774809": 21
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/server-manifest.json.sig": {
    "counts": {
-    "943776708": 12
+    "943776708": 13
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.1/084b5121b427_content_fights_14128.json": {
    "counts": {
-    "944385544": 15
+    "944385544": 16
    },
    "from": "2026-12-26T04:15:07Z"
   },
@@ -1772,13 +1772,13 @@
   },
   "v0.6.1/0f7fa4965052_content_achievements.json": {
    "counts": {
-    "944385537": 15
+    "944385537": 16
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/1183db6d2a8a_content_combat_rules.json": {
    "counts": {
-    "944385546": 15
+    "944385546": 16
    },
    "from": "2026-12-26T04:15:07Z"
   },
@@ -1790,13 +1790,13 @@
   },
   "v0.6.1/14ec44b95fa9_content_fights_14133.json": {
    "counts": {
-    "944385621": 15
+    "944385621": 16
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/151f7fc5de4e_content_npcs_briarwood.json": {
    "counts": {
-    "944385630": 15
+    "944385630": 16
    },
    "from": "2026-12-26T04:15:07Z"
   },
@@ -1808,7 +1808,7 @@
   },
   "v0.6.1/17aa18ac99b2_content_npcs_blackspore_swamp.json": {
    "counts": {
-    "944385646": 15
+    "944385646": 16
    },
    "from": "2026-12-26T04:15:07Z"
   },
@@ -1832,7 +1832,7 @@
   },
   "v0.6.1/2b184ee87ddc_content_item-table-supplement.json": {
    "counts": {
-    "944385710": 15
+    "944385710": 16
    },
    "from": "2026-12-26T04:15:07Z"
   },
@@ -1844,19 +1844,19 @@
   },
   "v0.6.1/3b2e2483d19a_content_quests_wiki_quests.json": {
    "counts": {
-    "944385745": 15
+    "944385745": 16
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/41386ff84fb7_content_npcs_sunstone_valley.json": {
    "counts": {
-    "944385757": 15
+    "944385757": 16
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/42572b24c19b_content_fights_14132.json": {
    "counts": {
-    "944385776": 15
+    "944385776": 16
    },
    "from": "2026-12-26T04:15:07Z"
   },
@@ -1874,13 +1874,13 @@
   },
   "v0.6.1/50b2ba027d0d_content_fights_14130.json": {
    "counts": {
-    "944385821": 15
+    "944385821": 16
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/54d379b8e076_content_quests_warrior.json": {
    "counts": {
-    "944385835": 15
+    "944385835": 16
    },
    "from": "2026-12-26T04:15:07Z"
   },
@@ -1892,37 +1892,37 @@
   },
   "v0.6.1/5e11d1855b62_content_jobs.json": {
    "counts": {
-    "944385867": 15
+    "944385867": 16
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/61d895b78f1e_content_npcs_merry_vale.json": {
    "counts": {
-    "944385880": 15
+    "944385880": 16
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/627e13d7226e_content_npcs_stillwater_crossing.json": {
    "counts": {
-    "944385892": 15
+    "944385892": 16
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/635a8a11cd65_content_entrances.json": {
    "counts": {
-    "944385930": 15
+    "944385930": 16
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/66405158c4df_content_quest_nodes.json": {
    "counts": {
-    "944385933": 15
+    "944385933": 16
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/6670947916dd_content_stores.json": {
    "counts": {
-    "944385945": 15
+    "944385945": 16
    },
    "from": "2026-12-26T04:15:07Z"
   },
@@ -1970,13 +1970,13 @@
   },
   "v0.6.1/8dfa0364e85a_content_npcs_snowhill.json": {
    "counts": {
-    "944386074": 15
+    "944386074": 16
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/94250d1900e7_content_npcs_sanctuary.json": {
    "counts": {
-    "944386110": 15
+    "944386110": 16
    },
    "from": "2026-12-26T04:15:07Z"
   },
@@ -1988,49 +1988,49 @@
   },
   "v0.6.1/AppImage-runtime-source.tar.gz": {
    "counts": {
-    "944359132": 5
+    "944359132": 6
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/FreeRealmsRevival-Setup-x64.exe": {
    "counts": {
-    "944359145": 6
+    "944359145": 7
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/FreeRealmsRevival-aarch64.AppImage": {
    "counts": {
-    "944359142": 5
+    "944359142": 6
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/FreeRealmsRevival-x64.msi": {
    "counts": {
-    "944359131": 5
+    "944359131": 6
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/FreeRealmsRevival-x86_64.AppImage": {
    "counts": {
-    "944359135": 5
+    "944359135": 6
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/FreeRealmsRevival.dmg": {
    "counts": {
-    "944359199": 5
+    "944359199": 6
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/SHA256SUMS.txt": {
    "counts": {
-    "944387965": 14
+    "944387965": 15
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/SHA256SUMS.txt.sig": {
    "counts": {
-    "944387969": 14
+    "944387969": 15
    },
    "from": "2026-12-26T04:15:07Z"
   },
@@ -2054,19 +2054,19 @@
   },
   "v0.6.1/aaceb7a3a210_content_npcs_shrouded_glade.json": {
    "counts": {
-    "944386207": 15
+    "944386207": 16
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/ad3773ca4183_content_fights_14017.json": {
    "counts": {
-    "944386269": 15
+    "944386269": 16
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/aded884ab371_content_housing_settings.json": {
    "counts": {
-    "944386330": 15
+    "944386330": 16
    },
    "from": "2026-12-26T04:15:07Z"
   },
@@ -2078,7 +2078,7 @@
   },
   "v0.6.1/b4011c83c037_content_npc_spawns_extra.json": {
    "counts": {
-    "944386379": 15
+    "944386379": 16
    },
    "from": "2026-12-26T04:15:07Z"
   },
@@ -2090,25 +2090,25 @@
   },
   "v0.6.1/c5cd8e6e2b28_content_npcs_wilds.json": {
    "counts": {
-    "944386427": 15
+    "944386427": 16
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/c69717d2c55d_content_tower_defense.json": {
    "counts": {
-    "944386458": 15
+    "944386458": 16
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/cff935337c6e_content_vendors.json": {
    "counts": {
-    "944386453": 15
+    "944386453": 16
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/d13469bfbf89_content_attacks.json": {
    "counts": {
-    "944386628": 15
+    "944386628": 16
    },
    "from": "2026-12-26T04:15:07Z"
   },
@@ -2126,13 +2126,13 @@
   },
   "v0.6.1/d88d96ae8f90_content_instance_pacing.json": {
    "counts": {
-    "944386631": 15
+    "944386631": 16
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/d9983fd3e943_content_fights_14131.json": {
    "counts": {
-    "944386640": 15
+    "944386640": 16
    },
    "from": "2026-12-26T04:15:07Z"
   },
@@ -2162,253 +2162,253 @@
   },
   "v0.6.1/f64c0a3d90b6_content_locale-additions.json": {
    "counts": {
-    "944386719": 15
+    "944386719": 16
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/fa07116aaa52_content_splash_screens.json": {
    "counts": {
-    "944386752": 15
+    "944386752": 16
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/free-realms-revival_amd64.deb": {
    "counts": {
-    "944359246": 5
+    "944359246": 6
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/free-realms-revival_arm64.deb": {
    "counts": {
-    "944359249": 5
+    "944359249": 6
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/free-realms-server-linux-aarch64.tar.gz": {
    "counts": {
-    "944359281": 5
+    "944359281": 6
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/free-realms-server-linux-x86_64.tar.gz": {
    "counts": {
-    "944359334": 18
+    "944359334": 19
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/free-realms-server-macos-universal.zip": {
    "counts": {
-    "944359356": 5
+    "944359356": 6
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/free-realms-server-windows-arm64.zip": {
    "counts": {
-    "944359434": 5
+    "944359434": 6
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/free-realms-server-windows-x86_64.zip": {
    "counts": {
-    "944359479": 6
+    "944359479": 7
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/launcher-manifest-linux-arm64.json": {
    "counts": {
-    "944386982": 1
+    "944386982": 2
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/launcher-manifest-linux-arm64.json.sig": {
    "counts": {
-    "944387760": 1
+    "944387760": 2
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/launcher-manifest-linux-x64.json": {
    "counts": {
-    "944387039": 1
+    "944387039": 2
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/launcher-manifest-linux-x64.json.sig": {
    "counts": {
-    "944387762": 1
+    "944387762": 2
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/launcher-manifest-macos-arm64.json": {
    "counts": {
-    "944387073": 1
+    "944387073": 2
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/launcher-manifest-macos-arm64.json.sig": {
    "counts": {
-    "944387763": 1
+    "944387763": 2
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/launcher-manifest-macos-x64.json": {
    "counts": {
-    "944387109": 1
+    "944387109": 2
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/launcher-manifest-macos-x64.json.sig": {
    "counts": {
-    "944387770": 1
+    "944387770": 2
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/launcher-manifest-windows-arm64.json": {
    "counts": {
-    "944387116": 1
+    "944387116": 2
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/launcher-manifest-windows-arm64.json.sig": {
    "counts": {
-    "944387896": 1
+    "944387896": 2
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/launcher-manifest.json": {
    "counts": {
-    "944386756": 2
+    "944386756": 3
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/launcher-manifest.json.sig": {
    "counts": {
-    "944387722": 2
+    "944387722": 3
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/osfr-account-linux-arm64": {
    "counts": {
-    "944387136": 0
+    "944387136": 1
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/osfr-account-linux-x64": {
    "counts": {
-    "944387166": 0
+    "944387166": 1
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/osfr-account-macos-universal": {
    "counts": {
-    "944387177": 1
+    "944387177": 2
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/osfr-account-windows-arm64.exe": {
    "counts": {
-    "944387236": 1
+    "944387236": 2
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/osfr-account.exe": {
    "counts": {
-    "944359519": 8
+    "944359519": 9
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/osfr-gateway-linux-arm64": {
    "counts": {
-    "944387253": 0
+    "944387253": 1
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/osfr-gateway-linux-x64": {
    "counts": {
-    "944387296": 0
+    "944387296": 1
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/osfr-gateway-macos-universal": {
    "counts": {
-    "944387323": 1
+    "944387323": 2
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/osfr-gateway-windows-arm64.exe": {
    "counts": {
-    "944387441": 1
+    "944387441": 2
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/osfr-gateway.exe": {
    "counts": {
-    "944359585": 8
+    "944359585": 9
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/osfr-launcher-linux-arm64": {
    "counts": {
-    "944359610": 5
+    "944359610": 6
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/osfr-launcher-linux-x64": {
    "counts": {
-    "944359726": 5
+    "944359726": 6
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/osfr-launcher-macos-arm64": {
    "counts": {
-    "944359917": 5
+    "944359917": 6
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/osfr-launcher-macos-x64": {
    "counts": {
-    "944359969": 5
+    "944359969": 6
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/osfr-launcher-windows-arm64.exe": {
    "counts": {
-    "944360037": 5
+    "944360037": 6
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/osfr-launcher.exe": {
    "counts": {
-    "944360147": 7
+    "944360147": 8
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/osfr-login-linux-arm64": {
    "counts": {
-    "944387498": 0
+    "944387498": 1
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/osfr-login-linux-x64": {
    "counts": {
-    "944387545": 0
+    "944387545": 1
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/osfr-login-macos-universal": {
    "counts": {
-    "944387569": 1
+    "944387569": 2
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/osfr-login-windows-arm64.exe": {
    "counts": {
-    "944387599": 1
+    "944387599": 2
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/osfr-login.exe": {
    "counts": {
-    "944360284": 8
+    "944360284": 9
    },
    "from": "2026-12-26T04:15:07Z"
   },
@@ -2468,73 +2468,73 @@
   },
   "v0.6.1/server-manifest-linux-arm64.json": {
    "counts": {
-    "944387647": 1
+    "944387647": 2
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/server-manifest-linux-arm64.json.sig": {
    "counts": {
-    "944387895": 1
+    "944387895": 2
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/server-manifest-linux-x64.json": {
    "counts": {
-    "944387672": 1
+    "944387672": 2
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/server-manifest-linux-x64.json.sig": {
    "counts": {
-    "944387899": 1
+    "944387899": 2
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/server-manifest-macos-arm64.json": {
    "counts": {
-    "944387703": 4
+    "944387703": 5
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/server-manifest-macos-arm64.json.sig": {
    "counts": {
-    "944387898": 4
+    "944387898": 5
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/server-manifest-macos-x64.json": {
    "counts": {
-    "944387706": 1
+    "944387706": 2
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/server-manifest-macos-x64.json.sig": {
    "counts": {
-    "944387897": 1
+    "944387897": 2
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/server-manifest-windows-arm64.json": {
    "counts": {
-    "944387712": 1
+    "944387712": 2
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/server-manifest-windows-arm64.json.sig": {
    "counts": {
-    "944387964": 1
+    "944387964": 2
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/server-manifest.json": {
    "counts": {
-    "944386768": 59
+    "944386768": 60
    },
    "from": "2026-12-26T04:15:07Z"
   },
   "v0.6.1/server-manifest.json.sig": {
    "counts": {
-    "944387745": 32
+    "944387745": 33
    },
    "from": "2026-12-26T04:15:07Z"
   },
@@ -2708,7 +2708,7 @@
   },
   "v0.7.0/3ad2273de00e_content_fights_14091.json": {
    "counts": {
-    "946051645": 7
+    "946051645": 8
    },
    "from": "2026-12-26T11:23:28Z"
   },
@@ -2972,49 +2972,49 @@
   },
   "v0.7.0/AppImage-runtime-source.tar.gz": {
    "counts": {
-    "945894552": 6
+    "945894552": 7
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/FreeRealmsRevival-Setup-x64.exe": {
    "counts": {
-    "945894553": 7
+    "945894553": 8
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/FreeRealmsRevival-aarch64.AppImage": {
    "counts": {
-    "945894550": 6
+    "945894550": 7
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/FreeRealmsRevival-x64.msi": {
    "counts": {
-    "945894551": 7
+    "945894551": 8
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/FreeRealmsRevival-x86_64.AppImage": {
    "counts": {
-    "945894554": 6
+    "945894554": 7
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/FreeRealmsRevival.dmg": {
    "counts": {
-    "945894660": 6
+    "945894660": 7
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/SHA256SUMS.txt": {
    "counts": {
-    "946056537": 4
+    "946056537": 5
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/SHA256SUMS.txt.sig": {
    "counts": {
-    "946056545": 4
+    "946056545": 5
    },
    "from": "2026-12-26T11:23:28Z"
   },
@@ -3026,7 +3026,7 @@
   },
   "v0.7.0/a11eea5927ac_content_combat_rules.json": {
    "counts": {
-    "946052774": 7
+    "946052774": 8
    },
    "from": "2026-12-26T11:23:28Z"
   },
@@ -3290,241 +3290,241 @@
   },
   "v0.7.0/free-realms-revival_amd64.deb": {
    "counts": {
-    "945894713": 6
+    "945894713": 7
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/free-realms-revival_arm64.deb": {
    "counts": {
-    "945894775": 6
+    "945894775": 7
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/free-realms-server-linux-aarch64.tar.gz": {
    "counts": {
-    "945894834": 6
+    "945894834": 7
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/free-realms-server-linux-x86_64.tar.gz": {
    "counts": {
-    "945894912": 8
+    "945894912": 9
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/free-realms-server-macos-universal.zip": {
    "counts": {
-    "945895001": 6
+    "945895001": 7
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/free-realms-server-windows-arm64.zip": {
    "counts": {
-    "945895173": 6
+    "945895173": 7
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/free-realms-server-windows-x86_64.zip": {
    "counts": {
-    "945895435": 7
+    "945895435": 8
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/launcher-manifest-linux-arm64.json": {
    "counts": {
-    "946054543": 2
+    "946054543": 3
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/launcher-manifest-linux-arm64.json.sig": {
    "counts": {
-    "946056388": 2
+    "946056388": 3
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/launcher-manifest-linux-x64.json": {
    "counts": {
-    "946054646": 2
+    "946054646": 3
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/launcher-manifest-linux-x64.json.sig": {
    "counts": {
-    "946056389": 2
+    "946056389": 3
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/launcher-manifest-macos-arm64.json": {
    "counts": {
-    "946054820": 4
+    "946054820": 5
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/launcher-manifest-macos-arm64.json.sig": {
    "counts": {
-    "946056398": 4
+    "946056398": 5
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/launcher-manifest-macos-x64.json": {
    "counts": {
-    "946054849": 2
+    "946054849": 3
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/launcher-manifest-macos-x64.json.sig": {
    "counts": {
-    "946056423": 2
+    "946056423": 3
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/launcher-manifest-windows-arm64.json": {
    "counts": {
-    "946054864": 2
+    "946054864": 3
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/launcher-manifest-windows-arm64.json.sig": {
    "counts": {
-    "946056431": 2
+    "946056431": 3
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/launcher-manifest.json": {
    "counts": {
-    "946053984": 4
+    "946053984": 5
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/launcher-manifest.json.sig": {
    "counts": {
-    "946056365": 4
+    "946056365": 5
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/osfr-account-linux-arm64": {
    "counts": {
-    "946054895": 2
+    "946054895": 3
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/osfr-account-linux-x64": {
    "counts": {
-    "946054911": 2
+    "946054911": 3
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/osfr-account-macos-universal": {
    "counts": {
-    "946054920": 3
+    "946054920": 4
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/osfr-account-windows-arm64.exe": {
    "counts": {
-    "946054933": 2
+    "946054933": 3
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/osfr-account.exe": {
    "counts": {
-    "945895473": 9
+    "945895473": 10
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/osfr-gateway-linux-arm64": {
    "counts": {
-    "946054993": 2
+    "946054993": 3
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/osfr-gateway-linux-x64": {
    "counts": {
-    "946055016": 2
+    "946055016": 3
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/osfr-gateway-macos-universal": {
    "counts": {
-    "946055031": 3
+    "946055031": 4
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/osfr-gateway-windows-arm64.exe": {
    "counts": {
-    "946055139": 2
+    "946055139": 3
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/osfr-gateway.exe": {
    "counts": {
-    "945895485": 9
+    "945895485": 10
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/osfr-launcher-linux-arm64": {
    "counts": {
-    "945895527": 6
+    "945895527": 7
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/osfr-launcher-linux-x64": {
    "counts": {
-    "945895549": 6
+    "945895549": 7
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/osfr-launcher-macos-arm64": {
    "counts": {
-    "945895586": 7
+    "945895586": 8
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/osfr-launcher-macos-x64": {
    "counts": {
-    "945895617": 6
+    "945895617": 7
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/osfr-launcher-windows-arm64.exe": {
    "counts": {
-    "945895645": 6
+    "945895645": 7
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/osfr-launcher.exe": {
    "counts": {
-    "945895690": 9
+    "945895690": 10
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/osfr-login-linux-arm64": {
    "counts": {
-    "946055366": 2
+    "946055366": 3
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/osfr-login-linux-x64": {
    "counts": {
-    "946055492": 2
+    "946055492": 3
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/osfr-login-macos-universal": {
    "counts": {
-    "946055540": 3
+    "946055540": 4
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/osfr-login-windows-arm64.exe": {
    "counts": {
-    "946055588": 2
+    "946055588": 3
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/osfr-login.exe": {
    "counts": {
-    "945895754": 9
+    "945895754": 10
    },
    "from": "2026-12-26T11:23:28Z"
   },
@@ -3620,73 +3620,73 @@
   },
   "v0.7.0/server-manifest-linux-arm64.json": {
    "counts": {
-    "946056318": 2
+    "946056318": 3
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/server-manifest-linux-arm64.json.sig": {
    "counts": {
-    "946056450": 2
+    "946056450": 3
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/server-manifest-linux-x64.json": {
    "counts": {
-    "946056305": 2
+    "946056305": 3
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/server-manifest-linux-x64.json.sig": {
    "counts": {
-    "946056460": 2
+    "946056460": 3
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/server-manifest-macos-arm64.json": {
    "counts": {
-    "946056310": 3
+    "946056310": 4
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/server-manifest-macos-arm64.json.sig": {
    "counts": {
-    "946056468": 3
+    "946056468": 4
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/server-manifest-macos-x64.json": {
    "counts": {
-    "946056319": 2
+    "946056319": 3
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/server-manifest-macos-x64.json.sig": {
    "counts": {
-    "946056501": 2
+    "946056501": 3
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/server-manifest-windows-arm64.json": {
    "counts": {
-    "946056315": 2
+    "946056315": 3
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/server-manifest-windows-arm64.json.sig": {
    "counts": {
-    "946056524": 2
+    "946056524": 3
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/server-manifest.json": {
    "counts": {
-    "946054039": 13
+    "946054039": 14
    },
    "from": "2026-12-26T11:23:28Z"
   },
   "v0.7.0/server-manifest.json.sig": {
    "counts": {
-    "946056366": 6
+    "946056366": 7
    },
    "from": "2026-12-26T11:23:28Z"
   },
@@ -3806,7 +3806,7 @@
   },
   "v0.7.1/237dfa7aecd4_content_instance_pacing.json": {
    "counts": {
-    "946571737": 5
+    "946571737": 6
    },
    "from": "2026-12-26T13:21:47Z"
   },
@@ -3908,7 +3908,7 @@
   },
   "v0.7.1/4963052af7f4_content_fights_14091.json": {
    "counts": {
-    "946572061": 7
+    "946572061": 8
    },
    "from": "2026-12-26T13:21:47Z"
   },
@@ -4130,49 +4130,49 @@
   },
   "v0.7.1/AppImage-runtime-source.tar.gz": {
    "counts": {
-    "946483056": 7
+    "946483056": 8
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/FreeRealmsRevival-Setup-x64.exe": {
    "counts": {
-    "946483054": 8
+    "946483054": 9
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/FreeRealmsRevival-aarch64.AppImage": {
    "counts": {
-    "946483057": 7
+    "946483057": 8
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/FreeRealmsRevival-x64.msi": {
    "counts": {
-    "946483060": 8
+    "946483060": 9
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/FreeRealmsRevival-x86_64.AppImage": {
    "counts": {
-    "946483053": 7
+    "946483053": 8
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/FreeRealmsRevival.dmg": {
    "counts": {
-    "946483171": 7
+    "946483171": 8
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/SHA256SUMS.txt": {
    "counts": {
-    "946577551": 7
+    "946577551": 8
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/SHA256SUMS.txt.sig": {
    "counts": {
-    "946577566": 6
+    "946577566": 7
    },
    "from": "2026-12-26T13:21:47Z"
   },
@@ -4370,7 +4370,7 @@
   },
   "v0.7.1/db8665f37ab5_content_fights_14134.json": {
    "counts": {
-    "946574850": 5
+    "946574850": 6
    },
    "from": "2026-12-26T13:21:47Z"
   },
@@ -4442,241 +4442,241 @@
   },
   "v0.7.1/free-realms-revival_amd64.deb": {
    "counts": {
-    "946483203": 7
+    "946483203": 8
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/free-realms-revival_arm64.deb": {
    "counts": {
-    "946483209": 7
+    "946483209": 8
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/free-realms-server-linux-aarch64.tar.gz": {
    "counts": {
-    "946483233": 7
+    "946483233": 8
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/free-realms-server-linux-x86_64.tar.gz": {
    "counts": {
-    "946483250": 10
+    "946483250": 11
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/free-realms-server-macos-universal.zip": {
    "counts": {
-    "946483323": 7
+    "946483323": 8
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/free-realms-server-windows-arm64.zip": {
    "counts": {
-    "946483336": 7
+    "946483336": 8
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/free-realms-server-windows-x86_64.zip": {
    "counts": {
-    "946483418": 8
+    "946483418": 9
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/launcher-manifest-linux-arm64.json": {
    "counts": {
-    "946575493": 3
+    "946575493": 4
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/launcher-manifest-linux-arm64.json.sig": {
    "counts": {
-    "946577435": 3
+    "946577435": 4
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/launcher-manifest-linux-x64.json": {
    "counts": {
-    "946575513": 3
+    "946575513": 4
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/launcher-manifest-linux-x64.json.sig": {
    "counts": {
-    "946577424": 3
+    "946577424": 4
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/launcher-manifest-macos-arm64.json": {
    "counts": {
-    "946575578": 4
+    "946575578": 5
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/launcher-manifest-macos-arm64.json.sig": {
    "counts": {
-    "946577427": 4
+    "946577427": 5
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/launcher-manifest-macos-x64.json": {
    "counts": {
-    "946575577": 3
+    "946575577": 4
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/launcher-manifest-macos-x64.json.sig": {
    "counts": {
-    "946577473": 3
+    "946577473": 4
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/launcher-manifest-windows-arm64.json": {
    "counts": {
-    "946575593": 3
+    "946575593": 4
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/launcher-manifest-windows-arm64.json.sig": {
    "counts": {
-    "946577481": 3
+    "946577481": 4
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/launcher-manifest.json": {
    "counts": {
-    "946575131": 3
+    "946575131": 4
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/launcher-manifest.json.sig": {
    "counts": {
-    "946577407": 3
+    "946577407": 4
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/osfr-account-linux-arm64": {
    "counts": {
-    "946575654": 3
+    "946575654": 4
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/osfr-account-linux-x64": {
    "counts": {
-    "946575656": 3
+    "946575656": 4
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/osfr-account-macos-universal": {
    "counts": {
-    "946575669": 4
+    "946575669": 5
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/osfr-account-windows-arm64.exe": {
    "counts": {
-    "946575743": 3
+    "946575743": 4
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/osfr-account.exe": {
    "counts": {
-    "946483430": 8
+    "946483430": 9
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/osfr-gateway-linux-arm64": {
    "counts": {
-    "946575747": 3
+    "946575747": 4
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/osfr-gateway-linux-x64": {
    "counts": {
-    "946575839": 3
+    "946575839": 4
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/osfr-gateway-macos-universal": {
    "counts": {
-    "946575888": 4
+    "946575888": 5
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/osfr-gateway-windows-arm64.exe": {
    "counts": {
-    "946575884": 3
+    "946575884": 4
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/osfr-gateway.exe": {
    "counts": {
-    "946483457": 8
+    "946483457": 9
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/osfr-launcher-linux-arm64": {
    "counts": {
-    "946483482": 7
+    "946483482": 8
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/osfr-launcher-linux-x64": {
    "counts": {
-    "946483601": 7
+    "946483601": 8
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/osfr-launcher-macos-arm64": {
    "counts": {
-    "946483675": 8
+    "946483675": 9
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/osfr-launcher-macos-x64": {
    "counts": {
-    "946483825": 7
+    "946483825": 8
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/osfr-launcher-windows-arm64.exe": {
    "counts": {
-    "946483866": 7
+    "946483866": 8
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/osfr-launcher.exe": {
    "counts": {
-    "946483989": 8
+    "946483989": 9
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/osfr-login-linux-arm64": {
    "counts": {
-    "946576066": 3
+    "946576066": 4
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/osfr-login-linux-x64": {
    "counts": {
-    "946576092": 3
+    "946576092": 4
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/osfr-login-macos-universal": {
    "counts": {
-    "946576173": 4
+    "946576173": 5
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/osfr-login-windows-arm64.exe": {
    "counts": {
-    "946576188": 3
+    "946576188": 4
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/osfr-login.exe": {
    "counts": {
-    "946483998": 8
+    "946483998": 9
    },
    "from": "2026-12-26T13:21:47Z"
   },
@@ -4772,73 +4772,73 @@
   },
   "v0.7.1/server-manifest-linux-arm64.json": {
    "counts": {
-    "946577335": 3
+    "946577335": 4
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/server-manifest-linux-arm64.json.sig": {
    "counts": {
-    "946577495": 3
+    "946577495": 4
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/server-manifest-linux-x64.json": {
    "counts": {
-    "946577331": 3
+    "946577331": 4
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/server-manifest-linux-x64.json.sig": {
    "counts": {
-    "946577496": 3
+    "946577496": 4
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/server-manifest-macos-arm64.json": {
    "counts": {
-    "946577334": 4
+    "946577334": 5
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/server-manifest-macos-arm64.json.sig": {
    "counts": {
-    "946577506": 4
+    "946577506": 5
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/server-manifest-macos-x64.json": {
    "counts": {
-    "946577342": 3
+    "946577342": 4
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/server-manifest-macos-x64.json.sig": {
    "counts": {
-    "946577539": 3
+    "946577539": 4
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/server-manifest-windows-arm64.json": {
    "counts": {
-    "946577333": 3
+    "946577333": 4
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/server-manifest-windows-arm64.json.sig": {
    "counts": {
-    "946577546": 3
+    "946577546": 4
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/server-manifest.json": {
    "counts": {
-    "946575128": 15
+    "946575128": 16
    },
    "from": "2026-12-26T13:21:47Z"
   },
   "v0.7.1/server-manifest.json.sig": {
    "counts": {
-    "946577412": 6
+    "946577412": 7
    },
    "from": "2026-12-26T13:21:47Z"
   },
@@ -4904,7 +4904,7 @@
   },
   "v0.7.2/144530dbfc40_content_attacks.json": {
    "counts": {
-    "947492632": 4
+    "947492632": 5
    },
    "from": "2026-12-26T16:43:50Z"
   },
@@ -4922,7 +4922,7 @@
   },
   "v0.7.2/15fc1147ffc9_content_fights_14126.json": {
    "counts": {
-    "947492689": 4
+    "947492689": 5
    },
    "from": "2026-12-26T16:43:50Z"
   },
@@ -4934,7 +4934,7 @@
   },
   "v0.7.2/1900d6ff7636_content_fights_14130.json": {
    "counts": {
-    "947492728": 4
+    "947492728": 5
    },
    "from": "2026-12-26T16:43:50Z"
   },
@@ -5300,49 +5300,49 @@
   },
   "v0.7.2/AppImage-runtime-source.tar.gz": {
    "counts": {
-    "947444676": 6
+    "947444676": 7
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/FreeRealmsRevival-Setup-x64.exe": {
    "counts": {
-    "947444671": 8
+    "947444671": 9
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/FreeRealmsRevival-aarch64.AppImage": {
    "counts": {
-    "947444677": 6
+    "947444677": 7
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/FreeRealmsRevival-x64.msi": {
    "counts": {
-    "947444668": 6
+    "947444668": 7
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/FreeRealmsRevival-x86_64.AppImage": {
    "counts": {
-    "947444670": 6
+    "947444670": 7
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/FreeRealmsRevival.dmg": {
    "counts": {
-    "947444759": 7
+    "947444759": 8
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/SHA256SUMS.txt": {
    "counts": {
-    "947497520": 5
+    "947497520": 6
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/SHA256SUMS.txt.sig": {
    "counts": {
-    "947497559": 4
+    "947497559": 5
    },
    "from": "2026-12-26T16:43:50Z"
   },
@@ -5468,7 +5468,7 @@
   },
   "v0.7.2/c47a71eaf2dd_content_weapon_kits.json": {
    "counts": {
-    "947494448": 4
+    "947494448": 5
    },
    "from": "2026-12-26T16:43:50Z"
   },
@@ -5606,241 +5606,241 @@
   },
   "v0.7.2/free-realms-revival_amd64.deb": {
    "counts": {
-    "947444903": 6
+    "947444903": 7
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/free-realms-revival_arm64.deb": {
    "counts": {
-    "947444910": 6
+    "947444910": 7
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/free-realms-server-linux-aarch64.tar.gz": {
    "counts": {
-    "947444972": 6
+    "947444972": 7
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/free-realms-server-linux-x86_64.tar.gz": {
    "counts": {
-    "947445033": 8
+    "947445033": 9
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/free-realms-server-macos-universal.zip": {
    "counts": {
-    "947445161": 7
+    "947445161": 8
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/free-realms-server-windows-arm64.zip": {
    "counts": {
-    "947445205": 6
+    "947445205": 7
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/free-realms-server-windows-x86_64.zip": {
    "counts": {
-    "947445367": 7
+    "947445367": 8
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/launcher-manifest-linux-arm64.json": {
    "counts": {
-    "947495528": 2
+    "947495528": 3
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/launcher-manifest-linux-arm64.json.sig": {
    "counts": {
-    "947497346": 2
+    "947497346": 3
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/launcher-manifest-linux-x64.json": {
    "counts": {
-    "947495589": 2
+    "947495589": 3
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/launcher-manifest-linux-x64.json.sig": {
    "counts": {
-    "947497391": 2
+    "947497391": 3
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/launcher-manifest-macos-arm64.json": {
    "counts": {
-    "947495612": 4
+    "947495612": 5
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/launcher-manifest-macos-arm64.json.sig": {
    "counts": {
-    "947497405": 3
+    "947497405": 4
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/launcher-manifest-macos-x64.json": {
    "counts": {
-    "947495655": 2
+    "947495655": 3
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/launcher-manifest-macos-x64.json.sig": {
    "counts": {
-    "947497390": 2
+    "947497390": 3
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/launcher-manifest-windows-arm64.json": {
    "counts": {
-    "947495687": 2
+    "947495687": 3
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/launcher-manifest-windows-arm64.json.sig": {
    "counts": {
-    "947497423": 2
+    "947497423": 3
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/launcher-manifest.json": {
    "counts": {
-    "947495066": 5
+    "947495066": 6
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/launcher-manifest.json.sig": {
    "counts": {
-    "947497323": 4
+    "947497323": 5
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/osfr-account-linux-arm64": {
    "counts": {
-    "947495723": 2
+    "947495723": 3
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/osfr-account-linux-x64": {
    "counts": {
-    "947495746": 2
+    "947495746": 3
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/osfr-account-macos-universal": {
    "counts": {
-    "947495756": 3
+    "947495756": 4
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/osfr-account-windows-arm64.exe": {
    "counts": {
-    "947495803": 2
+    "947495803": 3
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/osfr-account.exe": {
    "counts": {
-    "947445509": 9
+    "947445509": 10
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/osfr-gateway-linux-arm64": {
    "counts": {
-    "947495867": 2
+    "947495867": 3
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/osfr-gateway-linux-x64": {
    "counts": {
-    "947495947": 2
+    "947495947": 3
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/osfr-gateway-macos-universal": {
    "counts": {
-    "947496006": 3
+    "947496006": 4
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/osfr-gateway-windows-arm64.exe": {
    "counts": {
-    "947496050": 2
+    "947496050": 3
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/osfr-gateway.exe": {
    "counts": {
-    "947445570": 9
+    "947445570": 10
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/osfr-launcher-linux-arm64": {
    "counts": {
-    "947445686": 6
+    "947445686": 7
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/osfr-launcher-linux-x64": {
    "counts": {
-    "947445881": 6
+    "947445881": 7
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/osfr-launcher-macos-arm64": {
    "counts": {
-    "947445896": 7
+    "947445896": 8
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/osfr-launcher-macos-x64": {
    "counts": {
-    "947445979": 6
+    "947445979": 7
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/osfr-launcher-windows-arm64.exe": {
    "counts": {
-    "947446066": 6
+    "947446066": 7
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/osfr-launcher.exe": {
    "counts": {
-    "947446276": 9
+    "947446276": 10
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/osfr-login-linux-arm64": {
    "counts": {
-    "947496087": 2
+    "947496087": 3
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/osfr-login-linux-x64": {
    "counts": {
-    "947496205": 2
+    "947496205": 3
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/osfr-login-macos-universal": {
    "counts": {
-    "947497210": 3
+    "947497210": 4
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/osfr-login-windows-arm64.exe": {
    "counts": {
-    "947497212": 2
+    "947497212": 3
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/osfr-login.exe": {
    "counts": {
-    "947446518": 9
+    "947446518": 10
    },
    "from": "2026-12-26T16:43:50Z"
   },
@@ -5936,73 +5936,73 @@
   },
   "v0.7.2/server-manifest-linux-arm64.json": {
    "counts": {
-    "947497207": 2
+    "947497207": 3
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/server-manifest-linux-arm64.json.sig": {
    "counts": {
-    "947497437": 2
+    "947497437": 3
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/server-manifest-linux-x64.json": {
    "counts": {
-    "947497203": 3
+    "947497203": 4
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/server-manifest-linux-x64.json.sig": {
    "counts": {
-    "947497487": 2
+    "947497487": 3
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/server-manifest-macos-arm64.json": {
    "counts": {
-    "947497205": 4
+    "947497205": 5
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/server-manifest-macos-arm64.json.sig": {
    "counts": {
-    "947497490": 3
+    "947497490": 4
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/server-manifest-macos-x64.json": {
    "counts": {
-    "947497279": 2
+    "947497279": 3
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/server-manifest-macos-x64.json.sig": {
    "counts": {
-    "947497492": 2
+    "947497492": 3
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/server-manifest-windows-arm64.json": {
    "counts": {
-    "947497317": 2
+    "947497317": 3
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/server-manifest-windows-arm64.json.sig": {
    "counts": {
-    "947497517": 2
+    "947497517": 3
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/server-manifest.json": {
    "counts": {
-    "947495071": 15
+    "947495071": 16
    },
    "from": "2026-12-26T16:43:50Z"
   },
   "v0.7.2/server-manifest.json.sig": {
    "counts": {
-    "947497345": 7
+    "947497345": 8
    },
    "from": "2026-12-26T16:43:50Z"
   },
@@ -6464,49 +6464,49 @@
   },
   "v0.7.3/AppImage-runtime-source.tar.gz": {
    "counts": {
-    "948552141": 6
+    "948552141": 7
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/FreeRealmsRevival-Setup-x64.exe": {
    "counts": {
-    "948552142": 7
+    "948552142": 8
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/FreeRealmsRevival-aarch64.AppImage": {
    "counts": {
-    "948552140": 7
+    "948552140": 8
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/FreeRealmsRevival-x64.msi": {
    "counts": {
-    "948552139": 7
+    "948552139": 8
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/FreeRealmsRevival-x86_64.AppImage": {
    "counts": {
-    "948552138": 7
+    "948552138": 8
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/FreeRealmsRevival.dmg": {
    "counts": {
-    "948552223": 9
+    "948552223": 10
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/SHA256SUMS.txt": {
    "counts": {
-    "948605210": 5
+    "948605210": 6
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/SHA256SUMS.txt.sig": {
    "counts": {
-    "948605227": 4
+    "948605227": 5
    },
    "from": "2026-12-26T21:02:01Z"
   },
@@ -6776,241 +6776,241 @@
   },
   "v0.7.3/free-realms-revival_amd64.deb": {
    "counts": {
-    "948552311": 7
+    "948552311": 8
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/free-realms-revival_arm64.deb": {
    "counts": {
-    "948552381": 7
+    "948552381": 8
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/free-realms-server-linux-aarch64.tar.gz": {
    "counts": {
-    "948552631": 7
+    "948552631": 8
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/free-realms-server-linux-x86_64.tar.gz": {
    "counts": {
-    "948552749": 7
+    "948552749": 8
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/free-realms-server-macos-universal.zip": {
    "counts": {
-    "948552844": 8
+    "948552844": 9
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/free-realms-server-windows-arm64.zip": {
    "counts": {
-    "948552993": 7
+    "948552993": 8
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/free-realms-server-windows-x86_64.zip": {
    "counts": {
-    "948553106": 7
+    "948553106": 8
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/launcher-manifest-linux-arm64.json": {
    "counts": {
-    "948603334": 2
+    "948603334": 3
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/launcher-manifest-linux-arm64.json.sig": {
    "counts": {
-    "948604970": 2
+    "948604970": 3
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/launcher-manifest-linux-x64.json": {
    "counts": {
-    "948603359": 2
+    "948603359": 3
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/launcher-manifest-linux-x64.json.sig": {
    "counts": {
-    "948605006": 2
+    "948605006": 3
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/launcher-manifest-macos-arm64.json": {
    "counts": {
-    "948603387": 4
+    "948603387": 5
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/launcher-manifest-macos-arm64.json.sig": {
    "counts": {
-    "948605035": 3
+    "948605035": 4
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/launcher-manifest-macos-x64.json": {
    "counts": {
-    "948603401": 2
+    "948603401": 3
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/launcher-manifest-macos-x64.json.sig": {
    "counts": {
-    "948605043": 2
+    "948605043": 3
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/launcher-manifest-windows-arm64.json": {
    "counts": {
-    "948603437": 2
+    "948603437": 3
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/launcher-manifest-windows-arm64.json.sig": {
    "counts": {
-    "948605052": 2
+    "948605052": 3
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/launcher-manifest.json": {
    "counts": {
-    "948602946": 6
+    "948602946": 7
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/launcher-manifest.json.sig": {
    "counts": {
-    "948604906": 4
+    "948604906": 5
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/osfr-account-linux-arm64": {
    "counts": {
-    "948603446": 2
+    "948603446": 3
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/osfr-account-linux-x64": {
    "counts": {
-    "948603468": 2
+    "948603468": 3
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/osfr-account-macos-universal": {
    "counts": {
-    "948603471": 3
+    "948603471": 4
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/osfr-account-windows-arm64.exe": {
    "counts": {
-    "948603489": 2
+    "948603489": 3
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/osfr-account.exe": {
    "counts": {
-    "948553111": 8
+    "948553111": 9
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/osfr-gateway-linux-arm64": {
    "counts": {
-    "948603540": 2
+    "948603540": 3
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/osfr-gateway-linux-x64": {
    "counts": {
-    "948603575": 2
+    "948603575": 3
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/osfr-gateway-macos-universal": {
    "counts": {
-    "948603576": 3
+    "948603576": 4
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/osfr-gateway-windows-arm64.exe": {
    "counts": {
-    "948603600": 2
+    "948603600": 3
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/osfr-gateway.exe": {
    "counts": {
-    "948553140": 8
+    "948553140": 9
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/osfr-launcher-linux-arm64": {
    "counts": {
-    "948553168": 6
+    "948553168": 7
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/osfr-launcher-linux-x64": {
    "counts": {
-    "948553191": 6
+    "948553191": 7
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/osfr-launcher-macos-arm64": {
    "counts": {
-    "948553245": 7
+    "948553245": 8
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/osfr-launcher-macos-x64": {
    "counts": {
-    "948553294": 6
+    "948553294": 7
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/osfr-launcher-windows-arm64.exe": {
    "counts": {
-    "948553320": 6
+    "948553320": 7
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/osfr-launcher.exe": {
    "counts": {
-    "948553361": 9
+    "948553361": 10
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/osfr-login-linux-arm64": {
    "counts": {
-    "948603633": 2
+    "948603633": 3
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/osfr-login-linux-x64": {
    "counts": {
-    "948604790": 2
+    "948604790": 3
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/osfr-login-macos-universal": {
    "counts": {
-    "948604793": 3
+    "948604793": 4
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/osfr-login-windows-arm64.exe": {
    "counts": {
-    "948604789": 2
+    "948604789": 3
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/osfr-login.exe": {
    "counts": {
-    "948553383": 9
+    "948553383": 10
    },
    "from": "2026-12-26T21:02:01Z"
   },
@@ -7106,91 +7106,91 @@
   },
   "v0.7.3/server-manifest-linux-arm64.json": {
    "counts": {
-    "948604795": 3
+    "948604795": 4
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/server-manifest-linux-arm64.json.sig": {
    "counts": {
-    "948605098": 3
+    "948605098": 4
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/server-manifest-linux-x64.json": {
    "counts": {
-    "948604794": 4
+    "948604794": 5
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/server-manifest-linux-x64.json.sig": {
    "counts": {
-    "948605139": 3
+    "948605139": 4
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/server-manifest-macos-arm64.json": {
    "counts": {
-    "948604865": 7
+    "948604865": 8
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/server-manifest-macos-arm64.json.sig": {
    "counts": {
-    "948605157": 5
+    "948605157": 6
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/server-manifest-macos-x64.json": {
    "counts": {
-    "948604871": 3
+    "948604871": 4
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/server-manifest-macos-x64.json.sig": {
    "counts": {
-    "948605150": 3
+    "948605150": 4
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/server-manifest-windows-arm64.json": {
    "counts": {
-    "948604908": 3
+    "948604908": 4
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/server-manifest-windows-arm64.json.sig": {
    "counts": {
-    "948605161": 3
+    "948605161": 4
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/server-manifest.json": {
    "counts": {
-    "948602984": 15
+    "948602984": 16
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.3/server-manifest.json.sig": {
    "counts": {
-    "948604953": 12
+    "948604953": 13
    },
    "from": "2026-12-26T21:02:01Z"
   },
   "v0.7.4/01da235ea68b_content_item-table-supplement.json": {
    "counts": {
-    "950975693": 8
+    "950975693": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/0544d4bb51fe_content_entrances.json": {
    "counts": {
-    "950975687": 8
+    "950975687": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/0587e4527f5d_content_startup_snapshot.json": {
    "counts": {
-    "950975686": 8
+    "950975686": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
@@ -7202,7 +7202,7 @@
   },
   "v0.7.4/0b03e3d9f4ed_content_npcs_seaside.json": {
    "counts": {
-    "950975690": 8
+    "950975690": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
@@ -7220,13 +7220,13 @@
   },
   "v0.7.4/0f40ce0e5baa_content_enemies_unresolved.json": {
    "counts": {
-    "950975824": 8
+    "950975824": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/103c92844aee_content_housing_settings.json": {
    "counts": {
-    "950975844": 8
+    "950975844": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
@@ -7244,7 +7244,7 @@
   },
   "v0.7.4/1460fcc4ef14_content_card_game.json": {
    "counts": {
-    "950975888": 8
+    "950975888": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
@@ -7268,7 +7268,7 @@
   },
   "v0.7.4/1a76176b4274_content_npcs_snowhill.json": {
    "counts": {
-    "950975930": 8
+    "950975930": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
@@ -7286,19 +7286,19 @@
   },
   "v0.7.4/25aca5e9d547_content_quests_kart_driver.json": {
    "counts": {
-    "950975962": 8
+    "950975962": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/26077c41472a_content_field_enemies.json": {
    "counts": {
-    "950975978": 8
+    "950975978": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/27d864165fb8_content_npcs_stillwater_crossing.json": {
    "counts": {
-    "950975996": 8
+    "950975996": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
@@ -7310,7 +7310,7 @@
   },
   "v0.7.4/2d4ee2a4546c_content_fights_14091.json": {
    "counts": {
-    "950976031": 8
+    "950976031": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
@@ -7358,13 +7358,13 @@
   },
   "v0.7.4/3ccec75e2408_content_npc_poses.json": {
    "counts": {
-    "950976137": 8
+    "950976137": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/3ee3babc15de_content_attacks.json": {
    "counts": {
-    "950976141": 8
+    "950976141": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
@@ -7388,7 +7388,7 @@
   },
   "v0.7.4/48bddf80c22f_content_quests_adventurer.json": {
    "counts": {
-    "950976209": 8
+    "950976209": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
@@ -7400,7 +7400,7 @@
   },
   "v0.7.4/4b88a875c646_content_npcs_lakeshore.json": {
    "counts": {
-    "950976211": 8
+    "950976211": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
@@ -7454,7 +7454,7 @@
   },
   "v0.7.4/6050c738fb15_content_npcs_blackspore_swamp.json": {
    "counts": {
-    "950976401": 8
+    "950976401": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
@@ -7466,7 +7466,7 @@
   },
   "v0.7.4/62f06fb8b455_content_stores.json": {
    "counts": {
-    "950976420": 8
+    "950976420": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
@@ -7478,13 +7478,13 @@
   },
   "v0.7.4/674e48a08a75_content_npcs_sanctuary.json": {
    "counts": {
-    "950976646": 8
+    "950976646": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/6becda4bf926_content_weapon_kits.json": {
    "counts": {
-    "950976654": 8
+    "950976654": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
@@ -7496,7 +7496,7 @@
   },
   "v0.7.4/705582f6b702_content_event_tag_exceptions.json": {
    "counts": {
-    "950976655": 8
+    "950976655": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
@@ -7520,19 +7520,19 @@
   },
   "v0.7.4/75f80290879b_content_instance_pacing.json": {
    "counts": {
-    "950976755": 8
+    "950976755": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/76c13c0d1a5b_content_field_battles.json": {
    "counts": {
-    "950976756": 8
+    "950976756": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/76d30d9df107_content_vendors.json": {
    "counts": {
-    "950976761": 8
+    "950976761": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
@@ -7544,7 +7544,7 @@
   },
   "v0.7.4/7a166f11517b_content_pet_rewards.json": {
    "counts": {
-    "950976814": 8
+    "950976814": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
@@ -7556,19 +7556,19 @@
   },
   "v0.7.4/81dd8932eb28_content_quests_demo_derby_driver.json": {
    "counts": {
-    "950976844": 8
+    "950976844": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/8297bd86cbae_NOTICE": {
    "counts": {
-    "950976868": 4
+    "950976868": 5
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/842cb31bcbaf_content_npcs_quest_spawned.json": {
    "counts": {
-    "950976922": 8
+    "950976922": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
@@ -7586,13 +7586,13 @@
   },
   "v0.7.4/8a98f1ca94cd_content_fights_14133.json": {
    "counts": {
-    "950976978": 8
+    "950976978": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/8b8b006e7ca0_content_npc_spawns_extra.json": {
    "counts": {
-    "950976985": 8
+    "950976985": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
@@ -7604,19 +7604,19 @@
   },
   "v0.7.4/9215b3bcb686_content_fishing.json": {
    "counts": {
-    "950977037": 8
+    "950977037": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/983e0c77eda3_content_locale-additions.json": {
    "counts": {
-    "950977049": 8
+    "950977049": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/9a1bb2ba554f_content_quests_soccer_star.json": {
    "counts": {
-    "950977103": 8
+    "950977103": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
@@ -7634,55 +7634,55 @@
   },
   "v0.7.4/AppImage-runtime-source.tar.gz": {
    "counts": {
-    "950910522": 6
+    "950910522": 7
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/FreeRealmsRevival-Setup-x64.exe": {
    "counts": {
-    "950910520": 7
+    "950910520": 8
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/FreeRealmsRevival-aarch64.AppImage": {
    "counts": {
-    "950910525": 7
+    "950910525": 8
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/FreeRealmsRevival-x64.msi": {
    "counts": {
-    "950910529": 7
+    "950910529": 8
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/FreeRealmsRevival-x86_64.AppImage": {
    "counts": {
-    "950910528": 7
+    "950910528": 8
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/FreeRealmsRevival.dmg": {
    "counts": {
-    "950910668": 8
+    "950910668": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/SHA256SUMS.txt": {
    "counts": {
-    "950979635": 7
+    "950979635": 8
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/SHA256SUMS.txt.sig": {
    "counts": {
-    "950979675": 7
+    "950979675": 8
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/THIRD-PARTY-LICENSES.txt": {
    "counts": {
-    "950910675": 5
+    "950910675": 6
    },
    "from": "2026-12-27T07:40:41Z"
   },
@@ -7694,13 +7694,13 @@
   },
   "v0.7.4/a3794fc63474_content_quest_nodes.json": {
    "counts": {
-    "950977177": 8
+    "950977177": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/a7cf2da3102c_content_npcs_briarwood.json": {
    "counts": {
-    "950977218": 8
+    "950977218": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
@@ -7724,7 +7724,7 @@
   },
   "v0.7.4/add94d5115a8_content_quests_blacksmith.json": {
    "counts": {
-    "950977299": 8
+    "950977299": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
@@ -7748,7 +7748,7 @@
   },
   "v0.7.4/b56dc3e06e88_content_houses.json": {
    "counts": {
-    "950977373": 8
+    "950977373": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
@@ -7760,7 +7760,7 @@
   },
   "v0.7.4/b6b70a4f47c4_content_quests_wiki_quests.json": {
    "counts": {
-    "950977425": 8
+    "950977425": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
@@ -7796,7 +7796,7 @@
   },
   "v0.7.4/c1e1bc31e703_content_quests_warrior.json": {
    "counts": {
-    "950977520": 8
+    "950977520": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
@@ -7814,13 +7814,13 @@
   },
   "v0.7.4/c5edee34b328_content_npcs_shrouded_glade.json": {
    "counts": {
-    "950977542": 8
+    "950977542": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/c63cd4f5afaa_content_npcs_sunstone_valley.json": {
    "counts": {
-    "950977574": 8
+    "950977574": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
@@ -7838,7 +7838,7 @@
   },
   "v0.7.4/c9084208e2fe_content_achievements.json": {
    "counts": {
-    "950977938": 8
+    "950977938": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
@@ -7850,25 +7850,25 @@
   },
   "v0.7.4/d278c5574686_content_townsfolk_lines.json": {
    "counts": {
-    "950977935": 8
+    "950977935": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/d7ea20a9907b_content_field_kill_rewards.json": {
    "counts": {
-    "950977933": 8
+    "950977933": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/db7aecd93e16_content_npcs_wilds.json": {
    "counts": {
-    "950977997": 8
+    "950977997": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/dc2fba9f9eef_content_quests_miner.json": {
    "counts": {
-    "950978014": 8
+    "950978014": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
@@ -7880,25 +7880,25 @@
   },
   "v0.7.4/ddd3b1a67dcb_content_npcs_unresolved.json": {
    "counts": {
-    "950978019": 8
+    "950978019": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/e67a62f65ffc_content_quests_fisherman.json": {
    "counts": {
-    "950978035": 8
+    "950978035": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/e8bb2548dab1_content_quests_ninja.json": {
    "counts": {
-    "950978065": 8
+    "950978065": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/ec0dd7e99cef_content_npcs_merry_vale.json": {
    "counts": {
-    "950978069": 8
+    "950978069": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
@@ -7910,13 +7910,13 @@
   },
   "v0.7.4/efb69d11ccbf_THIRD-PARTY-LICENSES.txt": {
    "counts": {
-    "950978085": 4
+    "950978085": 5
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/f0f36dce0403_content_jobs.json": {
    "counts": {
-    "950978098": 8
+    "950978098": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
@@ -7940,283 +7940,283 @@
   },
   "v0.7.4/ffa66ff038aa_content_fights_14128.json": {
    "counts": {
-    "950978179": 8
+    "950978179": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/free-realms-revival_amd64.deb": {
    "counts": {
-    "950910710": 7
+    "950910710": 8
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/free-realms-revival_arm64.deb": {
    "counts": {
-    "950910729": 7
+    "950910729": 8
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/free-realms-server-linux-aarch64.tar.gz": {
    "counts": {
-    "950910818": 7
+    "950910818": 8
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/free-realms-server-linux-x86_64.tar.gz": {
    "counts": {
-    "950910847": 21
+    "950910847": 22
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/free-realms-server-macos-universal.zip": {
    "counts": {
-    "950910899": 10
+    "950910899": 11
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/free-realms-server-windows-arm64.zip": {
    "counts": {
-    "950910925": 7
+    "950910925": 8
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/free-realms-server-windows-x86_64.zip": {
    "counts": {
-    "950911024": 7
+    "950911024": 8
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/launcher-manifest-linux-arm64.json": {
    "counts": {
-    "950978665": 6
+    "950978665": 7
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/launcher-manifest-linux-arm64.json.sig": {
    "counts": {
-    "950979520": 5
+    "950979520": 6
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/launcher-manifest-linux-x64.json": {
    "counts": {
-    "950978667": 6
+    "950978667": 7
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/launcher-manifest-linux-x64.json.sig": {
    "counts": {
-    "950979526": 5
+    "950979526": 6
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/launcher-manifest-macos-arm64.json": {
    "counts": {
-    "950978744": 7
+    "950978744": 8
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/launcher-manifest-macos-arm64.json.sig": {
    "counts": {
-    "950979536": 6
+    "950979536": 7
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/launcher-manifest-macos-x64.json": {
    "counts": {
-    "950978741": 6
+    "950978741": 7
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/launcher-manifest-macos-x64.json.sig": {
    "counts": {
-    "950979567": 5
+    "950979567": 6
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/launcher-manifest-windows-arm64.json": {
    "counts": {
-    "950978756": 6
+    "950978756": 7
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/launcher-manifest-windows-arm64.json.sig": {
    "counts": {
-    "950979572": 5
+    "950979572": 6
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/launcher-manifest.json": {
    "counts": {
-    "950978210": 8
+    "950978210": 9
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/launcher-manifest.json.sig": {
    "counts": {
-    "950979486": 6
+    "950979486": 7
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/osfr-account-linux-arm64": {
    "counts": {
-    "950978785": 3
+    "950978785": 4
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/osfr-account-linux-x64": {
    "counts": {
-    "950978809": 3
+    "950978809": 4
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/osfr-account-macos-universal": {
    "counts": {
-    "950978795": 9
+    "950978795": 10
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/osfr-account-windows-arm64.exe": {
    "counts": {
-    "950978807": 3
+    "950978807": 4
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/osfr-account.exe": {
    "counts": {
-    "950911045": 7
+    "950911045": 8
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/osfr-gateway-linux-arm64": {
    "counts": {
-    "950978851": 3
+    "950978851": 4
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/osfr-gateway-linux-x64": {
    "counts": {
-    "950978895": 3
+    "950978895": 4
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/osfr-gateway-macos-universal": {
    "counts": {
-    "950978918": 9
+    "950978918": 10
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/osfr-gateway-windows-arm64.exe": {
    "counts": {
-    "950978919": 3
+    "950978919": 4
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/osfr-gateway.exe": {
    "counts": {
-    "950911133": 7
+    "950911133": 8
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/osfr-launcher-linux-arm64": {
    "counts": {
-    "950911240": 6
+    "950911240": 7
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/osfr-launcher-linux-x64": {
    "counts": {
-    "950911331": 6
+    "950911331": 7
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/osfr-launcher-macos-arm64": {
    "counts": {
-    "950911378": 7
+    "950911378": 8
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/osfr-launcher-macos-x64": {
    "counts": {
-    "950911463": 6
+    "950911463": 7
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/osfr-launcher-windows-arm64.exe": {
    "counts": {
-    "950911520": 6
+    "950911520": 7
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/osfr-launcher.exe": {
    "counts": {
-    "950911600": 7
+    "950911600": 8
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/osfr-login-linux-arm64": {
    "counts": {
-    "950979001": 3
+    "950979001": 4
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/osfr-login-linux-x64": {
    "counts": {
-    "950979383": 3
+    "950979383": 4
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/osfr-login-macos-universal": {
    "counts": {
-    "950979384": 9
+    "950979384": 10
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/osfr-login-windows-arm64.exe": {
    "counts": {
-    "950979380": 3
+    "950979380": 4
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/osfr-login.exe": {
    "counts": {
-    "950911657": 7
+    "950911657": 8
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/pack-plus-area-bare-hill-5ed9cd54.zip": {
    "counts": {
-    "950978257": 2
+    "950978257": 3
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/pack-plus-area-lost-property-room-e1736179.zip": {
    "counts": {
-    "950978263": 2
+    "950978263": 3
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/pack-plus-creatures-attic-707735a3.zip": {
    "counts": {
-    "950978261": 2
+    "950978261": 3
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/pack-plus-events-lively-days-76731d10.zip": {
    "counts": {
-    "950978308": 2
+    "950978308": 3
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/pack-plus-foes-big-nap-78ae6771.zip": {
    "counts": {
-    "950978313": 2
+    "950978313": 3
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/pack-plus-home-open-door-1e34153c.zip": {
    "counts": {
-    "950978334": 2
+    "950978334": 3
    },
    "from": "2026-12-27T07:40:41Z"
   },
@@ -8240,25 +8240,25 @@
   },
   "v0.7.4/pack-plus-mounts-garage-09a7dc52.zip": {
    "counts": {
-    "950978428": 2
+    "950978428": 3
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/pack-plus-outfits-oddjobs-8da90a7b.zip": {
    "counts": {
-    "950978450": 2
+    "950978450": 3
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/pack-plus-porters-wardrobe-6159f482.zip": {
    "counts": {
-    "950978507": 2
+    "950978507": 3
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/pack-plus-story-littlest-seed-f8e80701.zip": {
    "counts": {
-    "950978514": 2
+    "950978514": 3
    },
    "from": "2026-12-27T07:40:41Z"
   },
@@ -8270,79 +8270,79 @@
   },
   "v0.7.4/pack-plus-ui-postcards-89760e7a.zip": {
    "counts": {
-    "950978574": 2
+    "950978574": 3
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/server-manifest-linux-arm64.json": {
    "counts": {
-    "950979386": 6
+    "950979386": 7
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/server-manifest-linux-arm64.json.sig": {
    "counts": {
-    "950979577": 5
+    "950979577": 6
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/server-manifest-linux-x64.json": {
    "counts": {
-    "950979385": 6
+    "950979385": 7
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/server-manifest-linux-x64.json.sig": {
    "counts": {
-    "950979585": 5
+    "950979585": 6
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/server-manifest-macos-arm64.json": {
    "counts": {
-    "950979465": 12
+    "950979465": 13
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/server-manifest-macos-arm64.json.sig": {
    "counts": {
-    "950979618": 11
+    "950979618": 12
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/server-manifest-macos-x64.json": {
    "counts": {
-    "950979469": 6
+    "950979469": 7
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/server-manifest-macos-x64.json.sig": {
    "counts": {
-    "950979617": 5
+    "950979617": 6
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/server-manifest-windows-arm64.json": {
    "counts": {
-    "950979470": 6
+    "950979470": 7
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/server-manifest-windows-arm64.json.sig": {
    "counts": {
-    "950979633": 5
+    "950979633": 6
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/server-manifest.json": {
    "counts": {
-    "950978248": 17
+    "950978248": 18
    },
    "from": "2026-12-27T07:40:41Z"
   },
   "v0.7.4/server-manifest.json.sig": {
    "counts": {
-    "950979519": 9
+    "950979519": 10
    },
    "from": "2026-12-27T07:40:41Z"
   },
@@ -8354,7 +8354,7 @@
   },
   "v0.8.0/06b0c142b308_content_enemies_unresolved.json": {
    "counts": {
-    "954457835": 13
+    "954457835": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -8366,19 +8366,19 @@
   },
   "v0.8.0/0ad8d48a25e7_content_enemies.json": {
    "counts": {
-    "954457845": 13
+    "954457845": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/0b45a99ca0e6_content_npcs_wugachug.json": {
    "counts": {
-    "954457839": 13
+    "954457839": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/0b605faee7aa_content_npcs_highroad_junction.json": {
    "counts": {
-    "954457936": 13
+    "954457936": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -8402,19 +8402,19 @@
   },
   "v0.8.0/0ed1194c65b6_content_field_kill_rewards.json": {
    "counts": {
-    "954457993": 13
+    "954457993": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/108a04977ea5_content_quests_pet_trainer.json": {
    "counts": {
-    "954458031": 13
+    "954458031": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/112a2c5dccd0_content_fights_14034.json": {
    "counts": {
-    "954458028": 13
+    "954458028": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -8432,25 +8432,25 @@
   },
   "v0.8.0/13ad5aa63446_content_npcs_quest_spawned.json": {
    "counts": {
-    "954458072": 13
+    "954458072": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/145c97943ab3_content_npc_presentation.json": {
    "counts": {
-    "954458101": 8
+    "954458101": 9
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/16d148c4705d_content_farm.json": {
    "counts": {
-    "954458109": 13
+    "954458109": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/16ffe2f844e8_content_combat_rules.json": {
    "counts": {
-    "954458120": 8
+    "954458120": 9
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -8498,19 +8498,19 @@
   },
   "v0.8.0/24248001d18f_content_field_battles.json": {
    "counts": {
-    "954458252": 13
+    "954458252": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/24b300df9965_content_npc_poses.json": {
    "counts": {
-    "954458253": 13
+    "954458253": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/25b7d0a15fb8_content_event_calendar.json": {
    "counts": {
-    "954458260": 13
+    "954458260": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -8546,13 +8546,13 @@
   },
   "v0.8.0/32cd345b19cb_content_townsfolk_lines.json": {
    "counts": {
-    "954458337": 13
+    "954458337": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/34e09c2df23f_content_fights_13007.json": {
    "counts": {
-    "954458372": 8
+    "954458372": 9
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -8564,7 +8564,7 @@
   },
   "v0.8.0/362c3a257f47_content_quests_blacksmith.json": {
    "counts": {
-    "954458397": 13
+    "954458397": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -8576,7 +8576,7 @@
   },
   "v0.8.0/37afce011fcf_content_npcs_cobblestone_village.json": {
    "counts": {
-    "954458424": 13
+    "954458424": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -8618,19 +8618,19 @@
   },
   "v0.8.0/424f7d733fdb_content_quest_nodes.json": {
    "counts": {
-    "954458541": 13
+    "954458541": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/4551e6e2925d_content_quests_card_duelist.json": {
    "counts": {
-    "954458557": 13
+    "954458557": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/4637cba59f0f_content_npcs_greenwood_forest.json": {
    "counts": {
-    "954458564": 13
+    "954458564": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -8654,25 +8654,25 @@
   },
   "v0.8.0/48c099620c31_content_fights_14141.json": {
    "counts": {
-    "954458874": 14
+    "954458874": 15
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/4989927eabb2_content_tower_defense.json": {
    "counts": {
-    "954458868": 9
+    "954458868": 10
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/4a6f35c8a923_content_npcs_blackspore_swamp.json": {
    "counts": {
-    "954458869": 14
+    "954458869": 15
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/4a876acae1d9_content_jobs.json": {
    "counts": {
-    "954458872": 13
+    "954458872": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -8744,7 +8744,7 @@
   },
   "v0.8.0/5522d7eaa433_content_field_enemies.json": {
    "counts": {
-    "954459104": 13
+    "954459104": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -8756,7 +8756,7 @@
   },
   "v0.8.0/58c70d7ea340_content_housing_settings.json": {
    "counts": {
-    "954459125": 14
+    "954459125": 15
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -8768,13 +8768,13 @@
   },
   "v0.8.0/59d2a44fcc04_content_npcs_farnum_farmstead.json": {
    "counts": {
-    "954459201": 8
+    "954459201": 9
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/5ba280fd66bf_content_fights_14003.json": {
    "counts": {
-    "954459219": 13
+    "954459219": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -8798,7 +8798,7 @@
   },
   "v0.8.0/6658290597f8_content_npcs_sanctuary.json": {
    "counts": {
-    "954459270": 13
+    "954459270": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -8810,19 +8810,19 @@
   },
   "v0.8.0/6f194df0c374_content_quests_brawler.json": {
    "counts": {
-    "954459302": 13
+    "954459302": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/702e47e73398_content_item-table-supplement.json": {
    "counts": {
-    "954459300": 13
+    "954459300": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/714368f8e423_content_fights_14008.json": {
    "counts": {
-    "954459297": 13
+    "954459297": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -8864,7 +8864,7 @@
   },
   "v0.8.0/7a5b755bbbd3_content_npc_spawns_extra.json": {
    "counts": {
-    "954459443": 13
+    "954459443": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -8888,7 +8888,7 @@
   },
   "v0.8.0/83f181053cff_content_locale-additions.json": {
    "counts": {
-    "954459514": 13
+    "954459514": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -8912,19 +8912,19 @@
   },
   "v0.8.0/89f3de9df778_content_npcs_seaside.json": {
    "counts": {
-    "954459590": 13
+    "954459590": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/8acf63eeea26_content_fights_14037.json": {
    "counts": {
-    "954459627": 13
+    "954459627": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/8b2de9b6a6e0_content_pet_rewards.json": {
    "counts": {
-    "954459613": 12
+    "954459613": 13
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -8936,25 +8936,25 @@
   },
   "v0.8.0/8b6e291c7c1b_content_world_challenges.json": {
    "counts": {
-    "954459681": 13
+    "954459681": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/8c48bc2444d2_content_quests_kart_driver.json": {
    "counts": {
-    "954459725": 13
+    "954459725": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/8d01c3a2cef0_content_npcs_shrouded_glade.json": {
    "counts": {
-    "954460144": 13
+    "954460144": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/8d0a2a719201_content_fights_14024.json": {
    "counts": {
-    "954460143": 13
+    "954460143": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -8972,13 +8972,13 @@
   },
   "v0.8.0/9121df389a4f_content_houses.json": {
    "counts": {
-    "954460147": 13
+    "954460147": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/917d8c925970_content_npcs_snowhill.json": {
    "counts": {
-    "954460216": 13
+    "954460216": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -8990,13 +8990,13 @@
   },
   "v0.8.0/94e3d57da947_content_quests_wiki_quests.json": {
    "counts": {
-    "954460240": 13
+    "954460240": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/979b57d96705_content_npcs_sunstone_valley.json": {
    "counts": {
-    "954460267": 13
+    "954460267": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -9014,49 +9014,49 @@
   },
   "v0.8.0/AppImage-runtime-source.tar.gz": {
    "counts": {
-    "954288342": 7
+    "954288342": 8
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/FreeRealmsRevival-Setup-x64.exe": {
    "counts": {
-    "954288352": 11
+    "954288352": 12
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/FreeRealmsRevival-aarch64.AppImage": {
    "counts": {
-    "954288346": 8
+    "954288346": 9
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/FreeRealmsRevival-x64.msi": {
    "counts": {
-    "954288353": 7
+    "954288353": 8
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/FreeRealmsRevival-x86_64.AppImage": {
    "counts": {
-    "954288350": 8
+    "954288350": 9
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/FreeRealmsRevival.dmg": {
    "counts": {
-    "954288580": 7
+    "954288580": 8
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/SHA256SUMS.txt": {
    "counts": {
-    "954464576": 7
+    "954464576": 8
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/SHA256SUMS.txt.sig": {
    "counts": {
-    "954464591": 6
+    "954464591": 7
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -9068,13 +9068,13 @@
   },
   "v0.8.0/a1a736bc2ad9_content_startup_snapshot.json": {
    "counts": {
-    "954460324": 13
+    "954460324": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/a1f0adce71d9_content_entrances.json": {
    "counts": {
-    "954460333": 12
+    "954460333": 13
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -9092,7 +9092,7 @@
   },
   "v0.8.0/a628b89443e8_content_quests_demo_derby_driver.json": {
    "counts": {
-    "954460391": 13
+    "954460391": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -9110,7 +9110,7 @@
   },
   "v0.8.0/a9badddd9eef_content_fights_14017.json": {
    "counts": {
-    "954460433": 8
+    "954460433": 9
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -9134,7 +9134,7 @@
   },
   "v0.8.0/b06d6113b08a_content_npcs_merry_vale.json": {
    "counts": {
-    "954460492": 13
+    "954460492": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -9152,13 +9152,13 @@
   },
   "v0.8.0/b29c77b3b63c_content_card_game.json": {
    "counts": {
-    "954460581": 13
+    "954460581": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/b2b82b036e78_content_quests_adventurer.json": {
    "counts": {
-    "954460649": 13
+    "954460649": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -9188,7 +9188,7 @@
   },
   "v0.8.0/b79b79420f92_content_stores.json": {
    "counts": {
-    "954460732": 13
+    "954460732": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -9236,7 +9236,7 @@
   },
   "v0.8.0/c44e10c3a64b_content_quests_soccer_star.json": {
    "counts": {
-    "954460855": 13
+    "954460855": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -9272,7 +9272,7 @@
   },
   "v0.8.0/cadda1f27ee7_content_npcs_wilds.json": {
    "counts": {
-    "954460993": 13
+    "954460993": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -9284,19 +9284,19 @@
   },
   "v0.8.0/d1e84a379438_content_event_tag_exceptions.json": {
    "counts": {
-    "954461002": 13
+    "954461002": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/d5bd22f35f5f_content_quests_archer.json": {
    "counts": {
-    "954461005": 13
+    "954461005": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/d5f2d9ffd50c_content_quests_chef.json": {
    "counts": {
-    "954461014": 13
+    "954461014": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -9308,13 +9308,13 @@
   },
   "v0.8.0/dd05f4070b28_content_fights_14130.json": {
    "counts": {
-    "954461126": 7
+    "954461126": 8
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/de57a46737a3_content_quests_miner.json": {
    "counts": {
-    "954461127": 13
+    "954461127": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -9338,7 +9338,7 @@
   },
   "v0.8.0/e2566ee20797_content_client_areas.json": {
    "counts": {
-    "954461212": 13
+    "954461212": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -9350,13 +9350,13 @@
   },
   "v0.8.0/e5968ef46836_content_npcs_briarwood.json": {
    "counts": {
-    "954461211": 13
+    "954461211": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/e8d56d5e243c_content_achievements.json": {
    "counts": {
-    "954461221": 13
+    "954461221": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -9368,7 +9368,7 @@
   },
   "v0.8.0/efa9dc606dd9_content_vendors.json": {
    "counts": {
-    "954461288": 13
+    "954461288": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -9404,7 +9404,7 @@
   },
   "v0.8.0/fda4954463fd_content_duels.json": {
    "counts": {
-    "954461447": 13
+    "954461447": 14
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -9422,241 +9422,241 @@
   },
   "v0.8.0/free-realms-revival_amd64.deb": {
    "counts": {
-    "954288838": 7
+    "954288838": 8
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/free-realms-revival_arm64.deb": {
    "counts": {
-    "954288938": 7
+    "954288938": 8
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/free-realms-server-linux-aarch64.tar.gz": {
    "counts": {
-    "954288962": 7
+    "954288962": 8
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/free-realms-server-linux-x86_64.tar.gz": {
    "counts": {
-    "954289070": 9
+    "954289070": 10
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/free-realms-server-macos-universal.zip": {
    "counts": {
-    "954289094": 8
+    "954289094": 9
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/free-realms-server-windows-arm64.zip": {
    "counts": {
-    "954289178": 7
+    "954289178": 8
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/free-realms-server-windows-x86_64.zip": {
    "counts": {
-    "954289190": 7
+    "954289190": 8
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/launcher-manifest-linux-arm64.json": {
    "counts": {
-    "954462020": 7
+    "954462020": 8
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/launcher-manifest-linux-arm64.json.sig": {
    "counts": {
-    "954464245": 5
+    "954464245": 6
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/launcher-manifest-linux-x64.json": {
    "counts": {
-    "954462053": 7
+    "954462053": 8
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/launcher-manifest-linux-x64.json.sig": {
    "counts": {
-    "954464330": 5
+    "954464330": 6
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/launcher-manifest-macos-arm64.json": {
    "counts": {
-    "954462106": 8
+    "954462106": 9
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/launcher-manifest-macos-arm64.json.sig": {
    "counts": {
-    "954464343": 6
+    "954464343": 7
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/launcher-manifest-macos-x64.json": {
    "counts": {
-    "954462132": 7
+    "954462132": 8
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/launcher-manifest-macos-x64.json.sig": {
    "counts": {
-    "954464398": 5
+    "954464398": 6
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/launcher-manifest-windows-arm64.json": {
    "counts": {
-    "954462135": 7
+    "954462135": 8
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/launcher-manifest-windows-arm64.json.sig": {
    "counts": {
-    "954464403": 5
+    "954464403": 6
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/launcher-manifest.json": {
    "counts": {
-    "954461525": 7
+    "954461525": 8
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/launcher-manifest.json.sig": {
    "counts": {
-    "954464158": 5
+    "954464158": 6
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/osfr-account-linux-arm64": {
    "counts": {
-    "954462200": 4
+    "954462200": 5
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/osfr-account-linux-x64": {
    "counts": {
-    "954462213": 5
+    "954462213": 6
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/osfr-account-macos-universal": {
    "counts": {
-    "954462218": 8
+    "954462218": 9
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/osfr-account-windows-arm64.exe": {
    "counts": {
-    "954462303": 4
+    "954462303": 5
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/osfr-account.exe": {
    "counts": {
-    "954289264": 8
+    "954289264": 9
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/osfr-gateway-linux-arm64": {
    "counts": {
-    "954463351": 4
+    "954463351": 5
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/osfr-gateway-linux-x64": {
    "counts": {
-    "954463359": 5
+    "954463359": 6
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/osfr-gateway-macos-universal": {
    "counts": {
-    "954463357": 8
+    "954463357": 9
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/osfr-gateway-windows-arm64.exe": {
    "counts": {
-    "954463349": 4
+    "954463349": 5
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/osfr-gateway.exe": {
    "counts": {
-    "954289332": 9
+    "954289332": 10
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/osfr-launcher-linux-arm64": {
    "counts": {
-    "954289372": 7
+    "954289372": 8
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/osfr-launcher-linux-x64": {
    "counts": {
-    "954289370": 8
+    "954289370": 9
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/osfr-launcher-macos-arm64": {
    "counts": {
-    "954289585": 8
+    "954289585": 9
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/osfr-launcher-macos-x64": {
    "counts": {
-    "954289619": 7
+    "954289619": 8
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/osfr-launcher-windows-arm64.exe": {
    "counts": {
-    "954289637": 7
+    "954289637": 8
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/osfr-launcher.exe": {
    "counts": {
-    "954289728": 7
+    "954289728": 8
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/osfr-login-linux-arm64": {
    "counts": {
-    "954463352": 4
+    "954463352": 5
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/osfr-login-linux-x64": {
    "counts": {
-    "954463499": 5
+    "954463499": 6
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/osfr-login-macos-universal": {
    "counts": {
-    "954463742": 8
+    "954463742": 9
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/osfr-login-windows-arm64.exe": {
    "counts": {
-    "954463859": 4
+    "954463859": 5
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/osfr-login.exe": {
    "counts": {
-    "954289816": 8
+    "954289816": 9
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -9686,7 +9686,7 @@
   },
   "v0.8.0/pack-plus-dungeon-soup-cde54468.zip": {
    "counts": {
-    "954461647": 5
+    "954461647": 6
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -9704,13 +9704,13 @@
   },
   "v0.8.0/pack-plus-expansion-unfinished-tales-77389999.zip": {
    "counts": {
-    "954461703": 4
+    "954461703": 5
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/pack-plus-foes-big-nap-332bcd1c.zip": {
    "counts": {
-    "954461743": 4
+    "954461743": 5
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -9776,73 +9776,73 @@
   },
   "v0.8.0/server-manifest-linux-arm64.json": {
    "counts": {
-    "954463950": 7
+    "954463950": 8
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/server-manifest-linux-arm64.json.sig": {
    "counts": {
-    "954464458": 5
+    "954464458": 6
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/server-manifest-linux-x64.json": {
    "counts": {
-    "954463976": 8
+    "954463976": 9
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/server-manifest-linux-x64.json.sig": {
    "counts": {
-    "954464464": 6
+    "954464464": 7
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/server-manifest-macos-arm64.json": {
    "counts": {
-    "954464056": 11
+    "954464056": 12
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/server-manifest-macos-arm64.json.sig": {
    "counts": {
-    "954464519": 9
+    "954464519": 10
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/server-manifest-macos-x64.json": {
    "counts": {
-    "954464070": 7
+    "954464070": 8
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/server-manifest-macos-x64.json.sig": {
    "counts": {
-    "954464539": 5
+    "954464539": 6
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/server-manifest-windows-arm64.json": {
    "counts": {
-    "954464149": 7
+    "954464149": 8
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/server-manifest-windows-arm64.json.sig": {
    "counts": {
-    "954464540": 5
+    "954464540": 6
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/server-manifest.json": {
    "counts": {
-    "954461564": 20
+    "954461564": 21
    },
    "from": "2026-12-27T21:12:05Z"
   },
   "v0.8.0/server-manifest.json.sig": {
    "counts": {
-    "954464241": 15
+    "954464241": 16
    },
    "from": "2026-12-27T21:12:05Z"
   },
@@ -10286,7 +10286,7 @@
   },
   "v0.8.1/5abdd125ea19_content_combat_rules.json": {
    "counts": {
-    "958113791": 11
+    "958113791": 12
    },
    "from": "2026-12-28T11:41:48Z"
   },
@@ -10496,7 +10496,7 @@
   },
   "v0.8.1/88ca89e87806_content_consumables.json": {
    "counts": {
-    "958114632": 11
+    "958114632": 12
    },
    "from": "2026-12-28T11:41:48Z"
   },
@@ -10574,49 +10574,49 @@
   },
   "v0.8.1/AppImage-runtime-source.tar.gz": {
    "counts": {
-    "958048088": 7
+    "958048088": 8
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/FreeRealmsRevival-Setup-x64.exe": {
    "counts": {
-    "958048092": 8
+    "958048092": 9
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/FreeRealmsRevival-aarch64.AppImage": {
    "counts": {
-    "958048084": 7
+    "958048084": 8
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/FreeRealmsRevival-x64.msi": {
    "counts": {
-    "958048089": 7
+    "958048089": 8
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/FreeRealmsRevival-x86_64.AppImage": {
    "counts": {
-    "958048093": 7
+    "958048093": 8
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/FreeRealmsRevival.dmg": {
    "counts": {
-    "958048207": 7
+    "958048207": 8
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/SHA256SUMS.txt": {
    "counts": {
-    "958120454": 6
+    "958120454": 7
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/SHA256SUMS.txt.sig": {
    "counts": {
-    "958120460": 5
+    "958120460": 6
    },
    "from": "2026-12-28T11:41:48Z"
   },
@@ -10820,7 +10820,7 @@
   },
   "v0.8.1/c1684bc0d653_content_item-table-supplement.json": {
    "counts": {
-    "958115776": 11
+    "958115776": 12
    },
    "from": "2026-12-28T11:41:48Z"
   },
@@ -10856,7 +10856,7 @@
   },
   "v0.8.1/c7ea49f64b5c_content_housing_settings.json": {
    "counts": {
-    "958115889": 11
+    "958115889": 12
    },
    "from": "2026-12-28T11:41:48Z"
   },
@@ -11084,241 +11084,241 @@
   },
   "v0.8.1/free-realms-revival_amd64.deb": {
    "counts": {
-    "958048279": 7
+    "958048279": 8
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/free-realms-revival_arm64.deb": {
    "counts": {
-    "958048301": 7
+    "958048301": 8
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/free-realms-server-linux-aarch64.tar.gz": {
    "counts": {
-    "958048378": 7
+    "958048378": 8
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/free-realms-server-linux-x86_64.tar.gz": {
    "counts": {
-    "958048601": 8
+    "958048601": 9
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/free-realms-server-macos-universal.zip": {
    "counts": {
-    "958048777": 7
+    "958048777": 8
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/free-realms-server-windows-arm64.zip": {
    "counts": {
-    "958048831": 7
+    "958048831": 8
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/free-realms-server-windows-x86_64.zip": {
    "counts": {
-    "958048925": 7
+    "958048925": 8
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/launcher-manifest-linux-arm64.json": {
    "counts": {
-    "958117625": 7
+    "958117625": 8
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/launcher-manifest-linux-arm64.json.sig": {
    "counts": {
-    "958119916": 5
+    "958119916": 6
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/launcher-manifest-linux-x64.json": {
    "counts": {
-    "958117884": 7
+    "958117884": 8
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/launcher-manifest-linux-x64.json.sig": {
    "counts": {
-    "958119935": 5
+    "958119935": 6
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/launcher-manifest-macos-arm64.json": {
    "counts": {
-    "958117992": 8
+    "958117992": 9
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/launcher-manifest-macos-arm64.json.sig": {
    "counts": {
-    "958119931": 6
+    "958119931": 7
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/launcher-manifest-macos-x64.json": {
    "counts": {
-    "958118044": 7
+    "958118044": 8
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/launcher-manifest-macos-x64.json.sig": {
    "counts": {
-    "958119992": 5
+    "958119992": 6
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/launcher-manifest-windows-arm64.json": {
    "counts": {
-    "958118125": 7
+    "958118125": 8
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/launcher-manifest-windows-arm64.json.sig": {
    "counts": {
-    "958120014": 5
+    "958120014": 6
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/launcher-manifest.json": {
    "counts": {
-    "958116793": 8
+    "958116793": 9
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/launcher-manifest.json.sig": {
    "counts": {
-    "958119874": 6
+    "958119874": 7
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/osfr-account-linux-arm64": {
    "counts": {
-    "958118221": 4
+    "958118221": 5
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/osfr-account-linux-x64": {
    "counts": {
-    "958118227": 4
+    "958118227": 5
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/osfr-account-macos-universal": {
    "counts": {
-    "958118299": 7
+    "958118299": 8
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/osfr-account-windows-arm64.exe": {
    "counts": {
-    "958118367": 4
+    "958118367": 5
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/osfr-account.exe": {
    "counts": {
-    "958048984": 9
+    "958048984": 10
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/osfr-gateway-linux-arm64": {
    "counts": {
-    "958118422": 4
+    "958118422": 5
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/osfr-gateway-linux-x64": {
    "counts": {
-    "958118431": 4
+    "958118431": 5
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/osfr-gateway-macos-universal": {
    "counts": {
-    "958118474": 7
+    "958118474": 8
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/osfr-gateway-windows-arm64.exe": {
    "counts": {
-    "958118714": 4
+    "958118714": 5
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/osfr-gateway.exe": {
    "counts": {
-    "958048992": 9
+    "958048992": 10
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/osfr-launcher-linux-arm64": {
    "counts": {
-    "958049083": 7
+    "958049083": 8
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/osfr-launcher-linux-x64": {
    "counts": {
-    "958049144": 7
+    "958049144": 8
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/osfr-launcher-macos-arm64": {
    "counts": {
-    "958049204": 8
+    "958049204": 9
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/osfr-launcher-macos-x64": {
    "counts": {
-    "958049283": 7
+    "958049283": 8
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/osfr-launcher-windows-arm64.exe": {
    "counts": {
-    "958049322": 7
+    "958049322": 8
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/osfr-launcher.exe": {
    "counts": {
-    "958049460": 8
+    "958049460": 9
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/osfr-login-linux-arm64": {
    "counts": {
-    "958118905": 4
+    "958118905": 5
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/osfr-login-linux-x64": {
    "counts": {
-    "958119293": 4
+    "958119293": 5
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/osfr-login-macos-universal": {
    "counts": {
-    "958119411": 7
+    "958119411": 8
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/osfr-login-windows-arm64.exe": {
    "counts": {
-    "958119535": 4
+    "958119535": 5
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/osfr-login.exe": {
    "counts": {
-    "958049563": 9
+    "958049563": 10
    },
    "from": "2026-12-28T11:41:48Z"
   },
@@ -11438,73 +11438,73 @@
   },
   "v0.8.1/server-manifest-linux-arm64.json": {
    "counts": {
-    "958119699": 7
+    "958119699": 8
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/server-manifest-linux-arm64.json.sig": {
    "counts": {
-    "958120029": 5
+    "958120029": 6
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/server-manifest-linux-x64.json": {
    "counts": {
-    "958119753": 7
+    "958119753": 8
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/server-manifest-linux-x64.json.sig": {
    "counts": {
-    "958120035": 5
+    "958120035": 6
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/server-manifest-macos-arm64.json": {
    "counts": {
-    "958119784": 10
+    "958119784": 11
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/server-manifest-macos-arm64.json.sig": {
    "counts": {
-    "958120069": 8
+    "958120069": 9
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/server-manifest-macos-x64.json": {
    "counts": {
-    "958119782": 7
+    "958119782": 8
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/server-manifest-macos-x64.json.sig": {
    "counts": {
-    "958120453": 5
+    "958120453": 6
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/server-manifest-windows-arm64.json": {
    "counts": {
-    "958119848": 7
+    "958119848": 8
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/server-manifest-windows-arm64.json.sig": {
    "counts": {
-    "958120457": 5
+    "958120457": 6
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/server-manifest.json": {
    "counts": {
-    "958116800": 16
+    "958116800": 17
    },
    "from": "2026-12-28T11:41:48Z"
   },
   "v0.8.1/server-manifest.json.sig": {
    "counts": {
-    "958119871": 9
+    "958119871": 10
    },
    "from": "2026-12-28T11:41:48Z"
   },
@@ -12248,49 +12248,49 @@
   },
   "v1.0.0/AppImage-runtime-source.tar.gz": {
    "counts": {
-    "959164134": 5
+    "959164134": 6
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/FreeRealmsRevival-Setup-x64.exe": {
    "counts": {
-    "959164130": 5
+    "959164130": 7
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/FreeRealmsRevival-aarch64.AppImage": {
    "counts": {
-    "959164122": 5
+    "959164122": 6
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/FreeRealmsRevival-x64.msi": {
    "counts": {
-    "959164118": 5
+    "959164118": 6
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/FreeRealmsRevival-x86_64.AppImage": {
    "counts": {
-    "959164123": 5
+    "959164123": 6
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/FreeRealmsRevival.dmg": {
    "counts": {
-    "959164275": 5
+    "959164275": 7
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/SHA256SUMS.txt": {
    "counts": {
-    "959433283": 2
+    "959433283": 3
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/SHA256SUMS.txt.sig": {
    "counts": {
-    "959433279": 2
+    "959433279": 3
    },
    "from": "2026-12-28T16:01:30Z"
   },
@@ -12746,127 +12746,127 @@
   },
   "v1.0.0/free-realms-revival_amd64.deb": {
    "counts": {
-    "959164301": 5
+    "959164301": 6
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/free-realms-revival_arm64.deb": {
    "counts": {
-    "959164339": 5
+    "959164339": 6
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/free-realms-server-linux-aarch64.tar.gz": {
    "counts": {
-    "959164418": 5
+    "959164418": 6
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/free-realms-server-linux-x86_64.tar.gz": {
    "counts": {
-    "959164464": 5
+    "959164464": 6
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/free-realms-server-macos-universal.zip": {
    "counts": {
-    "959164469": 5
+    "959164469": 6
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/free-realms-server-windows-arm64.zip": {
    "counts": {
-    "959165111": 6
+    "959165111": 7
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/free-realms-server-windows-x86_64.zip": {
    "counts": {
-    "959165283": 5
+    "959165283": 6
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/launcher-manifest-linux-arm64.json": {
    "counts": {
-    "959431157": 2
+    "959431157": 3
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/launcher-manifest-linux-arm64.json.sig": {
    "counts": {
-    "959432421": 2
+    "959432421": 3
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/launcher-manifest-linux-x64.json": {
    "counts": {
-    "959431235": 3
+    "959431235": 4
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/launcher-manifest-linux-x64.json.sig": {
    "counts": {
-    "959432443": 3
+    "959432443": 4
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/launcher-manifest-macos-arm64.json": {
    "counts": {
-    "959431242": 3
+    "959431242": 4
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/launcher-manifest-macos-arm64.json.sig": {
    "counts": {
-    "959432496": 3
+    "959432496": 4
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/launcher-manifest-macos-x64.json": {
    "counts": {
-    "959431342": 2
+    "959431342": 3
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/launcher-manifest-macos-x64.json.sig": {
    "counts": {
-    "959432510": 2
+    "959432510": 3
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/launcher-manifest-windows-arm64.json": {
    "counts": {
-    "959431354": 2
+    "959431354": 3
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/launcher-manifest-windows-arm64.json.sig": {
    "counts": {
-    "959432527": 2
+    "959432527": 3
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/launcher-manifest.json": {
    "counts": {
-    "959430329": 5
+    "959430329": 6
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/launcher-manifest.json.sig": {
    "counts": {
-    "959432326": 4
+    "959432326": 5
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/osfr-account-linux-arm64": {
    "counts": {
-    "959431472": 2
+    "959431472": 3
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/osfr-account-linux-x64": {
    "counts": {
-    "959431454": 3
+    "959431454": 4
    },
    "from": "2026-12-28T16:01:30Z"
   },
@@ -12878,300 +12878,1962 @@
   },
   "v1.0.0/osfr-account-windows-arm64.exe": {
    "counts": {
-    "959431548": 2
+    "959431548": 3
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/osfr-account.exe": {
    "counts": {
-    "959165319": 7
+    "959165319": 8
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/osfr-gateway-linux-arm64": {
    "counts": {
-    "959431584": 2
+    "959431584": 3
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/osfr-gateway-linux-x64": {
    "counts": {
-    "959431616": 3
+    "959431616": 4
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/osfr-gateway-macos-universal": {
    "counts": {
-    "959431666": 5
+    "959431666": 6
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/osfr-gateway-windows-arm64.exe": {
    "counts": {
-    "959431766": 2
+    "959431766": 3
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/osfr-gateway.exe": {
    "counts": {
-    "959165457": 7
+    "959165457": 8
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/osfr-launcher-linux-arm64": {
    "counts": {
-    "959165471": 5
+    "959165471": 6
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/osfr-launcher-linux-x64": {
    "counts": {
-    "959165475": 6
+    "959165475": 7
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/osfr-launcher-macos-arm64": {
    "counts": {
-    "959165597": 6
+    "959165597": 7
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/osfr-launcher-macos-x64": {
    "counts": {
-    "959165615": 5
+    "959165615": 6
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/osfr-launcher-windows-arm64.exe": {
    "counts": {
-    "959165739": 5
+    "959165739": 6
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/osfr-launcher.exe": {
    "counts": {
-    "959165779": 7
+    "959165779": 8
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/osfr-login-linux-arm64": {
    "counts": {
-    "959431809": 2
+    "959431809": 3
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/osfr-login-linux-x64": {
    "counts": {
-    "959431902": 3
+    "959431902": 4
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/osfr-login-macos-universal": {
    "counts": {
-    "959431919": 5
+    "959431919": 6
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/osfr-login-windows-arm64.exe": {
    "counts": {
-    "959432069": 2
+    "959432069": 3
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/osfr-login.exe": {
    "counts": {
-    "959165905": 7
+    "959165905": 8
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/pack-plus-area-bare-hill-3f191d82.zip": {
    "counts": {
-    "959430390": 2
+    "959430390": 4
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/pack-plus-area-lost-property-room-3b2859b9.zip": {
    "counts": {
-    "959430576": 2
+    "959430576": 4
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/pack-plus-creatures-attic-95183c9e.zip": {
    "counts": {
-    "959430579": 2
+    "959430579": 4
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/pack-plus-dungeon-remembers-d66ac627.zip": {
    "counts": {
-    "959430573": 2
+    "959430573": 4
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/pack-plus-dungeon-soup-0ead2c72.zip": {
    "counts": {
-    "959430571": 2
+    "959430571": 4
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/pack-plus-dungeon-tears-bebe59d3.zip": {
    "counts": {
-    "959430568": 2
+    "959430568": 4
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/pack-plus-events-lively-days-298ab45b.zip": {
    "counts": {
-    "959430657": 2
+    "959430657": 4
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/pack-plus-expansion-unfinished-tales-6e61dd8b.zip": {
    "counts": {
-    "959430690": 2
+    "959430690": 4
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/pack-plus-foes-big-nap-8ee46b01.zip": {
    "counts": {
-    "959430674": 2
+    "959430674": 4
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/pack-plus-home-open-door-39ec540f.zip": {
    "counts": {
-    "959430689": 2
+    "959430689": 4
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/pack-plus-looks-candy-10ea716e.zip": {
    "counts": {
-    "959430716": 2
+    "959430716": 4
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/pack-plus-looks-painted-d828c39b.zip": {
    "counts": {
-    "959430742": 2
+    "959430742": 4
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/pack-plus-looks-winter-a720d48a.zip": {
    "counts": {
-    "959430779": 2
+    "959430779": 4
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/pack-plus-mounts-garage-9e0a4591.zip": {
    "counts": {
-    "959430920": 2
+    "959430920": 4
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/pack-plus-outfits-oddjobs-010ecfd3.zip": {
    "counts": {
-    "959430938": 2
+    "959430938": 4
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/pack-plus-porters-wardrobe-c7d3c2f2.zip": {
    "counts": {
-    "959430957": 2
+    "959430957": 4
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/pack-plus-story-littlest-seed-2bd59ef5.zip": {
    "counts": {
-    "959431013": 2
+    "959431013": 4
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/pack-plus-town-sanctuary-6fc17b84.zip": {
    "counts": {
-    "959431045": 2
+    "959431045": 4
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/pack-plus-ui-postcards-9c6f36b5.zip": {
    "counts": {
-    "959431147": 2
+    "959431147": 4
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/server-manifest-linux-arm64.json": {
    "counts": {
-    "959432115": 2
+    "959432115": 4
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/server-manifest-linux-arm64.json.sig": {
    "counts": {
-    "959432547": 2
+    "959432547": 3
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/server-manifest-linux-x64.json": {
    "counts": {
-    "959432211": 3
+    "959432211": 5
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/server-manifest-linux-x64.json.sig": {
    "counts": {
-    "959432591": 3
+    "959432591": 4
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/server-manifest-macos-arm64.json": {
    "counts": {
-    "959432227": 5
+    "959432227": 7
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/server-manifest-macos-arm64.json.sig": {
    "counts": {
-    "959432612": 5
+    "959432612": 6
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/server-manifest-macos-x64.json": {
    "counts": {
-    "959432276": 3
+    "959432276": 5
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/server-manifest-macos-x64.json.sig": {
    "counts": {
-    "959433278": 2
+    "959433278": 3
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/server-manifest-windows-arm64.json": {
    "counts": {
-    "959432312": 2
+    "959432312": 4
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/server-manifest-windows-arm64.json.sig": {
    "counts": {
-    "959433277": 2
+    "959433277": 3
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/server-manifest.json": {
    "counts": {
-    "959430379": 15
+    "959430379": 17
    },
    "from": "2026-12-28T16:01:30Z"
   },
   "v1.0.0/server-manifest.json.sig": {
    "counts": {
-    "959432406": 13
+    "959432406": 14
    },
    "from": "2026-12-28T16:01:30Z"
+  },
+  "v1.0.1/00b18d97d783_content_fights_14141.json": {
+   "counts": {
+    "968912485": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/05db85d7ae42_content_startup_self_data.json": {
+   "counts": {
+    "968912495": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/062816a0129a_content_world_events.json": {
+   "counts": {
+    "968912504": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/07dbec42f3cf_content_mining.json": {
+   "counts": {
+    "968912484": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/0b6037f5b767_content_world_challenges.json": {
+   "counts": {
+    "968912486": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/0b63c1738b8a_content_fights_14045.json": {
+   "counts": {
+    "968912567": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/0b8c3d90e22c_content_fights_13077.json": {
+   "counts": {
+    "968912573": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/0b99e1c212bb_content_fights_14125.json": {
+   "counts": {
+    "968912569": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/0e15848ff52f_content_fights_14103.json": {
+   "counts": {
+    "968912590": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/0ecaa256f2b6_NOTICE": {
+   "counts": {
+    "968912595": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/1150f959eab5_content_fights_14145.json": {
+   "counts": {
+    "968912675": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/1286ad44f483_content_fights_14129.json": {
+   "counts": {
+    "968912678": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/14a029dcef80_content_quests_kart_driver.json": {
+   "counts": {
+    "968912677": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/1738993fc5e1_content_fights_14126.json": {
+   "counts": {
+    "968912700": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/1759485403b0_content_fights_14149.json": {
+   "counts": {
+    "968912710": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/17af961a2022_content_fights_13072.json": {
+   "counts": {
+    "968912754": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/1a15a94358d3_content_fights_14122.json": {
+   "counts": {
+    "968912753": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/1a4dd46b0fc8_content_field_kill_rewards.json": {
+   "counts": {
+    "968912775": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/1bad6a984b05_content_fishing_spots.json": {
+   "counts": {
+    "968912774": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/1c1d949f4714_content_fights_13019.json": {
+   "counts": {
+    "968912777": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/1c3b9aa95d40_content_fights_14070.json": {
+   "counts": {
+    "968912851": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/1f1206c5d276_content_quests_archer.json": {
+   "counts": {
+    "968912842": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/1f4613cab36d_content_minigame_rewards.json": {
+   "counts": {
+    "968912862": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/1fa8d9d3857c_content_fights_14154.json": {
+   "counts": {
+    "968912864": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/20784b9c6565_content_tower_defense.json": {
+   "counts": {
+    "968912869": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/21360ab3df1d_content_housing_settings.json": {
+   "counts": {
+    "968912942": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/22814afefc6d_content_quests_wiki_quests.json": {
+   "counts": {
+    "968912926": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/2420df50271b_content_recipes.json": {
+   "counts": {
+    "968912944": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/2436878ef18a_content_quests_postman.json": {
+   "counts": {
+    "968912947": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/28f52aec84f4_content_quests_miner.json": {
+   "counts": {
+    "968912948": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/2ac83e861bda_content_item-table-supplement.json": {
+   "counts": {
+    "968913027": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/2acdb72e7765_content_npc_poses.json": {
+   "counts": {
+    "968913031": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/2d220defe958_content_fights_14100.json": {
+   "counts": {
+    "968913032": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/2dbc8fca317a_content_pet_rewards.json": {
+   "counts": {
+    "968913096": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/2e4fb852ac64_content_npcs_sanctuary.json": {
+   "counts": {
+    "968913101": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/2e989be8ee7f_content_fights_14140.json": {
+   "counts": {
+    "968913131": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/2ef132f22136_content_kart_ai.json": {
+   "counts": {
+    "968913148": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/3034924f1107_content_fights_14094.json": {
+   "counts": {
+    "968913149": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/3297145217ea_content_fights_14139.json": {
+   "counts": {
+    "968913183": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/3380d3640434_content_fights_14017.json": {
+   "counts": {
+    "968913207": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/35fce78d732e_content_dungeons_necronomicus_unleashed.json": {
+   "counts": {
+    "968913234": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/37618d01415d_content_npc_ambient.json": {
+   "counts": {
+    "968913223": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/38a2c9cd9f9c_content_fights_14093.json": {
+   "counts": {
+    "968913227": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/38cd45646991_content_fights_14029.json": {
+   "counts": {
+    "968913251": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/39f392b67459_content_npcs_briarwood.json": {
+   "counts": {
+    "968913272": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/3acfe1933624_content_derby_rows.json": {
+   "counts": {
+    "968913289": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/3afed1e3ec56_content_kart_entry.json": {
+   "counts": {
+    "968913294": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/3b00e33ff504_content_card_game.json": {
+   "counts": {
+    "968913323": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/3b96f33f7cdb_content_fights_14135.json": {
+   "counts": {
+    "968913353": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/3e9941e692bf_content_ship_combat.json": {
+   "counts": {
+    "968913413": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/405b8f1a570b_content_fights_14137.json": {
+   "counts": {
+    "968913937": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/40f44ae5a355_content_quests_ninja.json": {
+   "counts": {
+    "968913930": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/4447299f2fe1_content_npcs_seaside.json": {
+   "counts": {
+    "968913933": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/475711c28ff7_content_fights_14102.json": {
+   "counts": {
+    "968913934": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/48289a7adc76_content_fights_14074.json": {
+   "counts": {
+    "968913931": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/48b239c7d8f5_content_fights_14099.json": {
+   "counts": {
+    "968913993": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/4b80aff94f5e_content_combat_scale.json": {
+   "counts": {
+    "968914001": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/4c460ae0510a_content_fights_14026.json": {
+   "counts": {
+    "968914004": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/4c58fc1f03d5_content_npc_spawns_extra.json": {
+   "counts": {
+    "968914002": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/4d9822ba9615_content_fights_14052.json": {
+   "counts": {
+    "968914068": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/4e3fefe43182_content_fights_14150.json": {
+   "counts": {
+    "968914072": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/4ebd1484984d_content_job_trainers.json": {
+   "counts": {
+    "968914073": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/4ec2e178ed8e_content_fights_14152.json": {
+   "counts": {
+    "968914094": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/4eed164f12e6_content_fights_14021.json": {
+   "counts": {
+    "968914133": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/4f169d5413c2_content_pets.json": {
+   "counts": {
+    "968914154": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/50798ef993a3_content_quests_brawler.json": {
+   "counts": {
+    "968914164": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/508540190955_content_moderation.json": {
+   "counts": {
+    "968914166": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/5225618b7679_content_fights_14049.json": {
+   "counts": {
+    "968914245": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/523c34328f1f_content_fights_14096.json": {
+   "counts": {
+    "968914281": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/5376a8c2576f_content_attacks.json": {
+   "counts": {
+    "968914288": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/547c39ffc052_content_quests_card_duelist.json": {
+   "counts": {
+    "968914357": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/55c6d2c78b4f_content_combat_rules.json": {
+   "counts": {
+    "968914360": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/576ba8555fa5_content_npcs_unresolved.json": {
+   "counts": {
+    "968914378": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/58d09dfdf565_content_quests_pet_trainer.json": {
+   "counts": {
+    "968914413": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/595a147205d5_content_fights_14078.json": {
+   "counts": {
+    "968914455": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/5a4727febe51_content_npcs_durango_zoo.json": {
+   "counts": {
+    "968914465": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/5c1eaff836d9_content_fights_14023.json": {
+   "counts": {
+    "968914480": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/5ce9acc84edb_content_quests_adventurer.json": {
+   "counts": {
+    "968914509": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/615725e082b1_content_fights_14081.json": {
+   "counts": {
+    "968914534": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/62f6ebbe495b_content_fights_14073.json": {
+   "counts": {
+    "968914564": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/6472bfc02c55_content_fights_14138.json": {
+   "counts": {
+    "968914565": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/64e6222ec9a8_content_npcs_merry_vale.json": {
+   "counts": {
+    "968914599": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/6a5a75460fd6_content_quests_chef.json": {
+   "counts": {
+    "968914615": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/6c10e7b224cf_content_chess.json": {
+   "counts": {
+    "968914614": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/6c67d7843f89_content_field_enemies.json": {
+   "counts": {
+    "968914650": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/6d9c5debeb3c_content_splash_screens.json": {
+   "counts": {
+    "968914656": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/6dc424916609_content_locale-additions.json": {
+   "counts": {
+    "968914690": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/6fbee5af8d0a_content_consumables.json": {
+   "counts": {
+    "968914712": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/70535fb0a784_content_fights_14043.json": {
+   "counts": {
+    "968914730": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/71f64b14cde5_content_fights_14107.json": {
+   "counts": {
+    "968914748": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/7270d8bf2eea_content_fights_14121.json": {
+   "counts": {
+    "968914759": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/7355000466ee_content_fishing.json": {
+   "counts": {
+    "968914822": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/75179ad45aa8_content_crafting_stations.json": {
+   "counts": {
+    "968914829": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/75acec1cd94a_content_fights_14066.json": {
+   "counts": {
+    "968914839": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/75ddae5a7937_content_jobs.json": {
+   "counts": {
+    "968914854": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/76258eec7980_content_quests_medic.json": {
+   "counts": {
+    "968914851": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/78c408cb5021_content_fights_14061.json": {
+   "counts": {
+    "968914925": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/7a57a91662ac_content_kart_rows.json": {
+   "counts": {
+    "968914934": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/7aeaf922180f_content_quests_soccer_star.json": {
+   "counts": {
+    "968914937": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/7c7108c73115_content_fights_14044.json": {
+   "counts": {
+    "968914948": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/7cb3f9de7879_content_fights_14091.json": {
+   "counts": {
+    "968915129": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/7d091762402c_content_field_battles.json": {
+   "counts": {
+    "968915137": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/7e1eeaeab3d8_content_collection_places.json": {
+   "counts": {
+    "968915132": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/7f4a60a08e48_content_fights_14133.json": {
+   "counts": {
+    "968915128": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/804c5348084a_content_fights_14003.json": {
+   "counts": {
+    "968915134": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/81bebcc3b2a4_content_npcs_farnum_farmstead.json": {
+   "counts": {
+    "968915236": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/8590fb0d7572_content_fights_14024.json": {
+   "counts": {
+    "968915243": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/85cf5b36203f_content_fights_14069.json": {
+   "counts": {
+    "968915242": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/8663bd52217e_content_quests_zone_wilds.json": {
+   "counts": {
+    "968915244": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/8785519b99f6_content_mining_nodes.json": {
+   "counts": {
+    "968915246": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/88395ac8b45a_content_vendors.json": {
+   "counts": {
+    "968915341": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/89dc4fe09a02_content_event_calendar.json": {
+   "counts": {
+    "968915336": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/8a3b6d6bed3e_content_client_areas.json": {
+   "counts": {
+    "968915334": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/8b0fc59d791a_content_enemies_unresolved.json": {
+   "counts": {
+    "968915359": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/8b5f92ace3f3_content_weapon_kits.json": {
+   "counts": {
+    "968915358": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/8fbf8df1968c_content_fights_14146.json": {
+   "counts": {
+    "968915425": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/8ff59d89abf4_content_fights_14104.json": {
+   "counts": {
+    "968915412": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/93d51ec00ece_content_fights_14130.json": {
+   "counts": {
+    "968915484": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/93df9cca552e_content_npcs_stillwater_crossing.json": {
+   "counts": {
+    "968915535": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/989f6bab0d6f_content_quest_nodes.json": {
+   "counts": {
+    "968915547": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/9afdf1186658_content_fights_14084.json": {
+   "counts": {
+    "968915586": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/9d21edd61462_content_fights_14134.json": {
+   "counts": {
+    "968915594": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/9f2689304e11_content_duels.json": {
+   "counts": {
+    "968915614": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/AppImage-runtime-source.tar.gz": {
+   "counts": {
+    "968883236": 3
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/FreeRealmsRevival-Setup-x64.exe": {
+   "counts": {
+    "968883252": 3
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/FreeRealmsRevival-aarch64.AppImage": {
+   "counts": {
+    "968883251": 3
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/FreeRealmsRevival-x64.msi": {
+   "counts": {
+    "968883249": 3
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/FreeRealmsRevival-x86_64.AppImage": {
+   "counts": {
+    "968883253": 3
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/FreeRealmsRevival.dmg": {
+   "counts": {
+    "968883385": 4
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/SHA256SUMS.txt": {
+   "counts": {
+    "968920053": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/SHA256SUMS.txt.sig": {
+   "counts": {
+    "968920065": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/THIRD-PARTY-LICENSES.txt": {
+   "counts": {
+    "968883401": 3
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/a0297093aa46_content_townsfolk_lines.json": {
+   "counts": {
+    "968915674": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/a123166c46b4_content_fights_14034.json": {
+   "counts": {
+    "968915704": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/a1f4a8a43fde_content_npcs_lakeshore.json": {
+   "counts": {
+    "968915696": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/a1fd9af03883_content_fights_14132.json": {
+   "counts": {
+    "968915721": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/a25630a36a34_content_npcs_shrouded_glade.json": {
+   "counts": {
+    "968915771": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/a438a9365e0a_content_npcs_blackspore_swamp.json": {
+   "counts": {
+    "968915779": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/a4ee623b293a_content_npcs_greenwood_forest.json": {
+   "counts": {
+    "968915807": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/a52581dd42e8_content_stores.json": {
+   "counts": {
+    "968915801": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/a82591cdec48_content_fights_14123.json": {
+   "counts": {
+    "968915813": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/a91566910405_content_fights_14142.json": {
+   "counts": {
+    "968915861": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/aa264fbe9b6e_content_fights_13076.json": {
+   "counts": {
+    "968915887": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/aee01d7cd2bc_content_fights_14144.json": {
+   "counts": {
+    "968915932": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/af59a6d38435_THIRD-PARTY-LICENSES.txt": {
+   "counts": {
+    "968915947": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/b0114053aed2_content_fights_13007.json": {
+   "counts": {
+    "968915958": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/b0e9dbf8c09d_content_fights_12365.json": {
+   "counts": {
+    "968916018": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/b1313b9d9a20_content_fights_14120.json": {
+   "counts": {
+    "968916030": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/b17258c08d29_content_npcs_sunstone_valley.json": {
+   "counts": {
+    "968916036": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/b2ae9f23354b_content_enemies.json": {
+   "counts": {
+    "968916050": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/b3cdb5e2747a_content_dungeons_unresolved.json": {
+   "counts": {
+    "968916107": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/b4b5799d4c41_content_quests_farming.json": {
+   "counts": {
+    "968916158": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/b4b61d8c2eb1_content_npcs_snowhill.json": {
+   "counts": {
+    "968916172": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/b5c505740f80_content_dungeons_mushroom_mania.json": {
+   "counts": {
+    "968916178": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/b69b0267140b_content_startup_snapshot.json": {
+   "counts": {
+    "968916186": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/b6f76c522988_content_fights_14128.json": {
+   "counts": {
+    "968916240": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/b7fd215b1b45_content_fights_13078.json": {
+   "counts": {
+    "968916266": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/b80bbd429d00_content_fights_14108.json": {
+   "counts": {
+    "968916272": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/b9e2022ef0b3_content_fights_14006.json": {
+   "counts": {
+    "968916285": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/bceda8f206d8_content_fights_14030.json": {
+   "counts": {
+    "968916411": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/bec8e519a522_content_npc_presentation.json": {
+   "counts": {
+    "968916418": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/bf522ead13dd_content_fights_14086.json": {
+   "counts": {
+    "968916407": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/bf956724a332_content_derby_minigames.json": {
+   "counts": {
+    "968916408": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/c093d25bb8df_content_fights_14124.json": {
+   "counts": {
+    "968916414": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/c3cb5c74fdc1_content_job_xp_curve.json": {
+   "counts": {
+    "968916508": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/c3d5a9b0885e_content_farm.json": {
+   "counts": {
+    "968916512": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/c52214e24070_content_fights_14136.json": {
+   "counts": {
+    "968916511": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/c5c580225944_content_fights_14019.json": {
+   "counts": {
+    "968916510": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/c715297d721a_content_fights_14076.json": {
+   "counts": {
+    "968916522": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/c851f00763fb_content_fights_14131.json": {
+   "counts": {
+    "968916598": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/c8d48811debc_content_fights_14064.json": {
+   "counts": {
+    "968916603": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/c9ce8fd6d5a9_content_houses.json": {
+   "counts": {
+    "968916600": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/ca641cafee39_content_fights_14001.json": {
+   "counts": {
+    "968916609": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/cc6a037899dd_content_fights_14037.json": {
+   "counts": {
+    "968916622": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/cdbbf37b45ae_content_fights_14151.json": {
+   "counts": {
+    "968916678": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/d01bba5294e2_content_npcs_highroad_junction.json": {
+   "counts": {
+    "968916686": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/d7ccabbe9a2b_content_event_tag_exceptions.json": {
+   "counts": {
+    "968916693": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/d80846a61e1f_content_quests_demo_derby_driver.json": {
+   "counts": {
+    "968916705": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/d87090ac1f24_content_npcs_wilds.json": {
+   "counts": {
+    "968916713": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/d9e609af3f41_content_fights_14143.json": {
+   "counts": {
+    "968916762": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/dd7839c3a48e_content_npcs_quest_spawned.json": {
+   "counts": {
+    "968916768": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/de5e7bf192ab_content_quests_fisherman.json": {
+   "counts": {
+    "968916773": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/dfcdc7c16d64_content_npcs_wugachug.json": {
+   "counts": {
+    "968916783": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/e0b74ea10c0e_content_added_jobs.json": {
+   "counts": {
+    "968916830": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/e0c48f5fe5ed_content_fights_14147.json": {
+   "counts": {
+    "968916850": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/e2ee56aca159_content_quests_warrior.json": {
+   "counts": {
+    "968916854": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/e643ee90512e_content_entrances.json": {
+   "counts": {
+    "968916874": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/e6de60ee9f9e_content_gift_catalog.json": {
+   "counts": {
+    "968916878": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/e90e406e672d_content_unseen_furniture.json": {
+   "counts": {
+    "968916907": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/eaf2e51ccb51_content_fights_14039.json": {
+   "counts": {
+    "968916926": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/eb4882c2d8da_content_achievements.json": {
+   "counts": {
+    "968916933": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/eb821dd3ef74_content_fights_14013.json": {
+   "counts": {
+    "968916935": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/ec1639a1be8a_content_quests_blacksmith.json": {
+   "counts": {
+    "968916944": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/ed33fd511f95_content_placed_cakes.json": {
+   "counts": {
+    "968917007": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/ed39acc522bd_content_collection_nodes.json": {
+   "counts": {
+    "968916995": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/edeb3cdd15d9_content_fights_14008.json": {
+   "counts": {
+    "968917023": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/efea305381a9_content_housing_fixtures.json": {
+   "counts": {
+    "968917016": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/f4827eda4310_content_treasure_war.json": {
+   "counts": {
+    "968917064": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/f53158bb5c22_content_fights_14127.json": {
+   "counts": {
+    "968917083": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/f53b5dede8b8_content_field_camps.json": {
+   "counts": {
+    "968917094": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/f574b9292c3e_content_npcs_cobblestone_village.json": {
+   "counts": {
+    "968917103": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/f5e99b66c895_content_npc_spawns_retired.json": {
+   "counts": {
+    "968917124": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/f9354cc969b3_content_instance_pacing.json": {
+   "counts": {
+    "968917149": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/fb830a4fe1ca_content_fights_14016.json": {
+   "counts": {
+    "968917159": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/ff1efcfce96b_content_job_abilities.json": {
+   "counts": {
+    "968917178": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/ffbad70aae0f_content_fights_14148.json": {
+   "counts": {
+    "968917203": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/free-realms-revival_amd64.deb": {
+   "counts": {
+    "968883422": 3
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/free-realms-revival_arm64.deb": {
+   "counts": {
+    "968883425": 3
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/free-realms-server-linux-aarch64.tar.gz": {
+   "counts": {
+    "968883467": 3
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/free-realms-server-linux-x86_64.tar.gz": {
+   "counts": {
+    "968883535": 3
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/free-realms-server-macos-universal.zip": {
+   "counts": {
+    "968883533": 3
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/free-realms-server-windows-arm64.zip": {
+   "counts": {
+    "968883634": 3
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/free-realms-server-windows-x86_64.zip": {
+   "counts": {
+    "968883691": 3
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/launcher-manifest-linux-arm64.json": {
+   "counts": {
+    "968918171": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/launcher-manifest-linux-arm64.json.sig": {
+   "counts": {
+    "968919393": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/launcher-manifest-linux-x64.json": {
+   "counts": {
+    "968918245": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/launcher-manifest-linux-x64.json.sig": {
+   "counts": {
+    "968919399": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/launcher-manifest-macos-arm64.json": {
+   "counts": {
+    "968918301": 2
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/launcher-manifest-macos-arm64.json.sig": {
+   "counts": {
+    "968919485": 2
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/launcher-manifest-macos-x64.json": {
+   "counts": {
+    "968918304": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/launcher-manifest-macos-x64.json.sig": {
+   "counts": {
+    "968919509": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/launcher-manifest-windows-arm64.json": {
+   "counts": {
+    "968918351": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/launcher-manifest-windows-arm64.json.sig": {
+   "counts": {
+    "968919530": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/launcher-manifest.json": {
+   "counts": {
+    "968917216": 2
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/launcher-manifest.json.sig": {
+   "counts": {
+    "968919305": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/osfr-account-linux-arm64": {
+   "counts": {
+    "968918386": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/osfr-account-linux-x64": {
+   "counts": {
+    "968918388": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/osfr-account-macos-universal": {
+   "counts": {
+    "968918426": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/osfr-account-windows-arm64.exe": {
+   "counts": {
+    "968918483": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/osfr-account.exe": {
+   "counts": {
+    "968883759": 4
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/osfr-gateway-linux-arm64": {
+   "counts": {
+    "968918536": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/osfr-gateway-linux-x64": {
+   "counts": {
+    "968918575": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/osfr-gateway-macos-universal": {
+   "counts": {
+    "968918585": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/osfr-gateway-windows-arm64.exe": {
+   "counts": {
+    "968918686": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/osfr-gateway.exe": {
+   "counts": {
+    "968883835": 4
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/osfr-launcher-linux-arm64": {
+   "counts": {
+    "968883861": 4
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/osfr-launcher-linux-x64": {
+   "counts": {
+    "968883988": 4
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/osfr-launcher-macos-arm64": {
+   "counts": {
+    "968884235": 5
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/osfr-launcher-macos-x64": {
+   "counts": {
+    "968884353": 4
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/osfr-launcher-windows-arm64.exe": {
+   "counts": {
+    "968884360": 4
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/osfr-launcher.exe": {
+   "counts": {
+    "968884491": 4
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/osfr-login-linux-arm64": {
+   "counts": {
+    "968918817": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/osfr-login-linux-x64": {
+   "counts": {
+    "968918897": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/osfr-login-macos-universal": {
+   "counts": {
+    "968918976": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/osfr-login-windows-arm64.exe": {
+   "counts": {
+    "968919054": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/osfr-login.exe": {
+   "counts": {
+    "968884523": 3
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/pack-plus-area-bare-hill-3f191d82.zip": {
+   "counts": {
+    "968917238": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/pack-plus-area-lost-property-room-3b2859b9.zip": {
+   "counts": {
+    "968917382": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/pack-plus-creatures-attic-95183c9e.zip": {
+   "counts": {
+    "968917397": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/pack-plus-dungeon-remembers-d66ac627.zip": {
+   "counts": {
+    "968917387": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/pack-plus-dungeon-soup-0ead2c72.zip": {
+   "counts": {
+    "968917390": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/pack-plus-dungeon-tears-bebe59d3.zip": {
+   "counts": {
+    "968917392": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/pack-plus-events-lively-days-298ab45b.zip": {
+   "counts": {
+    "968917464": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/pack-plus-expansion-unfinished-tales-6e61dd8b.zip": {
+   "counts": {
+    "968917468": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/pack-plus-foes-big-nap-8ee46b01.zip": {
+   "counts": {
+    "968917502": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/pack-plus-home-open-door-39ec540f.zip": {
+   "counts": {
+    "968917552": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/pack-plus-looks-candy-10ea716e.zip": {
+   "counts": {
+    "968917581": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/pack-plus-looks-painted-d828c39b.zip": {
+   "counts": {
+    "968917625": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/pack-plus-looks-winter-a720d48a.zip": {
+   "counts": {
+    "968917687": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/pack-plus-mounts-garage-9e0a4591.zip": {
+   "counts": {
+    "968917713": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/pack-plus-outfits-oddjobs-010ecfd3.zip": {
+   "counts": {
+    "968917760": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/pack-plus-porters-wardrobe-c7d3c2f2.zip": {
+   "counts": {
+    "968917863": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/pack-plus-story-littlest-seed-2bd59ef5.zip": {
+   "counts": {
+    "968917883": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/pack-plus-town-sanctuary-6fc17b84.zip": {
+   "counts": {
+    "968918047": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/pack-plus-ui-postcards-9c6f36b5.zip": {
+   "counts": {
+    "968918158": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/server-manifest-linux-arm64.json": {
+   "counts": {
+    "968919100": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/server-manifest-linux-arm64.json.sig": {
+   "counts": {
+    "968919573": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/server-manifest-linux-x64.json": {
+   "counts": {
+    "968919137": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/server-manifest-linux-x64.json.sig": {
+   "counts": {
+    "968919596": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/server-manifest-macos-arm64.json": {
+   "counts": {
+    "968919177": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/server-manifest-macos-arm64.json.sig": {
+   "counts": {
+    "968919616": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/server-manifest-macos-x64.json": {
+   "counts": {
+    "968919228": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/server-manifest-macos-x64.json.sig": {
+   "counts": {
+    "968920054": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/server-manifest-windows-arm64.json": {
+   "counts": {
+    "968919278": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/server-manifest-windows-arm64.json.sig": {
+   "counts": {
+    "968920055": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/server-manifest.json": {
+   "counts": {
+    "968917210": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
+  },
+  "v1.0.1/server-manifest.json.sig": {
+   "counts": {
+    "968919364": 1
+   },
+   "from": "2026-12-30T02:34:25Z"
   }
  },
- "at": "2026-12-30T02:19:16+00:00",
+ "at": "2026-12-30T03:46:35+00:00",
  "since": "2026-12-25T19:47:18+00:00",
  "start": {
   "v0.4.0/151f7fc5de4e_content_npcs_briarwood.json": 2,
