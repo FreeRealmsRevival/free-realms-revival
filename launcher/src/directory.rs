@@ -17,13 +17,13 @@ use std::time::{SystemTime, UNIX_EPOCH};
 pub const DIRECTORY_URL: &str = "https://osfr-directory-719499959539.us-central1.run.app";
 
 /// The community list from this project's repository.
-pub const LIST_URL: &str = "https://thomasc33.github.io/free-realms-revival/servers.json";
+pub const LIST_URL: &str = "https://freerealmsrevival.github.io/free-realms-revival/servers.json";
 /// Where a host adds a server to it.
 pub const ADD_URL: &str =
-    "https://github.com/Thomasc33/free-realms-revival/issues/new?template=add-server.yml";
+    "https://github.com/FreeRealmsRevival/free-realms-revival/issues/new?template=add-server.yml";
 /// The terms for using either list, and the version a host accepts here (`scripts/servers.py` `TERMS`).
 pub const TERMS_URL: &str =
-    "https://github.com/Thomasc33/free-realms-revival/blob/main/docs/Server-operator-terms.md";
+    "https://github.com/FreeRealmsRevival/free-realms-revival/blob/main/docs/Server-operator-terms.md";
 pub const TERMS: &str = savesync::operator_terms::VERSION;
 /// More rows than this from one list are ignored.
 const MAX_ROWS: usize = 500;

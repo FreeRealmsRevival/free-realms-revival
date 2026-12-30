@@ -22,7 +22,7 @@ import urllib.request
 from collections import defaultdict
 from pathlib import Path
 
-REPO = "Thomasc33/free-realms-revival"
+REPO = "FreeRealmsRevival/free-realms-revival"
 API = "https://api.github.com"
 # The next three are also in playcount/src/lib.rs.
 TAG = "player-count"

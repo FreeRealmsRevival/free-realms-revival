@@ -3,7 +3,7 @@
 We would like to know how many people play Free Realms Revival. There is no server of ours for this, no name, no ID
 and no list of players: GitHub counts how often each file of a release is downloaded, and that is all we use.
 
-**The numbers:** [the page on the branch `stats`](https://github.com/Thomasc33/free-realms-revival/blob/stats/README.md), new once a day.
+**The numbers:** [the page on the branch `stats`](https://github.com/FreeRealmsRevival/free-realms-revival/blob/stats/README.md), new once a day.
 
 ## What the launcher does
 
@@ -12,7 +12,7 @@ and no list of players: GitHub counts how often each file of a release is downlo
 - **Only players who gave an age of 16 or more are asked or counted.** The launcher asks for the age when somebody wants to play with others, or turns the switch on in Settings. Before that, or
   for a younger player, there is no question and no counting.
 - On a day you play, when the game has started, the launcher asks GitHub for **one** tiny text file of
-  [the release `player-count`](https://github.com/Thomasc33/free-realms-revival/releases/tag/player-count). Playing again that day asks for nothing.
+  [the release `player-count`](https://github.com/FreeRealmsRevival/free-realms-revival/releases/tag/player-count). Playing again that day asks for nothing.
 - The file's name says which system you use and what the day is for this installation: `first-windows.txt` (the first
   day that is counted), `month-…` or `week-…` (the first day in this month or week), `month-week-…` (both), or `day-…`.
 - **We see** how often each file was asked for, and so does everybody: the totals are public. **GitHub sees** your internet address, as it already
@@ -70,7 +70,7 @@ Installers (`.exe` setup, `.msi`, `.dmg`, `.deb`, `.AppImage`) are what a new pe
    the launchers keep that order within a day, so the launcher release should stand above it. (R) That order is not documented and not tried.
 
    ```
-   gh release create player-count player-count/*.txt -R Thomasc33/free-realms-revival --prerelease --latest=false \
+   gh release create player-count player-count/*.txt -R FreeRealmsRevival/free-realms-revival --prerelease --latest=false \
      --target b80de3e2e4ed5b8fd12d54ecdc36931bb4990163 --title "How we count players" \
      --notes "Nothing to download here. The new launcher asks if it may count you, with these files: no name, no ID. See docs/Player-Count.md."
    ```
@@ -127,7 +127,7 @@ No rule we found mentions using the counter this way, for or against.
 
 1. Add `playcount = { path = "../playcount" }`, the crate the launcher uses. It has no dependencies, no network and no window.
 2. When the world is on screen, not at app start, call `playcount::played(file, SystemTime::now(), System::Ios or Android, send)` on a background thread.
-3. `send` asks for `https://github.com/Thomasc33/free-realms-revival/releases/download/player-count/<name>` with the app's own HTTPS code and **does not follow
+3. `send` asks for `https://github.com/FreeRealmsRevival/free-realms-revival/releases/download/player-count/<name>` with the app's own HTTPS code and **does not follow
    the redirect**. Status 301, 302, 303, 307 or 308 is `Sent::Counted`, any other status is `Sent::Not`, and so is no connection.
    A connection without an answer is `Sent::Unknown`.
 4. `file` is `player-count.txt` in the app's private folder. Keep it out of backups, or a restored phone counts as an old installation.

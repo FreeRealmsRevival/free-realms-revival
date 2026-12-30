@@ -9,7 +9,7 @@ use crate::{
 use glam::Vec2;
 
 const SCREEN: &str = "licences";
-const SOURCE: &str = "Free software; its source: github.com/Thomasc33/free-realms-revival";
+const SOURCE: &str = "Free software; its source: github.com/FreeRealmsRevival/free-realms-revival";
 /// The commit, as `android/build.py` and `ios/build.sh` say it, with "-changed" when the files were not those of it.
 const COMMIT: Option<&str> = option_env!("FREEREALMS_COMMIT");
 /// Written by `packaging/licenses.py phone` from `Cargo.lock`.

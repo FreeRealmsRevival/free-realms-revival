@@ -3,7 +3,7 @@
 Read [Rent a server for your realm](README.md) first and do its steps 1 to 3.
 
 > **Not tested at this provider yet.** The steps and names come from its documentation, as of December 23, 2026.
-> If something looks different there, please [tell us](https://github.com/Thomasc33/free-realms-revival/issues).
+> If something looks different there, please [tell us](https://github.com/FreeRealmsRevival/free-realms-revival/issues).
 
 **Choose:** Standard_B1ms (1 processor, 2 GB) with a 32 GB Standard SSD. **Price:** about $21 per month in East US: $15.10 for the
 computer, $3.65 for its address, $2.40 for the disk. B2als_v2 (2 processors, 4 GB) comes to about $33.50. Heavy traffic costs extra.

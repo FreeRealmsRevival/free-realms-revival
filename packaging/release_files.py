@@ -41,7 +41,7 @@ REQUIRED = {
 
 SIGNED_LATER = ("SHA256SUMS.txt", "SHA256SUMS.txt.sig")  # sign_release.py adds them
 SITE = Path(__file__).resolve().parent.parent / "site"
-NEWEST = "https://github.com/Thomasc33/free-realms-revival/releases/latest/download/"
+NEWEST = "https://github.com/FreeRealmsRevival/free-realms-revival/releases/latest/download/"
 
 NOTES = """Free Realms Revival is an unofficial fan project. It is not made or endorsed by Daybreak Game Company.
 

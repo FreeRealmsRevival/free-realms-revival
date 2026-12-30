@@ -28,7 +28,7 @@ const PARENTS: &str = "For parents: we only ask and count players who said they'
 const YOUNG: &str = "Player count: you're not counted.";
 const UNSAVED: &str = "Couldn't save your \"no\" yet. It still counts until you close the launcher, and the launcher keeps trying to save it. If this message doesn't go away, check that your disk isn't full.";
 const HOW: &str = "How we count";
-const GUIDE: &str = "https://github.com/Thomasc33/free-realms-revival/blob/main/docs/Player-Count.md";
+const GUIDE: &str = "https://github.com/FreeRealmsRevival/free-realms-revival/blob/main/docs/Player-Count.md";
 
 pub(crate) struct Counting {
     /// Where the choice is kept; `None` in a build that counts nobody.

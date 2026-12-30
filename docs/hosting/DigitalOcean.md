@@ -3,7 +3,7 @@
 Read [Rent a server for your realm](README.md) first and do its steps 1 to 3.
 
 > **Not tested at this provider yet.** The steps and names come from its documentation, as of December 23, 2026.
-> If something looks different there, please [tell us](https://github.com/Thomasc33/free-realms-revival/issues).
+> If something looks different there, please [tell us](https://github.com/FreeRealmsRevival/free-realms-revival/issues).
 
 **Choose:** a Basic Droplet, Regular, 2 GB with 1 processor. **Price:** $12 per month with its internet address and 2,000 GB of
 traffic. Weekly backups of the whole computer cost 20% more.

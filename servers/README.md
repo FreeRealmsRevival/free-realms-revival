@@ -24,7 +24,7 @@ If you are not an adult, ask a parent or guardian first.
 3. Press **Copy for GitHub**.
 4. Read the [server operator terms](../docs/Server-operator-terms.md). In short: no selling of anything, and no
    benefit in the game for a donation.
-5. Open the [Add my server form](https://github.com/Thomasc33/free-realms-revival/issues/new?template=add-server.yml),
+5. Open the [Add my server form](https://github.com/FreeRealmsRevival/free-realms-revival/issues/new?template=add-server.yml),
    paste what you copied, fill in the rest, tick the boxes and send it.
 
 A few minutes later the form answers. If something is wrong, it says what: edit your form and it is checked

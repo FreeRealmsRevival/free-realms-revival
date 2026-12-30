@@ -9,7 +9,7 @@ use std::path::Path;
 
 /// The version of docs/Server-operator-terms.md. `scripts/servers.py` `TERMS` names the same one.
 pub const VERSION: &str = "2026-12-27";
-pub const ADDRESS: &str = "https://github.com/Thomasc33/free-realms-revival/blob/main/docs/Server-operator-terms.md";
+pub const ADDRESS: &str = "https://github.com/FreeRealmsRevival/free-realms-revival/blob/main/docs/Server-operator-terms.md";
 pub const FILE: &str = "operator-terms.txt";
 /// The terms in short, for the file, the terminal and the launcher's page.
 pub const SUMMARY: [&str; 4] = [

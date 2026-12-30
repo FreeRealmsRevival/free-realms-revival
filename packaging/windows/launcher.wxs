@@ -5,7 +5,7 @@
 -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
   <?define Name = "Free Realms Revival" ?>
-  <?define Site = "https://github.com/Thomasc33/free-realms-revival" ?>
+  <?define Site = "https://github.com/FreeRealmsRevival/free-realms-revival" ?>
   <?define Entry = "Software\Microsoft\Windows\CurrentVersion\Uninstall\FreeRealmsRevival" ?>
 
   <!-- Never change UpgradeCode: it is how a new version finds and replaces the old one. -->

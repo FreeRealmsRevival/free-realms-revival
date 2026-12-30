@@ -4,7 +4,7 @@ use osfr_launcher::mods::{self, Found, Offer, Pack};
 use redesign::{PANEL_PAD, notes_text, panel_title, themed_scroll};
 use std::collections::BTreeSet;
 
-const GUIDE: &str = "https://github.com/Thomasc33/free-realms-revival/blob/main/docs/Modding.md";
+const GUIDE: &str = "https://github.com/FreeRealmsRevival/free-realms-revival/blob/main/docs/Modding.md";
 /// The first server release that takes `--mod`.
 const WORLD_MODS_SINCE: (u32, u32, u32) = (0, 5, 0);
 const KEPT_ANSWERS: usize = 500;

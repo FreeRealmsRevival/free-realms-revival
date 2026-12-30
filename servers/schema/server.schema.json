@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/Thomasc33/free-realms-revival/blob/main/servers/schema/server.schema.json",
+  "$id": "https://github.com/FreeRealmsRevival/free-realms-revival/blob/main/servers/schema/server.schema.json",
   "title": "One community server",
   "description": "The shape of servers/<name>.json. scripts/servers.py checks this and more: public addresses only, no duplicates, no links or official-sounding names, and only the owner may change an entry.",
   "type": "object",

@@ -7,7 +7,7 @@
     <key>CFBundleDisplayName</key>
     <string>Free Realms Revival</string>
     <key>CFBundleIdentifier</key>
-    <string>io.github.thomasc33.free-realms-revival</string>
+    <string>io.github.freerealmsrevival.free-realms-revival</string>
     <key>CFBundleExecutable</key>
     <string>free-realms-revival</string>
     <key>CFBundleIconFile</key>

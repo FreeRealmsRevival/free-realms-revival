@@ -14,7 +14,7 @@ pub const AGENT: &str = "FreeRealmsRevival-phone/1";
 
 /// The launcher's sources (`patch/r2.rs` and `release.rs` there). Both are HTTPS only.
 const CLIENT: &str = "https://pub-f0b656c4b01b48439bebf20f98ac0e83.r2.dev/client/v1/chunks";
-const RELEASES: &str = "https://github.com/Thomasc33/free-realms-revival/releases/download";
+const RELEASES: &str = "https://github.com/FreeRealmsRevival/free-realms-revival/releases/download";
 /// Files this project did not change stay in the upstream project's releases. Our signed list
 /// vouches for them.
 const UPSTREAM: &str = "https://github.com/FadedSociety/free-realms-expanded/releases/download";

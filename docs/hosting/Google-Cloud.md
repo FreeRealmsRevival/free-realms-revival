@@ -4,7 +4,7 @@ Read [Rent a server for your realm](README.md) first and do its steps 1 to 3.
 
 > **Not tested at this provider yet.** The steps and names come from its documentation, as of December 23, 2026. The
 > Terraform files passed `terraform validate`, but nobody has run `terraform apply` with them.
-> If something looks different there, please [tell us](https://github.com/Thomasc33/free-realms-revival/issues).
+> If something looks different there, please [tell us](https://github.com/FreeRealmsRevival/free-realms-revival/issues).
 
 **Choose:** e2-small (2 GB) with a 20 GB balanced disk. **Price:** about $18 per month in Iowa: $12.20 for the computer, $3.65 for its
 address, $2 for the disk. Traffic to players costs about $0.12 per GB extra. Ten players for three hours a day would add about $2 to $5 per month.

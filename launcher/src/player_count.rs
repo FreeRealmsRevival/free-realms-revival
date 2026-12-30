@@ -15,7 +15,7 @@ pub const BASE: Option<&str> = if cfg!(test) {
 } else {
     match (option_env!("OSFR_RELEASE_VERSION"), option_env!("GITHUB_REPOSITORY")) {
         (Some(_), Some(repository)) if same(repository, crate::release::REPO) => {
-            Some("https://github.com/Thomasc33/free-realms-revival/releases/download/player-count")
+            Some("https://github.com/FreeRealmsRevival/free-realms-revival/releases/download/player-count")
         }
         _ => None,
     }

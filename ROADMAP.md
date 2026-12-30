@@ -1,6 +1,6 @@
 # What works, and what's still missing
 
-This page describes version 1.0.0, and what we're working on for later versions. The [release notes](https://github.com/Thomasc33/free-realms-revival/releases) say what changed in each version. Known problems are in the [issues](https://github.com/Thomasc33/free-realms-revival/issues).
+This page describes version 1.0.0, and what we're working on for later versions. The [release notes](https://github.com/FreeRealmsRevival/free-realms-revival/releases) say what changed in each version. Known problems are in the [issues](https://github.com/FreeRealmsRevival/free-realms-revival/issues).
 
 **How sure are we?** We have three kinds of proof, and some are better than others:
 
@@ -8,7 +8,7 @@ This page describes version 1.0.0, and what we're working on for later versions.
 - **Tested by a program:** automated tests or a scripted test player did it. Nobody has watched it.
 - **(R):** our best guess. The original server is gone, so we made up this rule from old texts and videos. It's easy to change if you know better.
 
-Programs have tested most quests and battles, but nobody has played them all to the end. Some may get stuck. If you find one, [tell us](https://github.com/Thomasc33/free-realms-revival/issues) its name and the last step that worked.
+Programs have tested most quests and battles, but nobody has played them all to the end. Some may get stuck. If you find one, [tell us](https://github.com/FreeRealmsRevival/free-realms-revival/issues) its name and the last step that worked.
 
 ## Everything that's missing or still rough
 

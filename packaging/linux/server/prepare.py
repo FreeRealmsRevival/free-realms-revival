@@ -22,7 +22,7 @@ import urllib.request
 from pathlib import Path, PurePosixPath
 
 HERE = Path(__file__).resolve().parent
-OUR_REPOSITORY = "Thomasc33/free-realms-revival"
+OUR_REPOSITORY = "FreeRealmsRevival/free-realms-revival"
 UPSTREAM = "FadedSociety/free-realms-expanded"
 FOLDERS = ("content", "terrain")
 

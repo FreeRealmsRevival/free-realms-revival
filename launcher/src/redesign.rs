@@ -4135,7 +4135,7 @@ pub(super) mod update_popup_tests {
         let link = caption(&failed, "Open official release page").unwrap().center();
         let clicked = click(&ctx, &mut app, link);
         assert!(clicked.platform_output.commands.iter().any(|cmd| matches!(cmd,
-            egui::OutputCommand::OpenUrl(url) if url.url == "https://github.com/Thomasc33/free-realms-revival/releases/tag/v7.8.9"
+            egui::OutputCommand::OpenUrl(url) if url.url == "https://github.com/FreeRealmsRevival/free-realms-revival/releases/tag/v7.8.9"
         )));
         let later = caption(&clicked, "Later").unwrap().center();
         click(&ctx, &mut app, later);

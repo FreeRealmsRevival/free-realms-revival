@@ -4,11 +4,11 @@ The launcher downloads the game, keeps it up to date, and lets you play in your 
 
 **You only want to play?** You need nothing from this page:
 
-1. Get the launcher from the [download page](https://thomasc33.github.io/free-realms-revival/download.html).
+1. Get the launcher from the [download page](https://freerealmsrevival.github.io/free-realms-revival/download.html).
 2. On **Play**, press **Download Client**.
 3. Press **PLAY NOW!** Your first login makes your account.
 
-Something does not work? See [Help](https://thomasc33.github.io/free-realms-revival/help.html), or press **Report a
+Something does not work? See [Help](https://freerealmsrevival.github.io/free-realms-revival/help.html), or press **Report a
 problem** at the bottom of the launcher. What the game can do today is in the [roadmap](../ROADMAP.md).
 
 This launcher comes from the [Free Realms Expanded launcher](https://github.com/FadedSociety/free-realms-launcher)
@@ -88,7 +88,7 @@ manifest fills that folder. Every other request, including `..`, separators,
 
 The launcher can run its own realm on your PC, so no host is needed. The server files live in a `server/`
 folder beside `osfr-launcher.exe`, and the launcher gets and updates them itself from the latest
-[GitHub Release of this project](https://github.com/Thomasc33/free-realms-revival/releases):
+[GitHub Release of this project](https://github.com/FreeRealmsRevival/free-realms-revival/releases):
 
 - **First use.** Until `server/` is complete the button reads **Play locally (downloads the server first)**.
   Pressing it downloads the latest release into `server/`, checks every file, installs it and stops. Nothing is
@@ -699,6 +699,6 @@ are never changed.
 The project's launcher code is licensed under the [GNU AGPL v3 or later](LICENSE)
 since 2026-10-29 (previously MIT OR Apache-2.0). See [dependencies and artwork](DEPENDENCIES.md)
 and [historical overlay credits](assets/gm/CREDITS.md) for separate terms.
-For release builds, use the [source tag](https://github.com/Thomasc33/free-realms-revival/tags)
+For release builds, use the [source tag](https://github.com/FreeRealmsRevival/free-realms-revival/tags)
 matching the launcher version. Distributors of modified binaries must provide
 the corresponding source for their own builds under the applicable terms.

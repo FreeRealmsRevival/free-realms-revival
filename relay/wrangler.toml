@@ -7,7 +7,7 @@ workers_dev = true
 preview_urls = false
 
 [vars]
-REPOSITORY = "Thomasc33/free-realms-revival"
+REPOSITORY = "FreeRealmsRevival/free-realms-revival"
 # "no" switches the relay off; the launcher then offers GitHub's own form.
 REPORTS_OPEN = "yes"
 # Reports a day from one internet connection, and from everyone together.

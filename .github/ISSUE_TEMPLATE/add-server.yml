@@ -78,5 +78,5 @@ body:
           required: true
         - label: I am an adult, or a parent or guardian has read this page and agreed.
           required: true
-        - label: I accept the [server operator terms](https://github.com/Thomasc33/free-realms-revival/blob/main/docs/Server-operator-terms.md) for this listing, version 2026-12-27. I do not sell anything, and donations bring no benefit in the game.
+        - label: I accept the [server operator terms](https://github.com/FreeRealmsRevival/free-realms-revival/blob/main/docs/Server-operator-terms.md) for this listing, version 2026-12-27. I do not sell anything, and donations bring no benefit in the game.
           required: true

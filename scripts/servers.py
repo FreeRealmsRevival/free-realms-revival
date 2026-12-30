@@ -29,7 +29,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PUBLISHED = "https://thomasc33.github.io/free-realms-revival/servers.json"
+PUBLISHED = "https://freerealmsrevival.github.io/free-realms-revival/servers.json"
 
 REQUIRED = ("name", "description", "address", "broker", "identity", "listing_key", "owner", "region")
 # `terms` is newer than the list: an older entry without it stays listed, a new or changed one needs it.

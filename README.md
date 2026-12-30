@@ -7,11 +7,11 @@
 </p>
 
 <p align="center">
-  <a href="https://thomasc33.github.io/free-realms-revival/download.html"><strong>Download the launcher</strong></a> ·
-  <a href="https://thomasc33.github.io/free-realms-revival/servers.html">Find a realm</a> ·
-  <a href="https://thomasc33.github.io/free-realms-revival/host.html">Host a realm</a> ·
+  <a href="https://freerealmsrevival.github.io/free-realms-revival/download.html"><strong>Download the launcher</strong></a> ·
+  <a href="https://freerealmsrevival.github.io/free-realms-revival/servers.html">Find a realm</a> ·
+  <a href="https://freerealmsrevival.github.io/free-realms-revival/host.html">Host a realm</a> ·
   <a href="https://discord.gg/nDvu45Mxa">Discord</a> ·
-  <a href="https://github.com/Thomasc33/free-realms-revival/releases">Releases</a>
+  <a href="https://github.com/FreeRealmsRevival/free-realms-revival/releases">Releases</a>
 </p>
 
 # Free Realms Revival
@@ -30,37 +30,37 @@ The original Free Realms service closed in 2014. This project pairs the 2014 Win
 
 ## Getting started
 
-1. **Install the launcher.** Choose your platform on the [download page](https://thomasc33.github.io/free-realms-revival/download.html). On 64-bit Windows, use `FreeRealmsRevival-Setup-x64.exe`.
+1. **Install the launcher.** Choose your platform on the [download page](https://freerealmsrevival.github.io/free-realms-revival/download.html). On 64-bit Windows, use `FreeRealmsRevival-Setup-x64.exe`.
 2. **Get the game.** Open **Play** and select **Download Client**. If you already have a copy, open **Settings** and select the folder containing `FreeRealms.exe`.
 3. **Start playing.** On **Play**, the box above the button should say **Your own world**. If it doesn't, select **Change** and pick it. Then press **PLAY NOW!** The launcher downloads and checks the server on first use. Your first login creates your account.
 
 You can pause the client download and resume it later. On Windows, the default game folder is `%LOCALAPPDATA%\FreeRealmsExpanded\client`. The older folder name keeps existing installations and settings working.
 
-Windows is the primary platform. The [Linux](packaging/linux/README.md) and [macOS](packaging/macos/README.md) packages contain a native launcher; only the game itself runs in Wine. Support for both is experimental. You can't download a phone version yet. An early one for iPhone and iPad is in a small private test, [by invitation](https://thomasc33.github.io/free-realms-revival/download.html#phone).
+Windows is the primary platform. The [Linux](packaging/linux/README.md) and [macOS](packaging/macos/README.md) packages contain a native launcher; only the game itself runs in Wine. Support for both is experimental. You can't download a phone version yet. An early one for iPhone and iPad is in a small private test, [by invitation](https://freerealmsrevival.github.io/free-realms-revival/download.html#phone).
 
 ## Playing together
 
 | What you want to do | Where to start |
 | --- | --- |
 | Join a friend's realm | On **Play**, select **Change** and **Join a friend's realm**. Paste the join details, confirm the fingerprint with your friend and press **Join**. |
-| Find other players | Open **Servers** or browse the [community server list](https://thomasc33.github.io/free-realms-revival/servers.html). Each realm has its own operator and rules. |
-| Host for an evening | Open **Host** in the launcher and follow the [hosting guide](https://thomasc33.github.io/free-realms-revival/host.html). |
+| Find other players | Open **Servers** or browse the [community server list](https://freerealmsrevival.github.io/free-realms-revival/servers.html). Each realm has its own operator and rules. |
+| Host for an evening | Open **Host** in the launcher and follow the [hosting guide](https://freerealmsrevival.github.io/free-realms-revival/host.html). |
 | Keep a realm online | Follow the [dedicated server guide](docs/Host-from-the-command-line.md) for Windows, Linux or a Mac. |
 | Change how your realm looks or plays | Start with the [modding guide](docs/Modding.md) or explore the [Studio tools](notes/Design/Studio%20Toolkit.md). |
 
-Before joining an unfamiliar realm or opening yours to the public, read the [player and host safety guide](https://thomasc33.github.io/free-realms-revival/safety.html).
+Before joining an unfamiliar realm or opening yours to the public, read the [player and host safety guide](https://freerealmsrevival.github.io/free-realms-revival/safety.html).
 
 ## What's new
 
 The launcher on `main` downloads prebuilt asset packs from Cloudflare R2. The current snapshot transfers about **3.1 GB** and takes about **5 GB** on disk. The server adds about 0.7 GB. For both, plan on 6.5 GB of disk space, or about 8.5 GB on a Mac or Linux, where Wine needs space too. The launcher checks each chunk against a SHA-256 digest and can reuse intact parts of a damaged pack during repair.
 
-See the [release notes](https://github.com/Thomasc33/free-realms-revival/releases) for what's in each published build. The [snapshot guide](launcher/R2.md) explains how maintainers package and verify the client.
+See the [release notes](https://github.com/FreeRealmsRevival/free-realms-revival/releases) for what's in each published build. The [snapshot guide](launcher/R2.md) explains how maintainers package and verify the client.
 
 ## Help restore the game
 
-**Something isn't working?** The [help page](https://thomasc33.github.io/free-realms-revival/help.html) covers the most common problems and how to back up your world.
+**Something isn't working?** The [help page](https://freerealmsrevival.github.io/free-realms-revival/help.html) covers the most common problems and how to back up your world.
 
-**Found a bug?** Use **Report a problem** in the launcher or [open an issue](https://github.com/Thomasc33/free-realms-revival/issues). Include the game location, quest or activity name, the steps you took, and what happened. For a stuck quest, the last objective that worked is especially helpful.
+**Found a bug?** Use **Report a problem** in the launcher or [open an issue](https://github.com/FreeRealmsRevival/free-realms-revival/issues). Include the game location, quest or activity name, the steps you took, and what happened. For a stuck quest, the last objective that worked is especially helpful.
 
 Reports are public. Remove account details, private chat and identifying information from screenshots or log excerpts. For a security issue, follow the [private reporting instructions](SECURITY.md).
 

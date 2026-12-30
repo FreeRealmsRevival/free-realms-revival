@@ -17,7 +17,7 @@ This is an unofficial fan project, not affiliated with Daybreak Game Company or 
 ## What you need
 
 - **The server download** for your system, from our
-  [download page](https://thomasc33.github.io/free-realms-revival/download.html). Unpack all of it and keep the files
+  [download page](https://freerealmsrevival.github.io/free-realms-revival/download.html). Unpack all of it and keep the files
   together, because the programs only work with others from the same version.
 - **Your own copy of the game**, installed by the launcher. The server copies a few things out of it: some
   tables from the `Resources` folder, the English text and a login key. We're not allowed to give you these. Your game is never changed.

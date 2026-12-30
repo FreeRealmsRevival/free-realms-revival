@@ -38,7 +38,7 @@ If you already use Docker, see [Docker](Docker.md).
 The server needs a few files from your own copy of the game. We're not allowed to give them to you, so you have to bring your own.
 
 1. On your Windows PC, get `free-realms-server-windows-x86_64.zip` from our
-   [download page](https://thomasc33.github.io/free-realms-revival/download.html) and unpack it.
+   [download page](https://freerealmsrevival.github.io/free-realms-revival/download.html) and unpack it.
 2. Open the folder with `freerealms-server.exe`, right-click an empty spot, and choose **Open in Terminal**.
 3. Type:
 
@@ -116,7 +116,7 @@ with new names, such as typos, that connection has to wait and gets one more try
 **No box for cloud-init?** Then install it yourself. Type this on your server instead of the two commands above:
 
 ```sh
-curl -fLO https://raw.githubusercontent.com/Thomasc33/free-realms-revival/main/packaging/cloud/install.sh
+curl -fLO https://raw.githubusercontent.com/FreeRealmsRevival/free-realms-revival/main/packaging/cloud/install.sh
 sudo bash install.sh --name "My Realm" --game-files game-files.frgame
 ```
 
@@ -156,7 +156,7 @@ in the backup, and the next release fixes it.
 [terms for running a server](../Server-operator-terms.md) and your old update command does not know that. Type this once:
 
 ```sh
-curl -fLO https://raw.githubusercontent.com/Thomasc33/free-realms-revival/main/packaging/cloud/install.sh
+curl -fLO https://raw.githubusercontent.com/FreeRealmsRevival/free-realms-revival/main/packaging/cloud/install.sh
 sudo bash install.sh
 ```
 

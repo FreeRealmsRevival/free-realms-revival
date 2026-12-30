@@ -25,7 +25,7 @@ set -euo pipefail
 umask 022
 export LC_ALL=C.UTF-8
 
-REPOSITORY='Thomasc33/free-realms-revival'
+REPOSITORY='FreeRealmsRevival/free-realms-revival'
 # launcher/release-key.pub in the form openssl reads; packaging/cloud/cloud_init.py compares them.
 KEY='MCowBQYDK2VwAyEAxN0g/fsSB5CURljsoRyzXVPd+g5y95dnr067MJacNg4='
 APP=/opt/free-realms-server

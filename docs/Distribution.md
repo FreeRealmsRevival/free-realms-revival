@@ -7,9 +7,9 @@ Change it here first.
 
 | Thing | Value |
 |---|---|
-| Repository | `https://github.com/Thomasc33/free-realms-revival` |
-| Website | `https://thomasc33.github.io/free-realms-revival/` (built from `site/`) |
-| Server list | `https://thomasc33.github.io/free-realms-revival/servers.json` (built from `servers/*.json`) |
+| Repository | `https://github.com/FreeRealmsRevival/free-realms-revival` |
+| Website | `https://freerealmsrevival.github.io/free-realms-revival/` (built from `site/`) |
+| Server list | `https://freerealmsrevival.github.io/free-realms-revival/servers.json` (built from `servers/*.json`) |
 | Name shown to people | Free Realms Revival, always with "unofficial fan project" nearby |
 | Upstream | `FadedSociety/free-realms-expanded` (server) and `FadedSociety/free-realms-launcher` (launcher) |
 | First release | `v0.4.0`: one tag for launcher and server. `launcher/Cargo.toml` carries the same version |
@@ -22,6 +22,7 @@ Change it here first.
 
 1. **Get the new address ready.** For your own domain, add it under Settings > Pages in the repository, and wait
    until it opens with HTTPS. GitHub then forwards the old website.
+   A new owner is different: GitHub forwards the old repository name, but the old `github.io` website stops at once.
 2. **Rewrite everything:** `python scripts/address.py --website https://example.com`. A new repository or owner
    name goes in with `--repository Owner/name`. Add `--dry-run` to see the files first.
 3. **Release a new version** and publish the website again.

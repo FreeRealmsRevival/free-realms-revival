@@ -4,7 +4,7 @@ Read [Rent a server for your realm](README.md) first and do its steps 1 to 3.
 
 > **Never tried.** Nobody has set up a server at a provider that has no page here. This page says what the installer needs,
 > so that you can check it before you pay. Whether it works for you or not, please
-> [tell us](https://github.com/Thomasc33/free-realms-revival/issues).
+> [tell us](https://github.com/FreeRealmsRevival/free-realms-revival/issues).
 
 ## Before you pay
 

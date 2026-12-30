@@ -64,7 +64,7 @@ install -m 644 "$here/README.md" "$repo/NOTICE" "$doc/"
 install -m 644 "$repo/packaging/licenses/THIRD-PARTY-LICENSES-launcher.txt" "$doc/THIRD-PARTY-LICENSES.txt"
 cat >"$doc/copyright" <<EOF
 Free Realms Revival, unofficial fan project.
-Source: https://github.com/Thomasc33/free-realms-revival (tag v$version)
+Source: https://github.com/FreeRealmsRevival/free-realms-revival (tag v$version)
 Licence: AGPL-3.0-or-later. The full text follows; third-party notices are in NOTICE and
 THIRD-PARTY-LICENSES.txt.
 
@@ -93,7 +93,7 @@ Recommends: libwayland-client0, libwayland-egl1, libfreetype6, libgnutls30t64 | 
 Suggests: $wine, winetricks, zenity | kdialog
 Section: contrib/games
 Priority: optional
-Homepage: https://github.com/Thomasc33/free-realms-revival
+Homepage: https://github.com/FreeRealmsRevival/free-realms-revival
 Description: fan revival of Free Realms (unofficial)
  The launcher and its servers are Linux programs. The game is a Windows program
  and runs in Wine. The launcher downloads the game$wine_text.

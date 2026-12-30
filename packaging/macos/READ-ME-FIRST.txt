@@ -21,7 +21,7 @@ We have no Apple developer account, so Apple has not checked this app. macOS 15 
     or compromise your privacy.
 
 That is true: Apple has not looked at it. Open it only if you got it from
-https://github.com/Thomasc33/free-realms-revival/releases and the checksum matches. In Terminal:
+https://github.com/FreeRealmsRevival/free-realms-revival/releases and the checksum matches. In Terminal:
 
     shasum -a 256 ~/Downloads/FreeRealmsRevival.dmg
 

@@ -4,7 +4,7 @@
 // the file names here and in the pages with a release's files.
 "use strict";
 
-const REPO = "Thomasc33/free-realms-revival";
+const REPO = "FreeRealmsRevival/free-realms-revival";
 const FILES = `https://github.com/${REPO}/releases/latest/download/`;
 const SYSTEMS = {
   windows: ["Windows", "FreeRealmsRevival-Setup-x64.exe", "For Windows 10 and 11, 64-bit."],

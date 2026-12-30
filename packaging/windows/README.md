@@ -19,7 +19,7 @@ installed launcher and one entry in Settings.
    get past that.
 
 The warning is reasonable: check that you have the real file first. Download only from this project's
-[releases page](https://github.com/Thomasc33/free-realms-revival/releases), and compare the file with `SHA256SUMS.txt` there:
+[releases page](https://github.com/FreeRealmsRevival/free-realms-revival/releases), and compare the file with `SHA256SUMS.txt` there:
 
 ```powershell
 Get-FileHash .\FreeRealmsRevival-Setup-x64.exe

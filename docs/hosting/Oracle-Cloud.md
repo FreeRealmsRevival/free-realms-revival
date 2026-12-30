@@ -3,7 +3,7 @@
 Read [Rent a server for your realm](README.md) first and do its steps 1 to 3.
 
 > **Not tested at this provider yet.** The steps and names come from its documentation, as of December 23, 2026.
-> If something looks different there, please [tell us](https://github.com/Thomasc33/free-realms-revival/issues).
+> If something looks different there, please [tell us](https://github.com/FreeRealmsRevival/free-realms-revival/issues).
 
 > **The free computers aren't a good choice yet.** The free AMD one has 1 GB of memory, which isn't enough. The free ARM one (A1) is
 > big enough, and releases after 0.5.1 include a server for ARM, but nobody has tried it yet. Oracle may also take back free

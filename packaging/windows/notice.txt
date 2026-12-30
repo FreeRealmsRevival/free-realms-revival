@@ -13,4 +13,4 @@ YOUR SAVES
 Saves and settings are kept in %APPDATA%\FreeRealmsExpanded. The game and your own realm are kept in %LOCALAPPDATA%\FreeRealmsExpanded. Uninstalling the launcher does not delete them.
 
 FREE SOFTWARE
-The launcher is free software under the GNU Affero General Public License (AGPL), version 3 or later. It comes with no warranty. The source code is at https://github.com/Thomasc33/free-realms-revival
+The launcher is free software under the GNU Affero General Public License (AGPL), version 3 or later. It comes with no warranty. The source code is at https://github.com/FreeRealmsRevival/free-realms-revival

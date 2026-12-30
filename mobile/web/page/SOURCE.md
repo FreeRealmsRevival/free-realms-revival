@@ -27,10 +27,10 @@ Ported code: the reader of animations (`mobile/assets/src/gr2`) comes from nwn2m
 
 ## The source
 
-Free Realms Revival: <https://github.com/Thomasc33/free-realms-revival>
+Free Realms Revival: <https://github.com/FreeRealmsRevival/free-realms-revival>
 
-- The exact source of what is in this folder: <https://github.com/Thomasc33/free-realms-revival/tree/COMMIT>
-- The licence, GNU AGPL version 3 or later: <https://github.com/Thomasc33/free-realms-revival/blob/COMMIT/LICENSE>
+- The exact source of what is in this folder: <https://github.com/FreeRealmsRevival/free-realms-revival/tree/COMMIT>
+- The licence, GNU AGPL version 3 or later: <https://github.com/FreeRealmsRevival/free-realms-revival/blob/COMMIT/LICENSE>
 
 ## Make it again
 

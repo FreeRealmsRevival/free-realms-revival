@@ -102,15 +102,15 @@ pack whose text changed after its voice was made is refused. Then the line needs
 2. Build the draft and wait for it:
 
    ```
-   gh workflow run release.yml -R Thomasc33/free-realms-revival -f version=0.4.0
-   gh run watch -R Thomasc33/free-realms-revival
+   gh workflow run release.yml -R FreeRealmsRevival/free-realms-revival -f version=0.4.0
+   gh run watch -R FreeRealmsRevival/free-realms-revival
    ```
 
    Pushing a tag `v0.4.0` does the same.
 3. Write the notes. The first bullet under `## New` is the news line on the launcher's Play page.
 
    ```
-   gh release edit v0.4.0 -R Thomasc33/free-realms-revival --notes-file notes.md
+   gh release edit v0.4.0 -R FreeRealmsRevival/free-realms-revival --notes-file notes.md
    ```
 4. Check and sign. This downloads the draft, checks that our workflow built each file from that commit, makes the
    manifests for each kind of computer and `SHA256SUMS.txt`, signs them, uploads them, and compares what GitHub then holds. It stays a draft.
@@ -139,7 +139,7 @@ The commit of a release must be on `main`.
 **If a release is bad**, publish a higher version. Launchers that have it refuse anything older, and a published
 release is never signed again.
 
-**If a draft is wrong**, delete it (`gh release delete v0.4.0 -R Thomasc33/free-realms-revival`), fix `main`, and
+**If a draft is wrong**, delete it (`gh release delete v0.4.0 -R FreeRealmsRevival/free-realms-revival`), fix `main`, and
 start again at step 2.
 
 ## Bring in upstream's changes

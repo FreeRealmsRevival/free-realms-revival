@@ -36,7 +36,7 @@ use std::{
 };
 
 /// This project's repository. One release tag carries both the server and the launcher.
-pub const REPO: &str = "Thomasc33/free-realms-revival";
+pub const REPO: &str = "FreeRealmsRevival/free-realms-revival";
 /// Where the server files this project does not change are published (see [`Entry::upstream`]).
 const UPSTREAM_REPO: &str = "FadedSociety/free-realms-expanded";
 /// Ends the error for a release that has nothing for this kind of computer.
@@ -1225,7 +1225,7 @@ mod tests {
         for source in [ReleaseSource::default(), ReleaseSource::launcher()] {
             assert_eq!(
                 source.api_url,
-                "https://api.github.com/repos/Thomasc33/free-realms-revival/releases/latest"
+                "https://api.github.com/repos/FreeRealmsRevival/free-realms-revival/releases/latest"
             );
             assert_eq!(source.key, RELEASE_KEY);
         }
@@ -1438,7 +1438,7 @@ mod news_tests {
 
     #[test]
     fn news_lists_published_releases_and_keeps_only_github_links() {
-        let body = br#"[{"name":"v0.4.0: our first","tag_name":"v0.4.0","published_at":"2026-10-30T22:00:00Z","html_url":"https://github.com/Thomasc33/free-realms-revival/releases/tag/v0.4.0","draft":false},
+        let body = br#"[{"name":"v0.4.0: our first","tag_name":"v0.4.0","published_at":"2026-10-30T22:00:00Z","html_url":"https://github.com/FreeRealmsRevival/free-realms-revival/releases/tag/v0.4.0","draft":false},
             {"name":"","tag_name":"v9","published_at":"2026-10-31T00:00:00Z","html_url":"https://evil.example/x","draft":false},
             {"name":"player-count","published_at":"2026-11-02T00:00:00Z","draft":false,"prerelease":true},
             {"name":"draft","published_at":"2026-11-01T00:00:00Z","draft":true}]"#;

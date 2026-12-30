@@ -33,7 +33,7 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 
 ROOT = Path(__file__).resolve().parent.parent
-REPO = "Thomasc33/free-realms-revival"
+REPO = "FreeRealmsRevival/free-realms-revival"
 WORKFLOW = f"{REPO}/.github/workflows/release.yml"
 UPSTREAM_REPO = "FadedSociety/free-realms-expanded"
 # Upstream's release key, as published in its launcher's source.

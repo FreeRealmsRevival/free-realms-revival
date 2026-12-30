@@ -10,7 +10,7 @@ check there. Nobody has joined it, and nobody has tried the steps below with a d
 INSTALL
 Apple has not checked these programs, because the project has no Apple developer account. macOS will
 stop them the first time. Open them only if you got them from
-https://github.com/Thomasc33/free-realms-revival/releases and the checksum matches. In Terminal:
+https://github.com/FreeRealmsRevival/free-realms-revival/releases and the checksum matches. In Terminal:
 
     shasum -a 256 ~/Downloads/free-realms-server-macos-universal.zip
 
