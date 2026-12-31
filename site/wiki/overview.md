@@ -68,7 +68,12 @@ The Free Realms Trading Card Game: build a deck, win battles and open boosters t
 
 ## Treasure War
 
-A small and quick card game about treasure, and the second card game of the realm.
+A small and quick card game about treasure, and the second card game of the realm. You find it in the Games window, and you play against the computer.
+
+- Pick a card from your hand. Both cards flip over.
+- Red beats green, green beats blue, and blue beats red. With the same color, the higher number wins.
+- If you win the duel, attack one of the face-down treasures on the other side. Your card must beat it, too.
+- Take all four treasures to win the game.
 
 ## Wheels
 

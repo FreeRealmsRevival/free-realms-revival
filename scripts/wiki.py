@@ -1940,11 +1940,14 @@ class Wiki:
         if not cash.get("enabled"):
             return "<p>You can't earn Station Cash by playing at the moment.</p>"
         words = {"kart_race": "Finish a kart race", "derby_match": "Finish a demolition derby", "soccer_match": "Finish a soccer match", "chess_game": "Finish a game of chess", "dungeon_clear": "Win a battle or dungeon",
-                 "hardest_dungeon_clear": "Win one of the hardest battles", "quest_complete": "Finish a quest", "daily_first_activity": "Your first activity of the day", "welcome_grant": "A welcome gift, once"}
+                 "hardest_dungeon_clear": "Win one of the hardest battles", "quest_complete": "Finish a quest", "minigame_win": "Win any other minigame", "daily_first_activity": "Your first activity of the day", "welcome_grant": "A welcome gift, once"}
         rows = []
         for key, value in cash.items():
             if isinstance(value, int) and not isinstance(value, bool) and value > 0 and key != "schema_version" and not key.endswith(("_plies", "_minutes", "_seconds", "_ms", "_cap", "_limit")) and not key.startswith(("min_", "max_")):
                 rows.append((words.get(key, key.replace("_", " ").capitalize()), number(value)))
+        drop = cash.get("kill_drop") or {}
+        if drop.get("chance_percent"):
+            rows.append((f"Defeat an enemy ({drop['chance_percent']} times out of 100)", f"{drop['min']} to {drop['max']}"))
         hard = [self.battle(key) for key in cash.get("hardest_dungeons") or []]
         return table(("What you do", "Station Cash"), rows) + (f"<p>The hardest battles are {and_list(dict.fromkeys(filter(None, hard)))}.</p>" if any(hard) else "") + f'<p class="small">All these numbers are our best guess {GUESS}.</p>'
 
