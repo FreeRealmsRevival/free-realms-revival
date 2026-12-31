@@ -1,6 +1,6 @@
 # What works, and what's still missing
 
-This page describes version 1.0.1, and what we're working on for later versions. The [release notes](https://github.com/FreeRealmsRevival/free-realms-revival/releases) say what changed in each version. Known problems are in the [issues](https://github.com/FreeRealmsRevival/free-realms-revival/issues).
+This page describes version 1.0.2, and what we're working on for later versions. The [release notes](https://github.com/FreeRealmsRevival/free-realms-revival/releases) say what changed in each version. Known problems are in the [issues](https://github.com/FreeRealmsRevival/free-realms-revival/issues).
 
 **How sure are we?** We have three kinds of proof, and some are better than others:
 
@@ -27,7 +27,7 @@ There are no dates here, because we don't want to promise something we can't kee
 |---|---|---|
 | Leaderboards | New in 0.8.0, for races, derbies, soccer, mining and many other minigames. They show the best scores or times on your own server. A win counts, and so does any race you finish, or a Pirate's Plunder match you finish with gold. Cooking, smelting, Hack 'n' Slash, Feeling the Beat!, Tower Defense, Spot the Difference and fishing don't have them yet. Since 0.8.1, chess and checkers have them too, for wins against the computer. We've seen the pages in the game, with a race time we drove ourselves. We've also seen the server save the score of a Pirate's Plunder match we finished, and of chess and checkers. | To be seen: more of the games. |
 | Farming on your own lot | New in 0.8.0. On the Wilds Farm lot, you can put down topsoil, plant, water and harvest. Since 0.8.1, there's a shed with better tools. Weeds, crop samples and the Farm-O-Matic are still missing. We haven't seen yet how a visitor sees your farm. | The missing parts are planned. |
-| Treasure War, the second card game | Closed. | Planned. We know the rules and prizes. We only found the color and power of 27 of the 82 cards, so the others will be (R). |
+| Treasure War, the second card game | New in 1.0.2, against the computer. We've played, won and quit whole matches in the game. The table is our own drawing, and a card's picture fills only half of its frame. We only found the color and power of 27 of the 82 cards, so the others are (R). | Planned: better pictures. To be seen: a match against a friend at a table. |
 | Card tournaments | New in 0.8.1. There are seven a day, for three hours each. The times and prizes are (R). AI testers have played whole games in one. | Needs players. |
 | Watching other people's card matches | Switched off. | Being built. |
 | Racing Tutorial and Advanced Racing Tutorial | New in 0.8.0. The tracks are Frost Ridge and Tangletrack, as in two old videos. We've finished the first tutorial in the game, but haven't finished the advanced one there yet. | To be seen: the advanced one. |
@@ -120,6 +120,8 @@ There are more than 500 pets, counting every color, that you can care for and te
 ### Shops and money
 
 Everything is free, including Station Cash and membership. You can get most of the original shop items with coins or Station Cash. Many prices are (R).
+
+You earn Station Cash by playing, and since 1.0.2 much more of it (R): enemies sometimes drop 2 to 5, any other minigame you win pays 8, a quest 5, a chess game 10, a race, derby or soccer match 15, and a dungeon 40 or 100. The first time you earn some each day, you get 50 more. A new character starts with 250. Half of the things in the Marketplace cost 50 or less.
 
 ### Events
 
