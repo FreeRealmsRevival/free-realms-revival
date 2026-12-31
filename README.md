@@ -1,13 +1,13 @@
 # Who plays Free Realms Revival
 
-Last updated **30 December 2026, 03:46 UTC**. Counting began on 25 December 2026. If the last update is more than two days old, the
+Last updated **31 December 2026, 03:54 UTC**. Counting began on 25 December 2026. If the last update is more than two days old, the
 [workflow](https://github.com/FreeRealmsRevival/free-realms-revival/actions/workflows/player-count.yml) has stopped: open it and press **Enable workflow** or **Run workflow**.
 
 ## Players
 
 | Players | Number |
 | --- | ---: |
-| On 30 Dec, the newest day | 1 |
+| On 30 Dec, the newest day | 2 |
 | This week, since Monday 28 Dec | 1 |
 | The week before, from 21 Dec | 0 |
 | This month, December | 1 |
@@ -23,17 +23,17 @@ Days played in the last 30 days, by system. Somebody who played on three days co
 
 | System | Days played | Share |
 | --- | ---: | ---: |
-| Windows | 1 | 25% |
-| Mac | 1 | 25% |
-| Linux | 2 | 50% |
+| Windows | 2 | 40% |
+| Mac | 1 | 20% |
+| Linux | 2 | 40% |
 
 ## Downloads
 
-**About 259 installer downloads look like people**, over all versions.
+**About 264 installer downloads look like people**, over all versions.
 
 | Installers | Windows | Mac | Linux | All | Checks and robots (estimate) | Look like people |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| v1.0.1 | 6 | 4 | 12 | 22 | 21 | **1** |
+| v1.0.1 | 11 | 4 | 12 | 27 | 21 | **6** |
 | v1.0.0 | 13 | 7 | 24 | 44 | 28 | **16** |
 | v0.8.1 | 17 | 8 | 32 | 57 | 28 | **29** |
 | v0.8.0 | 20 | 8 | 34 | 62 | 28 | **34** |
@@ -51,9 +51,9 @@ Days played in the last 30 days, by system. Somebody who played on three days co
 
 | Not counted as people | Downloads |
 | --- | ---: |
-| The launcher's own program: updates of an installed launcher, some by hand | 501 |
-| Server files, by launchers and by people who host | 1,342 |
-| World content, manifests, signatures and checksums | 11,721 |
+| The launcher's own program: updates of an installed launcher, some by hand | 503 |
+| Server files, by launchers and by people who host | 1,351 |
+| World content, manifests, signatures and checksums | 12,127 |
 
 ## How far to trust this
 
