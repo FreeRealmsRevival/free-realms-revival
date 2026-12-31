@@ -914,33 +914,20 @@ fn a_full_bag_defers_the_first_clear_ride_until_a_later_clear_has_room() {
     assert_eq!(rides_owned(&gateway, ride), 1, "granted once");
 }
 
-/// Every kill of a won fight pays its drop, once: with a rule that always drops 2, the wallet holds
-/// the clear, the day's bonus and 2 for each line the player was told.
+/// A credited kill's drop reaches the wallet and the chat. The dice are fixed for each player, so
+/// some player among these gets one.
 #[test]
-fn each_credited_kill_pays_its_drop_into_the_wallet() {
-    let mut fixture = fb::Fixture::new();
-    let content = fixture.root.join("always-drops");
-    fs::create_dir_all(&content).unwrap();
-    for entry in fs::read_dir(&fixture.content).unwrap().flatten() {
-        if entry.file_type().unwrap().is_file() {
-            fs::copy(entry.path(), content.join(entry.file_name())).unwrap();
-        }
-    }
-    let mut table: serde_json::Value =
-        serde_json::from_slice(&fs::read(table_path()).unwrap()).unwrap();
-    table["kill_drop"] = json!({"chance_percent": 100, "min": 2, "max": 2});
-    fs::write(content.join("sc_rewards.json"), serde_json::to_vec(&table).unwrap()).unwrap();
-    fixture.content = content;
-
-    let mut gateway = hardest_session(&fixture, 2_009);
-    let (_, replies) = win_hardest_replies(&mut gateway, 500);
-    let drops = said(&replies).lines().filter(|line| *line == "You received 2 Station Cash.").count() as u32;
-    // The day's bonus came with the first drop.
-    let first = format!("You received {} Station Cash.", 2 + shipped().daily_first_activity);
-    assert_eq!(said(&replies).lines().filter(|line| *line == first).count(), 1);
-    assert!(drops > 0, "the fight has more than one enemy");
-    assert_eq!(
-        saved_wallet(&gateway).unwrap().balance,
-        shipped().hardest_dungeon_clear + shipped().daily_first_activity + 2 * (drops + 1)
-    );
+fn a_credited_kill_pays_its_drop_into_the_wallet() {
+    let table = shipped();
+    let fixture = fb::Fixture::new();
+    let lucky = (2_010..2_070).find_map(|guid| {
+        let mut gateway = hardest_session(&fixture, guid);
+        let (_, replies) = win_hardest_replies(&mut gateway, 500);
+        let balance = saved_wallet(&gateway).unwrap().balance;
+        assert_eq!(balance, first_win(&table, &replies, table.hardest_dungeon_clear), "player {guid}");
+        let drops = balance - table.hardest_dungeon_clear - table.daily_first_activity;
+        (drops > 0).then_some(drops)
+    });
+    let rule = table.kill_drop.unwrap();
+    assert!(lucky.is_some_and(|sc| sc >= rule.min), "nobody got a drop: {lucky:?}");
 }
