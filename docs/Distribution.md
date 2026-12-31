@@ -123,6 +123,14 @@ A pull request may change an entry only when its author is the entry's `owner` o
 `owner` from GitHub's own record of who wrote the issue.
 Being listed is not an endorsement. Every place that shows the list says that servers are run by strangers.
 
+## The wiki
+
+`python scripts/wiki.py --out <dir>/wiki` builds the player wiki from the server's content, the packs and
+`ROADMAP.md`. The pages workflow calls that; the pages are never committed. `site/wiki/` holds the few texts written
+by hand and `names.json`, the names that only the game client has. When new content uses such a name, run it once with
+`--locale <table of {id, text} rows>`: it adds that name and nothing else. `python -m unittest tests/test_wiki.py`
+reads every page.
+
 ## Zero trust
 
 - A player's launcher treats every server that is not on this PC as hostile: it pins the server identity, never
