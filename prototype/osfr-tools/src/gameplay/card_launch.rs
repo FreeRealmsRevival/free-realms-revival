@@ -125,6 +125,7 @@ impl Gameplay {
         };
         self.credit_minigame(win.minigame_id, result, &mut out)?;
         self.pay_card_win(character, &win, &mut out)?;
+        self.pay_earned_station_cash(crate::station_cash::EarnSource::MinigameWin, &mut out)?;
         // Keep the FRX Skirmish credit, but only the launched challenge awards its cards.
         if record.game_type == crate::card_service::SinglePlayerRecord::SCENARIO {
             self.pay_deck_prize(win.minigame_id, &mut out);

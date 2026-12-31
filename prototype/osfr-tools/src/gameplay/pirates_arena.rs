@@ -707,6 +707,9 @@ impl Gameplay {
             knocked_out: false,
         };
         self.credit_minigame(place.minigame_id, result, out)?;
+        if gold != 0 {
+            self.pay_earned_station_cash(crate::station_cash::EarnSource::MinigameWin, out)?;
+        }
         let pay = |landing: &Option<ship_combat::Landing>| {
             let (extra, items) = match landing {
                 Some(ship_combat::Landing::Coins(coins)) => (*coins, Vec::new()),

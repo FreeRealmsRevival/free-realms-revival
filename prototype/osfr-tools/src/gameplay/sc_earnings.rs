@@ -8,6 +8,7 @@
 //! staged clone unchanged.
 use super::*;
 use crate::{
+    power_ups::Rng,
     rewards::apply_grant,
     station_cash::{self, EarnSource, RideOffer},
 };
@@ -194,5 +195,28 @@ impl Gameplay {
             .map_err(|error| invalid(format!("Station Cash payout: {error}")))?;
         out.replies.extend(replies);
         self.adopt_reward_state(next, out)
+    }
+
+    /// Pay the Station Cash one credited kill drops, if any. The kill was settled by the server, and
+    /// each player on its credit list rolls for themselves. (R) The dice are a hash of the player,
+    /// the balance and this session's kills, so a replayed session drops the same.
+    pub(super) fn drop_station_cash(&mut self, out: &mut Outcome) -> io::Result<()> {
+        let Some(shop) = self.npc_coin_shop.as_ref() else {
+            return Ok(());
+        };
+        let Some(rule) = shop.sc_earn().filter(|table| table.enabled).and_then(|table| table.kill_drop)
+        else {
+            return Ok(());
+        };
+        let balance = u64::from(shop.sc_wallet().balance);
+        self.session_kills = self.session_kills.wrapping_add(1);
+        let player = self.npc_quests.as_ref().map_or(0, |quests| quests.state().character_id);
+        let seed = [player, balance, self.session_kills]
+            .into_iter()
+            .fold(0, |seed, part| Rng::mix(seed ^ part).wrapping_add(1));
+        let Some(sc) = rule.roll(&mut Rng::seeded(seed)) else {
+            return Ok(());
+        };
+        self.pay_earned_station_cash(EarnSource::KillDrop { sc }, out)
     }
 }

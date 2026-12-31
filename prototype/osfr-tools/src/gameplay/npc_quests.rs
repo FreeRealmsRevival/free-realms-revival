@@ -573,7 +573,25 @@ impl Gameplay {
         replies: &[Vec<u8>],
         out: &mut Outcome,
     ) -> io::Result<()> {
+        self.npc_minigame_win_with(replies, true, out)?;
+        self.pay_minigame_win(replies, out)
+    }
+
+    /// The same credit for a game that pays its own Station Cash: soccer and chess.
+    pub(super) fn npc_paid_minigame_win(
+        &mut self,
+        replies: &[Vec<u8>],
+        out: &mut Outcome,
+    ) -> io::Result<()> {
         self.npc_minigame_win_with(replies, true, out)
+    }
+
+    /// Only the settled result record (39/18) pays, so a movie's own win message never does.
+    fn pay_minigame_win(&mut self, replies: &[Vec<u8>], out: &mut Outcome) -> io::Result<()> {
+        if winning_game_over(replies).is_some() {
+            self.pay_earned_station_cash(crate::station_cash::EarnSource::MinigameWin, out)?;
+        }
+        Ok(())
     }
 
     /// The movie's score can veto a score goal, never certify a server result.
@@ -582,7 +600,8 @@ impl Gameplay {
         replies: &[Vec<u8>],
         out: &mut Outcome,
     ) -> io::Result<()> {
-        self.npc_minigame_win_with(replies, false, out)
+        self.npc_minigame_win_with(replies, false, out)?;
+        self.pay_minigame_win(replies, out)
     }
 
     fn npc_minigame_win_with(

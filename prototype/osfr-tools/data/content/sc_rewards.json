@@ -1,22 +1,24 @@
 {
   "schema_version": 1,
   "enabled": true,
-  "kart_race": 3,
-  "derby_match": 3,
-  "soccer_match": 3,
-  "chess_game": 2,
+  "kart_race": 15,
+  "derby_match": 15,
+  "soccer_match": 15,
+  "chess_game": 10,
   "chess_min_plies": 20,
-  "dungeon_clear": 10,
-  "hardest_dungeon_clear": 25,
+  "dungeon_clear": 40,
+  "hardest_dungeon_clear": 100,
   "hardest_dungeons": [
     12303,
     12360
   ],
   "dungeon_overrides": {},
-  "quest_complete": 1,
+  "quest_complete": 5,
   "quest_overrides": {},
-  "daily_first_activity": 5,
-  "welcome_grant": 50,
+  "minigame_win": 8,
+  "kill_drop": {"chance_percent": 12, "min": 2, "max": 5},
+  "daily_first_activity": 50,
+  "welcome_grant": 250,
   "first_clear_ride": {
     "dungeon_id": 12303,
     "item_id": 79454
@@ -29,6 +31,10 @@
     }
   ],
   "source": [
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Owner 2026-12-31: 'We need an in game way to get station cash for servers without cheats so that players can still get stuff' and 'It should be easier to get sc. more drops etc'. Every amount is higher than in 1.0.1 (races, derbies and soccer 3 to 15, chess 2 to 10, dungeons 10/25 to 40/100, quests 1 to 5, the first activity of a day 5 to 50, the welcome gift 50 to 250). New: minigame_win pays any other won game (cooking, mining, tower defense, checkers, card duels against the computer, Pirate's Plunder with gold), and kill_drop lets a credited kill drop 2 to 5 at 12 percent. Half of the Marketplace costs 50 or less. The older entries below give the first amounts and their reasons."
+    },
     {
       "kind": "reconstructed",
       "evidence": "(R) F3 (rc-0136 m-booster, owner: 'No sc to buy a scroll'): the economy is free and Station Cash is earned from activities, so a new character had 0 SC and could buy nothing until it had played several. welcome_grant pays 50 SC once per character, the first time the wallet is read (66/10, every world entry asks for it), and the wallet keeps a welcomed flag so it is never paid twice. 50 is one Super Star or Super Coin Booster at its listed price (200 SC x station_cash.sc_price_scale 0.25 in stores.json). Live-tunable; 0 turns it off."

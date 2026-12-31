@@ -573,6 +573,13 @@ pub enum EarnSource {
     DungeonClear {
         id: u32,
     },
+    /// A won game that has no payout of its own above: crafting, gathering, board, movie and card
+    /// games.
+    MinigameWin,
+    /// A credited kill whose Station Cash drop came up; `sc` is the rolled amount.
+    KillDrop {
+        sc: u32,
+    },
 }
 
 /// A first-clear ride resolved against the live inventory and the Marketplace price.
@@ -677,6 +684,10 @@ pub struct EarnTable {
     pub quest_complete: u32,
     /// Per-quest amounts keyed by the quest's numeric id.
     pub quest_overrides: BTreeMap<u32, u32>,
+    /// One won game without an amount of its own (`EarnSource::MinigameWin`).
+    pub minigame_win: u32,
+    /// The Station Cash enemies drop; absent is off.
+    pub kill_drop: Option<KillDropRule>,
     /// Added once per character per UTC day on the first qualifying completion.
     pub daily_first_activity: u32,
     /// F3 (R): paid once per character the first time the wallet is read (66/10), so a new
@@ -687,6 +698,26 @@ pub struct EarnTable {
     /// Dormant event rides; every row must be disabled until a seasonal event trigger exists.
     pub seasonal_rides: Vec<SeasonalRide>,
     pub source: Vec<SourceTag>,
+}
+
+/// (R) How often a credited kill drops Station Cash, and how much.
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct KillDropRule {
+    pub chance_percent: u32,
+    pub min: u32,
+    pub max: u32,
+}
+
+impl KillDropRule {
+    /// The Station Cash one kill drops, `None` when the roll misses.
+    pub fn roll(&self, rng: &mut crate::power_ups::Rng) -> Option<u32> {
+        if rng.next_u64() % 100 >= u64::from(self.chance_percent) {
+            return None;
+        }
+        let spread = u64::from(self.max - self.min) + 1;
+        Some(self.min + (rng.next_u64() % spread) as u32)
+    }
 }
 
 fn default_chess_min_plies() -> u32 {
@@ -725,9 +756,15 @@ impl EarnTable {
             self.dungeon_clear,
             self.hardest_dungeon_clear,
             self.quest_complete,
+            self.minigame_win,
             self.daily_first_activity,
             self.welcome_grant,
         ];
+        if self.kill_drop.is_some_and(|drop| {
+            drop.chance_percent > 100 || drop.min == 0 || drop.min > drop.max || drop.max > MAX_EARN_SC
+        }) {
+            return Err(invalid("invalid Station Cash kill drop"));
+        }
         if amounts.iter().any(|amount| *amount > MAX_EARN_SC)
             || self.hardest_dungeons.len() > MAX_EARN_OVERRIDES
             || self.dungeon_overrides.len() > MAX_EARN_OVERRIDES
@@ -787,6 +824,8 @@ impl EarnTable {
             EarnSource::DerbyMatch => self.derby_match,
             EarnSource::SoccerMatch => self.soccer_match,
             EarnSource::ChessGame { .. } => self.chess_game,
+            EarnSource::MinigameWin => self.minigame_win,
+            EarnSource::KillDrop { sc } => sc,
             EarnSource::Quest { id } => self
                 .quest_overrides
                 .get(&id)

@@ -56,6 +56,10 @@ impl Gameplay {
     /// Count one paid completion (the Station Cash earn sources) and its activity day. A dungeon
     /// clear is counted by its quest-engine fact, so it adds only the day here.
     pub(in crate::gameplay) fn pet_earn_source(&mut self, source: EarnSource) {
+        // Kills and minigames have pet counters of their own, and never count an activity day.
+        if matches!(source, EarnSource::KillDrop { .. } | EarnSource::MinigameWin) {
+            return;
+        }
         let pets = &mut self.pets;
         match source {
             EarnSource::Quest { id } => {
@@ -66,7 +70,9 @@ impl Gameplay {
             EarnSource::DerbyMatch => pets.earn_bump("derby_match", 1),
             EarnSource::SoccerMatch => pets.earn_bump("soccer_match", 1),
             EarnSource::ChessGame { .. } => pets.earn_bump("chess_game", 1),
-            EarnSource::DungeonClear { .. } => {}
+            EarnSource::DungeonClear { .. }
+            | EarnSource::KillDrop { .. }
+            | EarnSource::MinigameWin => {}
         }
         pets.earn_day(crate::station_cash::activity_day(current_unix_seconds()));
     }

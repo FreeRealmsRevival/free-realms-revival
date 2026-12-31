@@ -201,6 +201,18 @@ fn earn_table_refuses_out_of_bounds_and_active_seasonal_rows() {
         "the first-clear ride must name a hardest dungeon"
     );
 
+    for drop in [
+        json!({"chance_percent": 101, "min": 1, "max": 2}),
+        json!({"chance_percent": 5, "min": 0, "max": 2}),
+        json!({"chance_percent": 5, "min": 3, "max": 2}),
+        json!({"chance_percent": 5, "min": 1, "max": station_cash::MAX_EARN_SC + 1}),
+    ] {
+        let mut bad = base.clone();
+        bad["kill_drop"] = drop;
+        write("kill-drop.json", bad);
+        assert!(EarnTable::load(&directory.join("kill-drop.json")).is_err());
+    }
+
     let mut unknown = base.clone();
     unknown["mystery"] = json!(1);
     write("unknown.json", unknown);
@@ -211,6 +223,22 @@ fn earn_table_refuses_out_of_bounds_and_active_seasonal_rows() {
     write("schema.json", schema);
     assert!(EarnTable::load(&directory.join("schema.json")).is_err());
     let _ = fs::remove_dir_all(&directory);
+}
+
+/// The dice stay inside the rule, miss about as often as it says, and 0 and 100 percent are exact.
+#[test]
+fn kill_drops_follow_their_rule() {
+    let rule = shipped().kill_drop.expect("enemies drop Station Cash");
+    let mut rng = osfr_tools::power_ups::Rng::seeded(7);
+    let drops: Vec<u32> = (0..20_000).filter_map(|_| rule.roll(&mut rng)).collect();
+    let expected = 200 * rule.chance_percent as usize;
+    assert!(drops.len().abs_diff(expected) < expected / 5, "{} of {expected}", drops.len());
+    assert_eq!(drops.iter().min(), Some(&rule.min));
+    assert_eq!(drops.iter().max(), Some(&rule.max));
+    let always = station_cash::KillDropRule { chance_percent: 100, min: 2, max: 2 };
+    let never = station_cash::KillDropRule { chance_percent: 0, ..always };
+    assert_eq!(always.roll(&mut rng), Some(2));
+    assert_eq!(never.roll(&mut rng), None);
 }
 
 #[test]

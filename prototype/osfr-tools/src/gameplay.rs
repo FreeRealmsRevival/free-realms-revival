@@ -450,6 +450,8 @@ pub struct Gameplay {
     achievement_session: Box<progression::AchievementSession>,
     /// Won runs with the server's own facts, for the leaderboards; never saved.
     minigame_results: Vec<(u32, crate::quest_engine::MinigameResult)>,
+    /// Kills credited in this session, for the Station Cash dice. Never saved.
+    session_kills: u64,
     /// The paid name-change window was opened, and nothing else was ordered since; never saved.
     name_window: bool,
     /// T450 exploration coins and their catalogue; `None` unless both files exist.
@@ -1294,6 +1296,7 @@ impl Gameplay {
             achievement_bindings,
             achievement_session: Box::default(),
             minigame_results: Vec::new(),
+            session_kills: 0,
             name_window: false,
             collections,
             housing,
@@ -2130,7 +2133,7 @@ impl Gameplay {
                 // T259: the settled server result credits FinishMinigame once per match.
                 // L932: unless the row's win condition (`max_conceded`) failed.
                 if settled.credit {
-                    staged.npc_minigame_win(&settled.replies, &mut out)?;
+                    staged.npc_paid_minigame_win(&settled.replies, &mut out)?;
                 }
                 if settled.finished {
                     // T229: one completed match pays once; `settle` accepts once per match.
@@ -3459,7 +3462,7 @@ impl Gameplay {
             .iter()
             .any(|packet| packet.starts_with(&[39, 0, 18]))
         {
-            self.npc_minigame_win(&lifecycle, out)?;
+            self.npc_paid_minigame_win(&lifecycle, out)?;
         }
         Ok(())
     }
