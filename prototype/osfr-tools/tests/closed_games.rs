@@ -28,7 +28,7 @@ mod field_battle_fixture;
 
 /// Cooking, Forging and Smelting, rows of the client's `ActivityCategories.txt`.
 const CRAFTS: [u32; 3] = [12, 14, 21];
-/// Treasure War: its movie has not run in a client yet (`treasure_war.json` `open`).
+/// Treasure War, the only row of its tile.
 const TREASURE_WAR: u32 = 1078;
 const GARAGE: u32 = 1079;
 /// A combat job: battle rows ask for one.
@@ -160,10 +160,9 @@ fn each_weapon_runs_the_forging_row_the_client_names_after_it() {
     }
 }
 
-/// Only one row is shut for a player who has everything. Treasure War is the only row of its tile,
-/// so it is listed greyed. Play refuses it.
+/// No row is shut for a player who has everything, and Treasure War's Play starts its game.
 #[test]
-fn a_player_with_every_job_and_recipe_finds_only_treasure_war_shut() {
+fn a_player_with_every_job_and_recipe_finds_no_row_shut() {
     let all = recipes().records.iter().filter_map(|recipe| recipe.recipe_id).collect();
     let mut game = veteran(all, &[]);
     let live: BTreeSet<u32> =
@@ -173,9 +172,10 @@ fn a_player_with_every_job_and_recipe_finds_only_treasure_war_shut() {
         .filter(|(id, open)| !**open && live.contains(id))
         .map(|(id, _)| *id)
         .collect();
-    assert_eq!(shut, [TREASURE_WAR]);
+    assert!(shut.is_empty(), "shut: {shut:?}");
     assert!(live.iter().all(|id| listed.contains_key(id)));
-    assert!(!play(&mut game, TREASURE_WAR).changed, "it starts nothing");
+    let offered = play(&mut game, TREASURE_WAR).replies;
+    assert!(offered.iter().any(|reply| reply.starts_with(&[39, 0, 16])), "Play offers the game");
 }
 
 /// The client draws every tile of its `ActivityCategories.txt`. On a page without a row, PLAY! is

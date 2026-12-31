@@ -3,8 +3,8 @@
 //! unpaid loss, and two sessions sharing one lobby game. The rules are tested in
 //! `src/treasure_war.rs`, the tables in `src/treasure_war_table.rs`.
 //!
-//! The shipped `treasure_war.json` is closed (the movie is our own and has to reach players
-//! first), so these fixtures open a private copy.
+//! The shipped `treasure_war.json` is open; the fixtures set `open` in a private copy, so a host
+//! who closes the game is covered too.
 use osfr_tools::{
     account_store::AccountRole,
     gateway::{Gateway, GatewayOutcome},
@@ -48,7 +48,7 @@ fn fixture(open: bool) -> Option<Fixture> {
     let mut content: Value =
         serde_json::from_slice(&fs::read(content_dir().join("treasure_war.json")).unwrap())
             .unwrap();
-    assert_eq!(content["open"], json!(false), "the shipped row is closed");
+    assert_eq!(content["open"], json!(true), "the shipped row is open");
     content["open"] = json!(open);
     // Never write through a hard link into the shared content.
     let _ = fs::remove_file(&file);
@@ -203,7 +203,7 @@ fn play_one(gateway: &mut Gateway, now: &mut u64) -> bool {
 }
 
 #[test]
-fn the_shipped_row_stays_closed() {
+fn a_closed_row_starts_nothing() {
     let Some(fixture) = fixture(false) else {
         return;
     };

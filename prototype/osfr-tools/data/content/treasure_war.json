@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "source": "Row 727 from MiniGameData.txt (name 6949, description 5405, icon 34877). Cards: the art ids of SimpleCardAssets.txt with their Tcg_title text ids from CodeStringMappings.txt; evidence 'frame' is a colour and power read off retail footage, 'R' is reconstructed: 55 cards no footage shows, kept between 1 and 10, the lowest and highest power on film. Opponents: the 74 Tcg_Opponent names with their campaign picture; skill is reconstructed from the campaign number. Prompts are the client's own text ids. Reconstructed: hand 4 (the dock shows four), deck 20, the round cap, the coins (the floor other games pay), the movie's name, and 'open': the movie is our own; players have it in the launcher's fill pack, and the row opens once it has worked in a client.",
-  "open": false,
+  "source": "Row 727 from MiniGameData.txt (name 6949, description 5405, icon 34877). Cards: the art ids of SimpleCardAssets.txt with their Tcg_title text ids from CodeStringMappings.txt; evidence 'frame' is a colour and power read off retail footage, 'R' is reconstructed: 55 cards no footage shows, kept between 1 and 10, the lowest and highest power on film. Opponents: the 74 Tcg_Opponent names with their campaign picture; skill is reconstructed from the campaign number. Prompts are the client's own text ids. Reconstructed: hand 4 (the dock shows four), deck 20, the round cap, the coins (the floor other games pay), the movie's name, and 'open': the movie is our own; players have it in the launcher's fill pack. Open since 2026-12-31, when a whole match was played and won in the 2014 client.",
+  "open": true,
   "game_id": 727,
   "name_id": 6949,
   "description_id": 5405,

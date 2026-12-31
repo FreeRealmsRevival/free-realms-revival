@@ -23,5 +23,6 @@ Players have it: the launcher's fill pack v5 (`launcher/src/fill.rs`, `launcher/
 holds this movie, 10,305 bytes, and its load list `game_treasurewar.lst`. A changed movie needs a new
 fill pack and new rows, so the client's copy and this script stay the same.
 
-Not yet run in a client. Until it has been, `data/content/treasure_war.json` keeps `"open": false` and
-the Games window row stays greyed.
+On 2026-12-31 a whole match was played and won with it in the 2014 client on Windows: the offer, the deal, hovering
+and playing cards, taking treasures, the results and the way back to the world. So `data/content/treasure_war.json` has
+`"open": true`. Known flaw: a card's picture fills only the left half of its frame.

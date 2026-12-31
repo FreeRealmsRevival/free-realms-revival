@@ -662,6 +662,28 @@ fn win_hardest_replies(gateway: &mut Gateway, now_ms: u64) -> (u64, Vec<Vec<u8>>
     (now, replies)
 }
 
+/// What the day's first won fight pays in all. The day's bonus comes with whatever paid first: a
+/// drop, or the clear.
+fn first_win(table: &EarnTable, replies: &[Vec<u8>], clear: u32) -> u32 {
+    let bonus = table.daily_first_activity;
+    if said(replies).contains(&format!("You received {} Station Cash.", clear + bonus)) {
+        clear + bonus + dropped(replies, clear + bonus)
+    } else {
+        clear + dropped(replies, clear)
+    }
+}
+
+/// The Station Cash the fight's kills dropped: every payout the player was told of but the clear's
+/// own `paid`.
+fn dropped(replies: &[Vec<u8>], paid: u32) -> u32 {
+    let told: Vec<u32> = said(replies)
+        .lines()
+        .filter_map(|line| line.strip_prefix("You received ")?.strip_suffix(" Station Cash.")?.parse().ok())
+        .collect();
+    assert_eq!(told.iter().filter(|sc| **sc == paid).count(), 1, "the clear pays {paid} once: {told:?}");
+    told.iter().sum::<u32>() - paid
+}
+
 fn saved_wallet(gateway: &Gateway) -> Option<Wallet> {
     gateway.snapshot().gameplay.unwrap().sc_wallet
 }
@@ -715,9 +737,9 @@ fn hardest_dungeon_first_clear_grants_the_ride_once_then_pays_station_cash() {
     assert_eq!(saved_wallet(&gateway), None);
     assert_eq!(rides_owned(&gateway, ride), 0);
 
-    let now = win_hardest(&mut gateway, 500);
+    let (now, replies) = win_hardest_replies(&mut gateway, 500);
     let won = saved_wallet(&gateway).expect("the win writes the Station Cash wallet");
-    assert_eq!(won.balance, clear + table.daily_first_activity);
+    assert_eq!(won.balance, first_win(&table, &replies, clear));
     assert_eq!(won.earned_rides, vec![ride as u32]);
     assert_eq!(
         rides_owned(&gateway, ride),
@@ -740,11 +762,11 @@ fn hardest_dungeon_first_clear_grants_the_ride_once_then_pays_station_cash() {
     // The client's zone-load handshake (13, then 10) after zoning back to the marker.
     fb::arena_spawned(&mut gateway, now + 800);
 
-    let now = win_hardest(&mut gateway, now + 1_000);
+    let (now, replies) = win_hardest_replies(&mut gateway, now + 1_000);
     let second = saved_wallet(&gateway).expect("the second win keeps the wallet");
     assert_eq!(
         second.balance,
-        won.balance + clear,
+        won.balance + clear + dropped(&replies, clear),
         "a later clear pays the clear only (no ride, no second daily bonus)"
     );
     assert_eq!(second.earned_rides, won.earned_rides);
@@ -804,13 +826,12 @@ fn an_owned_ride_pays_its_marketplace_value_and_leaving_early_pays_nothing() {
     );
     fb::arena_spawned(&mut gateway, 1_600);
 
-    win_hardest(&mut gateway, 2_000);
+    let (_, replies) = win_hardest_replies(&mut gateway, 2_000);
     let paid = saved_wallet(&gateway).expect("the win writes the Station Cash wallet");
+    let clear = table.amount(EarnSource::DungeonClear { id: dungeon }) + marketplace_value(ride);
     assert_eq!(
         paid.balance,
-        table.amount(EarnSource::DungeonClear { id: dungeon })
-            + table.daily_first_activity
-            + marketplace_value(ride),
+        first_win(&table, &replies, clear),
         "an owned ride pays its Marketplace value instead of a second copy"
     );
     assert_eq!(rides_owned(&gateway, ride), 1, "no second copy");
@@ -857,7 +878,7 @@ fn a_full_bag_defers_the_first_clear_ride_until_a_later_clear_has_room() {
 
     let (now, replies) = win_hardest_replies(&mut gateway, 500);
     let first = saved_wallet(&gateway).expect("the win pays the clear");
-    assert_eq!(first.balance, clear + table.daily_first_activity);
+    assert_eq!(first.balance, first_win(&table, &replies, clear));
     assert!(
         first.earned_rides.is_empty(),
         "a full bag does not settle the ride"
@@ -880,7 +901,7 @@ fn a_full_bag_defers_the_first_clear_ride_until_a_later_clear_has_room() {
     let second = saved_wallet(&gateway).expect("the second win pays");
     assert_eq!(
         second.balance,
-        first.balance + clear,
+        first.balance + clear + dropped(&replies, clear),
         "the clear pays again"
     );
     assert_eq!(second.earned_rides, vec![ride as u32]);
