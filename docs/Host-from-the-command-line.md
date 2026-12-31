@@ -207,7 +207,7 @@ freerealms-server setup --yes --cheats on --starting-coins 500 --starting-statio
 |---|---|---|
 | `cheats` | `--cheats on` or `off` | `off` (the default): only admins can cheat. `on`: see below. |
 | `starting_coins` | `--starting-coins N` | Coins a new character starts with, 0 to 1000000. Empty or `game`: the normal amount (none). |
-| `starting_station_cash` | `--starting-station-cash N` | The same for Station Cash. Empty or `game`: the normal small welcome gift. |
+| `starting_station_cash` | `--starting-station-cash N` | The same for Station Cash. Empty or `game`: the normal welcome gift of 250. |
 | `coin_rate`, `xp_rate` | `--coin-rate N`, `--xp-rate N` | Coins and XP earned by playing, in percent: 100 is normal, 200 is double, 1000 is the maximum. Trades, sales, refunds and codes don't change. |
 | `team_dungeons` | `--team-dungeons on` or `off` | `on` (the default): groups can enter team dungeons. `off`: nobody can start one. |
 | `team_size` | `--team-size N` | The most players in one team dungeon, 1 to 10 (the default is 10). A dungeon made for fewer players keeps its own limit. |

@@ -199,12 +199,12 @@ Each of these was loaded by the server, on top of the real world files.
 
 ```json
 {
-  "quest_complete": 5,
+  "quest_complete": 10,
   "welcome_grant": 500
 }
 ```
 
-These were 1 and 50. The most is 10000.
+These were 5 and 250. The most is 10000. `kill_drop` in the same file sets how often enemies drop Station Cash, and how much.
 
 **A faster ride.** The rows in `mounts` have an `id`, and 715 is the Skeletal Dragon. `server/mounts.json`:
 
