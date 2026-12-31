@@ -204,7 +204,7 @@ Each of these was loaded by the server, on top of the real world files.
 }
 ```
 
-These were 5 and 250. The most is 10000. `kill_drop` in the same file sets how often enemies drop Station Cash, and how much.
+These were 5 and 250. The most is 10000. `kill_drop` in the same file sets how often enemies drop Station Cash (`chance_percent`), and how much (`min` and `max`; write both, because `min` may not be larger). Servers older than 1.0.2 refuse `kill_drop` and `minigame_win`.
 
 **A faster ride.** The rows in `mounts` have an `id`, and 715 is the Skeletal Dragon. `server/mounts.json`:
 

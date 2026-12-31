@@ -448,10 +448,10 @@ fn a_level_five_character_can_start_and_win_it_once() {
         .gameplay
         .and_then(|state| state.sc_wallet)
         .expect("the win writes the Station Cash wallet");
-    assert_eq!(
-        wallet.balance,
-        sc_earn::first_of_day(osfr_tools::station_cash::EarnSource::DungeonClear { id: THUGAMUG }),
-        "one clear plus the first-activity-of-the-day bonus"
+    let paid = sc_earn::first_of_day(osfr_tools::station_cash::EarnSource::DungeonClear { id: THUGAMUG });
+    assert!(
+        sc_earn::with_drops(paid, 3).contains(&wallet.balance),
+        "one clear plus the first-activity-of-the-day bonus and the kills' drops: {}", wallet.balance
     );
     assert_eq!(
         gateway.snapshot().gameplay.unwrap().sc_wallet,

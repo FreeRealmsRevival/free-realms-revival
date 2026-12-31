@@ -199,8 +199,8 @@ impl Gameplay {
 
     /// Pay the Station Cash one credited kill drops, if any. The kill was settled by the server, and
     /// each player on its credit list rolls for themselves. (R) The dice are a hash of the player,
-    /// the balance and this session's kills, so a replayed session drops the same.
-    pub(super) fn drop_station_cash(&mut self, out: &mut Outcome) -> io::Result<()> {
+    /// the enemy, the balance and this session's kills, so a replayed session drops the same.
+    pub(super) fn drop_station_cash(&mut self, enemy: u64, out: &mut Outcome) -> io::Result<()> {
         let Some(shop) = self.npc_coin_shop.as_ref() else {
             return Ok(());
         };
@@ -211,7 +211,7 @@ impl Gameplay {
         let balance = u64::from(shop.sc_wallet().balance);
         self.session_kills = self.session_kills.wrapping_add(1);
         let player = self.npc_quests.as_ref().map_or(0, |quests| quests.state().character_id);
-        let seed = [player, balance, self.session_kills]
+        let seed = [player, enemy, balance, self.session_kills]
             .into_iter()
             .fold(0, |seed, part| Rng::mix(seed ^ part).wrapping_add(1));
         let Some(sc) = rule.roll(&mut Rng::seeded(seed)) else {

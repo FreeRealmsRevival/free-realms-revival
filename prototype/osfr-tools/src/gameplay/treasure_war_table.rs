@@ -95,6 +95,7 @@ impl Gameplay {
         let Some(run) = table.route_with(inner, now_ms, Some((player_id, &rewards)))? else {
             return Ok(None);
         };
+        let conceded = table.conceded();
         let mut out = Outcome {
             changed: run.changed,
             replies: run.replies.clone(),
@@ -105,7 +106,11 @@ impl Gameplay {
         }
         out.replies.extend(run.reward_packets);
         if run.replies.iter().any(|p| p.starts_with(&[39, 0, 18])) {
-            self.npc_movie_win(&run.replies, &mut out)?;
+            if conceded {
+                self.npc_unpaid_movie_win(&run.replies, &mut out)?;
+            } else {
+                self.npc_movie_win(&run.replies, &mut out)?;
+            }
         }
         Ok(Some(out))
     }

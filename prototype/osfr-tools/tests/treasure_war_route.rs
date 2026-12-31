@@ -21,6 +21,9 @@ mod content_copy;
 #[path = "common/field_battle_fixture.rs"]
 #[allow(dead_code)]
 mod field_battle_fixture;
+#[path = "support/sc_earn.rs"]
+#[allow(dead_code)]
+mod sc_earn;
 use field_battle_fixture::{
     Fixture, bundle, chat_text, coins, content_dir, portal_play, send, unframe, wrap,
 };
@@ -126,6 +129,10 @@ fn next_move(heard: &[String]) -> Option<String> {
     }
 }
 
+fn station_cash(gateway: &Gateway) -> u32 {
+    gateway.snapshot().gameplay.and_then(|state| state.sc_wallet).map_or(0, |wallet| wallet.balance)
+}
+
 /// Plays one game from Play to the closed run; whether it was won.
 fn play_one(gateway: &mut Gateway, now: &mut u64) -> bool {
     let mut tick = || {
@@ -173,6 +180,7 @@ fn play_one(gateway: &mut Gateway, now: &mut u64) -> bool {
         other => panic!("the game stopped in {other:?}"),
     };
     let before = coins(gateway);
+    let cash = station_cash(gateway);
     let settled = bodies(&send(
         gateway,
         &movie(instance, "FRServer_GameOver"),
@@ -199,6 +207,15 @@ fn play_one(gateway: &mut Gateway, now: &mut u64) -> bool {
     assert_eq!(coins(gateway) - before, if won { 5 } else { 0 });
     // The client closes the finished game's result (26/42).
     send(gateway, &[26, 0, 42, 0], tick());
+    let earned = station_cash(gateway) - cash;
+    let table = sc_earn::table();
+    match won {
+        true => assert!(
+            earned == table.minigame_win || earned == table.minigame_win + table.daily_first_activity,
+            "a win pays its Station Cash once: {earned}"
+        ),
+        false => assert_eq!(earned, 0, "a loss pays none"),
+    }
     won
 }
 
@@ -416,6 +433,7 @@ fn a_hosted_quit_pays_only_the_ready_opponent_once_across_reconnect() {
     seat_says(&mut alpha, &mut game, first, "FRServer_GameOver", 4_000);
     assert!(game.all_settled());
     assert_eq!(coins(&alpha), before.0 + 5);
+    assert_eq!(station_cash(&alpha), 0, "a game the friend gave up pays no Station Cash");
     let mut restored = field_battle_fixture::reopen(&fixture, &alpha, "winner.json", 5_000);
     assert!(restored.gameplay_mut().unwrap().hosted_treasure_war().is_none());
     let again = bodies(&send(&mut restored, &movie(first, "FRServer_GameOver"), 6_000));

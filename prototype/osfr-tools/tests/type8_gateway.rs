@@ -32,6 +32,10 @@ const ORE_DEFINITION: i32 = 2739;
 
 static NEXT: AtomicU64 = AtomicU64::new(0);
 
+#[path = "support/sc_earn.rs"]
+#[allow(dead_code)]
+mod sc_earn;
+
 fn base_content() -> PathBuf {
     std::env::var_os("OSFR_TYPE8_CONTENT")
         .map(PathBuf::from)
@@ -147,6 +151,11 @@ impl Fixture {
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));
         copy_dir(&base_content(), &directory);
+        // The shop holds the Station Cash wallet, and the earn table fills it.
+        for file in ["stores.json", "sc_rewards.json"] {
+            let shipped = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content").join(file);
+            fs::copy(shipped, directory.join(file)).unwrap();
+        }
         let fixture = Self {
             directory,
             reference: reference_dir(),
@@ -783,6 +792,12 @@ fn repeat_win_grants_the_configured_bundle_exactly_once_per_run() {
     assert!(win.gameplay_changed);
     assert_eq!(count(&gateway, ORE_DEFINITION), 1);
     assert_eq!(mining_json(&gateway)["completed"].as_u64(), Some(1));
+    let table = sc_earn::table();
+    assert_eq!(
+        station_cash(&gateway),
+        table.minigame_win + table.daily_first_activity,
+        "the win pays its Station Cash with the ore"
+    );
 
     let replay = send(&mut gateway, &payload(first, "OnNextLevelMsg"), 2_800);
     assert!(!replay.gameplay_changed);
@@ -793,6 +808,7 @@ fn repeat_win_grants_the_configured_bundle_exactly_once_per_run() {
     );
 
     // A second run gets a fresh instance in the same namespace and grants once more.
+    send(&mut gateway, &payload(first, "FRServer_GameOver"), 2_850);
     send(&mut gateway, &payload(first, "FRServer_GameClose"), 2_900);
     assert!(active_instance(&gateway).is_none());
     say(&mut gateway, "realm mine", 3_000);
@@ -802,6 +818,15 @@ fn repeat_win_grants_the_configured_bundle_exactly_once_per_run() {
     fall_bottom_ore(&mut gateway, second, 3_600);
     send(&mut gateway, &payload(second, "OnNextLevelMsg"), 3_700);
     assert_eq!(count(&gateway, ORE_DEFINITION), 2);
+    assert_eq!(
+        station_cash(&gateway),
+        2 * table.minigame_win + table.daily_first_activity,
+        "each win pays once, whatever the client sends after it"
+    );
+}
+
+fn station_cash(gateway: &Gateway) -> u32 {
+    gateway.snapshot().gameplay.and_then(|state| state.sc_wallet).map_or(0, |wallet| wallet.balance)
 }
 
 #[test]

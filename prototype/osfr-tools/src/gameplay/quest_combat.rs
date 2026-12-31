@@ -161,8 +161,9 @@ impl Gameplay {
         self.quest_drops(&kill, arena, out)?;
         // Ticks and requests both report kills here; `npc_quest_event` registers any goal
         // this defeat opened before the outcome is returned.
+        let enemy = kill.guid;
         self.npc_quest_event(QuestEvent::Kill { fact: kill }, out)?;
-        self.drop_station_cash(out)
+        self.drop_station_cash(enemy, out)
     }
 
     /// Roll this kill's quest drops for the steps that are open right now. A catalogued item

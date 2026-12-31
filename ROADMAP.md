@@ -121,7 +121,7 @@ There are more than 500 pets, counting every color, that you can care for and te
 
 Everything is free, including Station Cash and membership. You can get most of the original shop items with coins or Station Cash. Many prices are (R).
 
-You earn Station Cash by playing, and since 1.0.2 much more of it (R): enemies sometimes drop 2 to 5, any other minigame you win pays 8, a quest 5, a chess game 10, a race, derby or soccer match 15, and a dungeon 40 or 100. The first time you earn some each day, you get 50 more. A new character starts with 250. Half of the things in the Marketplace cost 50 or less.
+You earn Station Cash by playing, and since 1.0.2 much more of it (R): enemies sometimes drop 2 to 5, any other minigame you win pays 8 (not fishing, practice games, or a game that a friend gives up), a quest 5, a chess game 10, a race, derby or soccer match 15, and a dungeon 40 or 100. The first time you earn some each day, you get 50 more. A new character starts with 250. Half of the things in the Marketplace cost 50 or less.
 
 ### Events
 

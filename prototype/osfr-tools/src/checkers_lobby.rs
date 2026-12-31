@@ -35,6 +35,7 @@ pub struct HostedGame {
     ready: [bool; 2],
     turn: usize,
     winner: Option<usize>,
+    conceded: bool,
     done: [bool; 2],
 }
 
@@ -48,6 +49,7 @@ impl HostedGame {
             ready: [false; 2],
             turn: 0,
             winner: None,
+            conceded: false,
             done: [false; 2],
         }
     }
@@ -165,6 +167,7 @@ impl HostedGame {
             return Ok(out);
         };
         self.winner = Some(1 - seat);
+        self.conceded = true;
         // A client still loading would lose the message, so `ready` repeats it.
         if self.ready[1 - seat] {
             out.push(self.to(1 - seat, "OnGameWonMsg")?);
@@ -184,6 +187,12 @@ impl HostedGame {
     /// What the seat that gave up hears, when the game gave up on it.
     pub fn timed_out(&self, player: u64) -> io::Result<Vec<ChessMessage>> {
         self.seat(player).map_or(Ok(Vec::new()), |seat| Ok(vec![self.to(seat, "OnGameLostMsg")?]))
+    }
+
+    /// Whether a seat gave up. (R) Such a win pays no Station Cash, or two friends could take turns
+    /// at giving up instead of playing.
+    pub fn conceded(&self) -> bool {
+        self.conceded
     }
 
     /// Whether this player won, once the game has a result.

@@ -1069,7 +1069,11 @@ impl Gameplay {
                     gather.word()
                 )));
             }
-            self.npc_minigame_win(&result.replies, out)?;
+            if payout.is_none() && matches!(gather, Gather::Mining | Gather::Harvesting) {
+                self.npc_paid_minigame_win(&result.replies, out)?;
+            } else {
+                self.npc_minigame_win(&result.replies, out)?;
+            }
             let xp = match gather {
                 Gather::Mail => stars(self.activity_xp(
                     gather.job(),

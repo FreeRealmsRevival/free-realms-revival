@@ -497,19 +497,18 @@ fn each_cave_clear_pays_the_dungeon_station_cash_once() {
         won.expect("the win writes the Station Cash wallet")
     };
     let first = clear_once(&mut fixture);
-    assert_eq!(
-        first.balance,
-        sc_earn::first_of_day(clear),
-        "one clear plus the first-activity-of-the-day bonus"
+    // Fewer than twenty enemies stand in the cave, and each may drop some.
+    assert!(
+        sc_earn::with_drops(sc_earn::first_of_day(clear), 19).contains(&first.balance),
+        "one clear plus the first-activity-of-the-day bonus: {}", first.balance
     );
     assert!(
         first.earned_rides.is_empty(),
         "the cave is not the first-clear ride's dungeon"
     );
     let second = clear_once(&mut fixture);
-    assert_eq!(
-        second.balance,
-        first.balance + sc_earn::table().amount(clear),
+    assert!(
+        sc_earn::with_drops(sc_earn::table().amount(clear), 19).contains(&(second.balance - first.balance)),
         "a second clear the same day pays the clear without a second bonus"
     );
 

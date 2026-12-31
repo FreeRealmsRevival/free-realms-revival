@@ -545,6 +545,11 @@ impl CheckersTable {
         self.lent = Some(Box::new(game));
     }
 
+    /// Whether the lent game ended by a seat giving up.
+    pub fn conceded(&self) -> bool {
+        self.lent.as_ref().is_some_and(|game| game.conceded())
+    }
+
     /// The lent board back, with what the other seat is owed.
     pub fn reclaim(&mut self) -> Option<(HostedGame, Vec<ChessMessage>)> {
         let game = *self.lent.take()?;

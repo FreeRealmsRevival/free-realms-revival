@@ -131,7 +131,11 @@ impl Gameplay {
         }
         out.replies.extend(table.reward_packets);
         if table.replies.iter().any(|p| p.starts_with(&[39, 0, 18])) {
-            self.npc_minigame_win(&table.replies, &mut out)?;
+            if self.checkers.conceded() {
+                self.npc_paid_minigame_win(&table.replies, &mut out)?;
+            } else {
+                self.npc_minigame_win(&table.replies, &mut out)?;
+            }
         }
         Ok(Some(out))
     }

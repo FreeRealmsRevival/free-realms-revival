@@ -738,8 +738,13 @@ impl ChessService {
         out.changed |= settled.changed;
         if settled.accepted {
             out.replies.extend(ended.unwrap_or_default());
+            // (R) A friend who gives up early makes no win that pays: only its length counts then.
+            let conceded = self.hosted.is_some()
+                && result.is_some_and(|result| {
+                    matches!(result.reason, EndReason::Resignation | EndReason::Disconnect)
+                });
             out.completed = Some(EarnSource::ChessGame {
-                won_or_drew: won || drew,
+                won_or_drew: (won && !conceded) || drew,
                 plies,
             });
         }

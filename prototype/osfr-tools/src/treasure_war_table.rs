@@ -265,6 +265,11 @@ impl HostedMatch {
         self.addressed(said.into_iter().collect())
     }
 
+    /// Whether the game ended by a seat giving up, not by its rules (`HostedGame::conceded`).
+    pub fn conceded(&self) -> bool {
+        self.ended.is_some()
+    }
+
     /// Whether this player won, once the game has a result.
     pub fn won(&self, player: u64) -> Option<bool> {
         let winner = self.result()?;
@@ -391,6 +396,11 @@ impl TreasureWarTable {
     /// Lend the World's game for one message.
     pub fn lend(&mut self, game: HostedMatch) {
         self.lent = Some(game);
+    }
+
+    /// Whether the lent game ended by a seat giving up.
+    pub fn conceded(&self) -> bool {
+        self.lent.as_ref().is_some_and(HostedMatch::conceded)
     }
 
     /// The lent game back, with what the other seat is owed.

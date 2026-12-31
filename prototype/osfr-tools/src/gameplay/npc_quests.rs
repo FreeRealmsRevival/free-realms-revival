@@ -577,7 +577,8 @@ impl Gameplay {
         self.pay_minigame_win(replies, out)
     }
 
-    /// The same credit for a game that pays its own Station Cash: soccer and chess.
+    /// The same credit without the Station Cash: for soccer and chess, which pay their own, a game a
+    /// friend gave up, and a practice without rewards.
     pub(super) fn npc_paid_minigame_win(
         &mut self,
         replies: &[Vec<u8>],
@@ -586,9 +587,19 @@ impl Gameplay {
         self.npc_minigame_win_with(replies, true, out)
     }
 
-    /// Only the settled result record (39/18) pays, so a movie's own win message never does.
+    /// `npc_movie_win` without the Station Cash: a friend gave up.
+    pub(super) fn npc_unpaid_movie_win(
+        &mut self,
+        replies: &[Vec<u8>],
+        out: &mut Outcome,
+    ) -> io::Result<()> {
+        self.npc_minigame_win_with(replies, false, out)
+    }
+
+    /// Every caller comes once, with the server's own win: the result record (39/18), or for forging
+    /// and the gathering games the win message their engines send before it.
     fn pay_minigame_win(&mut self, replies: &[Vec<u8>], out: &mut Outcome) -> io::Result<()> {
-        if winning_game_over(replies).is_some() {
+        if winning_game_over(replies).or_else(|| winning_movie_message(replies)).is_some() {
             self.pay_earned_station_cash(crate::station_cash::EarnSource::MinigameWin, out)?;
         }
         Ok(())

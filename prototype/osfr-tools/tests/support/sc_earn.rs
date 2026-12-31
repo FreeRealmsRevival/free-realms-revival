@@ -15,3 +15,9 @@ pub fn first_of_day(source: EarnSource) -> u32 {
     let table = table();
     table.amount(source) + table.daily_first_activity
 }
+
+/// What a wallet may hold after `kills` credited kills on top of `paid`: each may have dropped some.
+#[allow(dead_code)]
+pub fn with_drops(paid: u32, kills: u32) -> std::ops::RangeInclusive<u32> {
+    paid..=paid + kills * table().kill_drop.map_or(0, |drop| drop.max)
+}
