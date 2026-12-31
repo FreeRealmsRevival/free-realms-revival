@@ -876,6 +876,7 @@ fn shipped_minigame_producers_are_pinned() {
         // The card decks NPCs offer (card_game.json npc_decks) credit theirs too.
         // L935: the 16 Games-window card rows (category 11) credit their own MiniGameData id
         // (499 lobby, 500-531 the named decks, 537 tutorial) on a Skirmish or Scenario win.
+        // Treasure War 727 credits on a win since its row is open.
         // P-autograph: 592 is Can I Have Your Autograph, Roxy's Seaside signing, a hand id (R)
         // for a game the client's MiniGameData has no row for (`world_challenges.json`).
         // P-quest-games: the Postman's Biting Back 301 (`world_challenges.json`) and the Tempest
@@ -909,7 +910,7 @@ fn shipped_minigame_producers_are_pinned() {
             652, 653, 654, 655, 658, 659, 660, 661, 666, 667, 668, 669, 681, 682, 683, 684, 685,
             686, 687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 710, 711, 726,
             // (R) Trina's snowball challenges in Snowhill: Calvin, the invaders and the boss.
-            733, 734, 735,
+            727, 733, 734, 735,
             // (R) The foot races of Zippy Dustkicker and Muller the Wolf on the Gateway mesa (3958875, 3958872).
             736, 737,
             1026, 1030, 1032, 1033, 1034, 1036, 1037, 1038, 1040, 1042, 1044, 1047, 1076, 1077, 1078,

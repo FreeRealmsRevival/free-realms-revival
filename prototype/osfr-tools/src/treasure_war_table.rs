@@ -684,7 +684,9 @@ mod tests {
 
     #[test]
     fn a_closed_table_refuses_both_kinds_of_start() {
-        let mut table = TreasureWarTable::new((*content()).clone(), Rng::seeded(1)).unwrap();
+        let mut closed = (*content()).clone();
+        closed.open = false;
+        let mut table = TreasureWarTable::new(closed, Rng::seeded(1)).unwrap();
         assert!(table.begin().unwrap().is_none());
         assert!(table.begin_hosted(9, 0).unwrap().is_none());
         assert!(!table.is_active());

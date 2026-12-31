@@ -276,14 +276,20 @@ fn a_bag_with_no_slot_loses_only_the_drop() {
     assert_eq!(bag.items.len(), MAX_ITEMS, "the bag did not grow");
     // F688 review BLOCKER: the skip is silent. A later change that announces
     // the full-bag loss must fail here for the lead's UX decision.
-    let full_lines = system_lines(&full.replies);
+    // Either fight's enemies may drop Station Cash, which has a line of its own.
+    let lines = |replies: &[Vec<u8>]| {
+        let mut lines = system_lines(replies);
+        lines.retain(|line| !line.contains("Station Cash"));
+        lines
+    };
+    let full_lines = lines(&full.replies);
     assert!(
         !full_lines.is_empty(),
         "the win still sends its system line"
     );
     assert_eq!(
         full_lines,
-        system_lines(&open.replies),
+        lines(&open.replies),
         "the full-bag skip sends no system chat line of its own"
     );
     let _ = fs::remove_dir_all(content);

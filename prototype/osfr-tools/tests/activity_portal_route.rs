@@ -487,7 +487,7 @@ fn a_finished_battle_closes_and_play_works_again() {
 
 /// T504: the card-game rows ride the same 167/1/1 as everything else: the lobby, the 14 decks and
 /// the tutorial under Trading Card Game (category 11, client `ActivityCategories.txt` row 11).
-/// Treasure War (row 1078), alone on its tile (category 26), is listed greyed while it is closed.
+/// Treasure War (row 1078), alone on its tile (category 26), is open.
 #[test]
 fn world_entry_lists_the_card_game_rows() {
     const TRADING_CARD: u32 = 11;
@@ -500,7 +500,7 @@ fn world_entry_lists_the_card_game_rows() {
     ]);
     expected.push(1049);
     let war: Vec<_> = rows.iter().filter(|row| row.id == 1078).collect();
-    assert!(matches!(war[..], [row] if row.category == 26 && !row.can_join), "listed once, closed");
+    assert!(matches!(war[..], [row] if row.category == 26 && row.can_join), "listed once, open");
     for id in expected {
         let mut listed = rows.iter().filter(|row| row.id == id);
         let row = listed
@@ -573,17 +573,13 @@ fn playing_a_card_row_says_unavailable_and_changes_nothing() {
     let mut gateway = player(&fixture, 5_041);
     let before = gateway.snapshot();
     let before_json = serde_json::to_vec(&before.gameplay).unwrap();
-    for (n, id) in [1049, 490, 7, 1078, 490].into_iter().enumerate() {
+    for (n, id) in [1049, 490, 7, 490].into_iter().enumerate() {
         let out = send(&mut gateway, &portal_play(id), 1_000 + 10_000 * n as u64);
         let text = only_chat(&out);
-        if id == 1078 {
-            assert_eq!(text, "Treasure War isn't open yet.");
-        } else {
-            assert!(
-                text.contains("Trading Card Game is currently unavailable"),
-                "{text}"
-            );
-        }
+        assert!(
+            text.contains("Trading Card Game is currently unavailable"),
+            "{text}"
+        );
         assert_eq!(gateway.snapshot(), before, "row {id} left the save alone");
         assert_eq!(
             serde_json::to_vec(&gateway.snapshot().gameplay).unwrap(),
@@ -644,11 +640,10 @@ fn reload_battles_keeps_chess_soccer_and_card_rows() {
             .collect::<Vec<_>>()
     };
     let at_startup = listed(&loaded);
-    // Treasure War (1078) is closed: listed greyed, as the only row of its tile.
     for id in card_ids().into_iter().chain([515, 72, 73, 18, 511, 195]) {
         let row = at_startup.iter().find(|row| row.0 == id);
         let row = row.unwrap_or_else(|| panic!("{id} at startup"));
-        assert!(id != 1078 || !row.2, "Treasure War is closed");
+        assert!(id != 1078 || row.2, "Treasure War is open");
     }
     let reloaded = send(
         &mut gateway,

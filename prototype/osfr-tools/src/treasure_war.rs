@@ -627,12 +627,9 @@ pub(super) mod tests {
     }
 
     #[test]
-    fn the_shipped_content_loads_closed_and_deals_a_whole_table() {
+    fn the_shipped_content_loads_open_and_deals_a_whole_table() {
         let content = content();
-        assert!(
-            !content.open,
-            "the movie has not shipped: the row stays closed"
-        );
+        assert!(content.open, "players have the movie, and it works in the client");
         assert_eq!((content.hand_size, content.treasures), (4, 4));
         for color in [Color::Red, Color::Green, Color::Blue] {
             assert!(content.cards.iter().any(|card| card.color == color));
