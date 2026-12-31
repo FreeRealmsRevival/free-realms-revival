@@ -415,7 +415,6 @@ fn a_play_that_starts_nothing_gives_the_hud_back() {
             }
         }
     }
-    // Only the tile of the closed Treasure War (26) has no row that starts.
     let never: Vec<u32> = listed.difference(&started).copied().collect();
-    assert_eq!(never, [26], "categories without a row that starts");
+    assert!(never.is_empty(), "categories without a row that starts: {never:?}");
 }

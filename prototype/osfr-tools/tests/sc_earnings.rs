@@ -26,9 +26,6 @@ use std::{
     sync::atomic::{AtomicU64, Ordering},
 };
 
-#[path = "common/content_copy.rs"]
-#[allow(dead_code)] // only the missing files are copied here
-mod content_copy;
 #[path = "common/field_battle_fixture.rs"]
 mod field_battle_fixture;
 use field_battle_fixture as fb;
@@ -933,7 +930,6 @@ fn each_credited_kill_pays_its_drop_into_the_wallet() {
         serde_json::from_slice(&fs::read(table_path()).unwrap()).unwrap();
     table["kill_drop"] = json!({"chance_percent": 100, "min": 2, "max": 2});
     fs::write(content.join("sc_rewards.json"), serde_json::to_vec(&table).unwrap()).unwrap();
-    content_copy::copy_missing(&fb::content_dir(), &content);
     fixture.content = content;
 
     let mut gateway = hardest_session(&fixture, 2_009);
