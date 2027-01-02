@@ -1,16 +1,16 @@
 # Who plays Free Realms Revival
 
-Last updated **1 January 2027, 04:04 UTC**. Counting began on 25 December 2026. If the last update is more than two days old, the
+Last updated **2 January 2027, 03:43 UTC**. Counting began on 25 December 2026. If the last update is more than two days old, the
 [workflow](https://github.com/FreeRealmsRevival/free-realms-revival/actions/workflows/player-count.yml) has stopped: open it and press **Enable workflow** or **Run workflow**.
 
 ## Players
 
 | Players | Number |
 | --- | ---: |
-| On 31 Dec, the newest day | 0 |
+| On 1 Jan, the newest day | 0 |
 | This week, since Monday 28 Dec | 1 |
 | The week before, from 21 Dec | 0 |
-| This month, December | 1 |
+| This month, January | 0 |
 | New players in the last 30 days | 1 |
 | New players since counting began | 1 |
 
@@ -53,8 +53,8 @@ Days played in the last 30 days, by system. Somebody who played on three days co
 | Not counted as people | Downloads |
 | --- | ---: |
 | The launcher's own program: updates of an installed launcher, some by hand | 536 |
-| Server files, by launchers and by people who host | 1,431 |
-| World content, manifests, signatures and checksums | 12,827 |
+| Server files, by launchers and by people who host | 1,432 |
+| World content, manifests, signatures and checksums | 13,047 |
 
 ## How far to trust this
 
